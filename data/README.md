@@ -38,7 +38,7 @@ its own indexed hash and provenance.
 | `dstack/tdx-sample-20260923/` | One Phala Cloud attestation record (Phala KMS, official busybox image), its launch files and capture log; the CVM was deleted after capture. Sample for the Intel TDX attestation browser |
 | `sgx/gramine-rsademo-2024/` | One server SGX DCAP quote from the author's 2024 Gramine demo and Intel collateral fetched 2026-09-24; `tools/verify_sgx_quote.py` decodes and verifies it. SGX is deprecated; context only |
 
-## Omitted for anonymous review: dstack compose text
+## Omitted from the reviewed copy: dstack compose text
 
 The measured dstack app-compose text names the author's container-registry
 account in its image reference. Its SHA-256 is the `compose-hash` event in RTMR3

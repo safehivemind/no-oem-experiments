@@ -4,9 +4,8 @@ This report describes the instance identified by `config/experiment.json`.
 The intended experiment has one dstack CVM, one Pixel and one Silicon Labs chip
 recognize approved peers under a common smart-contract policy. Each participant
 must verify its own peer decision; the machine relaying traffic is untrusted.
-This repository is the reviewer interface for our implementation and firsthand
-experimental evidence, delivered through a GitHub anonymization tool. No custom
-ZIP is required. Third-party reference collection belongs to the paper's separate
+This repository holds our implementation and firsthand experimental evidence.
+No custom ZIP is required. Third-party reference collection belongs to the paper's separate
 bibliography workflow.
 
 ## What is deployed

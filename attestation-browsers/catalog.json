@@ -382,9 +382,9 @@
     {
       "group": "Apple App Attest",
       "title": "iPhone App Attest",
-      "missing": "A hardware enrollment from a real iPhone (CBOR with aaguid appattest and an x5c chain to Apple's root), its challenge, and a fresh assertion from the same key. The verifier database has 0 keys.",
-      "held": "The signed IPAs and their CodeDirectory hashes exist, as do simulator logs and a third-party fixture. None of these is an iPhone attestation. The macOS CDHash result does not carry over to iOS.",
-      "status": "exact missing input"
+      "missing": "An annotated browser page for the iPhone capture.",
+      "held": "The iPhone capture (iOS 27.2 beta 24B5089g: enrollments, fresh assertions, and the rejected replacement build) and the iPhone XS iOS 18.5 capture were added after submission under data/ios/, each with replay.py and its recorded output.",
+      "status": "capture held, page not built"
     },
     {
       "group": "Google Pixel 6a",

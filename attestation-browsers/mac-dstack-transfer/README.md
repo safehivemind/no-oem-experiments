@@ -122,8 +122,8 @@ Redacted: in seven responses the field `parcel` (254 bytes) is replaced by
 recipient member and scope; bytes 194–253 (the sealed group key: AES-GCM nonce,
 ciphertext, tag) are omitted.
 
-Omitted for anonymous review (the image reference names the author's
-container-registry account):
+Omitted from the reviewed copy and still omitted here (the image reference
+names the author's container-registry account):
 
 - `dstack-platform-attestation.json`: the fields `tcb_info.app_compose` and
   `compose_file` (the same app-compose text). That text is measured: its
