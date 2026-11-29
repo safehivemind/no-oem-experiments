@@ -52,7 +52,7 @@ locked state.
 | `../../data/stm32h573/manual-reference-leaf.pem` | = `stm32h5-stirot/host/um3254_fig7_initattest_leaf.pem` (UM3254 Figure 7, reconstructed) |
 | `../../data/stm32h573/recovered-issuer.pem` | = `stm32h5-stirot/host/st_ca_01_initattest_recovered_pub.pem` |
 | `../../data/stm32h573/h573_pack{1_initattest,2_user}.bin` | system-flash reads |
-| `evidence/st_ca_01_dua_user_certificate.pem` | X-CUBE-SEC-M-H5 v2.1.0 `Utilities/Certificates/` (= `stm32u3-dua/host/h5_ca.pem`) |
+| `evidence/st_ca_01_dua_user_certificate.pem` | X-CUBE-SEC-M-H5 v2.1.0 `Utilities/Certificates/` (= `stm32u3-dua/host/h5_ca.pem`). ST distributes the package from the STM32TRUSTEE-SM product page, <https://www.st.com/en/embedded-software/stm32trustee-sm.html> (UM3254 Rev 8 bibliography: "[X-CUBE-SEC-M-H5] STM32Cube Expansion Package for Secure Manager (refer to STM32TRUSTEE-SM)"); the download needs an st.com login |
 | `evidence/appli_enc_sign.header-and-tlvs.bin` | derived: header (1024 bytes) and TLV areas of `SMAK_Appli/Binary/appli_enc_sign.bin` from the build host A build; the 69248-byte encrypted payload is omitted. Full file SHA-256 `6ce4dc7b3bd83cd24e448ff86e238552cfad0cffc72c2977e3041976beffcc99` (recorded, not checkable here) |
 | `evidence/plaintext-measurement.json` | build-time record of the plaintext measurement and its controls |
 | `evidence/{nonced,closed,live}.st-iat-verifier.txt` | ST IAT_Verifier `check_iat <token.cbor> -p` output (decode only, no key), run at the original build on the full retained hex |
