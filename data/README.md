@@ -31,6 +31,7 @@ its own indexed hash and provenance.
 | `macos/code-substitution/` | Six real enrollment/assertion steps and challenges; the probe executables are not published, so CDHashes come from the retained CodeDirectory blobs in `attestation-browsers/macos-app-attest/evidence/codedirectory/` |
 | `macos/custody/` | Persistent-versus-memory-only custody run: public transcripts and its original inventory; probe executables, codesign output, launch configs, parcel/data ciphertexts and build/coordinator scripts are not published |
 | `macos/provider2-20260922/` | Second-bundle-ID enrollment/assertion under the same team; executables and codesign output are not published |
+| `ios/` | Added after submission: two iPhone App Attest captures (iOS 27.2 beta ad hoc build with honest/modified substitution; iOS 18.5 TestFlight build with an unsigned `cdHash`), their replays, and the redaction record for the UDIDs, team name and provisioning profiles removed ([ios/README.md](ios/README.md)) |
 | `dstack/historical-20260916/` | Selected attestation/policy/admission records from the previous Base-Sepolia run; not the new L1 instance |
 | `dstack/live-20260923/` | Earlier V1 TDX quote, Intel collateral, independent OS boot baseline and pre-launch script; compose text omitted below |
 | `dstack/live-20260924/` | Selected V3 TDX quote; its compose fields are omitted below, while the quote and event log are retained |

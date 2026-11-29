@@ -5,6 +5,18 @@ Devices*. It holds the evidence behind the paper's device survey and the
 recorded three-device faucet run (§7.1), and one command that checks that
 evidence offline.
 
+## Paper
+
+Andrew Miller and Xyn Sun. *No-OEM: Decentralized Confidential Computing with
+Commodity Devices.* Financial Cryptography and Data Security (FC 2027), short
+paper. A full version is forthcoming.
+
+The first commit of this repository is the artifact as submitted: its tree
+(`3e8fa09c91ce70b70a1696dd5b2a7321e6e8f852`) is identical to that of the
+private tag `submitted-2026-09-25` (commit `ee3c03b`). Later commits add
+material, listed in their messages; `git diff` against the first commit shows
+every change.
+
 ## The claim
 
 The paper asks whether strangers can form a TEE network on hardware they
@@ -135,6 +147,7 @@ needs Foundry (adds one PASS). Details in [docs/VERIFY.md](docs/VERIFY.md).
 | Table 1, §7.1 | dstack TDX quote verified with Intel collateral against a boot baseline | `data/dstack/live-20260924/attestation.json`, `data/dstack/live-20260923/{intel-collateral,boot-baseline}.json` | `participants.dstack.quote`; standalone `tools/verify_dstack_quote.py` (args in VERIFY.md §2) |
 | §4.1, Table 1 | Pixel 6a: owner-signed relocked image; attestation reports StrongBox, locked, yellow, VBMeta digest `485bd440…`, four-cert chain to a Google root | `attestation-browsers/pixel6a/` (`evidence/vbmeta-v4.img`), `data/pixel/measured-supervisor/chain.pem` | `attestation-browsers/pixel6a/check.py --crypto` (recomputes the digest with avbtool) |
 | §4.2, §6 | App Attest reports the running build's CDHash; a replacement build reusing the key is rejected | `attestation-browsers/macos-app-attest/`, `data/macos/` | `macos-app-attest/check.py --crypto` |
+| §4.2 | iPhone, iOS 27.2 beta: the same, on an ad hoc build; on iOS 18.5 the hash is reported outside the signed data (added after submission) | `data/ios/` | `data/ios/*/replay.py`, `data/ios/os_version.py` ([data/ios/README.md](data/ios/README.md)) |
 | §5.1, Table 1 | SiXG301: owner boot key, secure boot, ARoT equals SHA-256 of the image, chain to the published root | `attestation-browsers/silabs-simg301/` (`evidence/se_manager_attestation-signed.s37`), `data/silabs/identity/` | `silabs-simg301/check.py --crypto` |
 | §7.1, App. G | Chip consensus verifier: 113,800 B flash, 231,828 B static, 10,740 B stack, ~27 s / ~1.4 s, matches Helios 0.11.0 | `attestation-browsers/silabs-finality/evidence/run/summary.json`, `data/silabs/finality/` | `silabs-finality/check.py --crypto`; `silabs/light-client/`, `fixtures/sepolia/` |
 | §7.1 | Pixel light client: Helios consensus core, registry storage proofs | `pixel/light-client/`, `pixel/tests/evidence/` | Rust `replay_capture` example (VERIFY.md §3); `run.pixel_consensus` is MISSING for the run |
@@ -175,17 +188,20 @@ list; that list is part of the result.
 - **Sample and run images differ.** The §4.1 Pixel capture (`485bd440…`) and
   the §5.1 SiXG301 sample (debug-unlocked) are earlier captures, not the
   images the run admitted.
-- **Not in this tree.** The iPhone App Attest capture (§4.2), the Pixel 9 Pro
-  pVM log (§4.1), the MEE benchmark (§7.1), the SiMG301 TLS and token timings
-  (§7.2), and the daemon-side substitution (App. E) have no files here.
+- **Not in the submitted tree.** The iPhone App Attest captures (§4.2) were
+  added after submission, with device identifiers and the signing team's name
+  removed, in [data/ios/](data/ios/README.md). They have no browser page.
+  The Pixel 9 Pro pVM log (§4.1), the MEE benchmark (§7.1), the SiMG301 TLS
+  and token timings (§7.2), and the daemon-side substitution (App. E) have no
+  files here.
 
 ## Supporting material
 
 - [attestation-browsers/](attestation-browsers/README.md): one page per
   platform, the retained attestation object decoded field by field, with the
   source of each expected value. Open `index.html` in a browser.
-- [data/README.md](data/README.md): 189 hash-indexed historical captures
-  (Silicon Labs, NXP, ST, Pixel, Mac, dstack, SGX). `python3
+- [data/README.md](data/README.md): 214 hash-indexed historical captures
+  (Silicon Labs, NXP, ST, Pixel, Mac, iPhone, dstack, SGX; 189 as submitted). `python3
   tools/verify_data.py` (with `tools/requirements-data.txt`) checks them.
 - Source: [dstack/](dstack/), [pixel/](pixel/), [silabs/](silabs/),
   [contracts/](contracts/). Not needed to run the verifier.

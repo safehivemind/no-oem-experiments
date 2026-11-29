@@ -1938,6 +1938,296 @@
       "anonymous_review": "pending",
       "fresh_demo_evidence": false,
       "scope": "Intel PCS collateral for FMSPC 00906EA10000 fetched 2026-09-24 by dcap-qvl 0.3.13; verification with it is historical at the chosen time."
+    },
+    {
+      "path": "data/ios/README.md",
+      "sha256": "b808112eacad476ed122a5a00965cbe1ca3dcffe49d9696c18e335e24f08216e",
+      "bytes": 9113,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash-tools",
+      "origin": "public-release-addition-2026-11-29",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/BUILD.md",
+      "sha256": "f58a47a2f7e9c1ae69c95463db6a48abb4437be4b337a49d1686e1944001fffa",
+      "bytes": 2122,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false,
+      "redaction": {
+        "original_sha256": "6c67ac3ce6a2a3de787c9b0db609653124f511f9cc94301c6ac6f1b3202e2222",
+        "original_bytes": 2151,
+        "reason": "Device UDIDs, the phone user's nickname, the team legal name in the signing certificate and designated requirement, local paths, and (IPAs) embedded.mobileprovision removed; see data/ios/README.md"
+      }
+    },
+    {
+      "path": "data/ios/iphone-20260923/DOCS.md",
+      "sha256": "89d49ad042ef64d3705bdbdcf3dc4a8268e0fa176af820d8025665b1c7cbfcf0",
+      "bytes": 4178,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false,
+      "redaction": {
+        "original_sha256": "4cde1de0b11d7405b24b11760c206292fe1254aa108fe8e1031fda9881188cf1",
+        "original_bytes": 4061,
+        "reason": "Device UDIDs, the phone user's nickname, the team legal name in the signing certificate and designated requirement, local paths, and (IPAs) embedded.mobileprovision removed; see data/ios/README.md"
+      }
+    },
+    {
+      "path": "data/ios/iphone-20260923/RESULTS.md",
+      "sha256": "ca4ac7fb046f646da0e3e1354b6d67c030129e91818bfbe8e384604e40d65f66",
+      "bytes": 8369,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false,
+      "redaction": {
+        "original_sha256": "bc1f5a9d48c8b839b3b012effcc920f8d05b9b1dbfbc1e6811d92ba58d78fd69",
+        "original_bytes": 7773,
+        "reason": "Device UDIDs, the phone user's nickname, the team legal name in the signing certificate and designated requirement, local paths, and (IPAs) embedded.mobileprovision removed; see data/ios/README.md"
+      }
+    },
+    {
+      "path": "data/ios/iphone-20260923/captures/iphone-20260923-snapshot.sqlite",
+      "sha256": "bd2f6186afa1958ab4ef9e0d9eec8e10a3d8ff32699a894a489fdbb1da51f4c7",
+      "bytes": 167936,
+      "kind": "signed-token",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/digests.json",
+      "sha256": "88049d2d450cbd6ae94b995af1c245d9ac28bde38ae40862cf47a7efe5ad0e27",
+      "bytes": 1926,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false,
+      "redaction": {
+        "original_sha256": "e558ab28f1fdccaa04a7295db380a85cea5092f5b779f99d3d35437e309b70f5",
+        "original_bytes": 1934,
+        "reason": "Device UDIDs, the phone user's nickname, the team legal name in the signing certificate and designated requirement, local paths, and (IPAs) embedded.mobileprovision removed; see data/ios/README.md"
+      }
+    },
+    {
+      "path": "data/ios/iphone-20260923/honest/codedirectory.json",
+      "sha256": "0936dce54571474c69407af6619c05619409f5a58253bac692179ca52034a9cb",
+      "bytes": 1228,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/honest/ent.plist",
+      "sha256": "1a829297b2e81e153557c47d62977c97f37f0b3dc7e62954a1b22851aa50f6a4",
+      "bytes": 559,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/honest/export/AppAttestLab.ipa",
+      "sha256": "890d6b40b3c7a0d1a79cdf2b2d20a1a6047cacb52c53cf54c2c7df942a74b82e",
+      "bytes": 51284,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false,
+      "redaction": {
+        "original_sha256": "d5b92f8cf11f0d3b280ada2de106487400a81ad833c564838f01552a1a2eb55b",
+        "original_bytes": 60171,
+        "reason": "Device UDIDs, the phone user's nickname, the team legal name in the signing certificate and designated requirement, local paths, and (IPAs) embedded.mobileprovision removed; see data/ios/README.md"
+      }
+    },
+    {
+      "path": "data/ios/iphone-20260923/honest/export/ExportOptions.plist",
+      "sha256": "aa637c03946fbd452073bb52b09bf66a2d4433b720c42598adb2b044b8efd8c0",
+      "bytes": 482,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/honest/export.plist",
+      "sha256": "0858b85d4267d6a807573fba2f3eaa875ea7f6dd3986fed1f33dea9580346b93",
+      "bytes": 414,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/modified/codedirectory.json",
+      "sha256": "807da9568a388a4de6c0738944fd11a1eca9562bbfaf392f621c2e1fd5fcf9fd",
+      "bytes": 1228,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/modified/ent.plist",
+      "sha256": "1a829297b2e81e153557c47d62977c97f37f0b3dc7e62954a1b22851aa50f6a4",
+      "bytes": 559,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/modified/export/AppAttestLab.ipa",
+      "sha256": "0cb9d4f52fcf0c0b0875e2ae641695d9a37f6bc27792ebf979f49a359728bc2b",
+      "bytes": 51284,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false,
+      "redaction": {
+        "original_sha256": "a123059fb8b624657c8a4830ec5799c824e3d4f1d3b1bf37b43695dc732d0262",
+        "original_bytes": 60172,
+        "reason": "Device UDIDs, the phone user's nickname, the team legal name in the signing certificate and designated requirement, local paths, and (IPAs) embedded.mobileprovision removed; see data/ios/README.md"
+      }
+    },
+    {
+      "path": "data/ios/iphone-20260923/modified/export/ExportOptions.plist",
+      "sha256": "aa637c03946fbd452073bb52b09bf66a2d4433b720c42598adb2b044b8efd8c0",
+      "bytes": 482,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/modified/export.plist",
+      "sha256": "0858b85d4267d6a807573fba2f3eaa875ea7f6dd3986fed1f33dea9580346b93",
+      "bytes": 414,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/replay-expected.json",
+      "sha256": "0171da3147b13f476a1d9665dc4a129ffbcf2408b50edb51f043fc8df406a423",
+      "bytes": 4167,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/replay-output-at-1790209000.json",
+      "sha256": "679e89ca875e15c6744cd73b3756859490dc9ec5892aa7940e2bbf44414b7dd9",
+      "bytes": 4168,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "public-release-addition-2026-11-29",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20260923/replay.py",
+      "sha256": "6f47151e6d5eacac49b292058fba0be24d108937d0ed5f6384a9fe9718f9626e",
+      "bytes": 4531,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false,
+      "redaction": {
+        "original_sha256": "550374f261fd3b838847997d371e8967980dbf2b271000bd56ef34268d609824",
+        "original_bytes": 3900,
+        "reason": "Device UDIDs, the phone user's nickname, the team legal name in the signing certificate and designated requirement, local paths, and (IPAs) embedded.mobileprovision removed; see data/ios/README.md"
+      }
+    },
+    {
+      "path": "data/ios/iphone-20261005-xs18/RESULTS.md",
+      "sha256": "efcc30b386b07e2b9a7cb0e8de42ee8564c6568924ea2b81acf248b8fa89401b",
+      "bytes": 2164,
+      "kind": "capture-component",
+      "experiment": "ios18-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false,
+      "redaction": {
+        "original_sha256": "e68f4a156e6e19f772407081c829196585bcce0c6b11024c8526fde2b571c847",
+        "original_bytes": 2181,
+        "reason": "Device UDIDs, the phone user's nickname, the team legal name in the signing certificate and designated requirement, local paths, and (IPAs) embedded.mobileprovision removed; see data/ios/README.md"
+      }
+    },
+    {
+      "path": "data/ios/iphone-20261005-xs18/captures/xs18-snapshot.sqlite",
+      "sha256": "7ea0443a2f435dc37f2cdbae37fbe30ae475d249cb9eb5a9dad9ac790d78e65c",
+      "bytes": 49152,
+      "kind": "signed-token",
+      "experiment": "ios18-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20261005-xs18/replay-output-at-1791227400.json",
+      "sha256": "a9d7337d1c00c3de6d001815f549aea120da7a8edaee7925eef7b99609c0f788",
+      "bytes": 599,
+      "kind": "capture-component",
+      "experiment": "ios18-cdhash",
+      "origin": "public-release-addition-2026-11-29",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/iphone-20261005-xs18/replay.py",
+      "sha256": "3ed4223db4b486a5aa1b303b4184baeb687a724c694b67df8f938206b2ce2858",
+      "bytes": 3584,
+      "kind": "capture-component",
+      "experiment": "ios18-cdhash",
+      "origin": "public-release-addition-2026-11-29",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/os_version-output.jsonl",
+      "sha256": "c72e23385e61d9b44ad1787225fc9f638fb29fab794a2cf3f8075308b57337bc",
+      "bytes": 2154,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash-tools",
+      "origin": "public-release-addition-2026-11-29",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/ios/os_version.py",
+      "sha256": "14770081cf5013a33c39cf19b35002a9b66a40a74086b5fda484fa77c9c6b809",
+      "bytes": 1775,
+      "kind": "capture-component",
+      "experiment": "ios-cdhash-tools",
+      "origin": "public-release-addition-2026-11-29",
+      "anonymous_review": "post-submission-addition",
+      "fresh_demo_evidence": false
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "status": "cdhash_reported_unsigned",
+  "verification_time": 1791227400,
+  "cdhash": {
+    "hash": "ac87e01cdf32def28f6de978d7536f2b7c640edd",
+    "length": 20,
+    "type": "02"
+  },
+  "attestation": {
+    "keys": [
+      "attStmt",
+      "authData",
+      "cdHash",
+      "fmt"
+    ],
+    "authdata_flags": "0x40",
+    "signed_extensions": [],
+    "accepted_with_cdhash_byte_flipped": true
+  },
+  "assertion": {
+    "keys": [
+      "authenticatorData",
+      "cdHash",
+      "signature"
+    ],
+    "counter": 1,
+    "authdata_flags": "0x40",
+    "accepted_with_cdhash_byte_flipped": true
+  }
+}
