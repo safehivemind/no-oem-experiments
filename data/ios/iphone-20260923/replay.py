@@ -21,6 +21,7 @@ def load(name, path):
 
 
 # Release paths: the same verifier/core.py and macos/check_evidence.py the Mac page imports.
+sys.dont_write_bytecode = True  # keep data/ free of .pyc files (tools/verify_data.py inventories it)
 sys.modules['verifier'] = types.ModuleType('verifier')
 sys.modules['verifier'].core = load('verifier.core', REPO / 'data/macos/custody/sources/verifier-core.py')
 load('check_evidence', REPO / 'attestation-browsers/macos-app-attest/evidence/macos/check_evidence.py').ROOT = \

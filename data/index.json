@@ -1941,8 +1941,8 @@
     },
     {
       "path": "data/ios/README.md",
-      "sha256": "b808112eacad476ed122a5a00965cbe1ca3dcffe49d9696c18e335e24f08216e",
-      "bytes": 9113,
+      "sha256": "51955fb3d189680c05f3caa6b470e2236369deea1ea2deb2e6aa85a7f917d42f",
+      "bytes": 9155,
       "kind": "capture-component",
       "experiment": "ios-cdhash-tools",
       "origin": "public-release-addition-2026-11-29",
@@ -2151,8 +2151,8 @@
     },
     {
       "path": "data/ios/iphone-20260923/replay.py",
-      "sha256": "6f47151e6d5eacac49b292058fba0be24d108937d0ed5f6384a9fe9718f9626e",
-      "bytes": 4531,
+      "sha256": "3fe5ed67f70cccb57e3d5317c5dd468e37ce1652815be2f77b1dc4a1bcd74d41",
+      "bytes": 4633,
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
@@ -2201,8 +2201,8 @@
     },
     {
       "path": "data/ios/iphone-20261005-xs18/replay.py",
-      "sha256": "3ed4223db4b486a5aa1b303b4184baeb687a724c694b67df8f938206b2ce2858",
-      "bytes": 3584,
+      "sha256": "e7d6b2adf626b2590372c6591e593231d7be2e7737bd28d807065f14065a21f1",
+      "bytes": 3686,
       "kind": "capture-component",
       "experiment": "ios18-cdhash",
       "origin": "public-release-addition-2026-11-29",

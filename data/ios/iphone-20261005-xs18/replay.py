@@ -20,6 +20,7 @@ def load(name, path):
     return module
 
 
+sys.dont_write_bytecode = True  # keep data/ free of .pyc files (tools/verify_data.py inventories it)
 sys.modules['verifier'] = types.ModuleType('verifier')
 core = sys.modules['verifier'].core = load('verifier.core', REPO / 'data/macos/custody/sources/verifier-core.py')
 ROOT = REPO / 'data/macos/apple-app-attestation-root.pem'

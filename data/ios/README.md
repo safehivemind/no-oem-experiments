@@ -61,10 +61,11 @@ XS reads `18.5`, build `22F75`.
 
 ## Changes from the captured files
 
-The captures were made under an ad hoc distribution profile that lists the
-team's registered devices, and the builds were signed with the team's Apple
-Distribution certificate. This release removes the device identifiers and
-the team's legal name and keeps every byte the replays check.
+The iOS 27 builds were signed with the team's Apple Distribution
+certificate under an ad hoc profile that lists the team's registered
+devices; the XS ran a TestFlight build. This release removes the device
+identifiers and the team's legal name and keeps every byte the replays
+check.
 
 Left out:
 
@@ -95,7 +96,7 @@ Changed, with the SHA-256 of the file as captured and as released:
 | `iphone-20260923/RESULTS.md` | UDID, the phone user's nickname and the team name removed; links and replay command point to this repository; the iOS build corrected from "unconfirmed" to the certificate's 27.2 beta, 24B5089g | `bc1f5a9d48c8b839b3b012effcc920f8d05b9b1dbfbc1e6811d92ba58d78fd69` | `ca4ac7fb046f646da0e3e1354b6d67c030129e91818bfbe8e384604e40d65f66` |
 | `iphone-20260923/BUILD.md` | home-directory path and UDID removed | `6c67ac3ce6a2a3de787c9b0db609653124f511f9cc94301c6ac6f1b3202e2222` | `f58a47a2f7e9c1ae69c95463db6a48abb4437be4b337a49d1686e1944001fffa` |
 | `iphone-20260923/DOCS.md` | link to the Mac results; iOS build corrected as in RESULTS.md | `4cde1de0b11d7405b24b11760c206292fe1254aa108fe8e1031fda9881188cf1` | `89d49ad042ef64d3705bdbdcf3dc4a8268e0fa176af820d8025665b1c7cbfcf0` |
-| `iphone-20260923/replay.py` | import paths and the default database name only; the checks are unchanged | `550374f261fd3b838847997d371e8967980dbf2b271000bd56ef34268d609824` | `6f47151e6d5eacac49b292058fba0be24d108937d0ed5f6384a9fe9718f9626e` |
+| `iphone-20260923/replay.py` | import paths, the default database name, and no `.pyc` writing (so `data/` stays as indexed); the checks are unchanged | `550374f261fd3b838847997d371e8967980dbf2b271000bd56ef34268d609824` | `3fe5ed67f70cccb57e3d5317c5dd468e37ce1652815be2f77b1dc4a1bcd74d41` |
 | `iphone-20261005-xs18/RESULTS.md` | UDID removed | `e68f4a156e6e19f772407081c829196585bcce0c6b11024c8526fde2b571c847` | `efcc30b386b07e2b9a7cb0e8de42ee8564c6568924ea2b81acf248b8fa89401b` |
 
 The other files (`replay-expected.json`, `codedirectory.json`, `ent.plist`,

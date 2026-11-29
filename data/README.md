@@ -104,7 +104,7 @@ claim-by-claim intake against the final manuscript. Do not import entire working
 folders: some also contain provisioning secrets, unrelated logs or SDK fixtures.
 Documentary-only cases do not acquire a fabricated device capture.
 
-Files in `index.json` carry `anonymous_review: pending`. Device serials,
+Files in `index.json` carry `anonymous_review: pending`, except the `ios/` files added after submission (`post-submission-addition`). Device serials,
 certificate subjects, developer identities, transaction links and photo labels
 can identify the experiments. Signed bytes are preserved unchanged, so
 identifiers inside them remain. Packaging a subset must preserve the selected
