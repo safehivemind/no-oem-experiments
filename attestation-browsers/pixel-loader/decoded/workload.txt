@@ -1,0 +1,6 @@
+{  / repository view of the workload file; derived rows are marked /
+  file: workloads/auction/auction.js,
+  bytes: 946,
+  SHA-256(file): c63ce4f3178e838bb10db4218577fadb27b8cd7974883e95b5c50b36c5511bf9,
+  SHA-256(file) || AUCTION_NONCE: c63ce4f3178e838bb10db4218577fadb27b8cd7974883e95b5c50b36c5511bf907  / derived /
+}

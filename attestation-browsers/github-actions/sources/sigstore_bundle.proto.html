@@ -1,0 +1,149 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>sigstore_bundle.proto</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="sigstore_bundle.proto">raw file</a></p><h1>sigstore_bundle.proto</h1><p>sigstore/protobuf-specs v0.5.0, Go module cache copy (~/go/pkg/mod/github.com/sigstore/protobuf-specs@v0.5.0), 2026-09-23</p><p><a href="https://github.com/sigstore/protobuf-specs/blob/v0.5.0/protos/sigstore_bundle.proto">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> // Copyright 2022 The Sigstore Authors.</span>
+<span id="L2"><a href="#L2">    2</a> //</span>
+<span id="L3"><a href="#L3">    3</a> // Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span>
+<span id="L4"><a href="#L4">    4</a> // you may not use this file except in compliance with the License.</span>
+<span id="L5"><a href="#L5">    5</a> // You may obtain a copy of the License at</span>
+<span id="L6"><a href="#L6">    6</a> //</span>
+<span id="L7"><a href="#L7">    7</a> //     http://www.apache.org/licenses/LICENSE-2.0</span>
+<span id="L8"><a href="#L8">    8</a> //</span>
+<span id="L9"><a href="#L9">    9</a> // Unless required by applicable law or agreed to in writing, software</span>
+<span id="L10"><a href="#L10">   10</a> // distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span>
+<span id="L11"><a href="#L11">   11</a> // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span id="L12"><a href="#L12">   12</a> // See the License for the specific language governing permissions and</span>
+<span id="L13"><a href="#L13">   13</a> // limitations under the License.</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> syntax = &quot;proto3&quot;;</span>
+<span id="L16"><a href="#L16">   16</a> package dev.sigstore.bundle.v1;</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> import &quot;google/api/field_behavior.proto&quot;;</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> // https://raw.githubusercontent.com/secure-systems-lab/dsse/9c813476bd36de70a5738c72e784f123ecea16af/envelope.proto</span>
+<span id="L21"><a href="#L21">   21</a> import &quot;envelope.proto&quot;;</span>
+<span id="L22"><a href="#L22">   22</a> import &quot;sigstore_common.proto&quot;;</span>
+<span id="L23"><a href="#L23">   23</a> import &quot;sigstore_rekor.proto&quot;;</span>
+<span id="L24"><a href="#L24">   24</a> </span>
+<span id="L25"><a href="#L25">   25</a> option go_package = &quot;github.com/sigstore/protobuf-specs/gen/pb-go/bundle/v1&quot;;</span>
+<span id="L26"><a href="#L26">   26</a> option java_package = &quot;dev.sigstore.proto.bundle.v1&quot;;</span>
+<span id="L27"><a href="#L27">   27</a> option java_multiple_files = true;</span>
+<span id="L28"><a href="#L28">   28</a> option java_outer_classname = &quot;BundleProto&quot;;</span>
+<span id="L29"><a href="#L29">   29</a> option ruby_package = &quot;Sigstore::Bundle::V1&quot;;</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> // Notes on versioning.</span>
+<span id="L32"><a href="#L32">   32</a> // The primary message (&#x27;Bundle&#x27;) MUST be versioned, by populating the</span>
+<span id="L33"><a href="#L33">   33</a> // &#x27;media_type&#x27; field. Semver-ish (only major/minor versions) scheme MUST</span>
+<span id="L34"><a href="#L34">   34</a> // be used. The current version as specified by this file is:</span>
+<span id="L35"><a href="#L35">   35</a> // application/vnd.dev.sigstore.bundle.v0.3+json</span>
+<span id="L36"><a href="#L36">   36</a> // The semantic version is thus &#x27;0.3&#x27;.</span>
+<span id="L37"><a href="#L37">   37</a> </span>
+<span id="L38"><a href="#L38">   38</a> // Various timestamped counter signatures over the artifacts signature.</span>
+<span id="L39"><a href="#L39">   39</a> // Currently only RFC3161 signatures are provided. More formats may be added</span>
+<span id="L40"><a href="#L40">   40</a> // in the future.</span>
+<span id="L41"><a href="#L41">   41</a> message TimestampVerificationData {</span>
+<span id="L42"><a href="#L42">   42</a>         // A list of RFC3161 signed timestamps provided by the user.</span>
+<span id="L43"><a href="#L43">   43</a>         // This can be used when the entry has not been stored on a</span>
+<span id="L44"><a href="#L44">   44</a>         // transparency log, or in conjunction for a stronger trust model.</span>
+<span id="L45"><a href="#L45">   45</a>         // Clients MUST verify the hashed message in the message imprint</span>
+<span id="L46"><a href="#L46">   46</a>         // against the signature in the bundle.</span>
+<span id="L47"><a href="#L47">   47</a>         repeated dev.sigstore.common.v1.RFC3161SignedTimestamp rfc3161_timestamps = 1;</span>
+<span id="L48"><a href="#L48">   48</a> }</span>
+<span id="L49"><a href="#L49">   49</a> </span>
+<span id="L50"><a href="#L50">   50</a> // VerificationMaterial captures details on the materials used to verify</span>
+<span id="L51"><a href="#L51">   51</a> // signatures. This message may be embedded in a DSSE envelope as a signature</span>
+<span id="L52"><a href="#L52">   52</a> // extension. Specifically, the `ext` field of the extension will expect this</span>
+<span id="L53"><a href="#L53">   53</a> // message when the signature extension is for Sigstore. This is identified by</span>
+<span id="L54"><a href="#L54">   54</a> // the `kind` field in the extension, which must be set to</span>
+<span id="L55"><a href="#L55">   55</a> // application/vnd.dev.sigstore.verificationmaterial;version=0.1 for Sigstore.</span>
+<span id="L56"><a href="#L56">   56</a> // When used as a DSSE extension, if the `public_key` field is used to indicate</span>
+<span id="L57"><a href="#L57">   57</a> // the key identifier, it MUST match the `keyid` field of the signature the</span>
+<span id="L58"><a href="#L58">   58</a> // extension is attached to.</span>
+<span id="L59"><a href="#L59">   59</a> message VerificationMaterial {</span>
+<span id="L60"><a href="#L60">   60</a>         // The key material for verification purposes.</span>
+<span id="L61"><a href="#L61">   61</a>         //</span>
+<span id="L62"><a href="#L62">   62</a>         // This allows key material to be conveyed in one of three forms:</span>
+<span id="L63"><a href="#L63">   63</a>         //</span>
+<span id="L64"><a href="#L64">   64</a>         // 1. An unspecified public key identifier, for retrieving a key</span>
+<span id="L65"><a href="#L65">   65</a>         //    from an out-of-band mechanism (such as a keyring);</span>
+<span id="L66"><a href="#L66">   66</a>         //</span>
+<span id="L67"><a href="#L67">   67</a>         // 2. A sequence of one or more X.509 certificates, of which the first member</span>
+<span id="L68"><a href="#L68">   68</a>         //    MUST be a leaf certificate conveying the signing key. Subsequent members</span>
+<span id="L69"><a href="#L69">   69</a>         //    SHOULD be in issuing order, meaning that `n + 1` should be an issuer for `n`.</span>
+<span id="L70"><a href="#L70">   70</a>         //</span>
+<span id="L71"><a href="#L71">   71</a>         //    Signers MUST NOT include root CA certificates in bundles, and SHOULD NOT</span>
+<span id="L72"><a href="#L72">   72</a>         //    include intermediate CA certificates that appear in an independent root of trust</span>
+<span id="L73"><a href="#L73">   73</a>         //    (such as the Public Good Instance&#x27;s trusted root).</span>
+<span id="L74"><a href="#L74">   74</a>         //</span>
+<span id="L75"><a href="#L75">   75</a>         //    Verifiers MUST validate the chain carefully to ensure that it chains up</span>
+<span id="L76"><a href="#L76">   76</a>         //    to a CA certificate that they independently trust. Verifiers SHOULD</span>
+<span id="L77"><a href="#L77">   77</a>         //    handle old or non-complying bundles that have superfluous intermediate and/or</span>
+<span id="L78"><a href="#L78">   78</a>         //    root CA certificates by either ignoring them or explicitly considering them</span>
+<span id="L79"><a href="#L79">   79</a>         //    untrusted for the purposes of chain building.</span>
+<span id="L80"><a href="#L80">   80</a>         //</span>
+<span id="L81"><a href="#L81">   81</a>         // 3. A single X.509 certificate, which MUST be a leaf certificate conveying</span>
+<span id="L82"><a href="#L82">   82</a>         //    the signing key.</span>
+<span id="L83"><a href="#L83">   83</a>         //</span>
+<span id="L84"><a href="#L84">   84</a>         // When used with the Public Good Instance (PGI) of Sigstore for &quot;keyless&quot; signing</span>
+<span id="L85"><a href="#L85">   85</a>         // via Fulcio, form (1) MUST NOT be used, regardless of bundle version. Form (1)</span>
+<span id="L86"><a href="#L86">   86</a>         // MAY be used with the PGI for self-managed keys.</span>
+<span id="L87"><a href="#L87">   87</a>         //</span>
+<span id="L88"><a href="#L88">   88</a>         // When used in a `0.1` or `0.2` bundle with the PGI and &quot;keyless&quot; signing,</span>
+<span id="L89"><a href="#L89">   89</a>         // form (2) MUST be used.</span>
+<span id="L90"><a href="#L90">   90</a>         //</span>
+<span id="L91"><a href="#L91">   91</a>         // When used in a `0.3` bundle with the PGI and &quot;keyless&quot; signing,</span>
+<span id="L92"><a href="#L92">   92</a>         // form (3) MUST be used.</span>
+<span id="L93"><a href="#L93">   93</a>         oneof content {</span>
+<span id="L94"><a href="#L94">   94</a>                 dev.sigstore.common.v1.PublicKeyIdentifier public_key = 1 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L95"><a href="#L95">   95</a>                 dev.sigstore.common.v1.X509CertificateChain x509_certificate_chain = 2 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L96"><a href="#L96">   96</a>                 dev.sigstore.common.v1.X509Certificate certificate = 5 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L97"><a href="#L97">   97</a>         }</span>
+<span id="L98"><a href="#L98">   98</a>         // An inclusion proof and an optional signed timestamp from the log.</span>
+<span id="L99"><a href="#L99">   99</a>         // Client verification libraries MAY provide an option to support v0.1</span>
+<span id="L100"><a href="#L100">  100</a>         // bundles for backwards compatibility, which may contain an inclusion</span>
+<span id="L101"><a href="#L101">  101</a>         // promise and not an inclusion proof. In this case, the client MUST</span>
+<span id="L102"><a href="#L102">  102</a>         // validate the promise.</span>
+<span id="L103"><a href="#L103">  103</a>         // Verifiers SHOULD NOT allow v0.1 bundles if they&#x27;re used in an</span>
+<span id="L104"><a href="#L104">  104</a>         // ecosystem which never produced them.</span>
+<span id="L105"><a href="#L105">  105</a>         repeated dev.sigstore.rekor.v1.TransparencyLogEntry tlog_entries = 3;</span>
+<span id="L106"><a href="#L106">  106</a>         // Timestamp may also come from</span>
+<span id="L107"><a href="#L107">  107</a>         // tlog_entries.inclusion_promise.signed_entry_timestamp.</span>
+<span id="L108"><a href="#L108">  108</a>         TimestampVerificationData timestamp_verification_data = 4;</span>
+<span id="L109"><a href="#L109">  109</a> }</span>
+<span id="L110"><a href="#L110">  110</a> </span>
+<span id="L111"><a href="#L111">  111</a> message Bundle {</span>
+<span id="L112"><a href="#L112">  112</a>         // MUST be application/vnd.dev.sigstore.bundle.v0.3+json when</span>
+<span id="L113"><a href="#L113">  113</a>         // when encoded as JSON.</span>
+<span id="L114"><a href="#L114">  114</a>         // Clients must to be able to accept media type using the previously</span>
+<span id="L115"><a href="#L115">  115</a>         // defined formats:</span>
+<span id="L116"><a href="#L116">  116</a>         // * application/vnd.dev.sigstore.bundle+json;version=0.1</span>
+<span id="L117"><a href="#L117">  117</a>         // * application/vnd.dev.sigstore.bundle+json;version=0.2</span>
+<span id="L118"><a href="#L118">  118</a>         // * application/vnd.dev.sigstore.bundle+json;version=0.3</span>
+<span id="L119"><a href="#L119">  119</a>         string media_type = 1;</span>
+<span id="L120"><a href="#L120">  120</a>         // When a signer is identified by a X.509 certificate, a verifier MUST</span>
+<span id="L121"><a href="#L121">  121</a>         // verify that the signature was computed at the time the certificate</span>
+<span id="L122"><a href="#L122">  122</a>         // was valid as described in the Sigstore client spec: &quot;Verification</span>
+<span id="L123"><a href="#L123">  123</a>         // using a Bundle&quot;.</span>
+<span id="L124"><a href="#L124">  124</a>         // &lt;https://docs.google.com/document/d/1kbhK2qyPPk8SLavHzYSDM8-Ueul9_oxIMVFuWMWKz0E/edit#heading=h.x8bduppe89ln&gt;</span>
+<span id="L125"><a href="#L125">  125</a>         // If the verification material contains a public key identifier</span>
+<span id="L126"><a href="#L126">  126</a>         // (key hint) and the `content` is a DSSE envelope, the key hints</span>
+<span id="L127"><a href="#L127">  127</a>         // MUST be exactly the same in the verification material and in the</span>
+<span id="L128"><a href="#L128">  128</a>         // DSSE envelope.</span>
+<span id="L129"><a href="#L129">  129</a>         VerificationMaterial verification_material = 2 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L130"><a href="#L130">  130</a>         oneof content {</span>
+<span id="L131"><a href="#L131">  131</a>                 dev.sigstore.common.v1.MessageSignature message_signature = 3 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L132"><a href="#L132">  132</a>                 // A DSSE envelope can contain arbitrary payloads.</span>
+<span id="L133"><a href="#L133">  133</a>                 // Verifiers must verify that the payload type is a</span>
+<span id="L134"><a href="#L134">  134</a>                 // supported and expected type. This is part of the DSSE</span>
+<span id="L135"><a href="#L135">  135</a>                 // protocol which is defined here:</span>
+<span id="L136"><a href="#L136">  136</a>                 // &lt;https://github.com/secure-systems-lab/dsse/blob/master/protocol.md&gt;</span>
+<span id="L137"><a href="#L137">  137</a>                 // DSSE envelopes in a bundle MUST have exactly one signature.</span>
+<span id="L138"><a href="#L138">  138</a>                 // This is a limitation from the DSSE spec, as it can contain</span>
+<span id="L139"><a href="#L139">  139</a>                 // multiple signatures. There are two primary reasons:</span>
+<span id="L140"><a href="#L140">  140</a>                 // 1. It simplifies the verification logic and policy</span>
+<span id="L141"><a href="#L141">  141</a>                 // 2. The bundle (currently) can only contain a single</span>
+<span id="L142"><a href="#L142">  142</a>                 //    instance of the required verification materials</span>
+<span id="L143"><a href="#L143">  143</a>                 // During verification a client MUST reject an envelope if</span>
+<span id="L144"><a href="#L144">  144</a>                 // the number of signatures is not equal to one.</span>
+<span id="L145"><a href="#L145">  145</a>                 io.intoto.Envelope dsse_envelope = 4 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L146"><a href="#L146">  146</a>         }</span>
+<span id="L147"><a href="#L147">  147</a>         // Reserved for future additions of artifact types.</span>
+<span id="L148"><a href="#L148">  148</a>         reserved 5 to 50;</span>
+<span id="L149"><a href="#L149">  149</a> }</span></pre>

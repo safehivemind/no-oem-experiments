@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>pre-launch.sh</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="pre-launch.sh">raw file</a></p><h1>pre-launch.sh</h1><p>edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy</p><p>No public URL. Origin: demo-integration/dstack/pre-launch.sh</p><pre><span id="L1"><a href="#L1">    1</a> #!/bin/bash</span>
+<span id="L2"><a href="#L2">    2</a> # Measured paper-demo startup. No cloud-injected SSH/password setup.</span>
+<span id="L3"><a href="#L3">    3</a> set -euo pipefail</span>
+<span id="L4"><a href="#L4">    4</a> # This script is used only on a fresh app ID and fresh disk.</span>
+<span id="L5"><a href="#L5">    5</a> # Disable administrative entry points before starting the key-holding container.</span>
+<span id="L6"><a href="#L6">    6</a> for unit in ssh.service sshd.service ssh.socket sshd.socket getty@tty1.service serial-getty@ttyS0.service; do</span>
+<span id="L7"><a href="#L7">    7</a>     systemctl stop &quot;$unit&quot; 2&gt;/dev/null || true</span>
+<span id="L8"><a href="#L8">    8</a>     systemctl mask &quot;$unit&quot; 2&gt;/dev/null || true</span>
+<span id="L9"><a href="#L9">    9</a> done</span>
+<span id="L10"><a href="#L10">   10</a> rm -f /root/.ssh/authorized_keys /root/.ssh/authorized_keys2</span>
+<span id="L11"><a href="#L11">   11</a> passwd -l root &gt;/dev/null</span>
+<span id="L12"><a href="#L12">   12</a> if [ -d /home ]; then find /home -type f -name authorized_keys -exec rm -f {} \;; fi</span>
+<span id="L13"><a href="#L13">   13</a> if pgrep -x sshd &gt;/dev/null; then</span>
+<span id="L14"><a href="#L14">   14</a>     echo &#x27;Refusing to start peer: sshd still running&#x27; &gt;&amp;2</span>
+<span id="L15"><a href="#L15">   15</a>     exit 1</span>
+<span id="L16"><a href="#L16">   16</a> fi</span>
+<span id="L17"><a href="#L17">   17</a> # The pinned peer image exposes no host-admin endpoint.</span>
+<span id="L18"><a href="#L18">   18</a> echo &#x27;Paper demo: administrative SSH disabled; starting pinned peer image&#x27;</span></pre>

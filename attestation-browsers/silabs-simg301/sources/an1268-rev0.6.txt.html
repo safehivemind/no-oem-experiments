@@ -1,0 +1,1468 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>an1268-rev0.6.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="an1268-rev0.6.txt">raw file</a></p><h1>an1268-rev0.6.txt</h1><p>AN1268 Rev. 0.6 (archived; superseded by online docs); pdftotext 22.02.0 -layout of silabs-secure-vault/refs/an1268-secure-identity.pdf (PDF SHA-256 12ec0efff018ad2c62fa28b8bdbcbe046b548234986814b2ccc9b0ac6ed6279c)</p><p><a href="https://www.silabs.com/documents/public/application-notes/an1268-efr32-secure-identity.pdf">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> AN1268: Authenticating Silicon Labs</span>
+<span id="L2"><a href="#L2">    2</a> Devices Using Device Certificates</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> This version of AN1268 has been deprecated with the release of Simplicity SDK</span>
+<span id="L5"><a href="#L5">    5</a> Suite 2025.6.1.                                                                                   KEY POINTS</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> For the latest version, see docs.silabs.com.</span>
+<span id="L8"><a href="#L8">    8</a>                                                                                                   • Secure identity on Secure Vault High</span>
+<span id="L9"><a href="#L9">    9</a> ***************************************************************                                     devices</span>
+<span id="L10"><a href="#L10">   10</a>                                                                                                   • Device certificate options</span>
+<span id="L11"><a href="#L11">   11</a> This application note describes how to authenticate a device as a                                 • Entity Attestation Token (EAT)</span>
+<span id="L12"><a href="#L12">   12</a> genuine Silicon Labs product at any time during its life. The digi-                               • Remote authentication process</span>
+<span id="L13"><a href="#L13">   13</a> tal certificates for secure identity are stored in the device and the                             • Examples for certificate chain verification</span>
+<span id="L14"><a href="#L14">   14</a>                                                                                                     and remote authentication</span>
+<span id="L15"><a href="#L15">   15</a> Silicon Labs Server.</span>
+<span id="L16"><a href="#L16">   16</a> This secure identity feature is only available on Secure Vault High devices.</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> </span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a> silabs.com | Building a more connected world.          Copyright © 2025 by Silicon Laboratories                                           Rev. 0.6</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a>                                                                           AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L24"><a href="#L24">   24</a>                                                                                                      Series 2 Device Security Features</span>
+<span id="L25"><a href="#L25">   25</a> </span>
+<span id="L26"><a href="#L26">   26</a> 1. Series 2 Device Security Features</span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a> Protecting IoT devices against security threats is central to a quality product. Silicon Labs offers several security options to help devel-</span>
+<span id="L29"><a href="#L29">   29</a> opers build secure devices, secure application software, and secure paths of communication to manage those devices. Silicon Labs’</span>
+<span id="L30"><a href="#L30">   30</a> security offerings were significantly enhanced by the introduction of the Series 2 products that included a Secure Engine. The Secure</span>
+<span id="L31"><a href="#L31">   31</a> Engine is a tamper-resistant component used to securely store sensitive data and keys and to execute cryptographic functions and</span>
+<span id="L32"><a href="#L32">   32</a> secure services.</span>
+<span id="L33"><a href="#L33">   33</a> </span>
+<span id="L34"><a href="#L34">   34</a> On Series 1 devices, the security features are implemented by the TRNG (if available) and CRYPTO peripherals.</span>
+<span id="L35"><a href="#L35">   35</a> </span>
+<span id="L36"><a href="#L36">   36</a> On Series 2 devices, the security features are implemented by the Secure Engine and CRYPTOACC (if available). The Secure Engine</span>
+<span id="L37"><a href="#L37">   37</a> may be hardware-based, or virtual (software-based). Throughout this document, the following abbreviations are used:</span>
+<span id="L38"><a href="#L38">   38</a> • HSE - Hardware Secure Engine</span>
+<span id="L39"><a href="#L39">   39</a> • VSE - Virtual Secure Engine</span>
+<span id="L40"><a href="#L40">   40</a> • SE - Secure Engine (either HSE or VSE)</span>
+<span id="L41"><a href="#L41">   41</a> </span>
+<span id="L42"><a href="#L42">   42</a> Additional security features are provided by Secure Vault. Three levels of Secure Vault feature support are available, depending on the</span>
+<span id="L43"><a href="#L43">   43</a> part and SE implementation, as reflected in the following table:</span>
+<span id="L44"><a href="#L44">   44</a> </span>
+<span id="L45"><a href="#L45">   45</a> Level (1)                             SE Support                         Part (2)</span>
+<span id="L46"><a href="#L46">   46</a> </span>
+<span id="L47"><a href="#L47">   47</a> Secure Vault High (SVH)               HSE only (HSE-SVH)                 Refer to UG103.05 for details on supporting devices.</span>
+<span id="L48"><a href="#L48">   48</a> </span>
+<span id="L49"><a href="#L49">   49</a> Secure Vault Mid (SVM)                HSE (HSE-SVM)                                                       &quot;</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a>                   &quot;                   VSE (VSE-SVM)                                                       &quot;</span>
+<span id="L52"><a href="#L52">   52</a> </span>
+<span id="L53"><a href="#L53">   53</a> Secure Vault Base (SVB)               N/A                                                                 &quot;</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a> Note:</span>
+<span id="L56"><a href="#L56">   56</a>  1. The features of different Secure Vault levels can be found in https://www.silabs.com/security.</span>
+<span id="L57"><a href="#L57">   57</a>  2. UG103.05.</span>
+<span id="L58"><a href="#L58">   58</a> </span>
+<span id="L59"><a href="#L59">   59</a> </span>
+<span id="L60"><a href="#L60">   60</a> Secure Vault Mid consists of two core security functions:</span>
+<span id="L61"><a href="#L61">   61</a>  • Secure Boot: Process where the initial boot phase is executed from an immutable memory (such as ROM) and where code is au-</span>
+<span id="L62"><a href="#L62">   62</a>    thenticated before being authorized for execution.</span>
+<span id="L63"><a href="#L63">   63</a>  • Secure Debug access control: The ability to lock access to the debug ports for operational security, and to securely unlock them</span>
+<span id="L64"><a href="#L64">   64</a>    when access is required by an authorized entity.</span>
+<span id="L65"><a href="#L65">   65</a> </span>
+<span id="L66"><a href="#L66">   66</a> Secure Vault High offers additional security options:</span>
+<span id="L67"><a href="#L67">   67</a>  • Secure Key Storage: Protects cryptographic keys by “wrapping” or encrypting the keys using a root key known only to the HSE-SVH.</span>
+<span id="L68"><a href="#L68">   68</a>  • Anti-Tamper protection: A configurable module to protect the device against tamper attacks.</span>
+<span id="L69"><a href="#L69">   69</a>  • Device authentication: Functionality that uses a secure device identity certificate along with digital signatures to verify the source or</span>
+<span id="L70"><a href="#L70">   70</a>    target of device communications.</span>
+<span id="L71"><a href="#L71">   71</a> </span>
+<span id="L72"><a href="#L72">   72</a> A Secure Engine Manager and other tools allow users to configure and control their devices both in-house during testing and manufac-</span>
+<span id="L73"><a href="#L73">   73</a> turing, and after the device is in the field.</span>
+<span id="L74"><a href="#L74">   74</a> </span>
+<span id="L75"><a href="#L75">   75</a> </span>
+<span id="L76"><a href="#L76">   76</a> </span>
+<span id="L77"><a href="#L77">   77</a> </span>
+<span id="L78"><a href="#L78">   78</a> silabs.com | Building a more connected world.                                                                                     Rev. 0.6 | 2</span>
+<span id="L79"><a href="#L79">   79</a> </span>
+<span id="L80"><a href="#L80">   80</a>                                                                            AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L81"><a href="#L81">   81</a>                                                                                                       Series 2 Device Security Features</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a> 1.1 User Assistance</span>
+<span id="L84"><a href="#L84">   84</a> </span>
+<span id="L85"><a href="#L85">   85</a> In support of these products Silicon Labs offers whitepapers, webinars, and documentation. The following table summarizes the key</span>
+<span id="L86"><a href="#L86">   86</a> security documents:</span>
+<span id="L87"><a href="#L87">   87</a> </span>
+<span id="L88"><a href="#L88">   88</a> Document                                     Summary                                                          Applicability</span>
+<span id="L89"><a href="#L89">   89</a> </span>
+<span id="L90"><a href="#L90">   90</a> AN1190: Series 2 Secure Debug                How to lock and unlock Series 2 debug access, including          Secure Vault Mid and High</span>
+<span id="L91"><a href="#L91">   91</a>                                              background information about the SE</span>
+<span id="L92"><a href="#L92">   92</a> </span>
+<span id="L93"><a href="#L93">   93</a> AN1218: Series 2 Secure Boot with            Describes the secure boot process on Series 2 devices using Secure Vault Mid and High</span>
+<span id="L94"><a href="#L94">   94</a> RTSL                                         SE</span>
+<span id="L95"><a href="#L95">   95</a> </span>
+<span id="L96"><a href="#L96">   96</a> AN1222: Production Programming of            How to program, provision, and configure security information Secure Vault Mid and High</span>
+<span id="L97"><a href="#L97">   97</a> Series 2 Devices                             using SE during device production</span>
+<span id="L98"><a href="#L98">   98</a> </span>
+<span id="L99"><a href="#L99">   99</a> AN1247: Anti-Tamper Protection Con-          How to program, provision, and configure the anti-tamper         Secure Vault High</span>
+<span id="L100"><a href="#L100">  100</a> figuration and Use                           module</span>
+<span id="L101"><a href="#L101">  101</a> </span>
+<span id="L102"><a href="#L102">  102</a> AN1268: Authenticating Silicon Labs     How to authenticate a device using secure device certificates Secure Vault High</span>
+<span id="L103"><a href="#L103">  103</a> Devices using Device Certificates (this and signatures, at any time during the life of the product</span>
+<span id="L104"><a href="#L104">  104</a> document)</span>
+<span id="L105"><a href="#L105">  105</a> </span>
+<span id="L106"><a href="#L106">  106</a> AN1271: Secure Key Storage                   How to securely “wrap” keys so they can be stored in non-        Secure Vault High</span>
+<span id="L107"><a href="#L107">  107</a>                                              volatile storage.</span>
+<span id="L108"><a href="#L108">  108</a> </span>
+<span id="L109"><a href="#L109">  109</a> </span>
+<span id="L110"><a href="#L110">  110</a> 1.2 Key Reference</span>
+<span id="L111"><a href="#L111">  111</a> </span>
+<span id="L112"><a href="#L112">  112</a> Public/Private keypairs along with other keys are used throughout Silicon Labs security implementations. Because terminology can</span>
+<span id="L113"><a href="#L113">  113</a> sometimes be confusing, the following table lists the key names, their applicability, and the documentation where they are used.</span>
+<span id="L114"><a href="#L114">  114</a> </span>
+<span id="L115"><a href="#L115">  115</a> Key Name                               Customer Programmed          Purpose                                              Used in</span>
+<span id="L116"><a href="#L116">  116</a> </span>
+<span id="L117"><a href="#L117">  117</a> Public Sign key (Sign Key Public)      Yes                          Secure Boot binary authentication and/or OTA         AN1218 (primary),</span>
+<span id="L118"><a href="#L118">  118</a>                                                                     upgrade payload authentication                       AN1222</span>
+<span id="L119"><a href="#L119">  119</a> </span>
+<span id="L120"><a href="#L120">  120</a> Public Command key (Command            Yes                          Secure Debug Unlock or Disable Tamper com-           AN1190 (primary),</span>
+<span id="L121"><a href="#L121">  121</a> Key Public)                                                         mand authentication                                  AN1222, AN1247</span>
+<span id="L122"><a href="#L122">  122</a> </span>
+<span id="L123"><a href="#L123">  123</a> OTA Decryption key (GBL De-            Yes                          Decrypting GBL payloads used for firmware up-        AN1222 (primary),</span>
+<span id="L124"><a href="#L124">  124</a> cryption key) aka AES-128 Key                                       grades                                               UG266/UG489</span>
+<span id="L125"><a href="#L125">  125</a> </span>
+<span id="L126"><a href="#L126">  126</a> Attestation key aka Private De-        No                           Device authentication for secure identity            AN1268</span>
+<span id="L127"><a href="#L127">  127</a> vice Key</span>
+<span id="L128"><a href="#L128">  128</a> </span>
+<span id="L129"><a href="#L129">  129</a> </span>
+<span id="L130"><a href="#L130">  130</a> 1.3 SE Firmware</span>
+<span id="L131"><a href="#L131">  131</a> </span>
+<span id="L132"><a href="#L132">  132</a> Silicon Labs strongly recommends installing the latest SE firmware on Series 2 devices to support the required security features. Refer</span>
+<span id="L133"><a href="#L133">  133</a> to AN1222 for the procedure to upgrade the SE firmware and UG103.05 for the latest SE Firmware shipped with Series 2 devices and</span>
+<span id="L134"><a href="#L134">  134</a> modules.</span>
+<span id="L135"><a href="#L135">  135</a> </span>
+<span id="L136"><a href="#L136">  136</a> </span>
+<span id="L137"><a href="#L137">  137</a> </span>
+<span id="L138"><a href="#L138">  138</a> </span>
+<span id="L139"><a href="#L139">  139</a> silabs.com | Building a more connected world.                                                                                      Rev. 0.6 | 3</span>
+<span id="L140"><a href="#L140">  140</a> </span>
+<span id="L141"><a href="#L141">  141</a>                                                                            AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L142"><a href="#L142">  142</a>                                                                                                                                  Introduction</span>
+<span id="L143"><a href="#L143">  143</a> </span>
+<span id="L144"><a href="#L144">  144</a> 2. Introduction</span>
+<span id="L145"><a href="#L145">  145</a> </span>
+<span id="L146"><a href="#L146">  146</a> One of the biggest challenges for connected devices is post-deployment authentication. Silicon Labs’ factory trust provisioning service</span>
+<span id="L147"><a href="#L147">  147</a> with optional secure programming provides a secure device identity certificate, analogous to a birth certificate, for each individual silicon</span>
+<span id="L148"><a href="#L148">  148</a> die during integrated circuit (IC) manufacturing. This enables post-deployment security, authenticity, and attestation-based health</span>
+<span id="L149"><a href="#L149">  149</a> checks. The device certificate guarantees the authenticity of the device for its lifetime. When the certificate is checked, a digital signa-</span>
+<span id="L150"><a href="#L150">  150</a> ture confirms that the certificate received has not been tampered with.</span>
+<span id="L151"><a href="#L151">  151</a> </span>
+<span id="L152"><a href="#L152">  152</a> Certificates can now be used to authenticate Internet of Things (IoT) devices as well as Internet servers, now that Silicon Labs’ HSE-</span>
+<span id="L153"><a href="#L153">  153</a> SVH devices have both cryptographic acceleration in hardware and tamper-resistant storage to handle digital certificate operations.</span>
+<span id="L154"><a href="#L154">  154</a> </span>
+<span id="L155"><a href="#L155">  155</a> The digital signature and certificates are major cryptographic tools to verify the device is authentic. These tools are described in the</span>
+<span id="L156"><a href="#L156">  156</a> following sections.</span>
+<span id="L157"><a href="#L157">  157</a> </span>
+<span id="L158"><a href="#L158">  158</a> </span>
+<span id="L159"><a href="#L159">  159</a> 2.1 Digital Signature</span>
+<span id="L160"><a href="#L160">  160</a> </span>
+<span id="L161"><a href="#L161">  161</a> The digital signature is used to protect integrity and authenticity of an electronic message.</span>
+<span id="L162"><a href="#L162">  162</a> </span>
+<span id="L163"><a href="#L163">  163</a> </span>
+<span id="L164"><a href="#L164">  164</a> Digital Signature Example:</span>
+<span id="L165"><a href="#L165">  165</a> </span>
+<span id="L166"><a href="#L166">  166</a> Alice wants to give data to Bob, and Bob wants to make sure that the data came from Alice and has not been tampered with. Alice has</span>
+<span id="L167"><a href="#L167">  167</a> a private/public key pair, and has previously given Bob her public key.</span>
+<span id="L168"><a href="#L168">  168</a> </span>
+<span id="L169"><a href="#L169">  169</a> </span>
+<span id="L170"><a href="#L170">  170</a> </span>
+<span id="L171"><a href="#L171">  171</a> </span>
+<span id="L172"><a href="#L172">  172</a>                                                       Figure 2.1. Digital Signature</span>
+<span id="L173"><a href="#L173">  173</a> </span>
+<span id="L174"><a href="#L174">  174</a>   1. Alice generates the hash (for example SHA256) of the data.</span>
+<span id="L175"><a href="#L175">  175</a>   2. Alice&#x27;s private key is used to sign the hash to create a signature. The hash is signed instead of the data itself because the signing</span>
+<span id="L176"><a href="#L176">  176</a>      operation is slow. Therefore it is more efficient to sign the hash instead of the arbitrarily large data.</span>
+<span id="L177"><a href="#L177">  177</a>   3. The signature is attached to the end of the data.</span>
+<span id="L178"><a href="#L178">  178</a>   4. The data and signature are given to Bob.</span>
+<span id="L179"><a href="#L179">  179</a>   5. Bob independently generates the hash of the data.</span>
+<span id="L180"><a href="#L180">  180</a>   6. The signature is verified with the hash and Alice’s public key, which results in a true or false outcome indicating if the data is valid.</span>
+<span id="L181"><a href="#L181">  181</a> Note: This scheme requires distribution of Alice&#x27;s public key.</span>
+<span id="L182"><a href="#L182">  182</a> </span>
+<span id="L183"><a href="#L183">  183</a> </span>
+<span id="L184"><a href="#L184">  184</a> </span>
+<span id="L185"><a href="#L185">  185</a> </span>
+<span id="L186"><a href="#L186">  186</a> silabs.com | Building a more connected world.                                                                                      Rev. 0.6 | 4</span>
+<span id="L187"><a href="#L187">  187</a> </span>
+<span id="L188"><a href="#L188">  188</a>                                                                               AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L189"><a href="#L189">  189</a>                                                                                                                                     Introduction</span>
+<span id="L190"><a href="#L190">  190</a> </span>
+<span id="L191"><a href="#L191">  191</a> 2.2 Digital Certificates and Chain of Trust</span>
+<span id="L192"><a href="#L192">  192</a> </span>
+<span id="L193"><a href="#L193">  193</a> In Figure 2.1 Digital Signature on page 4, Bob already had access to Alice’s public key, which he trusted. However, it is not always</span>
+<span id="L194"><a href="#L194">  194</a> feasible to pre-share a public key with everyone for secure identity verification, and no mechanism exists to revoke or inactivate the</span>
+<span id="L195"><a href="#L195">  195</a> public key in case it gets stolen.</span>
+<span id="L196"><a href="#L196">  196</a> </span>
+<span id="L197"><a href="#L197">  197</a> A digital certificate is simply a small, verifiable data file that contains identity credentials and a public key. That data is then signed</span>
+<span id="L198"><a href="#L198">  198</a> either with the corresponding private key, or a different private key. The digital certificate can be used to prove the ownership of a public</span>
+<span id="L199"><a href="#L199">  199</a> key.</span>
+<span id="L200"><a href="#L200">  200</a>  • If it is signed using the corresponding private key, it is called a self-signed certificate.</span>
+<span id="L201"><a href="#L201">  201</a>  • If it is signed by another private key, the owner of that private key is acting as a Certificate Authority (CA).</span>
+<span id="L202"><a href="#L202">  202</a>  • A Certificate Authority (CA) is a trusted third party by both the owner and party relying on the certificate.</span>
+<span id="L203"><a href="#L203">  203</a> </span>
+<span id="L204"><a href="#L204">  204</a> Concatenation of digital certificates builds a chain of trust.</span>
+<span id="L205"><a href="#L205">  205</a> • At the root of the chain is a self-signed certificate called a root certificate or a CA certificate.</span>
+<span id="L206"><a href="#L206">  206</a> • The root or CA certificate can be used to sign another certificate.</span>
+<span id="L207"><a href="#L207">  207</a> </span>
+<span id="L208"><a href="#L208">  208</a> </span>
+<span id="L209"><a href="#L209">  209</a> </span>
+<span id="L210"><a href="#L210">  210</a> </span>
+<span id="L211"><a href="#L211">  211</a>                                             Figure 2.2. Digital Certificates and Chain of Trust</span>
+<span id="L212"><a href="#L212">  212</a> </span>
+<span id="L213"><a href="#L213">  213</a> Note: The private key is never included as part of the certificate – it must be stored separately and kept private. The security of the</span>
+<span id="L214"><a href="#L214">  214</a> scheme relies on protecting the private keys.</span>
+<span id="L215"><a href="#L215">  215</a> </span>
+<span id="L216"><a href="#L216">  216</a> </span>
+<span id="L217"><a href="#L217">  217</a> </span>
+<span id="L218"><a href="#L218">  218</a> </span>
+<span id="L219"><a href="#L219">  219</a> silabs.com | Building a more connected world.                                                                                         Rev. 0.6 | 5</span>
+<span id="L220"><a href="#L220">  220</a> </span>
+<span id="L221"><a href="#L221">  221</a>                                                                              AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L222"><a href="#L222">  222</a>                                                                                                                                    Introduction</span>
+<span id="L223"><a href="#L223">  223</a> </span>
+<span id="L224"><a href="#L224">  224</a> 2.3 Digital Certificates Verification</span>
+<span id="L225"><a href="#L225">  225</a> </span>
+<span id="L226"><a href="#L226">  226</a> This section illustrates the process shown in Figure 2.1 Digital Signature on page 4, but using digital certificates.</span>
+<span id="L227"><a href="#L227">  227</a> </span>
+<span id="L228"><a href="#L228">  228</a> </span>
+<span id="L229"><a href="#L229">  229</a> Digital Certificates Verification Example:</span>
+<span id="L230"><a href="#L230">  230</a> </span>
+<span id="L231"><a href="#L231">  231</a> Alice wants to give data to Bob, signed with her private key. Alice has a digital certificate signed by a trusted third party (CA) in addition</span>
+<span id="L232"><a href="#L232">  232</a> to her private key. Bob has a certificate from the trusted CA but nothing else is previously shared.</span>
+<span id="L233"><a href="#L233">  233</a> </span>
+<span id="L234"><a href="#L234">  234</a> </span>
+<span id="L235"><a href="#L235">  235</a> </span>
+<span id="L236"><a href="#L236">  236</a> </span>
+<span id="L237"><a href="#L237">  237</a>                                                 Figure 2.3. Digital Certificate Verification</span>
+<span id="L238"><a href="#L238">  238</a> </span>
+<span id="L239"><a href="#L239">  239</a>   1. Alice uses her private key to sign the data.</span>
+<span id="L240"><a href="#L240">  240</a>   2. Alice gives the data, signature, and her certificate to Bob.</span>
+<span id="L241"><a href="#L241">  241</a>   3. Bob first verifies that Alice&#x27;s certificate is valid, to prove Alice is the owner of the certificate&#x27;s public key. This is done by verifying</span>
+<span id="L242"><a href="#L242">  242</a>      that Alice&#x27;s certificate contains a valid signature created by the CA.</span>
+<span id="L243"><a href="#L243">  243</a>   4. Bob then verifies the signature of the data using the public key in Alice&#x27;s certificate.</span>
+<span id="L244"><a href="#L244">  244</a> Note: The hash process in Figure 2.1 Digital Signature on page 4 is skipped in this example.</span>
+<span id="L245"><a href="#L245">  245</a> </span>
+<span id="L246"><a href="#L246">  246</a> </span>
+<span id="L247"><a href="#L247">  247</a> </span>
+<span id="L248"><a href="#L248">  248</a> </span>
+<span id="L249"><a href="#L249">  249</a> silabs.com | Building a more connected world.                                                                                        Rev. 0.6 | 6</span>
+<span id="L250"><a href="#L250">  250</a> </span>
+<span id="L251"><a href="#L251">  251</a>                                                                             AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L252"><a href="#L252">  252</a>                                                                                             Secure Identification on HSE-SVH Devices</span>
+<span id="L253"><a href="#L253">  253</a> </span>
+<span id="L254"><a href="#L254">  254</a> 3. Secure Identification on HSE-SVH Devices</span>
+<span id="L255"><a href="#L255">  255</a> </span>
+<span id="L256"><a href="#L256">  256</a> The goal of secure identification is to prove the ownership of a device&#x27;s unique public key to an external service. It enables the external</span>
+<span id="L257"><a href="#L257">  257</a> service to identify the device as legitimate and to authenticate device-generated data or messages.</span>
+<span id="L258"><a href="#L258">  258</a> </span>
+<span id="L259"><a href="#L259">  259</a> </span>
+<span id="L260"><a href="#L260">  260</a> 3.1 Chain of Trust</span>
+<span id="L261"><a href="#L261">  261</a> </span>
+<span id="L262"><a href="#L262">  262</a> The chain of trust on HSE-SVH devices is illustrated in the following figure.</span>
+<span id="L263"><a href="#L263">  263</a> </span>
+<span id="L264"><a href="#L264">  264</a> </span>
+<span id="L265"><a href="#L265">  265</a> </span>
+<span id="L266"><a href="#L266">  266</a> </span>
+<span id="L267"><a href="#L267">  267</a>                                                         Figure 3.1. Chain of Trust</span>
+<span id="L268"><a href="#L268">  268</a> </span>
+<span id="L269"><a href="#L269">  269</a> • Silicon Labs is a Certificate Authority (CA).</span>
+<span id="L270"><a href="#L270">  270</a> • The root certificate and factory certificate are stored in the Silicon Labs Server.</span>
+<span id="L271"><a href="#L271">  271</a> • The factory certificate is static per factory.</span>
+<span id="L272"><a href="#L272">  272</a> • The batch certificate and device certificate are stored on the device.</span>
+<span id="L273"><a href="#L273">  273</a> • The batch certificate is rolled per production batch.</span>
+<span id="L274"><a href="#L274">  274</a> • The device certificate is a unique cryptographic identity.</span>
+<span id="L275"><a href="#L275">  275</a> • All certificates are X.509 standard format.</span>
+<span id="L276"><a href="#L276">  276</a>    • TLS-compliant: Standard endpoint authentication methods are used in internet communications</span>
+<span id="L277"><a href="#L277">  277</a>    • Signature algorithm: ECDSA-prime256v1 with SHA256</span>
+<span id="L278"><a href="#L278">  278</a> • Each certificate in the chain is signed by the certificate above it (Figure 3.3 Signing for Certificates on page 9).</span>
+<span id="L279"><a href="#L279">  279</a> Note: A certificate can be revoked if needed, for instance if security issues arise. The certificate revocation lists are stored in the Silicon</span>
+<span id="L280"><a href="#L280">  280</a> Labs Server.</span>
+<span id="L281"><a href="#L281">  281</a> </span>
+<span id="L282"><a href="#L282">  282</a> </span>
+<span id="L283"><a href="#L283">  283</a> </span>
+<span id="L284"><a href="#L284">  284</a> </span>
+<span id="L285"><a href="#L285">  285</a> silabs.com | Building a more connected world.                                                                                       Rev. 0.6 | 7</span>
+<span id="L286"><a href="#L286">  286</a> </span>
+<span id="L287"><a href="#L287">  287</a>                                                                        AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L288"><a href="#L288">  288</a>                                                                                        Secure Identification on HSE-SVH Devices</span>
+<span id="L289"><a href="#L289">  289</a> </span>
+<span id="L290"><a href="#L290">  290</a> 3.2 Device Certificate</span>
+<span id="L291"><a href="#L291">  291</a> </span>
+<span id="L292"><a href="#L292">  292</a> The device certificate example is described in the following figure.</span>
+<span id="L293"><a href="#L293">  293</a> </span>
+<span id="L294"><a href="#L294">  294</a> </span>
+<span id="L295"><a href="#L295">  295</a> </span>
+<span id="L296"><a href="#L296">  296</a>      Certificate:</span>
+<span id="L297"><a href="#L297">  297</a>                                       All data is hashed using the algorithm (SHA256) specified in the certificate</span>
+<span id="L298"><a href="#L298">  298</a>        Data:</span>
+<span id="L299"><a href="#L299">  299</a>          Version: 3 (0x2)</span>
+<span id="L300"><a href="#L300">  300</a>          Serial Number:</span>
+<span id="L301"><a href="#L301">  301</a>              f2:59:94:21:76:1e:81:be:2b:6a:dd:09:1e:f2:fb:74:46:2c:20:b3</span>
+<span id="L302"><a href="#L302">  302</a>          Signature Algorithm: ecdsa-with-SHA256</span>
+<span id="L303"><a href="#L303">  303</a>          Issuer: CN = Batch 1001317, O = Silicon Labs Inc., C = US</span>
+<span id="L304"><a href="#L304">  304</a>          Validity</span>
+<span id="L305"><a href="#L305">  305</a>              Not Before: Nov 19 14:30:15 2019 GMT</span>
+<span id="L306"><a href="#L306">  306</a>              Not After : Nov 19 14:30:15 2119 GMT</span>
+<span id="L307"><a href="#L307">  307</a>          Subject: C = US, O = Silicon Labs Inc., CN = EUI:14B457FFFE0F7777 DMS:086AEC3CE650543EE73568DA S:SE0 ID:MCU</span>
+<span id="L308"><a href="#L308">  308</a>          Subject Public Key Info:</span>
+<span id="L309"><a href="#L309">  309</a>              Public Key Algorithm: id-ecPublicKey</span>
+<span id="L310"><a href="#L310">  310</a>                Public-Key: (256 bit)</span>
+<span id="L311"><a href="#L311">  311</a>                pub:</span>
+<span id="L312"><a href="#L312">  312</a>                   04:bd:7d:3b:3f:2b:de:9e:91:07:92:00:26:b5:25:</span>
+<span id="L313"><a href="#L313">  313</a>                   de:5a:f7:27:ac:48:89:c3:0d:c3:e7:3f:96:19:3e:</span>
+<span id="L314"><a href="#L314">  314</a>                   2a:07:14:0b:e5:b1:34:6b:53:9a:52:76:2e:63:7d:</span>
+<span id="L315"><a href="#L315">  315</a>                   eb:9f:e7:47:15:33:9f:10:d2:08:0b:eb:3a:2e:66:</span>
+<span id="L316"><a href="#L316">  316</a>                   33:34:4a:43:38</span>
+<span id="L317"><a href="#L317">  317</a>                ASN1 OID: prime256v1</span>
+<span id="L318"><a href="#L318">  318</a>                NIST CURVE: P-256</span>
+<span id="L319"><a href="#L319">  319</a>          X509v3 extensions:</span>
+<span id="L320"><a href="#L320">  320</a>              X509v3 Basic Constraints: critical</span>
+<span id="L321"><a href="#L321">  321</a>                CA:FALSE</span>
+<span id="L322"><a href="#L322">  322</a>              X509v3 Key Usage: critical</span>
+<span id="L323"><a href="#L323">  323</a>                Digital Signature, Non Repudiation, Key Encipherment</span>
+<span id="L324"><a href="#L324">  324</a>              X509v3 Extended Key Usage: critical</span>
+<span id="L325"><a href="#L325">  325</a>                TLS Web Client Authentication</span>
+<span id="L326"><a href="#L326">  326</a>        Signature Algorithm: ecdsa-with-SHA256</span>
+<span id="L327"><a href="#L327">  327</a>           30:46:02:21:00:9e:7a:65:a9:a4:be:e3:a3:00:77:d6:d0:68:</span>
+<span id="L328"><a href="#L328">  328</a>           1f:64:9a:ee:4f:9c:f3:1b:4b:58:f8:75:55:f8:48:f5:de:9a:                     The hash is signed (ECDSA)</span>
+<span id="L329"><a href="#L329">  329</a>           73:02:21:00:c3:49:be:4d:54:07:22:95:f1:c3:84:72:f0:17:                     using the Issuer’s private key</span>
+<span id="L330"><a href="#L330">  330</a>           4f:92:1a:cf:6d:b9:ea:89:fa:af:1f:55:c8:0e:d2:ac:e0:a0</span>
+<span id="L331"><a href="#L331">  331</a> </span>
+<span id="L332"><a href="#L332">  332</a> </span>
+<span id="L333"><a href="#L333">  333</a> </span>
+<span id="L334"><a href="#L334">  334</a>                                                 Figure 3.2. Device Certificate Example</span>
+<span id="L335"><a href="#L335">  335</a> </span>
+<span id="L336"><a href="#L336">  336</a> • The device certificate is in X.509 DER format (~0.5 kB).</span>
+<span id="L337"><a href="#L337">  337</a> • The device certificate is stored in HSE one-time programmable memory (OTP). It cannot be modified once programmed.</span>
+<span id="L338"><a href="#L338">  338</a> • The batch number (Issuer: CN = Batch field) identifies the factory and batch in which the device was produced.</span>
+<span id="L339"><a href="#L339">  339</a> • The validity period is 100 years from device manufacture date.</span>
+<span id="L340"><a href="#L340">  340</a> • The device 64-bit hard-coded unique ID (EUI) is encoded in the Subject: CN field, which blinds this certificate to the device.</span>
+<span id="L341"><a href="#L341">  341</a> • The device-specific public key is embedded in the device certificate and the corresponding private key is securely stored in the Se-</span>
+<span id="L342"><a href="#L342">  342</a>   cure Key Storage on the chip.</span>
+<span id="L343"><a href="#L343">  343</a> • The Issuer&#x27;s private key is used to sign the hash of the certificate data to create a device certificate signature.</span>
+<span id="L344"><a href="#L344">  344</a> </span>
+<span id="L345"><a href="#L345">  345</a> </span>
+<span id="L346"><a href="#L346">  346</a> </span>
+<span id="L347"><a href="#L347">  347</a> </span>
+<span id="L348"><a href="#L348">  348</a> silabs.com | Building a more connected world.                                                                                  Rev. 0.6 | 8</span>
+<span id="L349"><a href="#L349">  349</a> </span>
+<span id="L350"><a href="#L350">  350</a>                                                                          AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L351"><a href="#L351">  351</a>                                                                                          Secure Identification on HSE-SVH Devices</span>
+<span id="L352"><a href="#L352">  352</a> </span>
+<span id="L353"><a href="#L353">  353</a> 3.3 Signing and Verification</span>
+<span id="L354"><a href="#L354">  354</a> </span>
+<span id="L355"><a href="#L355">  355</a> Signing and verification for certificates on HSE-SVH devices are described in the following figures.</span>
+<span id="L356"><a href="#L356">  356</a> </span>
+<span id="L357"><a href="#L357">  357</a> </span>
+<span id="L358"><a href="#L358">  358</a> </span>
+<span id="L359"><a href="#L359">  359</a> </span>
+<span id="L360"><a href="#L360">  360</a>                                                   Figure 3.3. Signing for Certificates</span>
+<span id="L361"><a href="#L361">  361</a> </span>
+<span id="L362"><a href="#L362">  362</a> </span>
+<span id="L363"><a href="#L363">  363</a> </span>
+<span id="L364"><a href="#L364">  364</a> </span>
+<span id="L365"><a href="#L365">  365</a>                                                 Figure 3.4. Verification for Certificates</span>
+<span id="L366"><a href="#L366">  366</a> </span>
+<span id="L367"><a href="#L367">  367</a> </span>
+<span id="L368"><a href="#L368">  368</a> </span>
+<span id="L369"><a href="#L369">  369</a> </span>
+<span id="L370"><a href="#L370">  370</a> silabs.com | Building a more connected world.                                                                                    Rev. 0.6 | 9</span>
+<span id="L371"><a href="#L371">  371</a> </span>
+<span id="L372"><a href="#L372">  372</a>                                                                            AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L373"><a href="#L373">  373</a>                                                                                                                 Device Certificate Options</span>
+<span id="L374"><a href="#L374">  374</a> </span>
+<span id="L375"><a href="#L375">  375</a> 4. Device Certificate Options</span>
+<span id="L376"><a href="#L376">  376</a> </span>
+<span id="L377"><a href="#L377">  377</a> The HSE-SVH devices are each programmed with a device certificate during IC production. The device certificate is signed with a Pub-</span>
+<span id="L378"><a href="#L378">  378</a> lic Device Key, using a Private Batch Key that can be validated against a Silicon Labs certificate chain (Figure 3.4 Verification for Certif-</span>
+<span id="L379"><a href="#L379">  379</a> icates on page 9 and 8.2 Certificate Chain Verification). The device private key never leaves the Secure Key Storage on the chip. Cus-</span>
+<span id="L380"><a href="#L380">  380</a> tomers can create their own device certificates during their production.</span>
+<span id="L381"><a href="#L381">  381</a> </span>
+<span id="L382"><a href="#L382">  382</a> Three device certificate options (standard, modified, and external) are provided to meet different requirements. Silicon Labs provides</span>
+<span id="L383"><a href="#L383">  383</a> Custom Part Manufacturing Service (CPMS) to program custom certificates on your chips at the Silicon Labs factories. For more infor-</span>
+<span id="L384"><a href="#L384">  384</a> mation about CPMS, see UG519: Custom Part Manufacturing Service User&#x27;s Guide.</span>
+<span id="L385"><a href="#L385">  385</a> </span>
+<span id="L386"><a href="#L386">  386</a> </span>
+<span id="L387"><a href="#L387">  387</a> Standard Device Certificate:</span>
+<span id="L388"><a href="#L388">  388</a>  • Comes standard with HSE-SVH devices.</span>
+<span id="L389"><a href="#L389">  389</a>  • Cryptographically proves the device is an authentic Silicon Labs device.</span>
+<span id="L390"><a href="#L390">  390</a>  • Does not protect against overproduction or counterfeit products that are built with authentic Silicon Labs devices.</span>
+<span id="L391"><a href="#L391">  391</a>  • Signed to a Silicon Labs Certificate Authority (CA).</span>
+<span id="L392"><a href="#L392">  392</a>  • The device can prove that it possesses the private key associated with the public key in its certificate by signing the response to a</span>
+<span id="L393"><a href="#L393">  393</a>    given challenge (Figure 6.1 Remote Authentication Process on page 14 and 8.3 Certificate Chain Verification and Remote Authen-</span>
+<span id="L394"><a href="#L394">  394</a>    tication).</span>
+<span id="L395"><a href="#L395">  395</a> </span>
+<span id="L396"><a href="#L396">  396</a> </span>
+<span id="L397"><a href="#L397">  397</a> </span>
+<span id="L398"><a href="#L398">  398</a> </span>
+<span id="L399"><a href="#L399">  399</a> silabs.com | Building a more connected world.                                                                                     Rev. 0.6 | 10</span>
+<span id="L400"><a href="#L400">  400</a> </span>
+<span id="L401"><a href="#L401">  401</a>                                                                          AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L402"><a href="#L402">  402</a>                                                                                                               Device Certificate Options</span>
+<span id="L403"><a href="#L403">  403</a> </span>
+<span id="L404"><a href="#L404">  404</a> Modified Device Certificate:</span>
+<span id="L405"><a href="#L405">  405</a> • Available as a customization service on HSE-SVH devices (OEM custom part number).</span>
+<span id="L406"><a href="#L406">  406</a> • Cryptographically proves the device is an authentic Silicon Labs device that was produced for a specific OEM.</span>
+<span id="L407"><a href="#L407">  407</a> • Protects against overproduction by Contract Manufacturer (CM).</span>
+<span id="L408"><a href="#L408">  408</a> • Device Certificate X.509 fields can be specified, with restrictions.</span>
+<span id="L409"><a href="#L409">  409</a> • Signed to a Silicon Labs Certificate Authority (CA).</span>
+<span id="L410"><a href="#L410">  410</a> </span>
+<span id="L411"><a href="#L411">  411</a> </span>
+<span id="L412"><a href="#L412">  412</a> </span>
+<span id="L413"><a href="#L413">  413</a> </span>
+<span id="L414"><a href="#L414">  414</a> External Device Certificate:</span>
+<span id="L415"><a href="#L415">  415</a>  • Available as a customization service on HSE-SVH devices (OEM custom part number).</span>
+<span id="L416"><a href="#L416">  416</a>  • Cryptographically proves the device is an authentic Silicon Labs device that was produced for a specific OEM.</span>
+<span id="L417"><a href="#L417">  417</a>  • Protects against overproduction by Contract Manufacturer (CM).</span>
+<span id="L418"><a href="#L418">  418</a>  • Factory Certificate is custom for each OEM.</span>
+<span id="L419"><a href="#L419">  419</a>  • Device Certificate and Factory Certificate X.509 fields can be specified, with restrictions.</span>
+<span id="L420"><a href="#L420">  420</a>  • Signed to a OEM Certificate Authority (CA).</span>
+<span id="L421"><a href="#L421">  421</a>  • Root Certificate Authority is OEM-specified and is optional.</span>
+<span id="L422"><a href="#L422">  422</a>  • Electronic delivery of all batch and device certificates signed under this OEM factory certificate is supported.</span>
+<span id="L423"><a href="#L423">  423</a> </span>
+<span id="L424"><a href="#L424">  424</a> </span>
+<span id="L425"><a href="#L425">  425</a> </span>
+<span id="L426"><a href="#L426">  426</a> </span>
+<span id="L427"><a href="#L427">  427</a> Note: The modified and external options are subject to an additional cost. For these options, contact your local sales representative.</span>
+<span id="L428"><a href="#L428">  428</a> </span>
+<span id="L429"><a href="#L429">  429</a> </span>
+<span id="L430"><a href="#L430">  430</a> silabs.com | Building a more connected world.                                                                                   Rev. 0.6 | 11</span>
+<span id="L431"><a href="#L431">  431</a> </span>
+<span id="L432"><a href="#L432">  432</a>                                                                               AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L433"><a href="#L433">  433</a>                                                                                                               Entity Attestation Token (EAT)</span>
+<span id="L434"><a href="#L434">  434</a> </span>
+<span id="L435"><a href="#L435">  435</a> 5. Entity Attestation Token (EAT)</span>
+<span id="L436"><a href="#L436">  436</a> </span>
+<span id="L437"><a href="#L437">  437</a> The device attestation service creates a token that contains a fixed set of device-specific data when requested from the caller. The</span>
+<span id="L438"><a href="#L438">  438</a> device must contain an attestation key pair, which is unique per device, to sign the token. The HSE-SVH device uses the Private De-</span>
+<span id="L439"><a href="#L439">  439</a> vice Key (aka attestation key) to sign the token, and the caller uses the Public Device Key to verify the token&#x27;s authenticity.</span>
+<span id="L440"><a href="#L440">  440</a> </span>
+<span id="L441"><a href="#L441">  441</a> An Entity Attestation Token (EAT) is a mini-report that is cryptographically signed. An EAT is encoded in either one of two standardized</span>
+<span id="L442"><a href="#L442">  442</a> data formats: a Concise Binary Object Representation (CBOR) or in the text-based format JSON. A digital signature is then used to</span>
+<span id="L443"><a href="#L443">  443</a> protect its content. The technical specification defining the content of the EAT, which are claims about the hardware and the software</span>
+<span id="L444"><a href="#L444">  444</a> running on a device, is specified by the Internet Engineering Task Force (IETF).</span>
+<span id="L445"><a href="#L445">  445</a> </span>
+<span id="L446"><a href="#L446">  446</a> An EAT is a collection of Key ID-Value pairs relating to device pedigree or any other information one wants the device to attest. Collec-</span>
+<span id="L447"><a href="#L447">  447</a> ted data can originate from the Root of Trust (RoT), any protected area, or non-protected areas.</span>
+<span id="L448"><a href="#L448">  448</a> </span>
+<span id="L449"><a href="#L449">  449</a> The EAT must be signed following the structure of the CBOR Object Signing and Encryption (COSE) specification. For asymmetric key</span>
+<span id="L450"><a href="#L450">  450</a> algorithms, the signature structure must be COSE-Sign1. A COSE-Sign1 is a CBOR encoded, self-secured data blob that contains</span>
+<span id="L451"><a href="#L451">  451</a> headers, a payload, and a signature.</span>
+<span id="L452"><a href="#L452">  452</a> </span>
+<span id="L453"><a href="#L453">  453</a> The primary need for EAT verification is to check correct formatting and verify signatures as for any token. In addition, though, the verifi-</span>
+<span id="L454"><a href="#L454">  454</a> er can operate a policy where values of some of the claims in this profile can be compared to reference values, registered with the</span>
+<span id="L455"><a href="#L455">  455</a> verifier for a given deployment, to confirm that the device is endorsed by the manufacturer supply chain.</span>
+<span id="L456"><a href="#L456">  456</a> </span>
+<span id="L457"><a href="#L457">  457</a> The HSE can generate the PSA attestation token or security configuration token when requested from the caller with a challenge (Auth</span>
+<span id="L458"><a href="#L458">  458</a> challenge claim below). The following tables describe EAT claims that are used in the PSA attestation token and security configuration</span>
+<span id="L459"><a href="#L459">  459</a> token.</span>
+<span id="L460"><a href="#L460">  460</a> Note: The actual claims returned from the tokens are HSE firmware version dependent.</span>
+<span id="L461"><a href="#L461">  461</a> </span>
+<span id="L462"><a href="#L462">  462</a> </span>
+<span id="L463"><a href="#L463">  463</a>                                                 Table 5.1. Claims of PSA Attestation Token</span>
+<span id="L464"><a href="#L464">  464</a> </span>
+<span id="L465"><a href="#L465">  465</a> </span>
+<span id="L466"><a href="#L466">  466</a> Key ID      Claim                        Description                                                            Value</span>
+<span id="L467"><a href="#L467">  467</a> </span>
+<span id="L468"><a href="#L468">  468</a> -75000      Profile definition           Name of a document that describes the profile of the report.           PSA_IOT_PROFILE_1</span>
+<span id="L469"><a href="#L469">  469</a> </span>
+<span id="L470"><a href="#L470">  470</a> -75001      Client ID                    Represents the Partition ID of the caller.                             See note below</span>
+<span id="L471"><a href="#L471">  471</a> </span>
+<span id="L472"><a href="#L472">  472</a> -75002      Security lifecycle           Represent the current life cycle stage of the PSA RoT.                 Device dependent</span>
+<span id="L473"><a href="#L473">  473</a> </span>
+<span id="L474"><a href="#L474">  474</a> -75003      Implementation ID            Uniquely identifies the underlying immutable PSA RoT.                  Device dependent (32 bytes)</span>
+<span id="L475"><a href="#L475">  475</a> </span>
+<span id="L476"><a href="#L476">  476</a> -75004      Boot seed                    Represents a random value created at system boot time.                 Random bytes (32 bytes)</span>
+<span id="L477"><a href="#L477">  477</a> </span>
+<span id="L478"><a href="#L478">  478</a> -75006      Software components          A list of Software components represents all the software loa-         See the software components</span>
+<span id="L479"><a href="#L479">  479</a>                                          ded by PSA RoT.                                                        table below.</span>
+<span id="L480"><a href="#L480">  480</a> </span>
+<span id="L481"><a href="#L481">  481</a> -75008      Auth challenge               Input object from the caller. For example, this can be a crypto-       Random bytes or hash</span>
+<span id="L482"><a href="#L482">  482</a>                                          graphic nonce or a hash of locally attested data. The length           (32/48/64 bytes)</span>
+<span id="L483"><a href="#L483">  483</a>                                          must be 32, 48, or 64 bytes.</span>
+<span id="L484"><a href="#L484">  484</a> </span>
+<span id="L485"><a href="#L485">  485</a> -75009      Instance ID                  Unique identifier of the instance.                                     Device EUI-64 unique ID with</span>
+<span id="L486"><a href="#L486">  486</a>                                                                                                                 type byte 0x06 (9 bytes)</span>
+<span id="L487"><a href="#L487">  487</a> </span>
+<span id="L488"><a href="#L488">  488</a> Note:</span>
+<span id="L489"><a href="#L489">  489</a> • Key ID 75001: Client ID if present. Otherwise the value 1 for a token requested by a secure bus master and -1 for a non-secure</span>
+<span id="L490"><a href="#L490">  490</a>   master.</span>
+<span id="L491"><a href="#L491">  491</a> • Key ID 75002 (For the definitions of these lifecycle states, please refer to the ARM Platform Security Model):</span>
+<span id="L492"><a href="#L492">  492</a>    • UNKNOWN (0x0000)</span>
+<span id="L493"><a href="#L493">  493</a>    • ASSEMBLY_AND_TEST (0x1000)</span>
+<span id="L494"><a href="#L494">  494</a>    • PSA_ROT_PROVISIONING (0x2000)</span>
+<span id="L495"><a href="#L495">  495</a>    • SECURED (0x3000)</span>
+<span id="L496"><a href="#L496">  496</a>    • NON_PSA_ROT_DEBUG (0x4000)</span>
+<span id="L497"><a href="#L497">  497</a>    • RECOVERABLE_PSA_ROT_DEBUG (0x5000)</span>
+<span id="L498"><a href="#L498">  498</a>    • DECOMMISSIONED (0x6000)</span>
+<span id="L499"><a href="#L499">  499</a> </span>
+<span id="L500"><a href="#L500">  500</a> </span>
+<span id="L501"><a href="#L501">  501</a> </span>
+<span id="L502"><a href="#L502">  502</a> </span>
+<span id="L503"><a href="#L503">  503</a> silabs.com | Building a more connected world.                                                                                        Rev. 0.6 | 12</span>
+<span id="L504"><a href="#L504">  504</a> </span>
+<span id="L505"><a href="#L505">  505</a>                                                                             AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L506"><a href="#L506">  506</a>                                                                                                             Entity Attestation Token (EAT)</span>
+<span id="L507"><a href="#L507">  507</a> </span>
+<span id="L508"><a href="#L508">  508</a> • Key ID 75003:</span>
+<span id="L509"><a href="#L509">  509</a>    • Word[0]: Die revision</span>
+<span id="L510"><a href="#L510">  510</a>    • Word[1]: HSE OTP version</span>
+<span id="L511"><a href="#L511">  511</a>    • Word[2]: Bit indicating it is an HSE-SVH device</span>
+<span id="L512"><a href="#L512">  512</a>    • Word[3]: Production version</span>
+<span id="L513"><a href="#L513">  513</a>    • Word[4:7]: Reserved (zeros)</span>
+<span id="L514"><a href="#L514">  514</a> </span>
+<span id="L515"><a href="#L515">  515</a> </span>
+<span id="L516"><a href="#L516">  516</a>                                                      Table 5.2. Software Components</span>
+<span id="L517"><a href="#L517">  517</a> </span>
+<span id="L518"><a href="#L518">  518</a> </span>
+<span id="L519"><a href="#L519">  519</a> Key ID     Type                      Description                                                                            Value</span>
+<span id="L520"><a href="#L520">  520</a> </span>
+<span id="L521"><a href="#L521">  521</a> 1          Measurement type          A short string represents the role of this software component.                         See note below</span>
+<span id="L522"><a href="#L522">  522</a> </span>
+<span id="L523"><a href="#L523">  523</a> 2          Measurement value         Represents a hash of the invariant software component in memory at startup             See note below</span>
+<span id="L524"><a href="#L524">  524</a>                                      time.</span>
+<span id="L525"><a href="#L525">  525</a> </span>
+<span id="L526"><a href="#L526">  526</a> 4          Version                   The issued software version is in the form of a text string.                           See note below</span>
+<span id="L527"><a href="#L527">  527</a> </span>
+<span id="L528"><a href="#L528">  528</a> Note:</span>
+<span id="L529"><a href="#L529">  529</a> • Key ID 1:</span>
+<span id="L530"><a href="#L530">  530</a>    • HSE always exists — &quot;PRoT&quot;</span>
+<span id="L531"><a href="#L531">  531</a>    • If secure booted Gecko Bootloader exists at flash starting address — &quot;BL&quot;</span>
+<span id="L532"><a href="#L532">  532</a>    • If secure booted application exists at flash starting address — &quot;ARoT&quot;</span>
+<span id="L533"><a href="#L533">  533</a> • Key ID 2: SHA-256 hash (32 bytes) of the firmware (HSE, Gecko Bootloader, or application)</span>
+<span id="L534"><a href="#L534">  534</a> • Key ID 4: Version of the firmware (HSE, Gecko Bootloader, or application)</span>
+<span id="L535"><a href="#L535">  535</a> </span>
+<span id="L536"><a href="#L536">  536</a> </span>
+<span id="L537"><a href="#L537">  537</a>                                             Table 5.3. Claims of Security Configuration Token</span>
+<span id="L538"><a href="#L538">  538</a> </span>
+<span id="L539"><a href="#L539">  539</a> </span>
+<span id="L540"><a href="#L540">  540</a> Key ID      Claim                 Description                                                                  Value</span>
+<span id="L541"><a href="#L541">  541</a> </span>
+<span id="L542"><a href="#L542">  542</a> -75000      Profile definition    Name of a document that describes the profile of the report.                 SILABS_1</span>
+<span id="L543"><a href="#L543">  543</a> </span>
+<span id="L544"><a href="#L544">  544</a> -75008      Auth challenge        Input object from the caller. For example, this can be a cryptographic       Random bytes or hash (32</span>
+<span id="L545"><a href="#L545">  545</a>                                   nonce or a hash of locally attested data. The length must be 32 bytes.       bytes)</span>
+<span id="L546"><a href="#L546">  546</a> </span>
+<span id="L547"><a href="#L547">  547</a> -75009      Instance ID           Unique identifier of the instance.                                           Device EUI-64 unique ID with</span>
+<span id="L548"><a href="#L548">  548</a>                                                                                                                type byte 0x06 (9 bytes)</span>
+<span id="L549"><a href="#L549">  549</a> </span>
+<span id="L550"><a href="#L550">  550</a> -76000      SE status             Device HSE status.                                                           Device dependent (36 bytes)</span>
+<span id="L551"><a href="#L551">  551</a> </span>
+<span id="L552"><a href="#L552">  552</a> -76001      OTP configuration     Device HSE OTP configuration if provisioned.                                 Device dependent (24 bytes)</span>
+<span id="L553"><a href="#L553">  553</a> </span>
+<span id="L554"><a href="#L554">  554</a> -76002      Sign Key              Public Sign Key in HSE OTP if provisioned.                                   Device dependent (64 bytes)</span>
+<span id="L555"><a href="#L555">  555</a> </span>
+<span id="L556"><a href="#L556">  556</a> -76003      Command Key           Public Command Key in HSE OTP if provisioned.                                Device dependent (64 bytes)</span>
+<span id="L557"><a href="#L557">  557</a> </span>
+<span id="L558"><a href="#L558">  558</a> -76004      Tamper settings       Current applied tamper settings.                                             Device dependent (16 bytes)</span>
+<span id="L559"><a href="#L559">  559</a> </span>
+<span id="L560"><a href="#L560">  560</a> Note:</span>
+<span id="L561"><a href="#L561">  561</a> • All custom Silicon Labs claims will have a base of 76000.</span>
+<span id="L562"><a href="#L562">  562</a> • Key ID 76000: Refer to section &quot;Get Status&quot; in AN1303: Programming Series 2 Devices using the Debug Challenge Interface (DCI)</span>
+<span id="L563"><a href="#L563">  563</a>   and Serial Wire Debug (SWD) for the description (HSE-SVH) of the value.</span>
+<span id="L564"><a href="#L564">  564</a> • Key ID 76001: Refer to section &quot;Read User Configuration&quot; in AN1303: Programming Series 2 Devices using the Debug Challenge</span>
+<span id="L565"><a href="#L565">  565</a>   Interface (DCI) and Serial Wire Debug (SWD) for the description (HSE-SVH) of the value.</span>
+<span id="L566"><a href="#L566">  566</a> • Key ID 76002 and 76003: Refer to 1.2 Key Reference for Public Sign Key and Public Command Key.</span>
+<span id="L567"><a href="#L567">  567</a> • Key ID 76004: One nibble per tamper source. Refer to section &quot;Anti-Tamper Configuration&quot; in AN1303: Programming Series 2 Devi-</span>
+<span id="L568"><a href="#L568">  568</a>   ces using the Debug Challenge Interface (DCI) and Serial Wire Debug (SWD) for the description of the value.</span>
+<span id="L569"><a href="#L569">  569</a> </span>
+<span id="L570"><a href="#L570">  570</a> </span>
+<span id="L571"><a href="#L571">  571</a> </span>
+<span id="L572"><a href="#L572">  572</a> </span>
+<span id="L573"><a href="#L573">  573</a> silabs.com | Building a more connected world.                                                                                       Rev. 0.6 | 13</span>
+<span id="L574"><a href="#L574">  574</a> </span>
+<span id="L575"><a href="#L575">  575</a>                                                                            AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L576"><a href="#L576">  576</a>                                                                                                          Remote Authentication Process</span>
+<span id="L577"><a href="#L577">  577</a> </span>
+<span id="L578"><a href="#L578">  578</a> 6. Remote Authentication Process</span>
+<span id="L579"><a href="#L579">  579</a> </span>
+<span id="L580"><a href="#L580">  580</a> Remote authentication is used to manage attestation by requesting that the device sign a challenge or EAT based on its secure identity.</span>
+<span id="L581"><a href="#L581">  581</a> </span>
+<span id="L582"><a href="#L582">  582</a> </span>
+<span id="L583"><a href="#L583">  583</a> </span>
+<span id="L584"><a href="#L584">  584</a>                     Silicon Labs                           Remote Device                                 HSE-SVH</span>
+<span id="L585"><a href="#L585">  585</a>                         Server                           Verify Certificate Chain                         Device</span>
+<span id="L586"><a href="#L586">  586</a>                      Root Certificate           2           Root Certificate</span>
+<span id="L587"><a href="#L587">  587</a> </span>
+<span id="L588"><a href="#L588">  588</a>                    Factory Certificate                     Factory Certificate</span>
+<span id="L589"><a href="#L589">  589</a> </span>
+<span id="L590"><a href="#L590">  590</a>                                                             Batch Certificate               1          Batch Certificate</span>
+<span id="L591"><a href="#L591">  591</a> </span>
+<span id="L592"><a href="#L592">  592</a>                                                     3      Device Certificate                         Device Certificate</span>
+<span id="L593"><a href="#L593">  593</a> </span>
+<span id="L594"><a href="#L594">  594</a>                                                                                                      Private Device Key</span>
+<span id="L595"><a href="#L595">  595</a>                                                                   Verify   5</span>
+<span id="L596"><a href="#L596">  596</a>                                                                                                               Sign    4</span>
+<span id="L597"><a href="#L597">  597</a>                                                               Signature of</span>
+<span id="L598"><a href="#L598">  598</a>                                                            Challenge or EAT                            Challenge from</span>
+<span id="L599"><a href="#L599">  599</a>                                                             from HSE-SVH                               Remote Device</span>
+<span id="L600"><a href="#L600">  600</a>                                                                  Device</span>
+<span id="L601"><a href="#L601">  601</a> </span>
+<span id="L602"><a href="#L602">  602</a> </span>
+<span id="L603"><a href="#L603">  603</a> </span>
+<span id="L604"><a href="#L604">  604</a>                                                 Figure 6.1. Remote Authentication Process</span>
+<span id="L605"><a href="#L605">  605</a> </span>
+<span id="L606"><a href="#L606">  606</a>   1. The remote device requests the device certificate and batch certificate from the HSE-SVH device.</span>
+<span id="L607"><a href="#L607">  607</a>   2. The remote device looks up the factory certificate and root certificate from the Silicon Labs Server.</span>
+<span id="L608"><a href="#L608">  608</a>   3. The remote device validates each certificate in the chain using the public key of each Issuer (Figure 3.4 Verification for Certificates</span>
+<span id="L609"><a href="#L609">  609</a>      on page 9).</span>
+<span id="L610"><a href="#L610">  610</a>   4. The remote device then sends an attestation challenge (random number) to the HSE-SVH device. The HSE-SVH device uses the</span>
+<span id="L611"><a href="#L611">  611</a>      Private Device Key in the Secure Key Storage on the chip to sign the challenge or EAT and sends the signature of challenge or</span>
+<span id="L612"><a href="#L612">  612</a>      EAT to the remote device.</span>
+<span id="L613"><a href="#L613">  613</a>   5. The remote device requires a small library to validate the signature of challenge or EAT using the Public Device Key in the device</span>
+<span id="L614"><a href="#L614">  614</a>      certificate.</span>
+<span id="L615"><a href="#L615">  615</a> </span>
+<span id="L616"><a href="#L616">  616</a> </span>
+<span id="L617"><a href="#L617">  617</a> </span>
+<span id="L618"><a href="#L618">  618</a> </span>
+<span id="L619"><a href="#L619">  619</a> silabs.com | Building a more connected world.                                                                                     Rev. 0.6 | 14</span>
+<span id="L620"><a href="#L620">  620</a> </span>
+<span id="L621"><a href="#L621">  621</a>                                                                             AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L622"><a href="#L622">  622</a>                                                                                                                    Secure Engine Manager</span>
+<span id="L623"><a href="#L623">  623</a> </span>
+<span id="L624"><a href="#L624">  624</a> 7. Secure Engine Manager</span>
+<span id="L625"><a href="#L625">  625</a> </span>
+<span id="L626"><a href="#L626">  626</a> The Secure Engine Manager provides thread-safe APIs for the SE&#x27;s mailbox interface. The following table lists the SE Manager APIs</span>
+<span id="L627"><a href="#L627">  627</a> related to secure identity. The SE Manager API document can be found at https://docs.silabs.com/gecko-platform/latest/service/api/</span>
+<span id="L628"><a href="#L628">  628</a> group-sl-se-manager.</span>
+<span id="L629"><a href="#L629">  629</a> </span>
+<span id="L630"><a href="#L630">  630</a> For the SE&#x27;s mailbox interface, see section &quot;Secure Engine Subsystem&quot; in AN1190: Series 2 Secure Debug.</span>
+<span id="L631"><a href="#L631">  631</a> </span>
+<span id="L632"><a href="#L632">  632</a>                                                 Table 7.1. SE Manager API for Security Identity</span>
+<span id="L633"><a href="#L633">  633</a> </span>
+<span id="L634"><a href="#L634">  634</a> </span>
+<span id="L635"><a href="#L635">  635</a> SE Manager API                                           Usage</span>
+<span id="L636"><a href="#L636">  636</a> </span>
+<span id="L637"><a href="#L637">  637</a> sl_se_read_pubkey                                        Read stored Public Device Key in the HSE-SVH device.</span>
+<span id="L638"><a href="#L638">  638</a> </span>
+<span id="L639"><a href="#L639">  639</a> sl_se_read_cert                                          Read stored certificates (DER format) in the HSE-SVH device.</span>
+<span id="L640"><a href="#L640">  640</a> </span>
+<span id="L641"><a href="#L641">  641</a> sl_se_read_cert_size                                     Read the size of stored certificates in the HSE-SVH device.</span>
+<span id="L642"><a href="#L642">  642</a> </span>
+<span id="L643"><a href="#L643">  643</a> sl_se_attestation_get_psa_iat_token                      Get the PSA attestation token from the HSE with the given nonce.</span>
+<span id="L644"><a href="#L644">  644</a> </span>
+<span id="L645"><a href="#L645">  645</a> sl_se_attestation_get_psa_iat_token_size                 Get the size of a PSA attestation token with the given nonce.</span>
+<span id="L646"><a href="#L646">  646</a> </span>
+<span id="L647"><a href="#L647">  647</a> sl_se_attestation_get_config_token                       Get the security configuration token from the HSE with the given nonce.</span>
+<span id="L648"><a href="#L648">  648</a> </span>
+<span id="L649"><a href="#L649">  649</a> sl_se_attestation_get_config_token_size                  Get the size of a security configuration token with the given nonce.</span>
+<span id="L650"><a href="#L650">  650</a> </span>
+<span id="L651"><a href="#L651">  651</a> </span>
+<span id="L652"><a href="#L652">  652</a> </span>
+<span id="L653"><a href="#L653">  653</a> </span>
+<span id="L654"><a href="#L654">  654</a> silabs.com | Building a more connected world.                                                                                      Rev. 0.6 | 15</span>
+<span id="L655"><a href="#L655">  655</a> </span>
+<span id="L656"><a href="#L656">  656</a>                                                                        AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L657"><a href="#L657">  657</a>                                                                                                                                Examples</span>
+<span id="L658"><a href="#L658">  658</a> </span>
+<span id="L659"><a href="#L659">  659</a> 8. Examples</span>
+<span id="L660"><a href="#L660">  660</a> </span>
+<span id="L661"><a href="#L661">  661</a> 8.1 Overview</span>
+<span id="L662"><a href="#L662">  662</a> </span>
+<span id="L663"><a href="#L663">  663</a> The secure device authentication examples are described in the following table.</span>
+<span id="L664"><a href="#L664">  664</a> </span>
+<span id="L665"><a href="#L665">  665</a>                                            Table 8.1. Secure Device Authentication Examples</span>
+<span id="L666"><a href="#L666">  666</a> </span>
+<span id="L667"><a href="#L667">  667</a> </span>
+<span id="L668"><a href="#L668">  668</a> Example                            Device (Radio Board)                           HSE Firmware        Tool</span>
+<span id="L669"><a href="#L669">  669</a> </span>
+<span id="L670"><a href="#L670">  670</a> Certificate chain verification     EFR32MG21B010F1024IM32 (BRD4181C)              Version 1.2.9       Simplicity Commander and</span>
+<span id="L671"><a href="#L671">  671</a>                                                                                                       OpenSSL</span>
+<span id="L672"><a href="#L672">  672</a> </span>
+<span id="L673"><a href="#L673">  673</a>                  &quot;                 EFR32MG21B010F1024IM32 (BRD4181C)              Version 1.2.9       Simplicity Commander</span>
+<span id="L674"><a href="#L674">  674</a> </span>
+<span id="L675"><a href="#L675">  675</a>                  &quot;                 EFR32MG21B010F1024IM32 (BRD4181C)              Version 1.2.9       Simplicity Studio 5</span>
+<span id="L676"><a href="#L676">  676</a> </span>
+<span id="L677"><a href="#L677">  677</a> Certificate chain verification &amp;   EFR32MG21B010F1024IM32 (BRD4181C)              Version 1.2.9       SE Manager and Mbed TLS</span>
+<span id="L678"><a href="#L678">  678</a> Remote authentication</span>
+<span id="L679"><a href="#L679">  679</a> </span>
+<span id="L680"><a href="#L680">  680</a> Entity Attestation Token (EAT) EFR32MG21B010F1024IM32 (BRD4181C)                  Version 1.2.9       SE Manager</span>
+<span id="L681"><a href="#L681">  681</a> </span>
+<span id="L682"><a href="#L682">  682</a>                  &quot;                 EFR32MG21B010F1024IM32 (BRD4181C)              Version 1.2.9       Simplicity Commander</span>
+<span id="L683"><a href="#L683">  683</a> </span>
+<span id="L684"><a href="#L684">  684</a> Note: Unless specified in the example, these examples can apply to other HSE-SVH devices.</span>
+<span id="L685"><a href="#L685">  685</a> </span>
+<span id="L686"><a href="#L686">  686</a> </span>
+<span id="L687"><a href="#L687">  687</a> Users can download the device root certificate (Device-Root-CA-chain.pem) and factory certificate (Factory-chain.pem) from https://</span>
+<span id="L688"><a href="#L688">  688</a> www.silabs.com/certificate-authority.</span>
+<span id="L689"><a href="#L689">  689</a> </span>
+<span id="L690"><a href="#L690">  690</a> </span>
+<span id="L691"><a href="#L691">  691</a> </span>
+<span id="L692"><a href="#L692">  692</a> </span>
+<span id="L693"><a href="#L693">  693</a> For Simplicity Studio v5.3.0.0 and higher, the device root certificate (device-root-prod.pem) and factory certificate (factory-prod.pe</span>
+<span id="L694"><a href="#L694">  694</a> m) can be found in the Window folder below.</span>
+<span id="L695"><a href="#L695">  695</a> </span>
+<span id="L696"><a href="#L696">  696</a> C:\SiliconLabs\SimplicityStudio\v5\offline\common\certificates</span>
+<span id="L697"><a href="#L697">  697</a> </span>
+<span id="L698"><a href="#L698">  698</a> </span>
+<span id="L699"><a href="#L699">  699</a> </span>
+<span id="L700"><a href="#L700">  700</a> </span>
+<span id="L701"><a href="#L701">  701</a> silabs.com | Building a more connected world.                                                                                 Rev. 0.6 | 16</span>
+<span id="L702"><a href="#L702">  702</a> </span>
+<span id="L703"><a href="#L703">  703</a>                                                                             AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L704"><a href="#L704">  704</a>                                                                                                                                     Examples</span>
+<span id="L705"><a href="#L705">  705</a> </span>
+<span id="L706"><a href="#L706">  706</a> 8.1.1 Using Simplicity Commander</span>
+<span id="L707"><a href="#L707">  707</a> </span>
+<span id="L708"><a href="#L708">  708</a>   1. This application note uses Simplicity Commander v1.11.2. The procedures and console output may be different on the other ver-</span>
+<span id="L709"><a href="#L709">  709</a>      sions of Simplicity Commander. The latest version of Simplicity Commander can be downloaded from https://www.silabs.com/</span>
+<span id="L710"><a href="#L710">  710</a>      developers/mcu-programming-options.</span>
+<span id="L711"><a href="#L711">  711</a> </span>
+<span id="L712"><a href="#L712">  712</a>     commander --version</span>
+<span id="L713"><a href="#L713">  713</a> </span>
+<span id="L714"><a href="#L714">  714</a> </span>
+<span id="L715"><a href="#L715">  715</a>     Simplicity Commander 1v11p2b998</span>
+<span id="L716"><a href="#L716">  716</a> </span>
+<span id="L717"><a href="#L717">  717</a>     JLink DLL version: 6.94d</span>
+<span id="L718"><a href="#L718">  718</a>     Qt 5.12.1 Copyright (C) 2017 The Qt Company Ltd.</span>
+<span id="L719"><a href="#L719">  719</a>     EMDLL Version: 0v17p18b581</span>
+<span id="L720"><a href="#L720">  720</a>     mbed TLS version: 2.6.1</span>
+<span id="L721"><a href="#L721">  721</a> </span>
+<span id="L722"><a href="#L722">  722</a> </span>
+<span id="L723"><a href="#L723">  723</a>     DONE</span>
+<span id="L724"><a href="#L724">  724</a> </span>
+<span id="L725"><a href="#L725">  725</a>   2. The Simplicity Commander&#x27;s Command Line Interface (CLI) is invoked by commander.exe in the Simplicity Commander folder. The</span>
+<span id="L726"><a href="#L726">  726</a>      location for Simplicity Studio 5 in Windows is C:\SiliconLabs\SimplicityStudio\v5\developer\adapter_packs\commander.</span>
+<span id="L727"><a href="#L727">  727</a>      For ease of use, it is highly recommended to add the path of commander.exe to the system PATH in Windows.</span>
+<span id="L728"><a href="#L728">  728</a>   3. If more than one Wireless Starter Kit (WSTK) is connected via USB, the target WSTK must be specified using the --serialno &lt;J-</span>
+<span id="L729"><a href="#L729">  729</a>      Link serial number&gt; option.</span>
+<span id="L730"><a href="#L730">  730</a>   4. If the WSTK is in debug mode OUT, the target device must be specified using the --device &lt;device name&gt; option.</span>
+<span id="L731"><a href="#L731">  731</a> </span>
+<span id="L732"><a href="#L732">  732</a> For more information about Simplicity Commander, see UG162: Simplicity Commander Reference Guide.</span>
+<span id="L733"><a href="#L733">  733</a> </span>
+<span id="L734"><a href="#L734">  734</a> </span>
+<span id="L735"><a href="#L735">  735</a> 8.1.2 Using an External Tool</span>
+<span id="L736"><a href="#L736">  736</a> </span>
+<span id="L737"><a href="#L737">  737</a> The certificate chain verification example uses the OpenSSL to validate the certificate chain. The Windows version of OpenSSL can be</span>
+<span id="L738"><a href="#L738">  738</a> downloaded from https://slproweb.com/products/Win32OpenSSL.html. This application note uses OpenSSL Version 1.1.1h (Win64).</span>
+<span id="L739"><a href="#L739">  739</a> </span>
+<span id="L740"><a href="#L740">  740</a> openssl version</span>
+<span id="L741"><a href="#L741">  741</a> </span>
+<span id="L742"><a href="#L742">  742</a> </span>
+<span id="L743"><a href="#L743">  743</a> OpenSSL 1.1.1h       22 Sep 2020</span>
+<span id="L744"><a href="#L744">  744</a> </span>
+<span id="L745"><a href="#L745">  745</a> The OpenSSL&#x27;s Command Line Interface (CLI) is invoked by openssl.exe in the OpenSSL folder. The location in Windows (Win64) is</span>
+<span id="L746"><a href="#L746">  746</a> C:\Program Files\OpenSSL-Win64\bin. For ease of use, it is highly recommended to add the path of openssl.exe to the system</span>
+<span id="L747"><a href="#L747">  747</a> PATH in Windows.</span>
+<span id="L748"><a href="#L748">  748</a> </span>
+<span id="L749"><a href="#L749">  749</a> </span>
+<span id="L750"><a href="#L750">  750</a> 8.1.3 Using Platform Examples</span>
+<span id="L751"><a href="#L751">  751</a> </span>
+<span id="L752"><a href="#L752">  752</a> Simplicity Studio 5 includes the SE Manager platform examples for secure identity and attestation. This application note uses platform</span>
+<span id="L753"><a href="#L753">  753</a> example of GSDK v3.2.3. The console output may be different on the other versions of GSDK.</span>
+<span id="L754"><a href="#L754">  754</a> </span>
+<span id="L755"><a href="#L755">  755</a> Refer to the corresponding readme file for details about each SE Manager platform example. This file also includes the procedures to</span>
+<span id="L756"><a href="#L756">  756</a> create the project and run the example.</span>
+<span id="L757"><a href="#L757">  757</a> </span>
+<span id="L758"><a href="#L758">  758</a> </span>
+<span id="L759"><a href="#L759">  759</a> 8.2 Certificate Chain Verification</span>
+<span id="L760"><a href="#L760">  760</a> </span>
+<span id="L761"><a href="#L761">  761</a> Certificate chain verification is the process of making sure a given certificate chain is well-formed, valid, properly signed, and trustwor-</span>
+<span id="L762"><a href="#L762">  762</a> thy. The certificate signature is verified using the public key in the issuer certificate (Figure 3.4 Verification for Certificates on page 9).</span>
+<span id="L763"><a href="#L763">  763</a> </span>
+<span id="L764"><a href="#L764">  764</a> </span>
+<span id="L765"><a href="#L765">  765</a> </span>
+<span id="L766"><a href="#L766">  766</a> </span>
+<span id="L767"><a href="#L767">  767</a> silabs.com | Building a more connected world.                                                                                      Rev. 0.6 | 17</span>
+<span id="L768"><a href="#L768">  768</a> </span>
+<span id="L769"><a href="#L769">  769</a>                                                                          AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L770"><a href="#L770">  770</a>                                                                                                                                  Examples</span>
+<span id="L771"><a href="#L771">  771</a> </span>
+<span id="L772"><a href="#L772">  772</a> 8.2.1 Simplicity Commander and OpenSSL</span>
+<span id="L773"><a href="#L773">  773</a> </span>
+<span id="L774"><a href="#L774">  774</a>   1. Run the security readcert command to save the batch certificate in PEM format.</span>
+<span id="L775"><a href="#L775">  775</a> </span>
+<span id="L776"><a href="#L776">  776</a>     commander security readcert batch -o batch.pem --serialno 440030580</span>
+<span id="L777"><a href="#L777">  777</a> </span>
+<span id="L778"><a href="#L778">  778</a> </span>
+<span id="L779"><a href="#L779">  779</a>     Writing certificate to batch.pem...</span>
+<span id="L780"><a href="#L780">  780</a>     DONE</span>
+<span id="L781"><a href="#L781">  781</a> </span>
+<span id="L782"><a href="#L782">  782</a>   2. Run the security readcert command to save the device certificate in PEM format.</span>
+<span id="L783"><a href="#L783">  783</a> </span>
+<span id="L784"><a href="#L784">  784</a>     commander security readcert mcu -o device.pem --serialno 440030580</span>
+<span id="L785"><a href="#L785">  785</a> </span>
+<span id="L786"><a href="#L786">  786</a> </span>
+<span id="L787"><a href="#L787">  787</a>     Writing certificate to device.pem...</span>
+<span id="L788"><a href="#L788">  788</a>     DONE</span>
+<span id="L789"><a href="#L789">  789</a> </span>
+<span id="L790"><a href="#L790">  790</a>   3. Get the root certificate (device-root-prod.pem) and factory certificate (factory-prod.pem) from the certificate folder in Simplicity</span>
+<span id="L791"><a href="#L791">  791</a>      Studio.</span>
+<span id="L792"><a href="#L792">  792</a> </span>
+<span id="L793"><a href="#L793">  793</a>   4. Use OpenSSL to display the certificate information (e.g., device.pem).</span>
+<span id="L794"><a href="#L794">  794</a> </span>
+<span id="L795"><a href="#L795">  795</a>     openssl x509 -in device.pem -text -noout</span>
+<span id="L796"><a href="#L796">  796</a> </span>
+<span id="L797"><a href="#L797">  797</a> </span>
+<span id="L798"><a href="#L798">  798</a>     Certificate:</span>
+<span id="L799"><a href="#L799">  799</a>         Data:</span>
+<span id="L800"><a href="#L800">  800</a>             Version: 3 (0x2)</span>
+<span id="L801"><a href="#L801">  801</a>             Serial Number:</span>
+<span id="L802"><a href="#L802">  802</a>                  66:f8:5a:e6:b4:ef:6e:49:d3:36:95:63:c9:c3:99:13:e4:71:93:f6</span>
+<span id="L803"><a href="#L803">  803</a>             Signature Algorithm: ecdsa-with-SHA256</span>
+<span id="L804"><a href="#L804">  804</a>             Issuer: CN = Batch 1001317, O = Silicon Labs Inc., C = US</span>
+<span id="L805"><a href="#L805">  805</a>             Validity</span>
+<span id="L806"><a href="#L806">  806</a>                 Not Before: Nov 19 15:10:33 2019 GMT</span>
+<span id="L807"><a href="#L807">  807</a>                 Not After : Nov 19 15:10:33 2119 GMT</span>
+<span id="L808"><a href="#L808">  808</a>             Subject: C = US, O = Silicon Labs Inc., CN = EUI:14B457FFFE0F77CE DMS:086AEC3C645836BFB04D312F S:SE0 ID:MCU</span>
+<span id="L809"><a href="#L809">  809</a>             Subject Public Key Info:</span>
+<span id="L810"><a href="#L810">  810</a>                 Public Key Algorithm: id-ecPublicKey</span>
+<span id="L811"><a href="#L811">  811</a>                      Public-Key: (256 bit)</span>
+<span id="L812"><a href="#L812">  812</a>                      pub:</span>
+<span id="L813"><a href="#L813">  813</a>                          04:5c:4b:c9:b0:b3:ff:fa:99:81:c5:99:be:ff:ae:</span>
+<span id="L814"><a href="#L814">  814</a>                          77:74:1a:f4:30:f1:1e:0e:2d:df:96:4b:ff:d2:46:</span>
+<span id="L815"><a href="#L815">  815</a>                          fa:fa:e7:23:4b:79:cb:0a:c7:71:13:fa:7c:39:5f:</span>
+<span id="L816"><a href="#L816">  816</a>                          e2:18:9e:4e:06:43:88:a7:9c:65:53:f3:a3:a1:06:</span>
+<span id="L817"><a href="#L817">  817</a>                          81:e6:06:f2:11</span>
+<span id="L818"><a href="#L818">  818</a>                      ASN1 OID: prime256v1</span>
+<span id="L819"><a href="#L819">  819</a>                      NIST CURVE: P-256</span>
+<span id="L820"><a href="#L820">  820</a>             X509v3 extensions:</span>
+<span id="L821"><a href="#L821">  821</a>                 X509v3 Basic Constraints: critical</span>
+<span id="L822"><a href="#L822">  822</a>                      CA:FALSE</span>
+<span id="L823"><a href="#L823">  823</a>                 X509v3 Key Usage: critical</span>
+<span id="L824"><a href="#L824">  824</a>                      Digital Signature, Non Repudiation, Key Encipherment</span>
+<span id="L825"><a href="#L825">  825</a>                 X509v3 Extended Key Usage: critical</span>
+<span id="L826"><a href="#L826">  826</a>                      TLS Web Client Authentication</span>
+<span id="L827"><a href="#L827">  827</a>         Signature Algorithm: ecdsa-with-SHA256</span>
+<span id="L828"><a href="#L828">  828</a>              30:44:02:20:57:12:a4:84:d8:37:b8:c0:44:8f:16:ac:c1:a3:</span>
+<span id="L829"><a href="#L829">  829</a>              be:a9:f1:16:38:9f:b9:a2:57:e6:12:49:bf:96:a9:a9:d2:b8:</span>
+<span id="L830"><a href="#L830">  830</a>              02:20:5f:ae:22:f5:00:05:49:b1:da:ee:4a:84:48:70:27:97:</span>
+<span id="L831"><a href="#L831">  831</a>              1c:40:2d:85:5f:f2:12:b3:8b:4a:d7:9a:ee:60:81:7c</span>
+<span id="L832"><a href="#L832">  832</a> </span>
+<span id="L833"><a href="#L833">  833</a> </span>
+<span id="L834"><a href="#L834">  834</a>   5. Use OpenSSL to verify the certificate chain from steps 1 to 3.</span>
+<span id="L835"><a href="#L835">  835</a> </span>
+<span id="L836"><a href="#L836">  836</a>     openssl verify -show_chain -CAfile device-root-prod.pem -untrusted factory-prod.pem -untrusted batch.pem device.pem</span>
+<span id="L837"><a href="#L837">  837</a> </span>
+<span id="L838"><a href="#L838">  838</a> </span>
+<span id="L839"><a href="#L839">  839</a>     device.pem: OK</span>
+<span id="L840"><a href="#L840">  840</a>     Chain:</span>
+<span id="L841"><a href="#L841">  841</a>     depth=0: C = US, O = Silicon Labs Inc., CN = EUI:14B457FFFE0F7777 DMS:086AEC3CE650543EE73568DA S:SE0 ID:MCU (untrusted)</span>
+<span id="L842"><a href="#L842">  842</a>     depth=1: CN = Batch 1001317, O = Silicon Labs Inc., C = US (untrusted)</span>
+<span id="L843"><a href="#L843">  843</a>     depth=2: CN = Factory, O = Silicon Labs Inc., C = US (untrusted)</span>
+<span id="L844"><a href="#L844">  844</a>     depth=3: CN = Device Root CA, O = Silicon Labs Inc., C = US</span>
+<span id="L845"><a href="#L845">  845</a> </span>
+<span id="L846"><a href="#L846">  846</a> </span>
+<span id="L847"><a href="#L847">  847</a> </span>
+<span id="L848"><a href="#L848">  848</a> </span>
+<span id="L849"><a href="#L849">  849</a> silabs.com | Building a more connected world.                                                                                   Rev. 0.6 | 18</span>
+<span id="L850"><a href="#L850">  850</a> </span>
+<span id="L851"><a href="#L851">  851</a>                                                                        AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L852"><a href="#L852">  852</a>                                                                                                                                Examples</span>
+<span id="L853"><a href="#L853">  853</a> </span>
+<span id="L854"><a href="#L854">  854</a> 8.2.2 Simplicity Commander</span>
+<span id="L855"><a href="#L855">  855</a> </span>
+<span id="L856"><a href="#L856">  856</a> Run the security readcert command to display the key information about the on-chip certificates (e.g., mcu).</span>
+<span id="L857"><a href="#L857">  857</a> </span>
+<span id="L858"><a href="#L858">  858</a> commander security readcert mcu --serialno 440030580</span>
+<span id="L859"><a href="#L859">  859</a> </span>
+<span id="L860"><a href="#L860">  860</a> </span>
+<span id="L861"><a href="#L861">  861</a> Version            : 3</span>
+<span id="L862"><a href="#L862">  862</a> Subject            : C=US O=Silicon Labs Inc. CN=EUI:14B457FFFE0F77CE DMS:086AEC3C645836BFB04D312F S:SE0 ID:MCU</span>
+<span id="L863"><a href="#L863">  863</a> Issuer             : CN=Batch 1001317 O=Silicon Labs Inc. C=US</span>
+<span id="L864"><a href="#L864">  864</a> Valid From         : November 19 2019</span>
+<span id="L865"><a href="#L865">  865</a> Valid To           : November 19 2119</span>
+<span id="L866"><a href="#L866">  866</a> Signature algorithm: SHA256</span>
+<span id="L867"><a href="#L867">  867</a> Public Key Type    : ECDSA</span>
+<span id="L868"><a href="#L868">  868</a> Public key         : 5c4bc9b0b3fffa9981c599beffae77741af430f11e0e2ddf964bffd246fafae7</span>
+<span id="L869"><a href="#L869">  869</a>                      234b79cb0ac77113fa7c395fe2189e4e064388a79c6553f3a3a10681e606f211</span>
+<span id="L870"><a href="#L870">  870</a> DONE</span>
+<span id="L871"><a href="#L871">  871</a> </span>
+<span id="L872"><a href="#L872">  872</a> Run the security attestation command to verify the on-chip batch and device certificates with root and factory certificates.</span>
+<span id="L873"><a href="#L873">  873</a> </span>
+<span id="L874"><a href="#L874">  874</a> commander security attestation --serialno 440030580</span>
+<span id="L875"><a href="#L875">  875</a> </span>
+<span id="L876"><a href="#L876">  876</a> </span>
+<span id="L877"><a href="#L877">  877</a> Certificate chain successfully validated up to Silicon Labs device root certificate.</span>
+<span id="L878"><a href="#L878">  878</a> </span>
+<span id="L879"><a href="#L879">  879</a> -75008 ARM PSA nonce                   : 05a88aeef627dd663058e3d758fe9a827942da0793da72af81c79a4f60fa9824</span>
+<span id="L880"><a href="#L880">  880</a> -75000 ARM PSA Profile ID              : SILABS_1</span>
+<span id="L881"><a href="#L881">  881</a> -75009 ARM PSA/IETF EAT UEID           : 0614b457fffe0f77ce</span>
+<span id="L882"><a href="#L882">  882</a> -76000 SE status                       : 000000010000000000000000000003a90000002000010209ffffffff0000002500000000</span>
+<span id="L883"><a href="#L883">  883</a> -76001 OTP configuration               : 00000000100444400401041411224477242204420a060005</span>
+<span id="L884"><a href="#L884">  884</a> -76002 MCU sign key                    : c4af4ac69aab9512db50f7a26ae5b4801183d85417e729a56da974f4e08a562c</span>
+<span id="L885"><a href="#L885">  885</a>                                          de6019dea9411332dc1a743372d170b436238a34597c410ea177024de20fc819</span>
+<span id="L886"><a href="#L886">  886</a> -76003 MCU command key                 : b1bc6f6fa56640ed522b2ee0f5b3cf7e5d48f60be8148f0dc08440f0a4e1dca4</span>
+<span id="L887"><a href="#L887">  887</a>                                          7c04119ed6a1be31b7707e5f9d001a659a051003e95e1b936f05c37ea793ad63</span>
+<span id="L888"><a href="#L888">  888</a> -76004 Current applied tamper settings : 15044440040104141122447714220442</span>
+<span id="L889"><a href="#L889">  889</a> </span>
+<span id="L890"><a href="#L890">  890</a> Successfully validated signature of attestation token.</span>
+<span id="L891"><a href="#L891">  891</a> DONE</span>
+<span id="L892"><a href="#L892">  892</a> </span>
+<span id="L893"><a href="#L893">  893</a> </span>
+<span id="L894"><a href="#L894">  894</a> </span>
+<span id="L895"><a href="#L895">  895</a> </span>
+<span id="L896"><a href="#L896">  896</a> silabs.com | Building a more connected world.                                                                                 Rev. 0.6 | 19</span>
+<span id="L897"><a href="#L897">  897</a> </span>
+<span id="L898"><a href="#L898">  898</a>                                                                         AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L899"><a href="#L899">  899</a>                                                                                                                                 Examples</span>
+<span id="L900"><a href="#L900">  900</a> </span>
+<span id="L901"><a href="#L901">  901</a> 8.2.3 Simplicity Studio</span>
+<span id="L902"><a href="#L902">  902</a> </span>
+<span id="L903"><a href="#L903">  903</a> This application note uses Simplicity Studio v5.2.1.1. The procedures and pictures may be different on the other versions of Simplicity</span>
+<span id="L904"><a href="#L904">  904</a> Studio 5.</span>
+<span id="L905"><a href="#L905">  905</a>   1. Right-click the selected debug adapter RB (ID:J-Link serial number) to display the context menu.</span>
+<span id="L906"><a href="#L906">  906</a> </span>
+<span id="L907"><a href="#L907">  907</a> </span>
+<span id="L908"><a href="#L908">  908</a> </span>
+<span id="L909"><a href="#L909">  909</a> </span>
+<span id="L910"><a href="#L910">  910</a>   2. Click Device configuration... to open the Configuration of device: J-Link Silicon Labs (serial number) dialog box. Click the</span>
+<span id="L911"><a href="#L911">  911</a>      Security Settings tab to get the selected device configuration.</span>
+<span id="L912"><a href="#L912">  912</a>   3. The MCU Certificate: will display Validated Successfully if it passed the certificate chain verification process.</span>
+<span id="L913"><a href="#L913">  913</a> </span>
+<span id="L914"><a href="#L914">  914</a> </span>
+<span id="L915"><a href="#L915">  915</a> </span>
+<span id="L916"><a href="#L916">  916</a> </span>
+<span id="L917"><a href="#L917">  917</a> silabs.com | Building a more connected world.                                                                                  Rev. 0.6 | 20</span>
+<span id="L918"><a href="#L918">  918</a> </span>
+<span id="L919"><a href="#L919">  919</a>                                                                             AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L920"><a href="#L920">  920</a>                                                                                                                                     Examples</span>
+<span id="L921"><a href="#L921">  921</a> </span>
+<span id="L922"><a href="#L922">  922</a>   4. Click Certificate Details... to browse the details of different certificates (e.g., Device MCU Certificate in the figure below).</span>
+<span id="L923"><a href="#L923">  923</a> </span>
+<span id="L924"><a href="#L924">  924</a> </span>
+<span id="L925"><a href="#L925">  925</a> </span>
+<span id="L926"><a href="#L926">  926</a> </span>
+<span id="L927"><a href="#L927">  927</a> 8.3 Certificate Chain Verification and Remote Authentication</span>
+<span id="L928"><a href="#L928">  928</a> </span>
+<span id="L929"><a href="#L929">  929</a> The SE Manager Secure Identity platform example uses APIs in SE Manager and Mbed TLS to emulate the processes in Figure</span>
+<span id="L930"><a href="#L930">  930</a> 6.1 Remote Authentication Process on page 14.</span>
+<span id="L931"><a href="#L931">  931</a> </span>
+<span id="L932"><a href="#L932">  932</a> Click the View Project Documentation link to open the readme file.</span>
+<span id="L933"><a href="#L933">  933</a> </span>
+<span id="L934"><a href="#L934">  934</a> </span>
+<span id="L935"><a href="#L935">  935</a> </span>
+<span id="L936"><a href="#L936">  936</a> </span>
+<span id="L937"><a href="#L937">  937</a> The HSE-SVH device simulates the operations in the remote device to eliminate the communications between different parties in this</span>
+<span id="L938"><a href="#L938">  938</a> example. The factory certificate and root certificate are hard-coded in the app_mbedtls_x509.c file.</span>
+<span id="L939"><a href="#L939">  939</a> </span>
+<span id="L940"><a href="#L940">  940</a> The Private Device Key in the Secure Key Storage on the chip is used to sign the challenge from the remote device. Therefore this</span>
+<span id="L941"><a href="#L941">  941</a> example can only run on a chip with the Standard Device Certificate.</span>
+<span id="L942"><a href="#L942">  942</a> </span>
+<span id="L943"><a href="#L943">  943</a> </span>
+<span id="L944"><a href="#L944">  944</a> Step 1 in the Remote Authentication Process:</span>
+<span id="L945"><a href="#L945">  945</a> </span>
+<span id="L946"><a href="#L946">  946</a> SE Manager Secure Identity Example - Core running at 38000 kHz.</span>
+<span id="L947"><a href="#L947">  947</a>   . SE manager initialization... SL_STATUS_OK (cycles: 6 time: 0 us)</span>
+<span id="L948"><a href="#L948">  948</a> </span>
+<span id="L949"><a href="#L949">  949</a>   . Secure Vault High device:</span>
+<span id="L950"><a href="#L950">  950</a>   + Read size of on-chip certificates... SL_STATUS_OK (cycles: 5296 time: 139 us)</span>
+<span id="L951"><a href="#L951">  951</a>   + Read on-chip device certificate... SL_STATUS_OK (cycles: 5138 time: 135 us)</span>
+<span id="L952"><a href="#L952">  952</a>   + Parse the device certificate (DER format)... SL_STATUS_OK (cycles: 167043 time: 4395 us)</span>
+<span id="L953"><a href="#L953">  953</a>   + Get the public device key in device certificate... OK</span>
+<span id="L954"><a href="#L954">  954</a>   + Read on-chip batch certificate... SL_STATUS_OK (cycles: 5080 time: 133 us)</span>
+<span id="L955"><a href="#L955">  955</a>   + Parse the batch certificate (DER format)... SL_STATUS_OK (cycles: 173151 time: 4556 us)</span>
+<span id="L956"><a href="#L956">  956</a> </span>
+<span id="L957"><a href="#L957">  957</a> </span>
+<span id="L958"><a href="#L958">  958</a> Steps 2 and 3 in the Remote Authentication Process (certificate chain printout is disabled):</span>
+<span id="L959"><a href="#L959">  959</a> </span>
+<span id="L960"><a href="#L960">  960</a>   . Remote device:</span>
+<span id="L961"><a href="#L961">  961</a>   + Parse the factory certificate (PEM format)... SL_STATUS_OK (cycles: 5373122 time: 141 ms)</span>
+<span id="L962"><a href="#L962">  962</a>   + Parse the root certificate (PEM format)... SL_STATUS_OK (cycles: 5448802 time: 143 ms)</span>
+<span id="L963"><a href="#L963">  963</a>   + Verify the certificate chain with root certificate... SL_STATUS_OK (cycles: 958730 time: 25229 us)</span>
+<span id="L964"><a href="#L964">  964</a> </span>
+<span id="L965"><a href="#L965">  965</a> </span>
+<span id="L966"><a href="#L966">  966</a> silabs.com | Building a more connected world.                                                                                      Rev. 0.6 | 21</span>
+<span id="L967"><a href="#L967">  967</a> </span>
+<span id="L968"><a href="#L968">  968</a>                                                                          AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L969"><a href="#L969">  969</a>                                                                                                                                  Examples</span>
+<span id="L970"><a href="#L970">  970</a> </span>
+<span id="L971"><a href="#L971">  971</a> Steps 2 and 3 in the Remote Authentication Process (certificate chain printout is enabled):</span>
+<span id="L972"><a href="#L972">  972</a> </span>
+<span id="L973"><a href="#L973">  973</a>   . Remote device:</span>
+<span id="L974"><a href="#L974">  974</a>   + Parse the factory certificate (PEM format)... SL_STATUS_OK (cycles: 5373935 time: 141 ms)</span>
+<span id="L975"><a href="#L975">  975</a>   + Parse the root certificate (PEM format)... SL_STATUS_OK (cycles: 5449622 time: 143 ms)</span>
+<span id="L976"><a href="#L976">  976</a>   + Verify requested for (Depth 3) ... OK</span>
+<span id="L977"><a href="#L977">  977</a>       cert. version     : 3</span>
+<span id="L978"><a href="#L978">  978</a>       serial number     : 12:E6:A2:A5:9C:AA:27:F9</span>
+<span id="L979"><a href="#L979">  979</a>       issuer name       : CN=Device Root CA, O=Silicon Labs Inc., C=US</span>
+<span id="L980"><a href="#L980">  980</a>       subject name      : CN=Device Root CA, O=Silicon Labs Inc., C=US</span>
+<span id="L981"><a href="#L981">  981</a>       issued on         : 2018-10-10 17:32:00</span>
+<span id="L982"><a href="#L982">  982</a>       expires on        : 2118-09-16 17:32:00</span>
+<span id="L983"><a href="#L983">  983</a>       signed using      : ECDSA with SHA256</span>
+<span id="L984"><a href="#L984">  984</a>       EC key size       : 256 bits</span>
+<span id="L985"><a href="#L985">  985</a>       basic constraints : CA=true, max_pathlen=2</span>
+<span id="L986"><a href="#L986">  986</a>       key usage         : Digital Signature, Key Cert Sign, CRL Sign</span>
+<span id="L987"><a href="#L987">  987</a>   + Verify requested for (Depth 2) ... OK</span>
+<span id="L988"><a href="#L988">  988</a>       cert. version     : 3</span>
+<span id="L989"><a href="#L989">  989</a>       serial number     : 24:DC:7B:40:0C:32:9C:0A</span>
+<span id="L990"><a href="#L990">  990</a>       issuer name       : CN=Device Root CA, O=Silicon Labs Inc., C=US</span>
+<span id="L991"><a href="#L991">  991</a>       subject name      : CN=Factory, O=Silicon Labs Inc., C=US</span>
+<span id="L992"><a href="#L992">  992</a>       issued on         : 2018-10-10 17:33:00</span>
+<span id="L993"><a href="#L993">  993</a>       expires on        : 2118-09-16 17:32:00</span>
+<span id="L994"><a href="#L994">  994</a>       signed using      : ECDSA with SHA256</span>
+<span id="L995"><a href="#L995">  995</a>       EC key size       : 256 bits</span>
+<span id="L996"><a href="#L996">  996</a>       basic constraints : CA=true, max_pathlen=1</span>
+<span id="L997"><a href="#L997">  997</a>       key usage         : Digital Signature, Key Cert Sign, CRL Sign</span>
+<span id="L998"><a href="#L998">  998</a>   + Verify requested for (Depth 1) ... OK</span>
+<span id="L999"><a href="#L999">  999</a>       cert. version     : 3</span>
+<span id="L1000"><a href="#L1000"> 1000</a>       serial number     : 23:09:DA:39:B4:78:05:AA</span>
+<span id="L1001"><a href="#L1001"> 1001</a>       issuer name       : CN=Factory, O=Silicon Labs Inc., C=US</span>
+<span id="L1002"><a href="#L1002"> 1002</a>       subject name      : CN=Batch 1001317, O=Silicon Labs Inc., C=US</span>
+<span id="L1003"><a href="#L1003"> 1003</a>       issued on         : 2019-10-17 21:20:20</span>
+<span id="L1004"><a href="#L1004"> 1004</a>       expires on        : 2118-09-16 17:32:00</span>
+<span id="L1005"><a href="#L1005"> 1005</a>       signed using      : ECDSA with SHA256</span>
+<span id="L1006"><a href="#L1006"> 1006</a>       EC key size       : 256 bits</span>
+<span id="L1007"><a href="#L1007"> 1007</a>       basic constraints : CA=true, max_pathlen=0</span>
+<span id="L1008"><a href="#L1008"> 1008</a>       key usage         : Digital Signature, Key Cert Sign</span>
+<span id="L1009"><a href="#L1009"> 1009</a>   + Verify requested for (Depth 0) ... OK</span>
+<span id="L1010"><a href="#L1010"> 1010</a>       cert. version     : 3</span>
+<span id="L1011"><a href="#L1011"> 1011</a>       serial number     : 66:F8:5A:E6:B4:EF:6E:49:D3:36:95:63:C9:C3:99:13:E4:71:93:F6</span>
+<span id="L1012"><a href="#L1012"> 1012</a>       issuer name       : CN=Batch 1001317, O=Silicon Labs Inc., C=US</span>
+<span id="L1013"><a href="#L1013"> 1013</a>       subject name      : C=US, O=Silicon Labs Inc., CN=EUI:14B457FFFE0F77CE DMS:086AEC3C645836BFB04D312F S:SE0 ID:MCU</span>
+<span id="L1014"><a href="#L1014"> 1014</a>       issued on         : 2019-11-19 15:10:33</span>
+<span id="L1015"><a href="#L1015"> 1015</a>       expires on        : 2119-11-19 15:10:33</span>
+<span id="L1016"><a href="#L1016"> 1016</a>       signed using      : ECDSA with SHA256</span>
+<span id="L1017"><a href="#L1017"> 1017</a>       EC key size       : 256 bits</span>
+<span id="L1018"><a href="#L1018"> 1018</a>       basic constraints : CA=false</span>
+<span id="L1019"><a href="#L1019"> 1019</a>       key usage         : Digital Signature, Non Repudiation, Key Encipherment</span>
+<span id="L1020"><a href="#L1020"> 1020</a>       ext key usage     : TLS Web Client Authentication</span>
+<span id="L1021"><a href="#L1021"> 1021</a>   + Verify the certificate chain with root certificate... SL_STATUS_OK (cycles: 9703861 time: 255 ms)</span>
+<span id="L1022"><a href="#L1022"> 1022</a> </span>
+<span id="L1023"><a href="#L1023"> 1023</a> Note: The longer processing time (255 ms) is due to the certificate chain printout.</span>
+<span id="L1024"><a href="#L1024"> 1024</a> </span>
+<span id="L1025"><a href="#L1025"> 1025</a> </span>
+<span id="L1026"><a href="#L1026"> 1026</a> </span>
+<span id="L1027"><a href="#L1027"> 1027</a> Steps 4 and 5 (signature of a challenge) in the Remote Authentication Process:</span>
+<span id="L1028"><a href="#L1028"> 1028</a> </span>
+<span id="L1029"><a href="#L1029"> 1029</a>   . Remote authentication:</span>
+<span id="L1030"><a href="#L1030"> 1030</a>   + Create a 16 bytes challenge (random number) in remote device for signing... SL_STATUS_OK (cycles: 3700 time: 97 us)</span>
+<span id="L1031"><a href="#L1031"> 1031</a>   + Sign challenge with private device key in Secure Vault High device... SL_STATUS_OK (cycles: 221983 time: 5841 us)</span>
+<span id="L1032"><a href="#L1032"> 1032</a>   + Get public device key in Secure Vault High device... SL_STATUS_OK (cycles: 199788 time: 5257 us)</span>
+<span id="L1033"><a href="#L1033"> 1033</a>   + Verify signature with public device key in Secure Vault High device... SL_STATUS_OK (cycles: 229054 time: 6027 us)</span>
+<span id="L1034"><a href="#L1034"> 1034</a>   + Verify signature with public device key in remote device... SL_STATUS_OK (cycles: 230442 time: 6064 us)</span>
+<span id="L1035"><a href="#L1035"> 1035</a> </span>
+<span id="L1036"><a href="#L1036"> 1036</a>   . SE manager deinitialization... SL_STATUS_OK (cycles: 6 time: 0 us)</span>
+<span id="L1037"><a href="#L1037"> 1037</a> </span>
+<span id="L1038"><a href="#L1038"> 1038</a> </span>
+<span id="L1039"><a href="#L1039"> 1039</a> </span>
+<span id="L1040"><a href="#L1040"> 1040</a> 8.4 Entity Attestation Token (EAT)</span>
+<span id="L1041"><a href="#L1041"> 1041</a> </span>
+<span id="L1042"><a href="#L1042"> 1042</a> These examples demonstrate how to retrieve the EAT tokens from the HSE-SVH device.</span>
+<span id="L1043"><a href="#L1043"> 1043</a> </span>
+<span id="L1044"><a href="#L1044"> 1044</a> </span>
+<span id="L1045"><a href="#L1045"> 1045</a> </span>
+<span id="L1046"><a href="#L1046"> 1046</a> </span>
+<span id="L1047"><a href="#L1047"> 1047</a> silabs.com | Building a more connected world.                                                                                   Rev. 0.6 | 22</span>
+<span id="L1048"><a href="#L1048"> 1048</a> </span>
+<span id="L1049"><a href="#L1049"> 1049</a>                                                                        AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L1050"><a href="#L1050"> 1050</a>                                                                                                                                Examples</span>
+<span id="L1051"><a href="#L1051"> 1051</a> </span>
+<span id="L1052"><a href="#L1052"> 1052</a> 8.4.1 SE Manager - Attestation Platform Example</span>
+<span id="L1053"><a href="#L1053"> 1053</a> </span>
+<span id="L1054"><a href="#L1054"> 1054</a> The SE Manager Attestation platform example uses APIs in SE Manager to retrieve the PSA attestation token and security configura-</span>
+<span id="L1055"><a href="#L1055"> 1055</a> tion token from the HSE.</span>
+<span id="L1056"><a href="#L1056"> 1056</a> </span>
+<span id="L1057"><a href="#L1057"> 1057</a> Click the View Project Documentation link to open the readme file.</span>
+<span id="L1058"><a href="#L1058"> 1058</a> </span>
+<span id="L1059"><a href="#L1059"> 1059</a> </span>
+<span id="L1060"><a href="#L1060"> 1060</a> </span>
+<span id="L1061"><a href="#L1061"> 1061</a> </span>
+<span id="L1062"><a href="#L1062"> 1062</a> Press SPACE to cycle the challenge size for the PSA attestation token. Press ENTER to make a selection and run the program.</span>
+<span id="L1063"><a href="#L1063"> 1063</a> </span>
+<span id="L1064"><a href="#L1064"> 1064</a> SE Manager Attestation Example - Core running at 38000 kHz.</span>
+<span id="L1065"><a href="#L1065"> 1065</a> Initializing SE Manager...</span>
+<span id="L1066"><a href="#L1066"> 1066</a> SL_STATUS_OK (cycles: 10 time: 0 us)</span>
+<span id="L1067"><a href="#L1067"> 1067</a> </span>
+<span id="L1068"><a href="#L1068"> 1068</a> Select nonce size for the IAT token (32, 48 or 64 bytes).</span>
+<span id="L1069"><a href="#L1069"> 1069</a> Press SPACE to cycle through the options.</span>
+<span id="L1070"><a href="#L1070"> 1070</a> Press ENTER to make a selection.</span>
+<span id="L1071"><a href="#L1071"> 1071</a>     Current nonce size: 32</span>
+<span id="L1072"><a href="#L1072"> 1072</a>     Selected nonce size: 32</span>
+<span id="L1073"><a href="#L1073"> 1073</a> </span>
+<span id="L1074"><a href="#L1074"> 1074</a> Calling sl_se_attestation_get_psa_iat_token...</span>
+<span id="L1075"><a href="#L1075"> 1075</a> SL_STATUS_OK (cycles: 661072 time: 17396 us)</span>
+<span id="L1076"><a href="#L1076"> 1076</a> </span>
+<span id="L1077"><a href="#L1077"> 1077</a> PSA Attestation Token (Table 5.1 Claims of PSA Attestation Token on page 12 and Table 5.2 Software Components on page 13)</span>
+<span id="L1078"><a href="#L1078"> 1078</a> </span>
+<span id="L1079"><a href="#L1079"> 1079</a> PSA IAT token</span>
+<span id="L1080"><a href="#L1080"> 1080</a> =============</span>
+<span id="L1081"><a href="#L1081"> 1081</a> -------------------------------------------------------------------</span>
+<span id="L1082"><a href="#L1082"> 1082</a> Raw token:</span>
+<span id="L1083"><a href="#L1083"> 1083</a> d28443a10126a058e4a83a000124ff58204ca14d0bc8601cad2e511de1964e93</span>
+<span id="L1084"><a href="#L1084"> 1084</a> 9338b6fc20f8231aa178ca79519b0ffae73a000124f7715053415f494f545f50</span>
+<span id="L1085"><a href="#L1085"> 1085</a> 524f46494c455f313a00012500490614b457fffe0f77ce3a000124f8013a0001</span>
+<span id="L1086"><a href="#L1086"> 1086</a> 24f91920003a000124fa5820011c00010600000001000000f2030f0000000000</span>
+<span id="L1087"><a href="#L1087"> 1087</a> 0000000000000000000000003a000124fb58204922b7bbd31c0c81c9b0485ccf</span>
+<span id="L1088"><a href="#L1088"> 1088</a> b5396ec24ffa877ece441e11c947b791218cf83a000124fd81a3016450526f54</span>
+<span id="L1089"><a href="#L1089"> 1089</a> 046830303031303230390258206d39caedba129297062b820ba6d85b3e432c44</span>
+<span id="L1090"><a href="#L1090"> 1090</a> 3c8a8a31d3c6232be6906d38dc584030f9d61523204793965fc9eb2be788db9d</span>
+<span id="L1091"><a href="#L1091"> 1091</a> 2b02692d877673c86ebffbfb6769984515d2f1a287a92d2c134c1024f20f018d</span>
+<span id="L1092"><a href="#L1092"> 1092</a> be952a2ccae7ed2980a9f242d02c9c</span>
+<span id="L1093"><a href="#L1093"> 1093</a> </span>
+<span id="L1094"><a href="#L1094"> 1094</a> COSE_Sign1 structure:</span>
+<span id="L1095"><a href="#L1095"> 1095</a> d2      ; tag(18)</span>
+<span id="L1096"><a href="#L1096"> 1096</a>   84      ; array(4)</span>
+<span id="L1097"><a href="#L1097"> 1097</a>      43     ; byte_str(3)</span>
+<span id="L1098"><a href="#L1098"> 1098</a>         a10126</span>
+<span id="L1099"><a href="#L1099"> 1099</a>      a0     ; map(0)</span>
+<span id="L1100"><a href="#L1100"> 1100</a>      58     ; byte_str(228)</span>
+<span id="L1101"><a href="#L1101"> 1101</a>         a83a000124ff58204ca14d0bc8601cad2e511de1964e939338b6fc20f8231aa1</span>
+<span id="L1102"><a href="#L1102"> 1102</a>         78ca79519b0ffae73a000124f7715053415f494f545f50524f46494c455f313a</span>
+<span id="L1103"><a href="#L1103"> 1103</a>         00012500490614b457fffe0f77ce3a000124f8013a000124f91920003a000124</span>
+<span id="L1104"><a href="#L1104"> 1104</a>         fa5820011c00010600000001000000f2030f0000000000000000000000000000</span>
+<span id="L1105"><a href="#L1105"> 1105</a>         0000003a000124fb58204922b7bbd31c0c81c9b0485ccfb5396ec24ffa877ece</span>
+<span id="L1106"><a href="#L1106"> 1106</a>         441e11c947b791218cf83a000124fd81a3016450526f54046830303031303230</span>
+<span id="L1107"><a href="#L1107"> 1107</a>         390258206d39caedba129297062b820ba6d85b3e432c443c8a8a31d3c6232be6</span>
+<span id="L1108"><a href="#L1108"> 1108</a>         906d38dc</span>
+<span id="L1109"><a href="#L1109"> 1109</a>      58     ; byte_str(64)</span>
+<span id="L1110"><a href="#L1110"> 1110</a>         30f9d61523204793965fc9eb2be788db9d2b02692d877673c86ebffbfb676998</span>
+<span id="L1111"><a href="#L1111"> 1111</a>         4515d2f1a287a92d2c134c1024f20f018dbe952a2ccae7ed2980a9f242d02c9c</span>
+<span id="L1112"><a href="#L1112"> 1112</a> -------------------------------------------------------------------</span>
+<span id="L1113"><a href="#L1113"> 1113</a> Token claims:</span>
+<span id="L1114"><a href="#L1114"> 1114</a> a8      ; map(8)</span>
+<span id="L1115"><a href="#L1115"> 1115</a>    3a     ; int(-75008)</span>
+<span id="L1116"><a href="#L1116"> 1116</a> </span>
+<span id="L1117"><a href="#L1117"> 1117</a> silabs.com | Building a more connected world.                                                                                 Rev. 0.6 | 23</span>
+<span id="L1118"><a href="#L1118"> 1118</a> </span>
+<span id="L1119"><a href="#L1119"> 1119</a>                                                              AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L1120"><a href="#L1120"> 1120</a>                                                                                                                      Examples</span>
+<span id="L1121"><a href="#L1121"> 1121</a> </span>
+<span id="L1122"><a href="#L1122"> 1122</a>   58      ; byte_str(32)</span>
+<span id="L1123"><a href="#L1123"> 1123</a>     4ca14d0bc8601cad2e511de1964e939338b6fc20f8231aa178ca79519b0ffae7</span>
+<span id="L1124"><a href="#L1124"> 1124</a>   3a      ; int(-75000)</span>
+<span id="L1125"><a href="#L1125"> 1125</a>   71      ; text_str(17)</span>
+<span id="L1126"><a href="#L1126"> 1126</a>      &quot;PSA_IOT_PROFILE_1&quot;</span>
+<span id="L1127"><a href="#L1127"> 1127</a>   3a      ; int(-75009)</span>
+<span id="L1128"><a href="#L1128"> 1128</a>   49      ; byte_str(9)</span>
+<span id="L1129"><a href="#L1129"> 1129</a>      0614b457fffe0f77ce</span>
+<span id="L1130"><a href="#L1130"> 1130</a>   3a      ; int(-75001)</span>
+<span id="L1131"><a href="#L1131"> 1131</a>   01      ; int(1)</span>
+<span id="L1132"><a href="#L1132"> 1132</a>   3a      ; int(-75002)</span>
+<span id="L1133"><a href="#L1133"> 1133</a>   19      ; int(8192)</span>
+<span id="L1134"><a href="#L1134"> 1134</a>   3a      ; int(-75003)</span>
+<span id="L1135"><a href="#L1135"> 1135</a>   58      ; byte_str(32)</span>
+<span id="L1136"><a href="#L1136"> 1136</a>      011c00010600000001000000f2030f0000000000000000000000000000000000</span>
+<span id="L1137"><a href="#L1137"> 1137</a>   3a      ; int(-75004)</span>
+<span id="L1138"><a href="#L1138"> 1138</a>   58      ; byte_str(32)</span>
+<span id="L1139"><a href="#L1139"> 1139</a>      4922b7bbd31c0c81c9b0485ccfb5396ec24ffa877ece441e11c947b791218cf8</span>
+<span id="L1140"><a href="#L1140"> 1140</a>   3a       ; int(-75006)</span>
+<span id="L1141"><a href="#L1141"> 1141</a>   81       ; array(1)</span>
+<span id="L1142"><a href="#L1142"> 1142</a>      a3      ; map(3)</span>
+<span id="L1143"><a href="#L1143"> 1143</a>         01     ; int(1)</span>
+<span id="L1144"><a href="#L1144"> 1144</a>         64     ; text_str(4)</span>
+<span id="L1145"><a href="#L1145"> 1145</a>            &quot;PRoT&quot;</span>
+<span id="L1146"><a href="#L1146"> 1146</a>         04     ; int(4)</span>
+<span id="L1147"><a href="#L1147"> 1147</a>         68     ; text_str(8)</span>
+<span id="L1148"><a href="#L1148"> 1148</a>            &quot;00010209&quot;</span>
+<span id="L1149"><a href="#L1149"> 1149</a>         02     ; int(2)</span>
+<span id="L1150"><a href="#L1150"> 1150</a>         58     ; byte_str(32)</span>
+<span id="L1151"><a href="#L1151"> 1151</a>            6d39caedba129297062b820ba6d85b3e432c443c8a8a31d3c6232be6906d38dc</span>
+<span id="L1152"><a href="#L1152"> 1152</a> </span>
+<span id="L1153"><a href="#L1153"> 1153</a> List of claims printed with human-friendly names:</span>
+<span id="L1154"><a href="#L1154"> 1154</a>   ARM PSA Nonce, Claim ID: -75008</span>
+<span id="L1155"><a href="#L1155"> 1155</a>   58     ; byte_str(32)</span>
+<span id="L1156"><a href="#L1156"> 1156</a>      4ca14d0bc8601cad2e511de1964e939338b6fc20f8231aa178ca79519b0ffae7</span>
+<span id="L1157"><a href="#L1157"> 1157</a> </span>
+<span id="L1158"><a href="#L1158"> 1158</a>   ARM PSA Profile ID, Claim ID: -75000</span>
+<span id="L1159"><a href="#L1159"> 1159</a>   71     ; text_str(17)</span>
+<span id="L1160"><a href="#L1160"> 1160</a>      &quot;PSA_IOT_PROFILE_1&quot;</span>
+<span id="L1161"><a href="#L1161"> 1161</a> </span>
+<span id="L1162"><a href="#L1162"> 1162</a>   ARM PSA / IETF EAT UEID, Claim ID: -75009</span>
+<span id="L1163"><a href="#L1163"> 1163</a>   49     ; byte_str(9)</span>
+<span id="L1164"><a href="#L1164"> 1164</a>      0614b457fffe0f77ce</span>
+<span id="L1165"><a href="#L1165"> 1165</a> </span>
+<span id="L1166"><a href="#L1166"> 1166</a>   ARM PSA Partition ID, Claim ID: -75001</span>
+<span id="L1167"><a href="#L1167"> 1167</a>   01    ; int(1)</span>
+<span id="L1168"><a href="#L1168"> 1168</a> </span>
+<span id="L1169"><a href="#L1169"> 1169</a>   ARM PSA Lifecycle, Claim ID: -75002</span>
+<span id="L1170"><a href="#L1170"> 1170</a>   19    ; int(8192)</span>
+<span id="L1171"><a href="#L1171"> 1171</a> </span>
+<span id="L1172"><a href="#L1172"> 1172</a>   ARM PSA Implementation ID, Claim ID: -75003</span>
+<span id="L1173"><a href="#L1173"> 1173</a>   58     ; byte_str(32)</span>
+<span id="L1174"><a href="#L1174"> 1174</a>      011c00010600000001000000f2030f0000000000000000000000000000000000</span>
+<span id="L1175"><a href="#L1175"> 1175</a> </span>
+<span id="L1176"><a href="#L1176"> 1176</a>   ARM PSA Boot seed, Claim ID: -75004</span>
+<span id="L1177"><a href="#L1177"> 1177</a>   58     ; byte_str(32)</span>
+<span id="L1178"><a href="#L1178"> 1178</a>      4922b7bbd31c0c81c9b0485ccfb5396ec24ffa877ece441e11c947b791218cf8</span>
+<span id="L1179"><a href="#L1179"> 1179</a> </span>
+<span id="L1180"><a href="#L1180"> 1180</a>   ARM PSA Software components, Claim ID: -75006</span>
+<span id="L1181"><a href="#L1181"> 1181</a>   81      ; array(1)</span>
+<span id="L1182"><a href="#L1182"> 1182</a>      a3      ; map(3)</span>
+<span id="L1183"><a href="#L1183"> 1183</a>         01     ; int(1)</span>
+<span id="L1184"><a href="#L1184"> 1184</a>         64     ; text_str(4)</span>
+<span id="L1185"><a href="#L1185"> 1185</a>            &quot;PRoT&quot;</span>
+<span id="L1186"><a href="#L1186"> 1186</a>         04     ; int(4)</span>
+<span id="L1187"><a href="#L1187"> 1187</a>         68     ; text_str(8)</span>
+<span id="L1188"><a href="#L1188"> 1188</a>            &quot;00010209&quot;</span>
+<span id="L1189"><a href="#L1189"> 1189</a>         02     ; int(2)</span>
+<span id="L1190"><a href="#L1190"> 1190</a>         58     ; byte_str(32)</span>
+<span id="L1191"><a href="#L1191"> 1191</a>            6d39caedba129297062b820ba6d85b3e432c443c8a8a31d3c6232be6906d38dc</span>
+<span id="L1192"><a href="#L1192"> 1192</a> </span>
+<span id="L1193"><a href="#L1193"> 1193</a> </span>
+<span id="L1194"><a href="#L1194"> 1194</a> </span>
+<span id="L1195"><a href="#L1195"> 1195</a> </span>
+<span id="L1196"><a href="#L1196"> 1196</a> silabs.com | Building a more connected world.                                                                       Rev. 0.6 | 24</span>
+<span id="L1197"><a href="#L1197"> 1197</a> </span>
+<span id="L1198"><a href="#L1198"> 1198</a>                                                                     AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L1199"><a href="#L1199"> 1199</a>                                                                                                                             Examples</span>
+<span id="L1200"><a href="#L1200"> 1200</a> </span>
+<span id="L1201"><a href="#L1201"> 1201</a> Security Configuration Token (Table 5.3 Claims of Security Configuration Token on page 13)</span>
+<span id="L1202"><a href="#L1202"> 1202</a> </span>
+<span id="L1203"><a href="#L1203"> 1203</a> -------------------------------------------------------------------</span>
+<span id="L1204"><a href="#L1204"> 1204</a> </span>
+<span id="L1205"><a href="#L1205"> 1205</a> Calling sl_se_attestation_get_config_token...</span>
+<span id="L1206"><a href="#L1206"> 1206</a> SL_STATUS_OK (cycles: 541281 time: 14244 us)</span>
+<span id="L1207"><a href="#L1207"> 1207</a> </span>
+<span id="L1208"><a href="#L1208"> 1208</a> Config token</span>
+<span id="L1209"><a href="#L1209"> 1209</a> ============</span>
+<span id="L1210"><a href="#L1210"> 1210</a> -------------------------------------------------------------------</span>
+<span id="L1211"><a href="#L1211"> 1211</a> Raw token:</span>
+<span id="L1212"><a href="#L1212"> 1212</a> d28443a10126a0590133a83a000124ff5820c3e3664dcc47711bf81734bc95f0</span>
+<span id="L1213"><a href="#L1213"> 1213</a> 87d81dd841d73fc805fc9237c7b3dfa25c503a000124f76853494c4142535f31</span>
+<span id="L1214"><a href="#L1214"> 1214</a> 3a00012500490614b457fffe0f77ce3a000128df582400000001000000000000</span>
+<span id="L1215"><a href="#L1215"> 1215</a> 0000000000000000002000010209ffffffff00000025000000003a000128e058</span>
+<span id="L1216"><a href="#L1216"> 1216</a> 1800000000100444400401041411224477242204420a0600053a000128e15840</span>
+<span id="L1217"><a href="#L1217"> 1217</a> c4af4ac69aab9512db50f7a26ae5b4801183d85417e729a56da974f4e08a562c</span>
+<span id="L1218"><a href="#L1218"> 1218</a> de6019dea9411332dc1a743372d170b436238a34597c410ea177024de20fc819</span>
+<span id="L1219"><a href="#L1219"> 1219</a> 3a000128e25840b1bc6f6fa56640ed522b2ee0f5b3cf7e5d48f60be8148f0dc0</span>
+<span id="L1220"><a href="#L1220"> 1220</a> 8440f0a4e1dca47c04119ed6a1be31b7707e5f9d001a659a051003e95e1b936f</span>
+<span id="L1221"><a href="#L1221"> 1221</a> 05c37ea793ad633a000128e350150444400401041411224477142204425840b7</span>
+<span id="L1222"><a href="#L1222"> 1222</a> 47d98be9cef8a91af0292a479a3fa499527018b97ac1188ddefb0fa6fcb9b3d1</span>
+<span id="L1223"><a href="#L1223"> 1223</a> d4159240a8663c8803a2ef7cebdf7644fa3394cf1057d612e1b3977d9de92d</span>
+<span id="L1224"><a href="#L1224"> 1224</a> </span>
+<span id="L1225"><a href="#L1225"> 1225</a> COSE_Sign1 structure:</span>
+<span id="L1226"><a href="#L1226"> 1226</a> d2       ; tag(18)</span>
+<span id="L1227"><a href="#L1227"> 1227</a>    84      ; array(4)</span>
+<span id="L1228"><a href="#L1228"> 1228</a>       43     ; byte_str(3)</span>
+<span id="L1229"><a href="#L1229"> 1229</a>          a10126</span>
+<span id="L1230"><a href="#L1230"> 1230</a>       a0     ; map(0)</span>
+<span id="L1231"><a href="#L1231"> 1231</a>       59     ; byte_str(307)</span>
+<span id="L1232"><a href="#L1232"> 1232</a>          a83a000124ff5820c3e3664dcc47711bf81734bc95f087d81dd841d73fc805fc</span>
+<span id="L1233"><a href="#L1233"> 1233</a>          9237c7b3dfa25c503a000124f76853494c4142535f313a00012500490614b457</span>
+<span id="L1234"><a href="#L1234"> 1234</a>          fffe0f77ce3a000128df58240000000100000000000000000000000000000020</span>
+<span id="L1235"><a href="#L1235"> 1235</a>          00010209ffffffff00000025000000003a000128e05818000000001004444004</span>
+<span id="L1236"><a href="#L1236"> 1236</a>         01041411224477242204420a0600053a000128e15840c4af4ac69aab9512db50</span>
+<span id="L1237"><a href="#L1237"> 1237</a>         f7a26ae5b4801183d85417e729a56da974f4e08a562cde6019dea9411332dc1a</span>
+<span id="L1238"><a href="#L1238"> 1238</a>         743372d170b436238a34597c410ea177024de20fc8193a000128e25840b1bc6f</span>
+<span id="L1239"><a href="#L1239"> 1239</a>         6fa56640ed522b2ee0f5b3cf7e5d48f60be8148f0dc08440f0a4e1dca47c0411</span>
+<span id="L1240"><a href="#L1240"> 1240</a>         9ed6a1be31b7707e5f9d001a659a051003e95e1b936f05c37ea793ad633a0001</span>
+<span id="L1241"><a href="#L1241"> 1241</a>         28e35015044440040104141122447714220442</span>
+<span id="L1242"><a href="#L1242"> 1242</a>      58      ; byte_str(64)</span>
+<span id="L1243"><a href="#L1243"> 1243</a>         b747d98be9cef8a91af0292a479a3fa499527018b97ac1188ddefb0fa6fcb9b3</span>
+<span id="L1244"><a href="#L1244"> 1244</a>         d1d4159240a8663c8803a2ef7cebdf7644fa3394cf1057d612e1b3977d9de92d</span>
+<span id="L1245"><a href="#L1245"> 1245</a> -------------------------------------------------------------------</span>
+<span id="L1246"><a href="#L1246"> 1246</a> Token claims:</span>
+<span id="L1247"><a href="#L1247"> 1247</a> a8      ; map(8)</span>
+<span id="L1248"><a href="#L1248"> 1248</a>    3a      ; int(-75008)</span>
+<span id="L1249"><a href="#L1249"> 1249</a>    58      ; byte_str(32)</span>
+<span id="L1250"><a href="#L1250"> 1250</a>       c3e3664dcc47711bf81734bc95f087d81dd841d73fc805fc9237c7b3dfa25c50</span>
+<span id="L1251"><a href="#L1251"> 1251</a>    3a      ; int(-75000)</span>
+<span id="L1252"><a href="#L1252"> 1252</a>    68      ; text_str(8)</span>
+<span id="L1253"><a href="#L1253"> 1253</a>       &quot;SILABS_1&quot;</span>
+<span id="L1254"><a href="#L1254"> 1254</a>    3a      ; int(-75009)</span>
+<span id="L1255"><a href="#L1255"> 1255</a>    49      ; byte_str(9)</span>
+<span id="L1256"><a href="#L1256"> 1256</a>       0614b457fffe0f77ce</span>
+<span id="L1257"><a href="#L1257"> 1257</a>    3a      ; int(-76000)</span>
+<span id="L1258"><a href="#L1258"> 1258</a>    58      ; byte_str(36)</span>
+<span id="L1259"><a href="#L1259"> 1259</a>       000000010000000000000000000000000000002000010209ffffffff0000002500000000</span>
+<span id="L1260"><a href="#L1260"> 1260</a>    3a      ; int(-76001)</span>
+<span id="L1261"><a href="#L1261"> 1261</a>    58      ; byte_str(24)</span>
+<span id="L1262"><a href="#L1262"> 1262</a>       00000000100444400401041411224477242204420a060005</span>
+<span id="L1263"><a href="#L1263"> 1263</a>    3a      ; int(-76002)</span>
+<span id="L1264"><a href="#L1264"> 1264</a>    58      ; byte_str(64)</span>
+<span id="L1265"><a href="#L1265"> 1265</a>       c4af4ac69aab9512db50f7a26ae5b4801183d85417e729a56da974f4e08a562c</span>
+<span id="L1266"><a href="#L1266"> 1266</a>       de6019dea9411332dc1a743372d170b436238a34597c410ea177024de20fc819</span>
+<span id="L1267"><a href="#L1267"> 1267</a>    3a      ; int(-76003)</span>
+<span id="L1268"><a href="#L1268"> 1268</a>    58      ; byte_str(64)</span>
+<span id="L1269"><a href="#L1269"> 1269</a>       b1bc6f6fa56640ed522b2ee0f5b3cf7e5d48f60be8148f0dc08440f0a4e1dca4</span>
+<span id="L1270"><a href="#L1270"> 1270</a>       7c04119ed6a1be31b7707e5f9d001a659a051003e95e1b936f05c37ea793ad63</span>
+<span id="L1271"><a href="#L1271"> 1271</a>    3a      ; int(-76004)</span>
+<span id="L1272"><a href="#L1272"> 1272</a>    50      ; byte_str(16)</span>
+<span id="L1273"><a href="#L1273"> 1273</a> </span>
+<span id="L1274"><a href="#L1274"> 1274</a> </span>
+<span id="L1275"><a href="#L1275"> 1275</a> silabs.com | Building a more connected world.                                                                              Rev. 0.6 | 25</span>
+<span id="L1276"><a href="#L1276"> 1276</a> </span>
+<span id="L1277"><a href="#L1277"> 1277</a>                                                                           AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L1278"><a href="#L1278"> 1278</a>                                                                                                                                   Examples</span>
+<span id="L1279"><a href="#L1279"> 1279</a> </span>
+<span id="L1280"><a href="#L1280"> 1280</a>      15044440040104141122447714220442</span>
+<span id="L1281"><a href="#L1281"> 1281</a> </span>
+<span id="L1282"><a href="#L1282"> 1282</a> List of claims printed with human-friendly names:</span>
+<span id="L1283"><a href="#L1283"> 1283</a>   ARM PSA Nonce, Claim ID: -75008</span>
+<span id="L1284"><a href="#L1284"> 1284</a>   58     ; byte_str(32)</span>
+<span id="L1285"><a href="#L1285"> 1285</a>      c3e3664dcc47711bf81734bc95f087d81dd841d73fc805fc9237c7b3dfa25c50</span>
+<span id="L1286"><a href="#L1286"> 1286</a> </span>
+<span id="L1287"><a href="#L1287"> 1287</a>   ARM PSA Profile ID, Claim ID: -75000</span>
+<span id="L1288"><a href="#L1288"> 1288</a>   68     ; text_str(8)</span>
+<span id="L1289"><a href="#L1289"> 1289</a>      &quot;SILABS_1&quot;</span>
+<span id="L1290"><a href="#L1290"> 1290</a> </span>
+<span id="L1291"><a href="#L1291"> 1291</a>   ARM PSA / IETF EAT UEID, Claim ID: -75009</span>
+<span id="L1292"><a href="#L1292"> 1292</a>   49     ; byte_str(9)</span>
+<span id="L1293"><a href="#L1293"> 1293</a>      0614b457fffe0f77ce</span>
+<span id="L1294"><a href="#L1294"> 1294</a> </span>
+<span id="L1295"><a href="#L1295"> 1295</a>   SE Status, Claim ID: -76000</span>
+<span id="L1296"><a href="#L1296"> 1296</a>   58     ; byte_str(36)</span>
+<span id="L1297"><a href="#L1297"> 1297</a>      000000010000000000000000000000000000002000010209ffffffff0000002500000000</span>
+<span id="L1298"><a href="#L1298"> 1298</a> </span>
+<span id="L1299"><a href="#L1299"> 1299</a>   OTP Configuration, Claim ID: -76001</span>
+<span id="L1300"><a href="#L1300"> 1300</a>   58     ; byte_str(24)</span>
+<span id="L1301"><a href="#L1301"> 1301</a>      00000000100444400401041411224477242204420a060005</span>
+<span id="L1302"><a href="#L1302"> 1302</a> </span>
+<span id="L1303"><a href="#L1303"> 1303</a>   OTP MCU Boot key, Claim ID: -76002</span>
+<span id="L1304"><a href="#L1304"> 1304</a>   58     ; byte_str(64)</span>
+<span id="L1305"><a href="#L1305"> 1305</a>      c4af4ac69aab9512db50f7a26ae5b4801183d85417e729a56da974f4e08a562c</span>
+<span id="L1306"><a href="#L1306"> 1306</a>      de6019dea9411332dc1a743372d170b436238a34597c410ea177024de20fc819</span>
+<span id="L1307"><a href="#L1307"> 1307</a> </span>
+<span id="L1308"><a href="#L1308"> 1308</a>   OTP MCU Auth key, Claim ID: -76003</span>
+<span id="L1309"><a href="#L1309"> 1309</a>   58     ; byte_str(64)</span>
+<span id="L1310"><a href="#L1310"> 1310</a>      b1bc6f6fa56640ed522b2ee0f5b3cf7e5d48f60be8148f0dc08440f0a4e1dca4</span>
+<span id="L1311"><a href="#L1311"> 1311</a>      7c04119ed6a1be31b7707e5f9d001a659a051003e95e1b936f05c37ea793ad63</span>
+<span id="L1312"><a href="#L1312"> 1312</a> </span>
+<span id="L1313"><a href="#L1313"> 1313</a>   Current applied tamper settings, Claim ID: -76004</span>
+<span id="L1314"><a href="#L1314"> 1314</a>   50     ; byte_str(16)</span>
+<span id="L1315"><a href="#L1315"> 1315</a>      15044440040104141122447714220442</span>
+<span id="L1316"><a href="#L1316"> 1316</a> -------------------------------------------------------------------</span>
+<span id="L1317"><a href="#L1317"> 1317</a> </span>
+<span id="L1318"><a href="#L1318"> 1318</a> </span>
+<span id="L1319"><a href="#L1319"> 1319</a> Exiting...</span>
+<span id="L1320"><a href="#L1320"> 1320</a> SL_STATUS_OK (cycles: 8 time: 0 us)</span>
+<span id="L1321"><a href="#L1321"> 1321</a> </span>
+<span id="L1322"><a href="#L1322"> 1322</a> Note: The reserved tamper source in ID 76004 returns a value of 0 or 5.</span>
+<span id="L1323"><a href="#L1323"> 1323</a> </span>
+<span id="L1324"><a href="#L1324"> 1324</a> </span>
+<span id="L1325"><a href="#L1325"> 1325</a> </span>
+<span id="L1326"><a href="#L1326"> 1326</a> 8.4.2 Simplicity Commander</span>
+<span id="L1327"><a href="#L1327"> 1327</a> </span>
+<span id="L1328"><a href="#L1328"> 1328</a> Run the security attestation command to retrieve and validate the security configuration token (Table 5.3 Claims of Security Con-</span>
+<span id="L1329"><a href="#L1329"> 1329</a> figuration Token on page 13) from the HSE.</span>
+<span id="L1330"><a href="#L1330"> 1330</a> </span>
+<span id="L1331"><a href="#L1331"> 1331</a> commander security attestation --serialno 440030580</span>
+<span id="L1332"><a href="#L1332"> 1332</a> </span>
+<span id="L1333"><a href="#L1333"> 1333</a> </span>
+<span id="L1334"><a href="#L1334"> 1334</a> Certificate chain successfully validated up to Silicon Labs device root certificate.</span>
+<span id="L1335"><a href="#L1335"> 1335</a> </span>
+<span id="L1336"><a href="#L1336"> 1336</a> -75008 ARM PSA nonce                   : 05a88aeef627dd663058e3d758fe9a827942da0793da72af81c79a4f60fa9824</span>
+<span id="L1337"><a href="#L1337"> 1337</a> -75000 ARM PSA Profile ID              : SILABS_1</span>
+<span id="L1338"><a href="#L1338"> 1338</a> -75009 ARM PSA/IETF EAT UEID           : 0614b457fffe0f77ce</span>
+<span id="L1339"><a href="#L1339"> 1339</a> -76000 SE status                       : 000000010000000000000000000003a90000002000010209ffffffff0000002500000000</span>
+<span id="L1340"><a href="#L1340"> 1340</a> -76001 OTP configuration               : 00000000100444400401041411224477242204420a060005</span>
+<span id="L1341"><a href="#L1341"> 1341</a> -76002 MCU sign key                    : c4af4ac69aab9512db50f7a26ae5b4801183d85417e729a56da974f4e08a562c</span>
+<span id="L1342"><a href="#L1342"> 1342</a>                                          de6019dea9411332dc1a743372d170b436238a34597c410ea177024de20fc819</span>
+<span id="L1343"><a href="#L1343"> 1343</a> -76003 MCU command key                 : b1bc6f6fa56640ed522b2ee0f5b3cf7e5d48f60be8148f0dc08440f0a4e1dca4</span>
+<span id="L1344"><a href="#L1344"> 1344</a>                                          7c04119ed6a1be31b7707e5f9d001a659a051003e95e1b936f05c37ea793ad63</span>
+<span id="L1345"><a href="#L1345"> 1345</a> -76004 Current applied tamper settings : 15044440040104141122447714220442</span>
+<span id="L1346"><a href="#L1346"> 1346</a> </span>
+<span id="L1347"><a href="#L1347"> 1347</a> Successfully validated signature of attestation token.</span>
+<span id="L1348"><a href="#L1348"> 1348</a> DONE</span>
+<span id="L1349"><a href="#L1349"> 1349</a> </span>
+<span id="L1350"><a href="#L1350"> 1350</a> Note: The reserved tamper source in ID 76004 returns a value of 0 or 5.</span>
+<span id="L1351"><a href="#L1351"> 1351</a> </span>
+<span id="L1352"><a href="#L1352"> 1352</a> </span>
+<span id="L1353"><a href="#L1353"> 1353</a> </span>
+<span id="L1354"><a href="#L1354"> 1354</a> </span>
+<span id="L1355"><a href="#L1355"> 1355</a> silabs.com | Building a more connected world.                                                                                    Rev. 0.6 | 26</span>
+<span id="L1356"><a href="#L1356"> 1356</a> </span>
+<span id="L1357"><a href="#L1357"> 1357</a>                                                                      AN1268: Authenticating Silicon Labs Devices Using Device Certificates</span>
+<span id="L1358"><a href="#L1358"> 1358</a>                                                                                                                       Revision History</span>
+<span id="L1359"><a href="#L1359"> 1359</a> </span>
+<span id="L1360"><a href="#L1360"> 1360</a> 9. Revision History</span>
+<span id="L1361"><a href="#L1361"> 1361</a> </span>
+<span id="L1362"><a href="#L1362"> 1362</a> Revision 0.5</span>
+<span id="L1363"><a href="#L1363"> 1363</a> </span>
+<span id="L1364"><a href="#L1364"> 1364</a> August 2023</span>
+<span id="L1365"><a href="#L1365"> 1365</a> </span>
+<span id="L1366"><a href="#L1366"> 1366</a> • Updated table and note in 1. Series 2 Device Security Features.</span>
+<span id="L1367"><a href="#L1367"> 1367</a> • Replaced Device Compatibility with SE Firmware in 1. Series 2 Device Security Features.</span>
+<span id="L1368"><a href="#L1368"> 1368</a> • Updated 4. Device Certificate Options.</span>
+<span id="L1369"><a href="#L1369"> 1369</a> • Updated 5. Entity Attestation Token (EAT).</span>
+<span id="L1370"><a href="#L1370"> 1370</a> </span>
+<span id="L1371"><a href="#L1371"> 1371</a> </span>
+<span id="L1372"><a href="#L1372"> 1372</a> Revision 0.4</span>
+<span id="L1373"><a href="#L1373"> 1373</a> </span>
+<span id="L1374"><a href="#L1374"> 1374</a> March 2022</span>
+<span id="L1375"><a href="#L1375"> 1375</a> </span>
+<span id="L1376"><a href="#L1376"> 1376</a> • Added digit 4 to Note 3 in 1. Series 2 Device Security Features.</span>
+<span id="L1377"><a href="#L1377"> 1377</a> • Updated Device Compatibility and moved it under 1. Series 2 Device Security Features.</span>
+<span id="L1378"><a href="#L1378"> 1378</a> • Updated 8.2.1 Simplicity Commander and OpenSSL.</span>
+<span id="L1379"><a href="#L1379"> 1379</a> </span>
+<span id="L1380"><a href="#L1380"> 1380</a> </span>
+<span id="L1381"><a href="#L1381"> 1381</a> Revision 0.3</span>
+<span id="L1382"><a href="#L1382"> 1382</a> </span>
+<span id="L1383"><a href="#L1383"> 1383</a> January 2022</span>
+<span id="L1384"><a href="#L1384"> 1384</a> </span>
+<span id="L1385"><a href="#L1385"> 1385</a> • Added Entity Attestation Token (EAT) to key points on the front page.</span>
+<span id="L1386"><a href="#L1386"> 1386</a> • Added UG489 to the table in 1.2 Key Reference.</span>
+<span id="L1387"><a href="#L1387"> 1387</a> • Added CPMS information to 4. Device Certificate Options.</span>
+<span id="L1388"><a href="#L1388"> 1388</a> • Added 5. Entity Attestation Token (EAT).</span>
+<span id="L1389"><a href="#L1389"> 1389</a> • Added EAT to 6. Remote Authentication Process.</span>
+<span id="L1390"><a href="#L1390"> 1390</a> • Added API for retrieving attestation tokens from the HSE to 7. Secure Engine Manager.</span>
+<span id="L1391"><a href="#L1391"> 1391</a> • Added Entity Attestation Token (EAT) example to 8.1 Overview.</span>
+<span id="L1392"><a href="#L1392"> 1392</a> • Added the Windows folder for the root and factory certificates to 8.1 Overview.</span>
+<span id="L1393"><a href="#L1393"> 1393</a> • Added attestation example to 8.1.3 Using Platform Examples with GSDK v3.2.3.</span>
+<span id="L1394"><a href="#L1394"> 1394</a> • Added 8.4 Entity Attestation Token (EAT) to 8. Examples.</span>
+<span id="L1395"><a href="#L1395"> 1395</a> </span>
+<span id="L1396"><a href="#L1396"> 1396</a> </span>
+<span id="L1397"><a href="#L1397"> 1397</a> Revision 0.2</span>
+<span id="L1398"><a href="#L1398"> 1398</a> </span>
+<span id="L1399"><a href="#L1399"> 1399</a> September 2021</span>
+<span id="L1400"><a href="#L1400"> 1400</a> </span>
+<span id="L1401"><a href="#L1401"> 1401</a> • Formatting updates for source compatibility.</span>
+<span id="L1402"><a href="#L1402"> 1402</a> • Added revised terminology to 1. Series 2 Device Security Features and use this terminology throughout the document.</span>
+<span id="L1403"><a href="#L1403"> 1403</a> • Updated Device Compatibility.</span>
+<span id="L1404"><a href="#L1404"> 1404</a> • Added 7. Secure Engine Manager.</span>
+<span id="L1405"><a href="#L1405"> 1405</a> • Added the URL to retrieve the root and factory certificates to 8. Examples.</span>
+<span id="L1406"><a href="#L1406"> 1406</a> • Added 8.2.3 Simplicity Studio to 8. Examples.</span>
+<span id="L1407"><a href="#L1407"> 1407</a> • Revised 8. Examples to the latest Simplicity Studio and Simplicity Commander version, updated the content.</span>
+<span id="L1408"><a href="#L1408"> 1408</a> </span>
+<span id="L1409"><a href="#L1409"> 1409</a> </span>
+<span id="L1410"><a href="#L1410"> 1410</a> Revision 0.1</span>
+<span id="L1411"><a href="#L1411"> 1411</a> </span>
+<span id="L1412"><a href="#L1412"> 1412</a> September 2020</span>
+<span id="L1413"><a href="#L1413"> 1413</a> </span>
+<span id="L1414"><a href="#L1414"> 1414</a> • Initial Revision.</span>
+<span id="L1415"><a href="#L1415"> 1415</a> </span>
+<span id="L1416"><a href="#L1416"> 1416</a> </span>
+<span id="L1417"><a href="#L1417"> 1417</a> </span>
+<span id="L1418"><a href="#L1418"> 1418</a> </span>
+<span id="L1419"><a href="#L1419"> 1419</a> silabs.com | Building a more connected world.                                                                               Rev. 0.6 | 27</span>
+<span id="L1420"><a href="#L1420"> 1420</a> </span>
+<span id="L1421"><a href="#L1421"> 1421</a>            Simplicity Studio</span>
+<span id="L1422"><a href="#L1422"> 1422</a>            One-click access to MCU and wireless</span>
+<span id="L1423"><a href="#L1423"> 1423</a>            tools, documentation, software,</span>
+<span id="L1424"><a href="#L1424"> 1424</a>            source code libraries &amp; more. Available</span>
+<span id="L1425"><a href="#L1425"> 1425</a>            for Windows, Mac and Linux!</span>
+<span id="L1426"><a href="#L1426"> 1426</a> </span>
+<span id="L1427"><a href="#L1427"> 1427</a> </span>
+<span id="L1428"><a href="#L1428"> 1428</a> </span>
+<span id="L1429"><a href="#L1429"> 1429</a> </span>
+<span id="L1430"><a href="#L1430"> 1430</a>                      IoT Portfolio                              SW/HW                                   Quality                     Support &amp; Community</span>
+<span id="L1431"><a href="#L1431"> 1431</a>                    www.silabs.com/IoT                 www.silabs.com/simplicity                www.silabs.com/quality               www.silabs.com/community</span>
+<span id="L1432"><a href="#L1432"> 1432</a> </span>
+<span id="L1433"><a href="#L1433"> 1433</a> </span>
+<span id="L1434"><a href="#L1434"> 1434</a> </span>
+<span id="L1435"><a href="#L1435"> 1435</a> Disclaimer</span>
+<span id="L1436"><a href="#L1436"> 1436</a> Silicon Labs intends to provide customers with the latest, accurate, and in-depth documentation of all peripherals and modules available for system and software imple-</span>
+<span id="L1437"><a href="#L1437"> 1437</a> menters using or intending to use the Silicon Labs products. Characterization data, available modules and peripherals, memory sizes and memory addresses refer to each</span>
+<span id="L1438"><a href="#L1438"> 1438</a> specific device, and “Typical” parameters provided can and do vary in different applications. Application examples described herein are for illustrative purposes only. Silicon</span>
+<span id="L1439"><a href="#L1439"> 1439</a> Labs reserves the right to make changes without further notice to the product information, specifications, and descriptions herein, and does not give warranties as to the</span>
+<span id="L1440"><a href="#L1440"> 1440</a> accuracy or completeness of the included information. Without prior notification, Silicon Labs may update product firmware during the manufacturing process for security or</span>
+<span id="L1441"><a href="#L1441"> 1441</a> reliability reasons. Such changes will not alter the specifications or the performance of the product. Silicon Labs shall have no liability for the consequences of use of the infor-</span>
+<span id="L1442"><a href="#L1442"> 1442</a> mation supplied in this document. This document does not imply or expressly grant any license to design or fabricate any integrated circuits. The products are not designed or</span>
+<span id="L1443"><a href="#L1443"> 1443</a> authorized to be used within any FDA Class III devices, applications for which FDA premarket approval is required or Life Support Systems without the specific written consent</span>
+<span id="L1444"><a href="#L1444"> 1444</a> of Silicon Labs. A “Life Support System” is any product or system intended to support or sustain life and/or health, which, if it fails, can be reasonably expected to result in</span>
+<span id="L1445"><a href="#L1445"> 1445</a> significant personal injury or death. Silicon Labs products are not designed or authorized for military applications. Silicon Labs products shall under no circumstances be used</span>
+<span id="L1446"><a href="#L1446"> 1446</a> in weapons of mass destruction including (but not limited to) nuclear, biological or chemical weapons, or missiles capable of delivering such weapons. Silicon Labs disclaims</span>
+<span id="L1447"><a href="#L1447"> 1447</a> all express and implied warranties and shall not be responsible or liable for any injuries or damages related to use of a Silicon Labs product in such unauthorized applications.</span>
+<span id="L1448"><a href="#L1448"> 1448</a> </span>
+<span id="L1449"><a href="#L1449"> 1449</a> </span>
+<span id="L1450"><a href="#L1450"> 1450</a> </span>
+<span id="L1451"><a href="#L1451"> 1451</a> </span>
+<span id="L1452"><a href="#L1452"> 1452</a> Trademark Information</span>
+<span id="L1453"><a href="#L1453"> 1453</a> Silicon Laboratories Inc.®, Silicon Laboratories®, Silicon Labs®, SiLabs® and the Silicon Labs logo®, Bluegiga®, Bluegiga Logo®, EFM®, EFM32®, EFR, Ember®, Energy Micro, Energy</span>
+<span id="L1454"><a href="#L1454"> 1454</a> Micro logo and combinations thereof, “the world’s most energy friendly microcontrollers”, Redpine Signals ®, WiSeConnect , n-Link, EZLink®, EZRadio®, EZRadioPRO®, Gecko®,</span>
+<span id="L1455"><a href="#L1455"> 1455</a> Gecko OS, Gecko OS Studio, Precision32®, Simplicity Studio®, Telegesis, the Telegesis Logo®, USBXpress® , Zentri, the Zentri logo and Zentri DMS, Z-Wave®, and others are</span>
+<span id="L1456"><a href="#L1456"> 1456</a> trademarks or registered trademarks of Silicon Labs. ARM, CORTEX, Cortex-M3 and THUMB are trademarks or registered trademarks of ARM Holdings. Keil is a registered</span>
+<span id="L1457"><a href="#L1457"> 1457</a> trademark of ARM Limited. Wi-Fi is a registered trademark of the Wi-Fi Alliance. All other products or brand names mentioned herein are trademarks of their respective holders.</span>
+<span id="L1458"><a href="#L1458"> 1458</a> </span>
+<span id="L1459"><a href="#L1459"> 1459</a> </span>
+<span id="L1460"><a href="#L1460"> 1460</a> </span>
+<span id="L1461"><a href="#L1461"> 1461</a>                                              Silicon Laboratories Inc.</span>
+<span id="L1462"><a href="#L1462"> 1462</a>                                              400 West Cesar Chavez</span>
+<span id="L1463"><a href="#L1463"> 1463</a>                                              Austin, TX 78701</span>
+<span id="L1464"><a href="#L1464"> 1464</a>                                              USA</span>
+<span id="L1465"><a href="#L1465"> 1465</a> </span>
+<span id="L1466"><a href="#L1466"> 1466</a> </span>
+<span id="L1467"><a href="#L1467"> 1467</a>                                              www.silabs.com</span>
+<span id="L1468"><a href="#L1468"> 1468</a> </span></pre>

@@ -1,0 +1,201 @@
+[
+  {
+    "name": "before-bootstrap",
+    "code": 7,
+    "reason": "not initialized"
+  },
+  {
+    "name": "wrong-checkpoint",
+    "code": 4,
+    "reason": "checkpoint"
+  },
+  {
+    "name": "bad-committee-proof",
+    "code": 5,
+    "reason": "committee proof"
+  },
+  {
+    "name": "substituted-committee-key",
+    "code": 5,
+    "reason": "committee proof"
+  },
+  {
+    "name": "future-bootstrap",
+    "code": 3,
+    "reason": "slot/fork/time"
+  },
+  {
+    "name": "bootstrap",
+    "code": 0,
+    "reason": "ok"
+  },
+  {
+    "name": "duplicate-bootstrap",
+    "code": 1,
+    "reason": "already initialized"
+  },
+  {
+    "name": "skip-committee",
+    "code": 8,
+    "reason": "period"
+  },
+  {
+    "name": "update-0-bad-signature",
+    "code": 15,
+    "reason": "BLS signature"
+  },
+  {
+    "name": "update-0-bad-finality-branch",
+    "code": 11,
+    "reason": "finality proof"
+  },
+  {
+    "name": "update-0-bad-next-committee",
+    "code": 12,
+    "reason": "next committee"
+  },
+  {
+    "name": "update-0-bad-next-branch",
+    "code": 12,
+    "reason": "next committee"
+  },
+  {
+    "name": "update-0-bad-execution-root",
+    "code": 13,
+    "reason": "execution proof"
+  },
+  {
+    "name": "update-0-bad-state-root",
+    "code": 13,
+    "reason": "execution proof"
+  },
+  {
+    "name": "update-0-bad-block-number",
+    "code": 13,
+    "reason": "execution proof"
+  },
+  {
+    "name": "update-0-truncated",
+    "code": 2,
+    "reason": "length"
+  },
+  {
+    "name": "update-0-trailing",
+    "code": 2,
+    "reason": "length"
+  },
+  {
+    "name": "update-0-no-quorum",
+    "code": 10,
+    "reason": "quorum"
+  },
+  {
+    "name": "update-0-future",
+    "code": 3,
+    "reason": "slot/fork/time"
+  },
+  {
+    "name": "update-0",
+    "code": 0,
+    "reason": "ok"
+  },
+  {
+    "name": "update-0-replay",
+    "code": 9,
+    "reason": "stale/replay"
+  },
+  {
+    "name": "update-1-bad-signature",
+    "code": 15,
+    "reason": "BLS signature"
+  },
+  {
+    "name": "update-1-bad-finality-branch",
+    "code": 11,
+    "reason": "finality proof"
+  },
+  {
+    "name": "update-1-bad-next-committee",
+    "code": 12,
+    "reason": "next committee"
+  },
+  {
+    "name": "update-1-bad-next-branch",
+    "code": 12,
+    "reason": "next committee"
+  },
+  {
+    "name": "update-1-bad-execution-root",
+    "code": 13,
+    "reason": "execution proof"
+  },
+  {
+    "name": "update-1-bad-state-root",
+    "code": 13,
+    "reason": "execution proof"
+  },
+  {
+    "name": "update-1-bad-block-number",
+    "code": 13,
+    "reason": "execution proof"
+  },
+  {
+    "name": "update-1-truncated",
+    "code": 2,
+    "reason": "length"
+  },
+  {
+    "name": "update-1-trailing",
+    "code": 2,
+    "reason": "length"
+  },
+  {
+    "name": "update-1-no-quorum",
+    "code": 10,
+    "reason": "quorum"
+  },
+  {
+    "name": "update-1-future",
+    "code": 3,
+    "reason": "slot/fork/time"
+  },
+  {
+    "name": "update-1",
+    "code": 0,
+    "reason": "ok"
+  },
+  {
+    "name": "update-1-replay",
+    "code": 9,
+    "reason": "stale/replay"
+  },
+  {
+    "name": "finality-bad-signature",
+    "code": 15,
+    "reason": "BLS signature"
+  },
+  {
+    "name": "finality-bad-execution",
+    "code": 13,
+    "reason": "execution proof"
+  },
+  {
+    "name": "finality",
+    "code": 0,
+    "reason": "ok"
+  },
+  {
+    "name": "finality-replay",
+    "code": 9,
+    "reason": "stale/replay"
+  },
+  {
+    "name": "rollback",
+    "code": 8,
+    "reason": "period"
+  },
+  {
+    "name": "all-truncated-finality-prefixes",
+    "count": 1137
+  }
+]

@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>BURN-RUNBOOK.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="BURN-RUNBOOK.md">raw file</a></p><h1>BURN-RUNBOOK.md</h1><p>Local provisioning runbook, 2026-06-12; sibling repository name replaced by &quot;interop-repo&quot; for anonymous review; the pin is of the edited text</p><p>No public URL. Origin: silabs-secure-vault/hw/provision/BURN-RUNBOOK.md</p><pre><span id="L1"><a href="#L1">    1</a> # Secure-boot burn runbook — SiMG301 EUI 20a716fffeb31dae (BRD2719A)</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> Everything below the line is IRREVERSIBLE (OTP). Staging artifacts are ready; nothing</span>
+<span id="L4"><a href="#L4">    4</a> here has been run. Run from `silabs-secure-vault/hw/`. SN = 440360992.</span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> ## Staged (reversible, done)</span>
+<span id="L7"><a href="#L7">    7</a> - `keys/secureboot_20a716fffeb31dae_priv.pem` — sign key (BACKED UP by AM; pub SHA-256 `1164fa39…`)</span>
+<span id="L8"><a href="#L8">    8</a> - `keys/secureboot_20a716fffeb31dae_pub.pem` — the public sign key (goes to OTP)</span>
+<span id="L9"><a href="#L9">    9</a> - `provision/user_configuration.json` — `SECURE_BOOT_ENABLE=true`, `ANTI_ROLLBACK=true`, `VERIFY_CERTIFICATE=false`</span>
+<span id="L10"><a href="#L10">   10</a> - `provision/se_manager_attestation-signed.s37` — app signed with our key (ECDSA-P256, direct signing, App Properties present, version 0x1), `verifysign` OK</span>
+<span id="L11"><a href="#L11">   11</a> </span>
+<span id="L12"><a href="#L12">   12</a> ## Pre-flight (reversible — confirm recovery path stays open)</span>
+<span id="L13"><a href="#L13">   13</a> ```</span>
+<span id="L14"><a href="#L14">   14</a> ./commander/commander security status --serialno 440360992 | grep -E &#x27;Device erase|Debug lock&#x27;</span>
+<span id="L15"><a href="#L15">   15</a> # MUST show: Device erase = Enabled, Debug lock = Disabled  (so a bad flash auto-recovers via mass-erase)</span>
+<span id="L16"><a href="#L16">   16</a> ```</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> ---</span>
+<span id="L19"><a href="#L19">   19</a> ## 🔥 IRREVERSIBLE — the burn (each prompts &#x27;continue&#x27;)</span>
+<span id="L20"><a href="#L20">   20</a> ```</span>
+<span id="L21"><a href="#L21">   21</a> # 1. install the public sign key  (one-time; all future code must be signed by our key)</span>
+<span id="L22"><a href="#L22">   22</a> ./commander/commander security writekey --sign keys/secureboot_20a716fffeb31dae_pub.pem --serialno 440360992</span>
+<span id="L23"><a href="#L23">   23</a> </span>
+<span id="L24"><a href="#L24">   24</a> # 2. enable secure boot + tamper config  (one-time; secure boot cannot be disabled after this)</span>
+<span id="L25"><a href="#L25">   25</a> ./commander/commander security writeconfig --configfile provision/user_configuration.json --serialno 440360992</span>
+<span id="L26"><a href="#L26">   26</a> ```</span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a> ## Post-burn (reversible)</span>
+<span id="L29"><a href="#L29">   29</a> ```</span>
+<span id="L30"><a href="#L30">   30</a> # 3. flash the SIGNED app (unsigned images are now rejected)</span>
+<span id="L31"><a href="#L31">   31</a> ./commander/commander flash provision/se_manager_attestation-signed.s37 --serialno 440360992</span>
+<span id="L32"><a href="#L32">   32</a> </span>
+<span id="L33"><a href="#L33">   33</a> # 4. re-pull the IAT — expect -75006 to now carry an ARoT entry = SHA-256 of our app</span>
+<span id="L34"><a href="#L34">   34</a> python3 pull_tokens.py</span>
+<span id="L35"><a href="#L35">   35</a> python3 verify_token.py evidence/token-iat.hex evidence/se.pem    # look for {1:&#x27;ARoT&#x27;, 2:&lt;hash&gt;}</span>
+<span id="L36"><a href="#L36">   36</a> </span>
+<span id="L37"><a href="#L37">   37</a> # 5. propagate on-chain: build_proof auto-prefers ARoT over PRoT</span>
+<span id="L38"><a href="#L38">   38</a> cd ../../../interop-repo</span>
+<span id="L39"><a href="#L39">   39</a> python3 tools/silabs/build_proof.py --token &lt;fresh iat&gt; --out /tmp/arot_proof.json</span>
+<span id="L40"><a href="#L40">   40</a> #   then addAllowedCode(ARoT) on the bridge + register/verify (codeId becomes the app hash)</span>
+<span id="L41"><a href="#L41">   41</a> ```</span>
+<span id="L42"><a href="#L42">   42</a> </span>
+<span id="L43"><a href="#L43">   43</a> ## Recovery if a flash goes wrong</span>
+<span id="L44"><a href="#L44">   44</a> Device-erase stays enabled, so Commander auto-mass-erases on a failed secure boot and you reflash</span>
+<span id="L45"><a href="#L45">   45</a> a correctly-signed image. You can ALWAYS reflash the staged signed app. The ONLY unrecoverable loss</span>
+<span id="L46"><a href="#L46">   46</a> is the sign private key itself (then no new signed images possible) — it is backed up.</span></pre>

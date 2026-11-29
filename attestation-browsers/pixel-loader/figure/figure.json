@@ -1,0 +1,10 @@
+{
+  "number": "4",
+  "label": "fig:pixel-attestation-paths",
+  "title": "Two Pixel-accessible interfaces (left panel)",
+  "caption": "Two Pixel-accessible interfaces with Google as the authority in both. Android Key Attestation supplies a certificate chain and boot-state claims for independent appraisal; its application field identifies the signer, not the APK bytes. The standard Play Integrity path requires a Google Play decode call; its PLAY_RECOGNIZED app verdict compares against a Play-distributed version. Basic API access needs a Cloud project, not necessarily a Play listing. The red dashed path marks the online round trip. The right panel shows the documented service flow, not a verdict observed on our custom image.",
+  "correspondence": "Shown: the left panel, \u201cPixel 6a \u00b7 Android Key Attestation\u201d, unchanged. Both runs below use this path; the paper\u2019s loader passage (workarounds.tex, \u201cBinding software and releasing secrets\u201d) has no figure of its own. The loader adds a step the panel does not draw: an app computes a workload hash and puts it in the challenge. The figure\u2019s right panel (Play Integrity) is not used here.",
+  "src": "figure/pixel-key-attestation.svg",
+  "manuscript": "Manuscript source: paper/reference-scaffold-2026-09-22/exposition-pixel.tex and paper/figures/attestation-schematics/pixel-key-attestation.svg, label fig:pixel-attestation-paths; numbered from paper/reference-scaffold-2026-09-22.aux (page 13, SHA-256 4395e61da8787fa3\u2026)",
+  "sha256": "f3bc3ba710b66bcefcb6dc1b195531f81b655b9335fb50f8011bccb8ab892603"
+}

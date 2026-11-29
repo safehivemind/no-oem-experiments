@@ -1,0 +1,153 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>dstack-security-model.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="dstack-security-model.md">raw file</a></p><h1>dstack-security-model.md</h1><p>Dstack-TEE/dstack commit 5fb52549 (origin/master of the local clone, 2026-06-28)</p><p><a href="https://github.com/Dstack-TEE/dstack/blob/5fb525490bc34ed41412dd8746d3369a7760815f/docs/security/security-model.md">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> # dstack Security Model</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> dstack protects your code and data from infrastructure operators. Using TEE hardware isolation, your workloads run in encrypted memory that the host cannot read or modify. You can cryptographically verify that your exact code runs in genuine TEE hardware.</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> This document helps you evaluate whether dstack&#x27;s security model fits your needs.</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> ## Trust Boundaries</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> dstack removes the need to trust infrastructure operators. The cloud provider cannot read your memory, modify your code, or access your secrets. Network attackers cannot intercept your traffic because TLS terminates inside the TEE with keys fully controlled by the TEE (Zero Trust HTTPS). Docker registries cannot serve malicious images because the TEE verifies SHA256 digests before pulling.</span>
+<span id="L10"><a href="#L10">   10</a> </span>
+<span id="L11"><a href="#L11">   11</a> The only thing you must trust is **TEE hardware** (currently Intel TDX, with AMD SEV support planned). You trust that the TEE provides genuine memory encryption and that quotes are signed by real hardware. For GPU workloads, you also trust **NVIDIA GPU hardware** and NVIDIA&#x27;s Remote Attestation Service (NRAS). These are hardware-level trust assumptions.</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> Everything else is verifiable.</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> **The dstack OS** is measured during boot and recorded in the attestation quote. You verify it by rebuilding from [meta-dstack](https://github.com/Dstack-TEE/meta-dstack) source and comparing measurements, or by checking that the OS hash is whitelisted in a governance contract you trust.</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> **The KMS** runs in its own TEE with its own attestation quote. You verify it the same way you verify any dstack workload.</span>
+<span id="L18"><a href="#L18">   18</a> </span>
+<span id="L19"><a href="#L19">   19</a> ### What dstack Cannot Protect</span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a> TEE technology has inherent limitations. Side-channel attacks against TEE hardware are researched actively, and microarchitectural vulnerabilities are discovered periodically. Hardware vendors release TCB updates to address these, so keep your TCB version current.</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a> dstack protects the execution environment, not your application code. Bugs in your application remain exploitable. Secrets that you log or transmit insecurely can still leak. Your code must follow secure development practices.</span>
+<span id="L24"><a href="#L24">   24</a> </span>
+<span id="L25"><a href="#L25">   25</a> Infrastructure operators can still deny service. They can shut down your workload, throttle resources, or block network access. If availability matters, plan for redundancy across providers.</span>
+<span id="L26"><a href="#L26">   26</a> </span>
+<span id="L27"><a href="#L27">   27</a> ## Security Guarantees</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> ### Confidentiality</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> | Layer | Protection | Mechanism |</span>
+<span id="L32"><a href="#L32">   32</a> |-------|------------|-----------|</span>
+<span id="L33"><a href="#L33">   33</a> | Memory | Encrypted at runtime | TEE hardware encryption |</span>
+<span id="L34"><a href="#L34">   34</a> | Disk | Encrypted at rest | Per-app keys from KMS (AES-256-GCM) |</span>
+<span id="L35"><a href="#L35">   35</a> | Environment | Encrypted in transit | X25519 ECDH + AES-256-GCM |</span>
+<span id="L36"><a href="#L36">   36</a> | Network | Encrypted end-to-end | Zero Trust HTTPS (TLS terminates in TEE) |</span>
+<span id="L37"><a href="#L37">   37</a> </span>
+<span id="L38"><a href="#L38">   38</a> ### Integrity</span>
+<span id="L39"><a href="#L39">   39</a> </span>
+<span id="L40"><a href="#L40">   40</a> | Component | Verification | Measurement |</span>
+<span id="L41"><a href="#L41">   41</a> |-----------|--------------|-------------|</span>
+<span id="L42"><a href="#L42">   42</a> | Hardware | TEE signature | Attestation quote |</span>
+<span id="L43"><a href="#L43">   43</a> | Firmware | Boot measurement | MRTD |</span>
+<span id="L44"><a href="#L44">   44</a> | OS | Boot measurement | RTMR0-2 |</span>
+<span id="L45"><a href="#L45">   45</a> | Application | Runtime measurement | RTMR3 (compose-hash) |</span>
+<span id="L46"><a href="#L46">   46</a> </span>
+<span id="L47"><a href="#L47">   47</a> ### Isolation</span>
+<span id="L48"><a href="#L48">   48</a> </span>
+<span id="L49"><a href="#L49">   49</a> Each application derives unique keys from the KMS based on its identity. Instance-level secrets use the instance ID to create unique disk encryption keys. No keys are shared between different applications.</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a> ## GPU Security for AI Workloads</span>
+<span id="L52"><a href="#L52">   52</a> </span>
+<span id="L53"><a href="#L53">   53</a> dstack supports NVIDIA H100, H200, and B200 GPUs in confidential compute mode for AI inference and training workloads.</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a> ### How It Works</span>
+<span id="L56"><a href="#L56">   56</a> </span>
+<span id="L57"><a href="#L57">   57</a> GPUs are passed through via VFIO directly to the TEE-protected CVM. The GPU operates in confidential compute mode, encrypting data during computation. Both the CPU TEE and NVIDIA GPU provide hardware isolation together. If either component fails verification, the security model breaks.</span>
+<span id="L58"><a href="#L58">   58</a> </span>
+<span id="L59"><a href="#L59">   59</a> ### Dual Attestation</span>
+<span id="L60"><a href="#L60">   60</a> </span>
+<span id="L61"><a href="#L61">   61</a> GPU workloads require verification of both hardware components. The CPU TEE provides the quote that verifies CPU and memory isolation. NVIDIA&#x27;s Remote Attestation Service (NRAS) independently verifies the GPU is genuine and running in confidential mode. Both attestations must pass for complete verification.</span>
+<span id="L62"><a href="#L62">   62</a> </span>
+<span id="L63"><a href="#L63">   63</a> ### AI Workload Protection</span>
+<span id="L64"><a href="#L64">   64</a> </span>
+<span id="L65"><a href="#L65">   65</a> Models and training data stay within the hardware-protected environment. The infrastructure operator cannot access model weights, training data, or inference inputs/outputs. Response integrity is provable through cryptographic signatures generated inside the TEE. Performance overhead is minimal, achieving approximately 99% efficiency compared to native execution.</span>
+<span id="L66"><a href="#L66">   66</a> </span>
+<span id="L67"><a href="#L67">   67</a> ## Chain of Trust</span>
+<span id="L68"><a href="#L68">   68</a> </span>
+<span id="L69"><a href="#L69">   69</a> dstack implements layered verification from hardware to application. Each layer is measured and included in the attestation quote, which TEE hardware cryptographically signs.</span>
+<span id="L70"><a href="#L70">   70</a> </span>
+<span id="L71"><a href="#L71">   71</a> ```</span>
+<span id="L72"><a href="#L72">   72</a> ┌─────────────────────────────────────────────────────────────────┐</span>
+<span id="L73"><a href="#L73">   73</a> │  Attestation Quote (signed by TEE hardware)                     │</span>
+<span id="L74"><a href="#L74">   74</a> │  ├── Hardware: TEE signature proves genuine hardware            │</span>
+<span id="L75"><a href="#L75">   75</a> │  ├── MRTD: Virtual firmware measurement                         │</span>
+<span id="L76"><a href="#L76">   76</a> │  ├── RTMR0-2: OS kernel and boot parameters                     │</span>
+<span id="L77"><a href="#L77">   77</a> │  ├── RTMR3: Application (compose-hash) + KMS binding            │</span>
+<span id="L78"><a href="#L78">   78</a> │  └── reportData: Your challenge (replay protection)             │</span>
+<span id="L79"><a href="#L79">   79</a> ├─────────────────────────────────────────────────────────────────┤</span>
+<span id="L80"><a href="#L80">   80</a> │  Event Log (RTMR3 breakdown)                                    │</span>
+<span id="L81"><a href="#L81">   81</a> │  ├── compose-hash: SHA256 of your docker-compose                │</span>
+<span id="L82"><a href="#L82">   82</a> │  ├── key-provider: KMS root CA public key hash                  │</span>
+<span id="L83"><a href="#L83">   83</a> │  └── instance-id: Unique per deployment                         │</span>
+<span id="L84"><a href="#L84">   84</a> └─────────────────────────────────────────────────────────────────┘</span>
+<span id="L85"><a href="#L85">   85</a> ```</span>
+<span id="L86"><a href="#L86">   86</a> </span>
+<span id="L87"><a href="#L87">   87</a> **Hardware layer.** The TEE provides the root of trust. The attestation quote is cryptographically signed by TEE hardware, and verification confirms the signature chain. The TCB status shows whether firmware is patched against known vulnerabilities.</span>
+<span id="L88"><a href="#L88">   88</a> </span>
+<span id="L89"><a href="#L89">   89</a> **OS layer.** The dstack OS is measured during boot into MRTD and RTMR0-2. MRTD captures the virtual firmware. RTMR0 captures firmware configuration. RTMR1 captures the Linux kernel. RTMR2 captures kernel command-line parameters. You verify integrity by computing expected measurements from meta-dstack source and comparing them to the quote.</span>
+<span id="L90"><a href="#L90">   90</a> </span>
+<span id="L91"><a href="#L91">   91</a> **Application layer.** Your application is measured into RTMR3 as the compose-hash, which is the SHA256 hash of your normalized docker-compose configuration. Each image must use SHA256 digest pinning. This proves exactly which container images are running and that no code substitution happened after measurement.</span>
+<span id="L92"><a href="#L92">   92</a> </span>
+<span id="L93"><a href="#L93">   93</a> **Key management layer.** The KMS root CA public key hash is recorded in RTMR3 as the key-provider event. This binds your workload to a specific KMS instance. The KMS itself runs in a TEE with its own attestation quote, so you can verify the KMS the same way you verify any workload.</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a> ## Verification Checklist</span>
+<span id="L96"><a href="#L96">   96</a> </span>
+<span id="L97"><a href="#L97">   97</a> Use this checklist to verify a workload running in a dstack CVM.</span>
+<span id="L98"><a href="#L98">   98</a> </span>
+<span id="L99"><a href="#L99">   99</a> **Platform verification:**</span>
+<span id="L100"><a href="#L100">  100</a> - [ ] Attestation quote signature is valid</span>
+<span id="L101"><a href="#L101">  101</a> - [ ] TCB status is up-to-date (no unpatched vulnerabilities)</span>
+<span id="L102"><a href="#L102">  102</a> - [ ] OS measurements match expected values (MRTD, RTMR0-2)</span>
+<span id="L103"><a href="#L103">  103</a> - [ ] OS image hash is whitelisted (if using governance)</span>
+<span id="L104"><a href="#L104">  104</a> </span>
+<span id="L105"><a href="#L105">  105</a> **Application verification:**</span>
+<span id="L106"><a href="#L106">  106</a> - [ ] compose-hash matches your docker-compose</span>
+<span id="L107"><a href="#L107">  107</a> - [ ] All images use SHA256 digests (no mutable tags)</span>
+<span id="L108"><a href="#L108">  108</a> - [ ] RTMR3 event log replays correctly</span>
+<span id="L109"><a href="#L109">  109</a> - [ ] reportData contains your challenge (replay protection)</span>
+<span id="L110"><a href="#L110">  110</a> </span>
+<span id="L111"><a href="#L111">  111</a> **Key management verification:**</span>
+<span id="L112"><a href="#L112">  112</a> - [ ] key-provider matches expected KMS identity</span>
+<span id="L113"><a href="#L113">  113</a> - [ ] KMS attestation is valid</span>
+<span id="L114"><a href="#L114">  114</a> </span>
+<span id="L115"><a href="#L115">  115</a> ## Verification Design Notes</span>
+<span id="L116"><a href="#L116">  116</a> </span>
+<span id="L117"><a href="#L117">  117</a> This section explains two deliberate scoping decisions in how dstack verifies a quote. Both are intentional; the rationale is recorded here so the behavior is not mistaken for an oversight.</span>
+<span id="L118"><a href="#L118">  118</a> </span>
+<span id="L119"><a href="#L119">  119</a> ### Only RTMR3 is verified via event-log replay</span>
+<span id="L120"><a href="#L120">  120</a> </span>
+<span id="L121"><a href="#L121">  121</a> dstack replays an event log only for RTMR3. RTMR0-2 (and MRTD) are not replayed from an event log — they are taken directly from the hardware-signed quote and compared against expected values computed offline from the OS source (e.g. `dstack-mr`).</span>
+<span id="L122"><a href="#L122">  122</a> </span>
+<span id="L123"><a href="#L123">  123</a> This is also reflected at the source: the event log shipped alongside an attestation is stripped down to RTMR3 entries before it is embedded. `VersionedAttestation::into_stripped()` keeps only events with `imr == 3` (see `dstack-attest/src/attestation.rs`), and verification only ever replays those runtime events against `rt_mr3` (`verify_tdx_quote_with_events` / `decode_mr_tdx_from_quote`).</span>
+<span id="L124"><a href="#L124">  124</a> </span>
+<span id="L125"><a href="#L125">  125</a> The reason boot-time event log entries (RTMR0-2) are dropped is that **nothing downstream consumes them**. Verification recomputes the OS-layer measurements directly from the signed `rt_mr0/1/2` values and compares them to independently reproduced expected measurements, so the corresponding boot event log would be redundant. Keeping it would only bloat the RA-TLS certificate and expose extra detail without adding any verification capability. RTMR3, by contrast, is runtime-extended (compose-hash, key-provider, instance-id, and application-emitted events), so its event log is the only one with a real consumer — the replay that proves what was extended into RTMR3.</span>
+<span id="L126"><a href="#L126">  126</a> </span>
+<span id="L127"><a href="#L127">  127</a> ### TCB status is surfaced, not gated, during verification</span>
+<span id="L128"><a href="#L128">  128</a> </span>
+<span id="L129"><a href="#L129">  129</a> dstack&#x27;s `validate_tcb` does not reject a quote based on its TCB status string (`UpToDate`, `OutOfDate`, `ConfigurationNeeded`, `SWHardeningNeeded`, ...). It only enforces hard invariants: debug mode must be off, and the SEAM/service-TD measurements must be well-formed. The verified report carries the `status` field through to the caller.</span>
+<span id="L130"><a href="#L130">  130</a> </span>
+<span id="L131"><a href="#L131">  131</a> This is deliberate: whether a non-current TCB (e.g. `OutOfDate`) is acceptable is a **policy decision that belongs downstream**, not in the verification primitive. Different deployments have different risk tolerances, so the verifier surfaces the status and lets the consuming policy decide. The &quot;TCB status is up-to-date&quot; item in the verification checklist above is exactly such a downstream policy check.</span>
+<span id="L132"><a href="#L132">  132</a> </span>
+<span id="L133"><a href="#L133">  133</a> The one case dstack does not leave to downstream is a genuinely invalid TCB: `dcap-qvl` rejects `Revoked` outright (its `is_valid()` returns false only for `Revoked`), so a revoked TCB never reaches the policy layer in the first place.</span>
+<span id="L134"><a href="#L134">  134</a> </span>
+<span id="L135"><a href="#L135">  135</a> &gt; **Future work:** this will be refactored toward a grace-period model, where an out-of-date TCB is accepted for a bounded window after a new TCB level is published rather than being a binary downstream decision.</span>
+<span id="L136"><a href="#L136">  136</a> </span>
+<span id="L137"><a href="#L137">  137</a> ## Limitations</span>
+<span id="L138"><a href="#L138">  138</a> </span>
+<span id="L139"><a href="#L139">  139</a> ### Attestation proves identity, not correctness</span>
+<span id="L140"><a href="#L140">  140</a> </span>
+<span id="L141"><a href="#L141">  141</a> Attestation proves which code is running, not that the code is bug-free. It proves the environment is isolated, not that your application handles secrets correctly. You still need to audit your application code and follow secure development practices.</span>
+<span id="L142"><a href="#L142">  142</a> </span>
+<span id="L143"><a href="#L143">  143</a> ### Environment variables need application-layer authentication</span>
+<span id="L144"><a href="#L144">  144</a> </span>
+<span id="L145"><a href="#L145">  145</a> Encrypted environment variables prevent the host from reading your secrets. However, the host can replace encrypted values with different ones. Your application should verify authenticity using patterns like LAUNCH_TOKEN. See [security-best-practices.md](./security-best-practices.md) for details.</span>
+<span id="L146"><a href="#L146">  146</a> </span>
+<span id="L147"><a href="#L147">  147</a> ### KMS root key security</span>
+<span id="L148"><a href="#L148">  148</a> </span>
+<span id="L149"><a href="#L149">  149</a> All keys derive from the KMS root key, which is protected by TEE isolation. Like all TEE-based systems, a TEE compromise could expose the root key. We are developing MPC-based KMS where the root key is distributed across multiple parties, eliminating this single point of failure.</span>
+<span id="L150"><a href="#L150">  150</a> </span>
+<span id="L151"><a href="#L151">  151</a> ## Further Reading</span>
+<span id="L152"><a href="#L152">  152</a> </span>
+<span id="L153"><a href="#L153">  153</a> For production deployment guidance, see [security-best-practices.md](./security-best-practices.md). For smart contract authorization details, see [onchain-governance.md](../onchain-governance.md). For technical details about CVM boundaries and APIs, see [cvm-boundaries.md](./cvm-boundaries.md).</span></pre>

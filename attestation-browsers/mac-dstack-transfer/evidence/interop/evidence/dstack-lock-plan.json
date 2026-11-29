@@ -1,0 +1,15 @@
+{
+  "chainId": 8453,
+  "app": "0x2A45F45C1A504d2E5245b8FB322f9Dd718597210",
+  "keepCompose": "4c9af7aa2ff6eecbcaec4f7476e46fc672c38bc62893c918a62bca28d582c7fa",
+  "removeCompose": "f03381d2338c21abebc4b1cf921b3f6948c72e8dc9caf13ff4fff77edf3f8ab9",
+  "deviceAllowlist": [
+    "2a956c8638b89eb161b879ba9ff7b2a76d5bf19b1a40fddda74201be771cf19f"
+  ],
+  "actions": [
+    "remove superseded compose authorization",
+    "disable UUPS upgrades",
+    "renounce app policy ownership"
+  ],
+  "effect": "This exact demo app policy becomes immutable. Registry owner can still add separate categories or disable this category. Phala KMS manager governance remains trusted."
+}

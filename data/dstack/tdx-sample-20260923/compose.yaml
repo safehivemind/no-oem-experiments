@@ -1,0 +1,12 @@
+services:
+  web:
+    image: busybox@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e
+    command: ["httpd", "-f", "-p", "8080", "-h", "/tmp"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    ports:
+      - "8080:8080"

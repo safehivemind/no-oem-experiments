@@ -1,0 +1,583 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>st-iat-example-main.c</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="st-iat-example-main.c">raw file</a></p><h1>st-iat-example-main.c</h1><p>STM32CubeU3 local clone at 453c7fafaeb4774b4b0f6e4f8486e7c183fc254e (origin/main, commit date 2026-03-03); file unmodified per git status</p><p><a href="https://github.com/STMicroelectronics/STM32CubeU3/blob/453c7fafaeb4774b4b0f6e4f8486e7c183fc254e/Projects/NUCLEO-U385RG-Q/Applications/MbedTLS_HW_KWE/Initial_Attestation_KWE/Src/main.c">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> /**</span>
+<span id="L2"><a href="#L2">    2</a>   ******************************************************************************</span>
+<span id="L3"><a href="#L3">    3</a>   * @file    MbedTLS_HW_KWE/Initial_Attestation_KWE/Src/main.c</span>
+<span id="L4"><a href="#L4">    4</a>   * @author  MCD Application Team</span>
+<span id="L5"><a href="#L5">    5</a>   * @brief   This example provides a short description of how to use the</span>
+<span id="L6"><a href="#L6">    6</a>   *          Mbed TLS PSA opaque driver with STM32 Key Wrap Engine to sign a</span>
+<span id="L7"><a href="#L7">    7</a>   *          token for initial attestation with device attestation keys (DUA_FU,</span>
+<span id="L8"><a href="#L8">    8</a>   *          or DUA_LU). It explains how to export the public key and compare</span>
+<span id="L9"><a href="#L9">    9</a>   *          it with device certificate&#x27;s public key without exposing the</span>
+<span id="L10"><a href="#L10">   10</a>   *          private key in transparent form.</span>
+<span id="L11"><a href="#L11">   11</a>   ******************************************************************************</span>
+<span id="L12"><a href="#L12">   12</a>   * @attention</span>
+<span id="L13"><a href="#L13">   13</a>   *</span>
+<span id="L14"><a href="#L14">   14</a>   * Copyright (c) 2024 STMicroelectronics.</span>
+<span id="L15"><a href="#L15">   15</a>   * All rights reserved.</span>
+<span id="L16"><a href="#L16">   16</a>   *</span>
+<span id="L17"><a href="#L17">   17</a>   * This software is licensed under terms that can be found in the LICENSE file</span>
+<span id="L18"><a href="#L18">   18</a>   * in the root directory of this software component.</span>
+<span id="L19"><a href="#L19">   19</a>   * If no LICENSE file comes with this software, it is provided AS-IS.</span>
+<span id="L20"><a href="#L20">   20</a>   *</span>
+<span id="L21"><a href="#L21">   21</a>   ******************************************************************************</span>
+<span id="L22"><a href="#L22">   22</a>   */</span>
+<span id="L23"><a href="#L23">   23</a> </span>
+<span id="L24"><a href="#L24">   24</a> /* Includes ------------------------------------------------------------------*/</span>
+<span id="L25"><a href="#L25">   25</a> #include &lt;string.h&gt;</span>
+<span id="L26"><a href="#L26">   26</a> #include &quot;main.h&quot;</span>
+<span id="L27"><a href="#L27">   27</a> #include &quot;crypto.h&quot;</span>
+<span id="L28"><a href="#L28">   28</a> #include &quot;mbedtls/pem.h&quot;</span>
+<span id="L29"><a href="#L29">   29</a> #include &quot;kwe_psa_driver_interface.h&quot;</span>
+<span id="L30"><a href="#L30">   30</a> #include &quot;stm32_cert.h&quot;</span>
+<span id="L31"><a href="#L31">   31</a> </span>
+<span id="L32"><a href="#L32">   32</a> /* Global variables ----------------------------------------------------------*/</span>
+<span id="L33"><a href="#L33">   33</a> /* Private defines -----------------------------------------------------------*/</span>
+<span id="L34"><a href="#L34">   34</a> #define PEM_BEGIN_CRT           &quot;-----BEGIN CERTIFICATE-----\n&quot;</span>
+<span id="L35"><a href="#L35">   35</a> #define PEM_END_CRT             &quot;-----END CERTIFICATE-----\n&quot;</span>
+<span id="L36"><a href="#L36">   36</a> #define PEM_BEGIN_PUBLIC_KEY    &quot;-----BEGIN PUBLIC KEY-----\n&quot;</span>
+<span id="L37"><a href="#L37">   37</a> #define PEM_END_PUBLIC_KEY      &quot;-----END PUBLIC KEY-----\n&quot;</span>
+<span id="L38"><a href="#L38">   38</a> #define PEM_BEGIN_TOKEN         &quot;-----BEGIN TOKEN -----\n&quot;</span>
+<span id="L39"><a href="#L39">   39</a> #define PEM_END_TOKEN           &quot;-----END TOKEN -----\n&quot;</span>
+<span id="L40"><a href="#L40">   40</a>     </span>
+<span id="L41"><a href="#L41">   41</a> #define ATTESTATION_CHALLENGE_SIZE_32 (32U)</span>
+<span id="L42"><a href="#L42">   42</a> #define ATTESTATION_CHALLENGE_SIZE_48 (48U)</span>
+<span id="L43"><a href="#L43">   43</a> #define ATTESTATION_CHALLENGE_SIZE_64 (64U)</span>
+<span id="L44"><a href="#L44">   44</a> #define ATTESTATION_CHALLENGE_SIZE ATTESTATION_CHALLENGE_SIZE_32</span>
+<span id="L45"><a href="#L45">   45</a> </span>
+<span id="L46"><a href="#L46">   46</a> /* DUA key are wrapped using the Root Security Services, any</span>
+<span id="L47"><a href="#L47">   47</a>  * key wrapped using the Root Security Services should use</span>
+<span id="L48"><a href="#L48">   48</a>  * ID between PSA_KWE_KEY_ID_RSSE_MIN and PSA_KWE_KEY_ID_RSSE_MAX</span>
+<span id="L49"><a href="#L49">   49</a>  * 0x3ffffffE and 0x3fffffff IDs are reserved to DUA USER keys.</span>
+<span id="L50"><a href="#L50">   50</a>  */</span>
+<span id="L51"><a href="#L51">   51</a> #define PSA_KWE_ECC_KEY_ID_DUA_USER_FU   ((psa_key_id_t)0x3ffffffE) /* DUA user free use Certificate Key ID */</span>
+<span id="L52"><a href="#L52">   52</a> #define PSA_KWE_ECC_KEY_ID_DUA_USER_LU   ((psa_key_id_t)0x3fffffff) /* DUA user license use Certificate Key ID */</span>
+<span id="L53"><a href="#L53">   53</a> #define PSA_KWE_ECC_KEY_DUA_USER_BITS    (256U)                     /* DUA user size in bits */</span>
+<span id="L54"><a href="#L54">   54</a> #define CERT_OFFSET_PUBKEY_DUA_USER      (272U)</span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> /* Private typedef -----------------------------------------------------------*/</span>
+<span id="L57"><a href="#L57">   57</a> /* Attestation token format is available at:</span>
+<span id="L58"><a href="#L58">   58</a>  * https://www.ietf.org/archive/id/draft-tschofenig-rats-psa-token-21.html</span>
+<span id="L59"><a href="#L59">   59</a>  */</span>
+<span id="L60"><a href="#L60">   60</a> typedef struct {</span>
+<span id="L61"><a href="#L61">   61</a>     uint8_t challenge[ATTESTATION_CHALLENGE_SIZE]; /* 32/48/64-byte challenge */</span>
+<span id="L62"><a href="#L62">   62</a>     uint8_t boot_seed[32];                         /* 32-byte boot seed */</span>
+<span id="L63"><a href="#L63">   63</a>     uint8_t instance_id[32+1];                     /* 0x1 + hash(initial attestation public key ANS1 format */</span>
+<span id="L64"><a href="#L64">   64</a>     uint8_t implementation_id[32];                 /* 32-byte of the ROM SW version */</span>
+<span id="L65"><a href="#L65">   65</a>     int32_t client_id;                             /* Negative number represents non-secure, positive numbers represents secure */</span>
+<span id="L66"><a href="#L66">   66</a>     uint32_t security_lifecycle;                   /* Security lifecycle state */</span>
+<span id="L67"><a href="#L67">   67</a>     uint32_t firmware_version;                     /* Firmware version */</span>
+<span id="L68"><a href="#L68">   68</a>     uint8_t measurements[32];                      /* 32-byte hash of firmware/configuration */</span>
+<span id="L69"><a href="#L69">   69</a>     uint8_t signed_id[32];                         /* Hash of the public authentication key of the firmware component */</span>
+<span id="L70"><a href="#L70">   70</a>     uint8_t device_id[16];                         /* 16-byte device ID */</span>
+<span id="L71"><a href="#L71">   71</a>     uint8_t signature[64];                         /* 64-byte signature (e.g., using ECDSA with P-256) */</span>
+<span id="L72"><a href="#L72">   72</a> } attestation_token_t;</span>
+<span id="L73"><a href="#L73">   73</a> </span>
+<span id="L74"><a href="#L74">   74</a> typedef enum</span>
+<span id="L75"><a href="#L75">   75</a> {</span>
+<span id="L76"><a href="#L76">   76</a>   FAILED = 0,</span>
+<span id="L77"><a href="#L77">   77</a>   PASSED = 1</span>
+<span id="L78"><a href="#L78">   78</a> } TestStatus;</span>
+<span id="L79"><a href="#L79">   79</a> </span>
+<span id="L80"><a href="#L80">   80</a> /* Private macros ------------------------------------------------------------*/</span>
+<span id="L81"><a href="#L81">   81</a> /* Private variables ---------------------------------------------------------*/</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a> const uint8_t Firmware_Data[] =</span>
+<span id="L84"><a href="#L84">   84</a> {</span>
+<span id="L85"><a href="#L85">   85</a>   0xff, 0x62, 0x4d, 0x0b, 0xa0, 0x2c, 0x7b, 0x63, 0x70, 0xc1, 0x62, 0x2e, 0xec, 0x3f, 0xa2, 0x18</span>
+<span id="L86"><a href="#L86">   86</a> };</span>
+<span id="L87"><a href="#L87">   87</a> </span>
+<span id="L88"><a href="#L88">   88</a> /* Place DUA_USER_LU wrapped key or DUA_USER_FU wrapped key in a specific section</span>
+<span id="L89"><a href="#L89">   89</a>  * In this application, DUA_USER_LU is used as an example.</span>
+<span id="L90"><a href="#L90">   90</a>  * In prerequisite step the DUA_USER_LU key is exported in wrapped form using</span>
+<span id="L91"><a href="#L91">   91</a>  * STM32CubeProgrammer and the root security services (RSS).</span>
+<span id="L92"><a href="#L92">   92</a>  * Export configuration : Read protection level (RDP0) and security level (non secure).</span>
+<span id="L93"><a href="#L93">   93</a>  */</span>
+<span id="L94"><a href="#L94">   94</a> #if defined(__CC_ARM)|| defined(__ARMCC_VERSION)</span>
+<span id="L95"><a href="#L95">   95</a> __asm(</span>
+<span id="L96"><a href="#L96">   96</a>     &quot;.section .wrapped_keys,\&quot;a\&quot;\n&quot;</span>
+<span id="L97"><a href="#L97">   97</a>     &quot;__wrapped_keys_start__:\n&quot;</span>
+<span id="L98"><a href="#L98">   98</a>     &quot;.incbin \&quot;../Wrapped_Keys/DUA_USFU_DHUK_Sign_NS_Priv.bin\&quot;\n&quot;</span>
+<span id="L99"><a href="#L99">   99</a>     &quot;__wrapped_keys_end__:\n&quot;</span>
+<span id="L100"><a href="#L100">  100</a> );</span>
+<span id="L101"><a href="#L101">  101</a> #elif defined(__GNUC__)</span>
+<span id="L102"><a href="#L102">  102</a> asm(&quot;.section .wrapped_keys,\&quot;a\&quot;;&quot;</span>
+<span id="L103"><a href="#L103">  103</a> &quot;.incbin \&quot;../../Wrapped_Keys/DUA_USFU_DHUK_Sign_NS_Priv.bin\&quot;;&quot;</span>
+<span id="L104"><a href="#L104">  104</a> );</span>
+<span id="L105"><a href="#L105">  105</a> #elif defined(__ICCARM__)</span>
+<span id="L106"><a href="#L106">  106</a> </span>
+<span id="L107"><a href="#L107">  107</a> #endif /* __CC_ARM || __ARMCC_VERSION */</span>
+<span id="L108"><a href="#L108">  108</a> </span>
+<span id="L109"><a href="#L109">  109</a> extern const uint8_t __wrapped_keys_start__;</span>
+<span id="L110"><a href="#L110">  110</a> const uint8_t *Private_Key_Blob = &amp;__wrapped_keys_start__;</span>
+<span id="L111"><a href="#L111">  111</a> </span>
+<span id="L112"><a href="#L112">  112</a> </span>
+<span id="L113"><a href="#L113">  113</a> /* Computed data buffer */</span>
+<span id="L114"><a href="#L114">  114</a> /* Computed data buffer */</span>
+<span id="L115"><a href="#L115">  115</a> uint8_t Computed_Pub_Key[2*32+1];</span>
+<span id="L116"><a href="#L116">  116</a> uint8_t Computed_Hash[32]; /* SHA256 length */</span>
+<span id="L117"><a href="#L117">  117</a> </span>
+<span id="L118"><a href="#L118">  118</a> __IO TestStatus glob_status = FAILED;</span>
+<span id="L119"><a href="#L119">  119</a> </span>
+<span id="L120"><a href="#L120">  120</a> /* Private function prototypes -----------------------------------------------*/</span>
+<span id="L121"><a href="#L121">  121</a> static void SystemClock_Config(void);</span>
+<span id="L122"><a href="#L122">  122</a> void Error_Handler(void);</span>
+<span id="L123"><a href="#L123">  123</a> /* Functions Definition ------------------------------------------------------*/</span>
+<span id="L124"><a href="#L124">  124</a> </span>
+<span id="L125"><a href="#L125">  125</a> /**</span>
+<span id="L126"><a href="#L126">  126</a>   * @brief  Main program</span>
+<span id="L127"><a href="#L127">  127</a>   * @param  None</span>
+<span id="L128"><a href="#L128">  128</a>   * @retval None</span>
+<span id="L129"><a href="#L129">  129</a>   */</span>
+<span id="L130"><a href="#L130">  130</a> int main(void)</span>
+<span id="L131"><a href="#L131">  131</a> {</span>
+<span id="L132"><a href="#L132">  132</a>   psa_status_t retval;</span>
+<span id="L133"><a href="#L133">  133</a>   size_t computed_size;</span>
+<span id="L134"><a href="#L134">  134</a>   /* Define key attributes */</span>
+<span id="L135"><a href="#L135">  135</a>   psa_key_attributes_t key_attributes;</span>
+<span id="L136"><a href="#L136">  136</a>   psa_key_handle_t key_handle_public;</span>
+<span id="L137"><a href="#L137">  137</a>   psa_key_handle_t key_handle_private;</span>
+<span id="L138"><a href="#L138">  138</a>   attestation_token_t token ={0};</span>
+<span id="L139"><a href="#L139">  139</a> </span>
+<span id="L140"><a href="#L140">  140</a>   /* STM32U3xx HAL library initialization:</span>
+<span id="L141"><a href="#L141">  141</a>        - Configure the Flash prefetch</span>
+<span id="L142"><a href="#L142">  142</a>        - Configure the Systick to generate an interrupt each 1 msec</span>
+<span id="L143"><a href="#L143">  143</a>        - Set NVIC Group Priority to 4</span>
+<span id="L144"><a href="#L144">  144</a>        - Low Level Initialization</span>
+<span id="L145"><a href="#L145">  145</a>      */</span>
+<span id="L146"><a href="#L146">  146</a>   HAL_Init();</span>
+<span id="L147"><a href="#L147">  147</a> </span>
+<span id="L148"><a href="#L148">  148</a>   /* Configure the System clock */</span>
+<span id="L149"><a href="#L149">  149</a>   SystemClock_Config();</span>
+<span id="L150"><a href="#L150">  150</a> </span>
+<span id="L151"><a href="#L151">  151</a>   /* Disable instruction cache */</span>
+<span id="L152"><a href="#L152">  152</a>   if (HAL_ICACHE_Disable() != HAL_OK)</span>
+<span id="L153"><a href="#L153">  153</a>   {</span>
+<span id="L154"><a href="#L154">  154</a>     Error_Handler();</span>
+<span id="L155"><a href="#L155">  155</a>   }</span>
+<span id="L156"><a href="#L156">  156</a> </span>
+<span id="L157"><a href="#L157">  157</a>   /* Enable instruction cache in 1-way (direct mapped cache) */</span>
+<span id="L158"><a href="#L158">  158</a>   if (HAL_ICACHE_ConfigAssociativityMode(ICACHE_1WAY) != HAL_OK)</span>
+<span id="L159"><a href="#L159">  159</a>   {</span>
+<span id="L160"><a href="#L160">  160</a>     Error_Handler();</span>
+<span id="L161"><a href="#L161">  161</a>   }</span>
+<span id="L162"><a href="#L162">  162</a> </span>
+<span id="L163"><a href="#L163">  163</a>   /* Enable instruction cache */</span>
+<span id="L164"><a href="#L164">  164</a>   if (HAL_ICACHE_Enable() != HAL_OK)</span>
+<span id="L165"><a href="#L165">  165</a>   {</span>
+<span id="L166"><a href="#L166">  166</a>     Error_Handler();</span>
+<span id="L167"><a href="#L167">  167</a>   }</span>
+<span id="L168"><a href="#L168">  168</a> </span>
+<span id="L169"><a href="#L169">  169</a>   /* Configure LD2 */</span>
+<span id="L170"><a href="#L170">  170</a>   BSP_LED_Init(LD2);</span>
+<span id="L171"><a href="#L171">  171</a> </span>
+<span id="L172"><a href="#L172">  172</a>   /* --------------------------------------------------------------------------</span>
+<span id="L173"><a href="#L173">  173</a>    *          PSA Crypto library Initialization</span>
+<span id="L174"><a href="#L174">  174</a>    * --------------------------------------------------------------------------</span>
+<span id="L175"><a href="#L175">  175</a>    */</span>
+<span id="L176"><a href="#L176">  176</a>   retval = psa_crypto_init();</span>
+<span id="L177"><a href="#L177">  177</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L178"><a href="#L178">  178</a>   {</span>
+<span id="L179"><a href="#L179">  179</a>     Error_Handler();</span>
+<span id="L180"><a href="#L180">  180</a>   }</span>
+<span id="L181"><a href="#L181">  181</a> </span>
+<span id="L182"><a href="#L182">  182</a>   /* --------------------------------------------------------------------------</span>
+<span id="L183"><a href="#L183">  183</a>    *          Generate a challenge and fill the attestation token</span>
+<span id="L184"><a href="#L184">  184</a>    * --------------------------------------------------------------------------</span>
+<span id="L185"><a href="#L185">  185</a>    */</span>
+<span id="L186"><a href="#L186">  186</a>   retval = psa_generate_random(token.challenge, sizeof(token.challenge));</span>
+<span id="L187"><a href="#L187">  187</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L188"><a href="#L188">  188</a>   {</span>
+<span id="L189"><a href="#L189">  189</a>     Error_Handler();</span>
+<span id="L190"><a href="#L190">  190</a>   }</span>
+<span id="L191"><a href="#L191">  191</a> </span>
+<span id="L192"><a href="#L192">  192</a>   /* --------------------------------------------------------------------------</span>
+<span id="L193"><a href="#L193">  193</a>    *          Collect device information and fill the attestation token</span>
+<span id="L194"><a href="#L194">  194</a>    * --------------------------------------------------------------------------</span>
+<span id="L195"><a href="#L195">  195</a>    */</span>
+<span id="L196"><a href="#L196">  196</a>   memcpy(token.device_id, (void *)UID_BASE , sizeof(token.device_id));</span>
+<span id="L197"><a href="#L197">  197</a>   token.firmware_version = 0x0000001234;</span>
+<span id="L198"><a href="#L198">  198</a>   token.security_lifecycle = 0x01;</span>
+<span id="L199"><a href="#L199">  199</a> </span>
+<span id="L200"><a href="#L200">  200</a>   /* --------------------------------------------------------------------------</span>
+<span id="L201"><a href="#L201">  201</a>    *          Compute measurements</span>
+<span id="L202"><a href="#L202">  202</a>    *          Compute the hash of the Firmware Data and fill the</span>
+<span id="L203"><a href="#L203">  203</a>    *          attestation token</span>
+<span id="L204"><a href="#L204">  204</a>    *</span>
+<span id="L205"><a href="#L205">  205</a>    * --------------------------------------------------------------------------</span>
+<span id="L206"><a href="#L206">  206</a>    */</span>
+<span id="L207"><a href="#L207">  207</a>   retval = psa_hash_compute(PSA_ALG_SHA_256,</span>
+<span id="L208"><a href="#L208">  208</a>                             Firmware_Data,         /* Firmware Data to digest */</span>
+<span id="L209"><a href="#L209">  209</a>                             sizeof(Firmware_Data),</span>
+<span id="L210"><a href="#L210">  210</a>                             Computed_Hash,         /* Data buffer to receive digest data */</span>
+<span id="L211"><a href="#L211">  211</a>                             sizeof(Computed_Hash), /* Size of hash buffer */</span>
+<span id="L212"><a href="#L212">  212</a>                             &amp;computed_size);       /* Size of computed digest */</span>
+<span id="L213"><a href="#L213">  213</a> </span>
+<span id="L214"><a href="#L214">  214</a>   /* Verify API returned value */</span>
+<span id="L215"><a href="#L215">  215</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L216"><a href="#L216">  216</a>   {</span>
+<span id="L217"><a href="#L217">  217</a>     Error_Handler();</span>
+<span id="L218"><a href="#L218">  218</a>   }</span>
+<span id="L219"><a href="#L219">  219</a> </span>
+<span id="L220"><a href="#L220">  220</a>   /* Verify generated data size is the expected one */</span>
+<span id="L221"><a href="#L221">  221</a>   if (computed_size != sizeof(Computed_Hash))</span>
+<span id="L222"><a href="#L222">  222</a>   {</span>
+<span id="L223"><a href="#L223">  223</a>     Error_Handler();</span>
+<span id="L224"><a href="#L224">  224</a>   }</span>
+<span id="L225"><a href="#L225">  225</a> </span>
+<span id="L226"><a href="#L226">  226</a>   /* fill the attestation token with measurements */</span>
+<span id="L227"><a href="#L227">  227</a>   memcpy(token.measurements, Computed_Hash , sizeof(token.measurements));</span>
+<span id="L228"><a href="#L228">  228</a> </span>
+<span id="L229"><a href="#L229">  229</a>   /* --------------------------------------------------------------------------</span>
+<span id="L230"><a href="#L230">  230</a>    *          Compute the hash of the token, excluding the signature field</span>
+<span id="L231"><a href="#L231">  231</a>    *</span>
+<span id="L232"><a href="#L232">  232</a>    * --------------------------------------------------------------------------</span>
+<span id="L233"><a href="#L233">  233</a>    */</span>
+<span id="L234"><a href="#L234">  234</a>   retval = psa_hash_compute(PSA_ALG_SHA_256,</span>
+<span id="L235"><a href="#L235">  235</a>                             (uint8_t*)&amp;token,                     /* Token Data to digest */</span>
+<span id="L236"><a href="#L236">  236</a>                             sizeof(attestation_token_t) - sizeof(token.signature),</span>
+<span id="L237"><a href="#L237">  237</a>                             Computed_Hash,                        /* Data buffer to receive digest data */</span>
+<span id="L238"><a href="#L238">  238</a>                             sizeof(Computed_Hash),                /* Size of hash buffer */</span>
+<span id="L239"><a href="#L239">  239</a>                             &amp;computed_size);                      /* Size of computed digest */</span>
+<span id="L240"><a href="#L240">  240</a> </span>
+<span id="L241"><a href="#L241">  241</a>   /* Verify API returned value */</span>
+<span id="L242"><a href="#L242">  242</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L243"><a href="#L243">  243</a>   {</span>
+<span id="L244"><a href="#L244">  244</a>     Error_Handler();</span>
+<span id="L245"><a href="#L245">  245</a>   }</span>
+<span id="L246"><a href="#L246">  246</a> </span>
+<span id="L247"><a href="#L247">  247</a>   /* Verify generated data size is the expected one */</span>
+<span id="L248"><a href="#L248">  248</a>   if (computed_size != sizeof(Computed_Hash))</span>
+<span id="L249"><a href="#L249">  249</a>   {</span>
+<span id="L250"><a href="#L250">  250</a>     Error_Handler();</span>
+<span id="L251"><a href="#L251">  251</a>   }</span>
+<span id="L252"><a href="#L252">  252</a> </span>
+<span id="L253"><a href="#L253">  253</a>   /* --------------------------------------------------------------------------</span>
+<span id="L254"><a href="#L254">  254</a>    *          Sign the token using the STM32 Key Wrap Engine and the device</span>
+<span id="L255"><a href="#L255">  255</a>    *          user key (DUA)</span>
+<span id="L256"><a href="#L256">  256</a>    * --------------------------------------------------------------------------</span>
+<span id="L257"><a href="#L257">  257</a>    */</span>
+<span id="L258"><a href="#L258">  258</a> </span>
+<span id="L259"><a href="#L259">  259</a>   /* --------------------------------------------------------------------------</span>
+<span id="L260"><a href="#L260">  260</a>    *          DUA user key import</span>
+<span id="L261"><a href="#L261">  261</a>    *          DUA user key is already wrapped using the Root Security Services</span>
+<span id="L262"><a href="#L262">  262</a>    *          (RSS). PSA_CRYPTO_KWE_DRIVER_LOCATION location should be used to</span>
+<span id="L263"><a href="#L263">  263</a>    *          import the key.</span>
+<span id="L264"><a href="#L264">  264</a>    *</span>
+<span id="L265"><a href="#L265">  265</a>    * --------------------------------------------------------------------------</span>
+<span id="L266"><a href="#L266">  266</a>    */</span>
+<span id="L267"><a href="#L267">  267</a> </span>
+<span id="L268"><a href="#L268">  268</a>   /* Init the key attributes */</span>
+<span id="L269"><a href="#L269">  269</a>   key_attributes = psa_key_attributes_init();</span>
+<span id="L270"><a href="#L270">  270</a> </span>
+<span id="L271"><a href="#L271">  271</a>   /* Setup the key policy for the private key */</span>
+<span id="L272"><a href="#L272">  272</a>   psa_set_key_usage_flags(&amp;key_attributes, PSA_KEY_USAGE_SIGN_HASH);</span>
+<span id="L273"><a href="#L273">  273</a>   psa_set_key_algorithm(&amp;key_attributes, PSA_ALG_ECDSA(PSA_ALG_SHA_256));</span>
+<span id="L274"><a href="#L274">  274</a>   psa_set_key_type(&amp;key_attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));</span>
+<span id="L275"><a href="#L275">  275</a>   /* Set up key bits using PSA_KWE_ECC_KEY_DUA_USER_BITS */</span>
+<span id="L276"><a href="#L276">  276</a>   psa_set_key_bits(&amp;key_attributes, PSA_KWE_ECC_KEY_DUA_USER_BITS);</span>
+<span id="L277"><a href="#L277">  277</a>   /* Set up the key location using PSA_CRYPTO_KWE_DRIVER_LOCATION to import the DUA User key using STM32 Key Wrap Engine (KWE) */</span>
+<span id="L278"><a href="#L278">  278</a>   psa_set_key_lifetime(&amp;key_attributes, PSA_KEY_LIFETIME_FROM_PERSISTENCE_AND_LOCATION(PSA_KEY_PERSISTENCE_DEFAULT, PSA_CRYPTO_KWE_DRIVER_LOCATION));</span>
+<span id="L279"><a href="#L279">  279</a>   /* Set up DUA user certificate key ID  */</span>
+<span id="L280"><a href="#L280">  280</a>   psa_set_key_id(&amp;key_attributes, PSA_KWE_ECC_KEY_ID_DUA_USER_FU);</span>
+<span id="L281"><a href="#L281">  281</a>   /* Import the DUA user */</span>
+<span id="L282"><a href="#L282">  282</a>   retval = psa_import_key(&amp;key_attributes, Private_Key_Blob, (PSA_KWE_ECC_KEY_DUA_USER_BITS/8U), &amp;key_handle_private);</span>
+<span id="L283"><a href="#L283">  283</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L284"><a href="#L284">  284</a>   {</span>
+<span id="L285"><a href="#L285">  285</a>     Error_Handler();</span>
+<span id="L286"><a href="#L286">  286</a>   }</span>
+<span id="L287"><a href="#L287">  287</a> </span>
+<span id="L288"><a href="#L288">  288</a>   /* Reset the key attribute */</span>
+<span id="L289"><a href="#L289">  289</a>   psa_reset_key_attributes(&amp;key_attributes);</span>
+<span id="L290"><a href="#L290">  290</a> </span>
+<span id="L291"><a href="#L291">  291</a>   /* --------------------------------------------------------------------------</span>
+<span id="L292"><a href="#L292">  292</a>    *          Sign the token using imported Wrapped Private Key DUA</span>
+<span id="L293"><a href="#L293">  293</a>    * --------------------------------------------------------------------------</span>
+<span id="L294"><a href="#L294">  294</a>    */</span>
+<span id="L295"><a href="#L295">  295</a>   retval = psa_sign_hash(key_handle_private,</span>
+<span id="L296"><a href="#L296">  296</a>                          PSA_ALG_ECDSA(PSA_ALG_SHA_256),           /* Algorithm type */</span>
+<span id="L297"><a href="#L297">  297</a>                          Computed_Hash, sizeof(Computed_Hash),     /* Token to sign */</span>
+<span id="L298"><a href="#L298">  298</a>                          token.signature, sizeof(token.signature), /* Data buf to receive signature*/</span>
+<span id="L299"><a href="#L299">  299</a>                          &amp;computed_size);                          /* Size of computed signature */</span>
+<span id="L300"><a href="#L300">  300</a> </span>
+<span id="L301"><a href="#L301">  301</a>   /* Verify API returned value */</span>
+<span id="L302"><a href="#L302">  302</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L303"><a href="#L303">  303</a>   {</span>
+<span id="L304"><a href="#L304">  304</a>     Error_Handler();</span>
+<span id="L305"><a href="#L305">  305</a>   }</span>
+<span id="L306"><a href="#L306">  306</a> </span>
+<span id="L307"><a href="#L307">  307</a>   /* Verify generated data size is the expected one */</span>
+<span id="L308"><a href="#L308">  308</a>   if (computed_size != sizeof(token.signature))</span>
+<span id="L309"><a href="#L309">  309</a>   {</span>
+<span id="L310"><a href="#L310">  310</a>     Error_Handler();</span>
+<span id="L311"><a href="#L311">  311</a>   }</span>
+<span id="L312"><a href="#L312">  312</a> </span>
+<span id="L313"><a href="#L313">  313</a>   /* --------------------------------------------------------------------------</span>
+<span id="L314"><a href="#L314">  314</a>    *          DUA user public key export</span>
+<span id="L315"><a href="#L315">  315</a>    *          Export the public key from the wrapped private key to verify</span>
+<span id="L316"><a href="#L316">  316</a>    *          the token signature</span>
+<span id="L317"><a href="#L317">  317</a>    *          Optional : token verification should be done on the server side</span>
+<span id="L318"><a href="#L318">  318</a>    * --------------------------------------------------------------------------</span>
+<span id="L319"><a href="#L319">  319</a>    */</span>
+<span id="L320"><a href="#L320">  320</a>   retval = psa_export_public_key(key_handle_private, Computed_Pub_Key, sizeof(Computed_Pub_Key), &amp;computed_size);</span>
+<span id="L321"><a href="#L321">  321</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L322"><a href="#L322">  322</a>   {</span>
+<span id="L323"><a href="#L323">  323</a>     Error_Handler();</span>
+<span id="L324"><a href="#L324">  324</a>   }</span>
+<span id="L325"><a href="#L325">  325</a> </span>
+<span id="L326"><a href="#L326">  326</a>   /* --------------------------------------------------------------------------</span>
+<span id="L327"><a href="#L327">  327</a>    *          Import the public key to verify the token signature</span>
+<span id="L328"><a href="#L328">  328</a>    *          Optional : token verification should be done on the server side</span>
+<span id="L329"><a href="#L329">  329</a>    * --------------------------------------------------------------------------</span>
+<span id="L330"><a href="#L330">  330</a>    */</span>
+<span id="L331"><a href="#L331">  331</a> </span>
+<span id="L332"><a href="#L332">  332</a>   /* Setup the key policy for public key */</span>
+<span id="L333"><a href="#L333">  333</a>   psa_set_key_usage_flags(&amp;key_attributes, PSA_KEY_USAGE_VERIFY_HASH);</span>
+<span id="L334"><a href="#L334">  334</a>   psa_set_key_algorithm(&amp;key_attributes, PSA_ALG_ECDSA(PSA_ALG_SHA_256));</span>
+<span id="L335"><a href="#L335">  335</a>   psa_set_key_type(&amp;key_attributes, PSA_KEY_TYPE_ECC_PUBLIC_KEY(PSA_ECC_FAMILY_SECP_R1));</span>
+<span id="L336"><a href="#L336">  336</a>   /* Import a public key */</span>
+<span id="L337"><a href="#L337">  337</a>   retval = psa_import_key(&amp;key_attributes, Computed_Pub_Key, sizeof(Computed_Pub_Key), &amp;key_handle_public);</span>
+<span id="L338"><a href="#L338">  338</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L339"><a href="#L339">  339</a>   {</span>
+<span id="L340"><a href="#L340">  340</a>     Error_Handler();</span>
+<span id="L341"><a href="#L341">  341</a>   }</span>
+<span id="L342"><a href="#L342">  342</a> </span>
+<span id="L343"><a href="#L343">  343</a>   /* --------------------------------------------------------------------------</span>
+<span id="L344"><a href="#L344">  344</a>    *          Verify the Token Signature</span>
+<span id="L345"><a href="#L345">  345</a>    *          Optional : token verification should be done on the server side</span>
+<span id="L346"><a href="#L346">  346</a>    * --------------------------------------------------------------------------</span>
+<span id="L347"><a href="#L347">  347</a>    */</span>
+<span id="L348"><a href="#L348">  348</a> </span>
+<span id="L349"><a href="#L349">  349</a>   /* Reset the key attribute */</span>
+<span id="L350"><a href="#L350">  350</a>   psa_reset_key_attributes(&amp;key_attributes);</span>
+<span id="L351"><a href="#L351">  351</a> </span>
+<span id="L352"><a href="#L352">  352</a>   /* Verify directly the signature passing all the needed parameters */</span>
+<span id="L353"><a href="#L353">  353</a>   retval = psa_verify_hash(key_handle_public,</span>
+<span id="L354"><a href="#L354">  354</a>                            PSA_ALG_ECDSA(PSA_ALG_SHA_256),            /* Algorithm type */</span>
+<span id="L355"><a href="#L355">  355</a>                            Computed_Hash, sizeof(Computed_Hash),      /* Digest to verify */</span>
+<span id="L356"><a href="#L356">  356</a>                            token.signature, sizeof(token.signature)); /* Signature to verify */</span>
+<span id="L357"><a href="#L357">  357</a> </span>
+<span id="L358"><a href="#L358">  358</a>   /* Verify API returned value */</span>
+<span id="L359"><a href="#L359">  359</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L360"><a href="#L360">  360</a>   {</span>
+<span id="L361"><a href="#L361">  361</a>     Error_Handler();</span>
+<span id="L362"><a href="#L362">  362</a>   }</span>
+<span id="L363"><a href="#L363">  363</a> </span>
+<span id="L364"><a href="#L364">  364</a>   /* --------------------------------------------------------------------------</span>
+<span id="L365"><a href="#L365">  365</a>    *          Convert the public key to PEM format</span>
+<span id="L366"><a href="#L366">  366</a>    * --------------------------------------------------------------------------</span>
+<span id="L367"><a href="#L367">  367</a>    */</span>
+<span id="L368"><a href="#L368">  368</a>   size_t pem_pubk_len = 0;</span>
+<span id="L369"><a href="#L369">  369</a>   unsigned char pem_pubk[4*sizeof(Computed_Pub_Key)]={0};</span>
+<span id="L370"><a href="#L370">  370</a> </span>
+<span id="L371"><a href="#L371">  371</a>   if ((mbedtls_pem_write_buffer(PEM_BEGIN_PUBLIC_KEY, PEM_END_PUBLIC_KEY,</span>
+<span id="L372"><a href="#L372">  372</a>                                 Computed_Pub_Key, sizeof(Computed_Pub_Key),</span>
+<span id="L373"><a href="#L373">  373</a>                                 pem_pubk, sizeof(pem_pubk), &amp;pem_pubk_len)) != 0)</span>
+<span id="L374"><a href="#L374">  374</a>   {</span>
+<span id="L375"><a href="#L375">  375</a>     Error_Handler();</span>
+<span id="L376"><a href="#L376">  376</a>   }</span>
+<span id="L377"><a href="#L377">  377</a> </span>
+<span id="L378"><a href="#L378">  378</a>   /* --------------------------------------------------------------------------</span>
+<span id="L379"><a href="#L379">  379</a>    *          Convert the entity attestation token (ETA) to PEM format</span>
+<span id="L380"><a href="#L380">  380</a>    * --------------------------------------------------------------------------</span>
+<span id="L381"><a href="#L381">  381</a>    */</span>
+<span id="L382"><a href="#L382">  382</a>   size_t pem_token_len = 0;</span>
+<span id="L383"><a href="#L383">  383</a>   unsigned char pem_token[4*sizeof(token)]={0};</span>
+<span id="L384"><a href="#L384">  384</a> </span>
+<span id="L385"><a href="#L385">  385</a>   if ((mbedtls_pem_write_buffer(PEM_BEGIN_TOKEN, PEM_END_TOKEN,</span>
+<span id="L386"><a href="#L386">  386</a>                                 token.challenge, sizeof(token),</span>
+<span id="L387"><a href="#L387">  387</a>                                 pem_token, sizeof(pem_token), &amp;pem_token_len)) != 0)</span>
+<span id="L388"><a href="#L388">  388</a>   {</span>
+<span id="L389"><a href="#L389">  389</a>     Error_Handler();</span>
+<span id="L390"><a href="#L390">  390</a>   }</span>
+<span id="L391"><a href="#L391">  391</a> </span>
+<span id="L392"><a href="#L392">  392</a>   /* --------------------------------------------------------------------------</span>
+<span id="L393"><a href="#L393">  393</a>    *          Get the DUA USER Certificate :</span>
+<span id="L394"><a href="#L394">  394</a>    *          DUA_USER_FU for free usage</span>
+<span id="L395"><a href="#L395">  395</a>    *          DUA_USER_LU for licensed usage</span>
+<span id="L396"><a href="#L396">  396</a>    * --------------------------------------------------------------------------</span>
+<span id="L397"><a href="#L397">  397</a>    */</span>
+<span id="L398"><a href="#L398">  398</a>   CERT_Status_t cert_status = CERT_HW_ERROR;</span>
+<span id="L399"><a href="#L399">  399</a>   uint32_t certificate_size = 0U;</span>
+<span id="L400"><a href="#L400">  400</a>   uint8_t chip_certificate[DUA_PUBLIC_PART_MAX_SIZE_BYTES]={0};</span>
+<span id="L401"><a href="#L401">  401</a>   size_t pem_cert_len = 0;</span>
+<span id="L402"><a href="#L402">  402</a>   unsigned char pem_certificate[2*DUA_PUBLIC_PART_MAX_SIZE_BYTES]={0};</span>
+<span id="L403"><a href="#L403">  403</a> </span>
+<span id="L404"><a href="#L404">  404</a>   /* --------------------------------------------------------------------------</span>
+<span id="L405"><a href="#L405">  405</a>    *          Get the certificate size using DUA_USER</span>
+<span id="L406"><a href="#L406">  406</a>    * --------------------------------------------------------------------------</span>
+<span id="L407"><a href="#L407">  407</a>    */</span>
+<span id="L408"><a href="#L408">  408</a>   cert_status = UTIL_CERT_GetCertificateSize(DUA_USER_FU, &amp;certificate_size);</span>
+<span id="L409"><a href="#L409">  409</a>   /* Verify API returned value */</span>
+<span id="L410"><a href="#L410">  410</a>   if (cert_status != CERT_OK)</span>
+<span id="L411"><a href="#L411">  411</a>   {</span>
+<span id="L412"><a href="#L412">  412</a>     Error_Handler();</span>
+<span id="L413"><a href="#L413">  413</a>   }</span>
+<span id="L414"><a href="#L414">  414</a> </span>
+<span id="L415"><a href="#L415">  415</a>   /* --------------------------------------------------------------------------</span>
+<span id="L416"><a href="#L416">  416</a>    *          Get the certificate using DUA_USER</span>
+<span id="L417"><a href="#L417">  417</a>    * --------------------------------------------------------------------------</span>
+<span id="L418"><a href="#L418">  418</a>    */</span>
+<span id="L419"><a href="#L419">  419</a>   cert_status = UTIL_CERT_GetCertificate(DUA_USER_FU, chip_certificate);</span>
+<span id="L420"><a href="#L420">  420</a>   /* Verify API returned value */</span>
+<span id="L421"><a href="#L421">  421</a>   if (cert_status != CERT_OK)</span>
+<span id="L422"><a href="#L422">  422</a>   {</span>
+<span id="L423"><a href="#L423">  423</a>     Error_Handler();</span>
+<span id="L424"><a href="#L424">  424</a>   }</span>
+<span id="L425"><a href="#L425">  425</a> </span>
+<span id="L426"><a href="#L426">  426</a>   /* --------------------------------------------------------------------------</span>
+<span id="L427"><a href="#L427">  427</a>    *          Compare the public key from the certificate with</span>
+<span id="L428"><a href="#L428">  428</a>    *          the exported public key from the wrapped key</span>
+<span id="L429"><a href="#L429">  429</a>    *          Optional : the verification is useful to avoid using DUA_USER_LU</span>
+<span id="L430"><a href="#L430">  430</a>    *                    key with DUA_USER_FU certificate or DUA_USER_FU key</span>
+<span id="L431"><a href="#L431">  431</a>    *                    with DUA_USER_LU certificate.</span>
+<span id="L432"><a href="#L432">  432</a>    * --------------------------------------------------------------------------</span>
+<span id="L433"><a href="#L433">  433</a>    */</span>
+<span id="L434"><a href="#L434">  434</a>   if (memcmp(&amp;chip_certificate[CERT_OFFSET_PUBKEY_DUA_USER - 1U], Computed_Pub_Key, sizeof(Computed_Pub_Key)) != 0)</span>
+<span id="L435"><a href="#L435">  435</a>   {</span>
+<span id="L436"><a href="#L436">  436</a>     Error_Handler();</span>
+<span id="L437"><a href="#L437">  437</a>   }</span>
+<span id="L438"><a href="#L438">  438</a> </span>
+<span id="L439"><a href="#L439">  439</a>   /* --------------------------------------------------------------------------</span>
+<span id="L440"><a href="#L440">  440</a>    *          Convert the certificate to PEM format</span>
+<span id="L441"><a href="#L441">  441</a>    * --------------------------------------------------------------------------</span>
+<span id="L442"><a href="#L442">  442</a>    */</span>
+<span id="L443"><a href="#L443">  443</a>   if ((mbedtls_pem_write_buffer(PEM_BEGIN_CRT, PEM_END_CRT,</span>
+<span id="L444"><a href="#L444">  444</a>                                 chip_certificate, certificate_size,</span>
+<span id="L445"><a href="#L445">  445</a>                                 pem_certificate, sizeof(pem_certificate), &amp;pem_cert_len)) != 0)</span>
+<span id="L446"><a href="#L446">  446</a>   {</span>
+<span id="L447"><a href="#L447">  447</a>     Error_Handler();</span>
+<span id="L448"><a href="#L448">  448</a>   }</span>
+<span id="L449"><a href="#L449">  449</a> </span>
+<span id="L450"><a href="#L450">  450</a>   /* --------------------------------------------------------------------------</span>
+<span id="L451"><a href="#L451">  451</a>    * Destroy the PSA keys and clear all data</span>
+<span id="L452"><a href="#L452">  452</a>    * --------------------------------------------------------------------------</span>
+<span id="L453"><a href="#L453">  453</a>   */</span>
+<span id="L454"><a href="#L454">  454</a>   /* Destroy the public key */</span>
+<span id="L455"><a href="#L455">  455</a>   retval = psa_destroy_key(key_handle_public);</span>
+<span id="L456"><a href="#L456">  456</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L457"><a href="#L457">  457</a>   {</span>
+<span id="L458"><a href="#L458">  458</a>     Error_Handler();</span>
+<span id="L459"><a href="#L459">  459</a>   }</span>
+<span id="L460"><a href="#L460">  460</a> </span>
+<span id="L461"><a href="#L461">  461</a>   /* Destroy the private key */</span>
+<span id="L462"><a href="#L462">  462</a>   retval = psa_destroy_key(key_handle_private);</span>
+<span id="L463"><a href="#L463">  463</a>   if (retval != PSA_SUCCESS)</span>
+<span id="L464"><a href="#L464">  464</a>   {</span>
+<span id="L465"><a href="#L465">  465</a>     Error_Handler();</span>
+<span id="L466"><a href="#L466">  466</a>   }</span>
+<span id="L467"><a href="#L467">  467</a> </span>
+<span id="L468"><a href="#L468">  468</a>   /* Clear all data associated with the PSA layer */</span>
+<span id="L469"><a href="#L469">  469</a>   mbedtls_psa_crypto_free();</span>
+<span id="L470"><a href="#L470">  470</a> </span>
+<span id="L471"><a href="#L471">  471</a>   /* Turn on LD2 in an infinite loop in case of Key Wrap operations are successful */</span>
+<span id="L472"><a href="#L472">  472</a>   BSP_LED_On(LD2);</span>
+<span id="L473"><a href="#L473">  473</a>   glob_status = PASSED;</span>
+<span id="L474"><a href="#L474">  474</a>   while (1)</span>
+<span id="L475"><a href="#L475">  475</a>   {}</span>
+<span id="L476"><a href="#L476">  476</a> }</span>
+<span id="L477"><a href="#L477">  477</a> </span>
+<span id="L478"><a href="#L478">  478</a> /**</span>
+<span id="L479"><a href="#L479">  479</a>   * @brief  System Clock Configuration</span>
+<span id="L480"><a href="#L480">  480</a>   *         The system Clock is configured as follow :</span>
+<span id="L481"><a href="#L481">  481</a>   *            System Clock source            = MSIS</span>
+<span id="L482"><a href="#L482">  482</a>   *            SYSCLK(Hz)                     = 96000000</span>
+<span id="L483"><a href="#L483">  483</a>   *            HCLK(Hz)                       = 96000000</span>
+<span id="L484"><a href="#L484">  484</a>   *            AHB Prescaler                  = 1</span>
+<span id="L485"><a href="#L485">  485</a>   *            APB1 Prescaler                 = 1</span>
+<span id="L486"><a href="#L486">  486</a>   *            APB2 Prescaler                 = 1</span>
+<span id="L487"><a href="#L487">  487</a>   *            APB3 Prescaler                 = 1</span>
+<span id="L488"><a href="#L488">  488</a>   *            Flash Latency(WS)              = 2</span>
+<span id="L489"><a href="#L489">  489</a>   * @param  None</span>
+<span id="L490"><a href="#L490">  490</a>   * @retval None</span>
+<span id="L491"><a href="#L491">  491</a>   */</span>
+<span id="L492"><a href="#L492">  492</a> void SystemClock_Config(void)</span>
+<span id="L493"><a href="#L493">  493</a> {</span>
+<span id="L494"><a href="#L494">  494</a>   RCC_OscInitTypeDef RCC_OscInitStruct = {0};</span>
+<span id="L495"><a href="#L495">  495</a>   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};</span>
+<span id="L496"><a href="#L496">  496</a>   uint32_t latency;</span>
+<span id="L497"><a href="#L497">  497</a> </span>
+<span id="L498"><a href="#L498">  498</a>   /** Configure the System Power Supply</span>
+<span id="L499"><a href="#L499">  499</a>   */</span>
+<span id="L500"><a href="#L500">  500</a>   if (HAL_PWREx_ConfigSupply(PWR_SMPS_SUPPLY) != HAL_OK)</span>
+<span id="L501"><a href="#L501">  501</a>   {</span>
+<span id="L502"><a href="#L502">  502</a>     Error_Handler();</span>
+<span id="L503"><a href="#L503">  503</a>   }</span>
+<span id="L504"><a href="#L504">  504</a> </span>
+<span id="L505"><a href="#L505">  505</a>   /* Enable Epod Booster */</span>
+<span id="L506"><a href="#L506">  506</a>   __HAL_RCC_PWR_CLK_ENABLE();</span>
+<span id="L507"><a href="#L507">  507</a>   HAL_RCCEx_EpodBoosterClkConfig(RCC_EPODBOOSTER_SOURCE_MSIS, RCC_EPODBOOSTER_DIV1);</span>
+<span id="L508"><a href="#L508">  508</a>   HAL_PWREx_EnableEpodBooster();</span>
+<span id="L509"><a href="#L509">  509</a> </span>
+<span id="L510"><a href="#L510">  510</a>   /* At reset, the regulator is the LDO, in range 2 : Need to move to range 1 to reach 96 MHz */</span>
+<span id="L511"><a href="#L511">  511</a>   if (HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE1) != HAL_OK)</span>
+<span id="L512"><a href="#L512">  512</a>   {</span>
+<span id="L513"><a href="#L513">  513</a>     /* Initialization Error */</span>
+<span id="L514"><a href="#L514">  514</a>     while(1);</span>
+<span id="L515"><a href="#L515">  515</a>   }</span>
+<span id="L516"><a href="#L516">  516</a> </span>
+<span id="L517"><a href="#L517">  517</a>   /* Set Flash latency before increasing MSIS */</span>
+<span id="L518"><a href="#L518">  518</a>   __HAL_FLASH_SET_LATENCY(FLASH_LATENCY_2);</span>
+<span id="L519"><a href="#L519">  519</a> </span>
+<span id="L520"><a href="#L520">  520</a>   /* Activate MSIS as source */</span>
+<span id="L521"><a href="#L521">  521</a>   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_MSIS;</span>
+<span id="L522"><a href="#L522">  522</a>   RCC_OscInitStruct.MSISState = RCC_MSI_ON;</span>
+<span id="L523"><a href="#L523">  523</a>   RCC_OscInitStruct.MSISSource = RCC_MSI_RC0;</span>
+<span id="L524"><a href="#L524">  524</a>   RCC_OscInitStruct.MSISDiv = RCC_MSI_DIV1;</span>
+<span id="L525"><a href="#L525">  525</a> </span>
+<span id="L526"><a href="#L526">  526</a>   if(HAL_RCC_OscConfig(&amp;RCC_OscInitStruct) != HAL_OK)</span>
+<span id="L527"><a href="#L527">  527</a>   {</span>
+<span id="L528"><a href="#L528">  528</a>     /* Initialization Error */</span>
+<span id="L529"><a href="#L529">  529</a>     while(1);</span>
+<span id="L530"><a href="#L530">  530</a>   }</span>
+<span id="L531"><a href="#L531">  531</a> </span>
+<span id="L532"><a href="#L532">  532</a>   /* Select MSIS as system clock source and configure the HCLK, PCLK1, PCLK2 and PCLK3</span>
+<span id="L533"><a href="#L533">  533</a>      clocks dividers */</span>
+<span id="L534"><a href="#L534">  534</a>   RCC_ClkInitStruct.ClockType = (RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2 | RCC_CLOCKTYPE_PCLK3);</span>
+<span id="L535"><a href="#L535">  535</a>   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_MSIS;</span>
+<span id="L536"><a href="#L536">  536</a>   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;</span>
+<span id="L537"><a href="#L537">  537</a>   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;</span>
+<span id="L538"><a href="#L538">  538</a>   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;</span>
+<span id="L539"><a href="#L539">  539</a>   RCC_ClkInitStruct.APB3CLKDivider = RCC_HCLK_DIV1;</span>
+<span id="L540"><a href="#L540">  540</a>   latency = FLASH_LATENCY_2;</span>
+<span id="L541"><a href="#L541">  541</a>   if(HAL_RCC_ClockConfig(&amp;RCC_ClkInitStruct, latency) != HAL_OK)</span>
+<span id="L542"><a href="#L542">  542</a>   {</span>
+<span id="L543"><a href="#L543">  543</a>     /* Initialization Error */</span>
+<span id="L544"><a href="#L544">  544</a>     while(1);</span>
+<span id="L545"><a href="#L545">  545</a>   }</span>
+<span id="L546"><a href="#L546">  546</a> }</span>
+<span id="L547"><a href="#L547">  547</a> </span>
+<span id="L548"><a href="#L548">  548</a> </span>
+<span id="L549"><a href="#L549">  549</a> /**</span>
+<span id="L550"><a href="#L550">  550</a>   * @brief  This function is executed in case of error occurrence</span>
+<span id="L551"><a href="#L551">  551</a>   * @param  None</span>
+<span id="L552"><a href="#L552">  552</a>   * @retval None</span>
+<span id="L553"><a href="#L553">  553</a>   */</span>
+<span id="L554"><a href="#L554">  554</a> void Error_Handler(void)</span>
+<span id="L555"><a href="#L555">  555</a> {</span>
+<span id="L556"><a href="#L556">  556</a>   /* User may add here some code to deal with this error */</span>
+<span id="L557"><a href="#L557">  557</a>   /* Toggle LD2 @2Hz to notify error condition */</span>
+<span id="L558"><a href="#L558">  558</a>   while (1)</span>
+<span id="L559"><a href="#L559">  559</a>   {</span>
+<span id="L560"><a href="#L560">  560</a>     BSP_LED_Toggle(LD2);</span>
+<span id="L561"><a href="#L561">  561</a>     HAL_Delay(250);</span>
+<span id="L562"><a href="#L562">  562</a>   }</span>
+<span id="L563"><a href="#L563">  563</a> }</span>
+<span id="L564"><a href="#L564">  564</a> </span>
+<span id="L565"><a href="#L565">  565</a> #ifdef USE_FULL_ASSERT</span>
+<span id="L566"><a href="#L566">  566</a> </span>
+<span id="L567"><a href="#L567">  567</a> /**</span>
+<span id="L568"><a href="#L568">  568</a>   * @brief  Reports the name of the source file and the source line number</span>
+<span id="L569"><a href="#L569">  569</a>   *         where the assert_param error has occurred</span>
+<span id="L570"><a href="#L570">  570</a>   * @param  file: pointer to the source file name</span>
+<span id="L571"><a href="#L571">  571</a>   * @param  line: assert_param error line source number</span>
+<span id="L572"><a href="#L572">  572</a>   * @retval None</span>
+<span id="L573"><a href="#L573">  573</a>   */</span>
+<span id="L574"><a href="#L574">  574</a> void assert_failed(uint8_t *file, uint32_t line)</span>
+<span id="L575"><a href="#L575">  575</a> {</span>
+<span id="L576"><a href="#L576">  576</a>   /* User can add his own implementation to report the file name and line number,</span>
+<span id="L577"><a href="#L577">  577</a>      ex: printf(&quot;Wrong parameters value: file %s on line %d\r\n&quot;, file, line) */</span>
+<span id="L578"><a href="#L578">  578</a> </span>
+<span id="L579"><a href="#L579">  579</a>   /* Infinite loop */</span>
+<span id="L580"><a href="#L580">  580</a>   while (1)</span>
+<span id="L581"><a href="#L581">  581</a>   {}</span>
+<span id="L582"><a href="#L582">  582</a> }</span>
+<span id="L583"><a href="#L583">  583</a> #endif /* USE_FULL_ASSERT */</span></pre>

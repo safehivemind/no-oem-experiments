@@ -1,0 +1,344 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>dstack-auth-eth-script-README.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="dstack-auth-eth-script-README.md">raw file</a></p><h1>dstack-auth-eth-script-README.md</h1><p>Dstack-TEE/dstack commit 5fb52549 (origin/master of the local clone, 2026-06-28)</p><p><a href="https://github.com/Dstack-TEE/dstack/blob/5fb525490bc34ed41412dd8746d3369a7760815f/kms/auth-eth/script/README.md">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> # Foundry Scripts</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> This directory contains Foundry scripts for deploying and managing dstack contracts.</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> ## Deployment Scripts (`Deploy.s.sol`)</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> ### DeployScript</span>
+<span id="L8"><a href="#L8">    8</a> Deploys both DstackKms and DstackApp implementation:</span>
+<span id="L9"><a href="#L9">    9</a> ```bash</span>
+<span id="L10"><a href="#L10">   10</a> forge script script/Deploy.s.sol:DeployScript --broadcast --rpc-url $RPC_URL</span>
+<span id="L11"><a href="#L11">   11</a> ```</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> ### DeployKmsOnly</span>
+<span id="L14"><a href="#L14">   14</a> Deploys only DstackKms (requires APP_IMPLEMENTATION):</span>
+<span id="L15"><a href="#L15">   15</a> ```bash</span>
+<span id="L16"><a href="#L16">   16</a> APP_IMPLEMENTATION=0x... forge script script/Deploy.s.sol:DeployKmsOnly --broadcast --rpc-url $RPC_URL</span>
+<span id="L17"><a href="#L17">   17</a> ```</span>
+<span id="L18"><a href="#L18">   18</a> </span>
+<span id="L19"><a href="#L19">   19</a> ### DeployAppOnly</span>
+<span id="L20"><a href="#L20">   20</a> Deploys only DstackApp implementation:</span>
+<span id="L21"><a href="#L21">   21</a> ```bash</span>
+<span id="L22"><a href="#L22">   22</a> forge script script/Deploy.s.sol:DeployAppOnly --broadcast --rpc-url $RPC_URL</span>
+<span id="L23"><a href="#L23">   23</a> ```</span>
+<span id="L24"><a href="#L24">   24</a> </span>
+<span id="L25"><a href="#L25">   25</a> ## Management Scripts (`Manage.s.sol`)</span>
+<span id="L26"><a href="#L26">   26</a> </span>
+<span id="L27"><a href="#L27">   27</a> Type-safe contract management scripts. Set the environment variables and run the scripts.</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> ### KMS Management</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> #### Add KMS Aggregated MR</span>
+<span id="L32"><a href="#L32">   32</a> ```bash</span>
+<span id="L33"><a href="#L33">   33</a> KMS_CONTRACT_ADDR=0x... MR_AGGREGATED=0x1234... \</span>
+<span id="L34"><a href="#L34">   34</a> forge script script/Manage.s.sol:AddKmsAggregatedMr --broadcast --rpc-url $RPC_URL</span>
+<span id="L35"><a href="#L35">   35</a> ```</span>
+<span id="L36"><a href="#L36">   36</a> </span>
+<span id="L37"><a href="#L37">   37</a> #### Add OS Image</span>
+<span id="L38"><a href="#L38">   38</a> ```bash</span>
+<span id="L39"><a href="#L39">   39</a> KMS_CONTRACT_ADDR=0x... OS_IMAGE_HASH=0x1234... \</span>
+<span id="L40"><a href="#L40">   40</a> forge script script/Manage.s.sol:AddOsImage --broadcast --rpc-url $RPC_URL</span>
+<span id="L41"><a href="#L41">   41</a> ```</span>
+<span id="L42"><a href="#L42">   42</a> </span>
+<span id="L43"><a href="#L43">   43</a> #### Add KMS Device</span>
+<span id="L44"><a href="#L44">   44</a> ```bash</span>
+<span id="L45"><a href="#L45">   45</a> KMS_CONTRACT_ADDR=0x... DEVICE_ID=0x1234... \</span>
+<span id="L46"><a href="#L46">   46</a> forge script script/Manage.s.sol:AddKmsDevice --broadcast --rpc-url $RPC_URL</span>
+<span id="L47"><a href="#L47">   47</a> ```</span>
+<span id="L48"><a href="#L48">   48</a> </span>
+<span id="L49"><a href="#L49">   49</a> #### Set Gateway App ID</span>
+<span id="L50"><a href="#L50">   50</a> ```bash</span>
+<span id="L51"><a href="#L51">   51</a> KMS_CONTRACT_ADDR=0x... GATEWAY_APP_ID=&quot;my-gateway&quot; \</span>
+<span id="L52"><a href="#L52">   52</a> forge script script/Manage.s.sol:SetGatewayAppId --broadcast --rpc-url $RPC_URL</span>
+<span id="L53"><a href="#L53">   53</a> ```</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a> #### Set KMS Info</span>
+<span id="L56"><a href="#L56">   56</a> ```bash</span>
+<span id="L57"><a href="#L57">   57</a> KMS_CONTRACT_ADDR=0x... K256_PUBKEY=0x... CA_PUBKEY=0x... QUOTE=0x... EVENTLOG=0x... \</span>
+<span id="L58"><a href="#L58">   58</a> forge script script/Manage.s.sol:SetKmsInfo --broadcast --rpc-url $RPC_URL</span>
+<span id="L59"><a href="#L59">   59</a> ```</span>
+<span id="L60"><a href="#L60">   60</a> </span>
+<span id="L61"><a href="#L61">   61</a> #### Remove KMS Aggregated MR</span>
+<span id="L62"><a href="#L62">   62</a> ```bash</span>
+<span id="L63"><a href="#L63">   63</a> KMS_CONTRACT_ADDR=0x... MR_AGGREGATED=0x1234... \</span>
+<span id="L64"><a href="#L64">   64</a> forge script script/Manage.s.sol:RemoveKmsAggregatedMr --broadcast --rpc-url $RPC_URL</span>
+<span id="L65"><a href="#L65">   65</a> ```</span>
+<span id="L66"><a href="#L66">   66</a> </span>
+<span id="L67"><a href="#L67">   67</a> #### Remove OS Image</span>
+<span id="L68"><a href="#L68">   68</a> ```bash</span>
+<span id="L69"><a href="#L69">   69</a> KMS_CONTRACT_ADDR=0x... OS_IMAGE_HASH=0x1234... \</span>
+<span id="L70"><a href="#L70">   70</a> forge script script/Manage.s.sol:RemoveOsImage --broadcast --rpc-url $RPC_URL</span>
+<span id="L71"><a href="#L71">   71</a> ```</span>
+<span id="L72"><a href="#L72">   72</a> </span>
+<span id="L73"><a href="#L73">   73</a> #### Remove KMS Device</span>
+<span id="L74"><a href="#L74">   74</a> ```bash</span>
+<span id="L75"><a href="#L75">   75</a> KMS_CONTRACT_ADDR=0x... DEVICE_ID=0x1234... \</span>
+<span id="L76"><a href="#L76">   76</a> forge script script/Manage.s.sol:RemoveKmsDevice --broadcast --rpc-url $RPC_URL</span>
+<span id="L77"><a href="#L77">   77</a> ```</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a> #### Set App Implementation</span>
+<span id="L80"><a href="#L80">   80</a> ```bash</span>
+<span id="L81"><a href="#L81">   81</a> KMS_CONTRACT_ADDR=0x... APP_IMPLEMENTATION=0x... \</span>
+<span id="L82"><a href="#L82">   82</a> forge script script/Manage.s.sol:SetAppImplementation --broadcast --rpc-url $RPC_URL</span>
+<span id="L83"><a href="#L83">   83</a> ```</span>
+<span id="L84"><a href="#L84">   84</a> </span>
+<span id="L85"><a href="#L85">   85</a> #### Register Existing App</span>
+<span id="L86"><a href="#L86">   86</a> ```bash</span>
+<span id="L87"><a href="#L87">   87</a> KMS_CONTRACT_ADDR=0x... APP_ADDRESS=0x... \</span>
+<span id="L88"><a href="#L88">   88</a> forge script script/Manage.s.sol:RegisterApp --broadcast --rpc-url $RPC_URL</span>
+<span id="L89"><a href="#L89">   89</a> ```</span>
+<span id="L90"><a href="#L90">   90</a> </span>
+<span id="L91"><a href="#L91">   91</a> #### Batch KMS Setup</span>
+<span id="L92"><a href="#L92">   92</a> Configure multiple settings at once:</span>
+<span id="L93"><a href="#L93">   93</a> ```bash</span>
+<span id="L94"><a href="#L94">   94</a> KMS_CONTRACT_ADDR=0x... \</span>
+<span id="L95"><a href="#L95">   95</a> GATEWAY_APP_ID=&quot;my-gateway&quot; \</span>
+<span id="L96"><a href="#L96">   96</a> MR_AGGREGATED_LIST=0x1111...,0x2222...,0x3333... \</span>
+<span id="L97"><a href="#L97">   97</a> OS_IMAGE_LIST=0xaaaa...,0xbbbb... \</span>
+<span id="L98"><a href="#L98">   98</a> DEVICE_LIST=0xcccc...,0xdddd... \</span>
+<span id="L99"><a href="#L99">   99</a> forge script script/Manage.s.sol:BatchKmsSetup --broadcast --rpc-url $RPC_URL</span>
+<span id="L100"><a href="#L100">  100</a> ```</span>
+<span id="L101"><a href="#L101">  101</a> </span>
+<span id="L102"><a href="#L102">  102</a> ### App Management</span>
+<span id="L103"><a href="#L103">  103</a> </span>
+<span id="L104"><a href="#L104">  104</a> #### Add Compose Hash</span>
+<span id="L105"><a href="#L105">  105</a> ```bash</span>
+<span id="L106"><a href="#L106">  106</a> KMS_CONTRACT_ADDR=0x... APP_CONTRACT_ADDR=0x... COMPOSE_HASH=0x1234... \</span>
+<span id="L107"><a href="#L107">  107</a> forge script script/Manage.s.sol:AddComposeHash --broadcast --rpc-url $RPC_URL</span>
+<span id="L108"><a href="#L108">  108</a> ```</span>
+<span id="L109"><a href="#L109">  109</a> </span>
+<span id="L110"><a href="#L110">  110</a> #### Add Device</span>
+<span id="L111"><a href="#L111">  111</a> ```bash</span>
+<span id="L112"><a href="#L112">  112</a> KMS_CONTRACT_ADDR=0x... APP_CONTRACT_ADDR=0x... DEVICE_ID=0x1234... \</span>
+<span id="L113"><a href="#L113">  113</a> forge script script/Manage.s.sol:AddDevice --broadcast --rpc-url $RPC_URL</span>
+<span id="L114"><a href="#L114">  114</a> ```</span>
+<span id="L115"><a href="#L115">  115</a> </span>
+<span id="L116"><a href="#L116">  116</a> #### Set Allow Any Device</span>
+<span id="L117"><a href="#L117">  117</a> ```bash</span>
+<span id="L118"><a href="#L118">  118</a> KMS_CONTRACT_ADDR=0x... APP_CONTRACT_ADDR=0x... ALLOW_ANY_DEVICE=true \</span>
+<span id="L119"><a href="#L119">  119</a> forge script script/Manage.s.sol:SetAllowAnyDevice --broadcast --rpc-url $RPC_URL</span>
+<span id="L120"><a href="#L120">  120</a> ```</span>
+<span id="L121"><a href="#L121">  121</a> </span>
+<span id="L122"><a href="#L122">  122</a> #### Remove Compose Hash</span>
+<span id="L123"><a href="#L123">  123</a> ```bash</span>
+<span id="L124"><a href="#L124">  124</a> KMS_CONTRACT_ADDR=0x... APP_CONTRACT_ADDR=0x... COMPOSE_HASH=0x1234... \</span>
+<span id="L125"><a href="#L125">  125</a> forge script script/Manage.s.sol:RemoveComposeHash --broadcast --rpc-url $RPC_URL</span>
+<span id="L126"><a href="#L126">  126</a> ```</span>
+<span id="L127"><a href="#L127">  127</a> </span>
+<span id="L128"><a href="#L128">  128</a> #### Remove Device</span>
+<span id="L129"><a href="#L129">  129</a> ```bash</span>
+<span id="L130"><a href="#L130">  130</a> KMS_CONTRACT_ADDR=0x... APP_CONTRACT_ADDR=0x... DEVICE_ID=0x1234... \</span>
+<span id="L131"><a href="#L131">  131</a> forge script script/Manage.s.sol:RemoveDevice --broadcast --rpc-url $RPC_URL</span>
+<span id="L132"><a href="#L132">  132</a> ```</span>
+<span id="L133"><a href="#L133">  133</a> </span>
+<span id="L134"><a href="#L134">  134</a> #### Disable App Upgrades</span>
+<span id="L135"><a href="#L135">  135</a> ```bash</span>
+<span id="L136"><a href="#L136">  136</a> KMS_CONTRACT_ADDR=0x... APP_CONTRACT_ADDR=0x... \</span>
+<span id="L137"><a href="#L137">  137</a> forge script script/Manage.s.sol:DisableAppUpgrades --broadcast --rpc-url $RPC_URL</span>
+<span id="L138"><a href="#L138">  138</a> ```</span>
+<span id="L139"><a href="#L139">  139</a> </span>
+<span id="L140"><a href="#L140">  140</a> ### Factory Deployment</span>
+<span id="L141"><a href="#L141">  141</a> </span>
+<span id="L142"><a href="#L142">  142</a> Deploy a new app via factory:</span>
+<span id="L143"><a href="#L143">  143</a> ```bash</span>
+<span id="L144"><a href="#L144">  144</a> KMS_CONTRACT_ADDR=0x... \</span>
+<span id="L145"><a href="#L145">  145</a> APP_OWNER=0x... \</span>
+<span id="L146"><a href="#L146">  146</a> DISABLE_UPGRADES=false \</span>
+<span id="L147"><a href="#L147">  147</a> REQUIRE_TCB_UP_TO_DATE=false \</span>
+<span id="L148"><a href="#L148">  148</a> ALLOW_ANY_DEVICE=true \</span>
+<span id="L149"><a href="#L149">  149</a> INITIAL_DEVICE_ID=0x1234... \</span>
+<span id="L150"><a href="#L150">  150</a> INITIAL_COMPOSE_HASH=0x5678... \</span>
+<span id="L151"><a href="#L151">  151</a> forge script script/Manage.s.sol:DeployApp --broadcast --rpc-url $RPC_URL</span>
+<span id="L152"><a href="#L152">  152</a> ```</span>
+<span id="L153"><a href="#L153">  153</a> </span>
+<span id="L154"><a href="#L154">  154</a> `REQUIRE_TCB_UP_TO_DATE=true` makes the deployed app reject boot info whose</span>
+<span id="L155"><a href="#L155">  155</a> `tcbStatus` is not `&quot;UpToDate&quot;`. Default is `false`; you can also toggle it</span>
+<span id="L156"><a href="#L156">  156</a> later via `app.setRequireTcbUpToDate(bool)`.</span>
+<span id="L157"><a href="#L157">  157</a> </span>
+<span id="L158"><a href="#L158">  158</a> ## Query Scripts (`Query.s.sol`)</span>
+<span id="L159"><a href="#L159">  159</a> </span>
+<span id="L160"><a href="#L160">  160</a> Query scripts provide read-only access to contract state without transactions.</span>
+<span id="L161"><a href="#L161">  161</a> </span>
+<span id="L162"><a href="#L162">  162</a> ### KMS Queries</span>
+<span id="L163"><a href="#L163">  163</a> </span>
+<span id="L164"><a href="#L164">  164</a> #### Get All KMS Settings</span>
+<span id="L165"><a href="#L165">  165</a> ```bash</span>
+<span id="L166"><a href="#L166">  166</a> KMS_CONTRACT_ADDR=0x... \</span>
+<span id="L167"><a href="#L167">  167</a> forge script script/Query.s.sol:GetKmsSettings --rpc-url $RPC_URL</span>
+<span id="L168"><a href="#L168">  168</a> ```</span>
+<span id="L169"><a href="#L169">  169</a> </span>
+<span id="L170"><a href="#L170">  170</a> #### Check KMS Aggregated MR</span>
+<span id="L171"><a href="#L171">  171</a> ```bash</span>
+<span id="L172"><a href="#L172">  172</a> KMS_CONTRACT_ADDR=0x... MR_AGGREGATED=0x1234... \</span>
+<span id="L173"><a href="#L173">  173</a> forge script script/Query.s.sol:CheckKmsAggregatedMr --rpc-url $RPC_URL</span>
+<span id="L174"><a href="#L174">  174</a> ```</span>
+<span id="L175"><a href="#L175">  175</a> </span>
+<span id="L176"><a href="#L176">  176</a> #### Check KMS Device</span>
+<span id="L177"><a href="#L177">  177</a> ```bash</span>
+<span id="L178"><a href="#L178">  178</a> KMS_CONTRACT_ADDR=0x... DEVICE_ID=0x1234... \</span>
+<span id="L179"><a href="#L179">  179</a> forge script script/Query.s.sol:CheckKmsDevice --rpc-url $RPC_URL</span>
+<span id="L180"><a href="#L180">  180</a> ```</span>
+<span id="L181"><a href="#L181">  181</a> </span>
+<span id="L182"><a href="#L182">  182</a> #### Check OS Image</span>
+<span id="L183"><a href="#L183">  183</a> ```bash</span>
+<span id="L184"><a href="#L184">  184</a> KMS_CONTRACT_ADDR=0x... OS_IMAGE_HASH=0x1234... \</span>
+<span id="L185"><a href="#L185">  185</a> forge script script/Query.s.sol:CheckOsImage --rpc-url $RPC_URL</span>
+<span id="L186"><a href="#L186">  186</a> ```</span>
+<span id="L187"><a href="#L187">  187</a> </span>
+<span id="L188"><a href="#L188">  188</a> #### Check App Registration</span>
+<span id="L189"><a href="#L189">  189</a> ```bash</span>
+<span id="L190"><a href="#L190">  190</a> KMS_CONTRACT_ADDR=0x... APP_ADDRESS=0x... \</span>
+<span id="L191"><a href="#L191">  191</a> forge script script/Query.s.sol:CheckAppRegistration --rpc-url $RPC_URL</span>
+<span id="L192"><a href="#L192">  192</a> ```</span>
+<span id="L193"><a href="#L193">  193</a> </span>
+<span id="L194"><a href="#L194">  194</a> #### Check KMS Boot Authorization</span>
+<span id="L195"><a href="#L195">  195</a> ```bash</span>
+<span id="L196"><a href="#L196">  196</a> KMS_CONTRACT_ADDR=0x... \</span>
+<span id="L197"><a href="#L197">  197</a> APP_ID=0x... COMPOSE_HASH=0x... DEVICE_ID=0x... \</span>
+<span id="L198"><a href="#L198">  198</a> MR_AGGREGATED=0x... OS_IMAGE_HASH=0x... \</span>
+<span id="L199"><a href="#L199">  199</a> forge script script/Query.s.sol:CheckKmsAllowed --rpc-url $RPC_URL</span>
+<span id="L200"><a href="#L200">  200</a> ```</span>
+<span id="L201"><a href="#L201">  201</a> </span>
+<span id="L202"><a href="#L202">  202</a> #### Check App Boot Authorization</span>
+<span id="L203"><a href="#L203">  203</a> ```bash</span>
+<span id="L204"><a href="#L204">  204</a> KMS_CONTRACT_ADDR=0x... \</span>
+<span id="L205"><a href="#L205">  205</a> APP_ID=0x... COMPOSE_HASH=0x... DEVICE_ID=0x... \</span>
+<span id="L206"><a href="#L206">  206</a> MR_AGGREGATED=0x... OS_IMAGE_HASH=0x... \</span>
+<span id="L207"><a href="#L207">  207</a> forge script script/Query.s.sol:CheckAppAllowed --rpc-url $RPC_URL</span>
+<span id="L208"><a href="#L208">  208</a> ```</span>
+<span id="L209"><a href="#L209">  209</a> </span>
+<span id="L210"><a href="#L210">  210</a> ### App Queries</span>
+<span id="L211"><a href="#L211">  211</a> </span>
+<span id="L212"><a href="#L212">  212</a> #### Get All App Settings</span>
+<span id="L213"><a href="#L213">  213</a> ```bash</span>
+<span id="L214"><a href="#L214">  214</a> APP_CONTRACT_ADDR=0x... \</span>
+<span id="L215"><a href="#L215">  215</a> forge script script/Query.s.sol:GetAppSettings --rpc-url $RPC_URL</span>
+<span id="L216"><a href="#L216">  216</a> ```</span>
+<span id="L217"><a href="#L217">  217</a> </span>
+<span id="L218"><a href="#L218">  218</a> #### Check Compose Hash</span>
+<span id="L219"><a href="#L219">  219</a> ```bash</span>
+<span id="L220"><a href="#L220">  220</a> APP_CONTRACT_ADDR=0x... COMPOSE_HASH=0x1234... \</span>
+<span id="L221"><a href="#L221">  221</a> forge script script/Query.s.sol:CheckComposeHash --rpc-url $RPC_URL</span>
+<span id="L222"><a href="#L222">  222</a> ```</span>
+<span id="L223"><a href="#L223">  223</a> </span>
+<span id="L224"><a href="#L224">  224</a> #### Check App Device</span>
+<span id="L225"><a href="#L225">  225</a> ```bash</span>
+<span id="L226"><a href="#L226">  226</a> APP_CONTRACT_ADDR=0x... DEVICE_ID=0x1234... \</span>
+<span id="L227"><a href="#L227">  227</a> forge script script/Query.s.sol:CheckAppDevice --rpc-url $RPC_URL</span>
+<span id="L228"><a href="#L228">  228</a> ```</span>
+<span id="L229"><a href="#L229">  229</a> </span>
+<span id="L230"><a href="#L230">  230</a> ### Storage Queries</span>
+<span id="L231"><a href="#L231">  231</a> </span>
+<span id="L232"><a href="#L232">  232</a> #### Get Storage Slot Value</span>
+<span id="L233"><a href="#L233">  233</a> ```bash</span>
+<span id="L234"><a href="#L234">  234</a> TARGET_ADDRESS=0x... STORAGE_SLOT=0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc \</span>
+<span id="L235"><a href="#L235">  235</a> forge script script/Query.s.sol:GetStorageSlot --rpc-url $RPC_URL</span>
+<span id="L236"><a href="#L236">  236</a> ```</span>
+<span id="L237"><a href="#L237">  237</a> </span>
+<span id="L238"><a href="#L238">  238</a> ## Upgrade Scripts (`Upgrade.s.sol`)</span>
+<span id="L239"><a href="#L239">  239</a> </span>
+<span id="L240"><a href="#L240">  240</a> The upgrade scripts use OpenZeppelin&#x27;s Foundry upgrades plugin for safe</span>
+<span id="L241"><a href="#L241">  241</a> contract upgrades with storage-layout validation.</span>
+<span id="L242"><a href="#L242">  242</a> </span>
+<span id="L243"><a href="#L243">  243</a> ### Production upgrades</span>
+<span id="L244"><a href="#L244">  244</a> </span>
+<span id="L245"><a href="#L245">  245</a> Upgrade a live proxy to the current `contracts/DstackKms.sol` /</span>
+<span id="L246"><a href="#L246">  246</a> `contracts/DstackApp.sol` source. This is the routine upgrade path.</span>
+<span id="L247"><a href="#L247">  247</a> </span>
+<span id="L248"><a href="#L248">  248</a> #### Upgrade KMS</span>
+<span id="L249"><a href="#L249">  249</a> ```bash</span>
+<span id="L250"><a href="#L250">  250</a> KMS_CONTRACT_ADDR=0x... \</span>
+<span id="L251"><a href="#L251">  251</a> forge script script/Upgrade.s.sol:UpgradeKms --broadcast --rpc-url $RPC_URL --ffi</span>
+<span id="L252"><a href="#L252">  252</a> ```</span>
+<span id="L253"><a href="#L253">  253</a> </span>
+<span id="L254"><a href="#L254">  254</a> #### Upgrade App</span>
+<span id="L255"><a href="#L255">  255</a> ```bash</span>
+<span id="L256"><a href="#L256">  256</a> APP_CONTRACT_ADDR=0x... \</span>
+<span id="L257"><a href="#L257">  257</a> forge script script/Upgrade.s.sol:UpgradeApp --broadcast --rpc-url $RPC_URL --ffi</span>
+<span id="L258"><a href="#L258">  258</a> ```</span>
+<span id="L259"><a href="#L259">  259</a> </span>
+<span id="L260"><a href="#L260">  260</a> ### Test-only V2 upgrade targets</span>
+<span id="L261"><a href="#L261">  261</a> </span>
+<span id="L262"><a href="#L262">  262</a> `UpgradeKmsToV2` / `UpgradeAppToV2` upgrade to the V2 mock contracts in</span>
+<span id="L263"><a href="#L263">  263</a> `contracts/test-utils/`. These are scaffolding for the upgrade-flow tests</span>
+<span id="L264"><a href="#L264">  264</a> only — **do not run them against live proxies.**</span>
+<span id="L265"><a href="#L265">  265</a> </span>
+<span id="L266"><a href="#L266">  266</a> ### Important Notes on Upgrades</span>
+<span id="L267"><a href="#L267">  267</a> </span>
+<span id="L268"><a href="#L268">  268</a> - **FFI Required**: Upgrade scripts require `--ffi` flag for the OpenZeppelin plugin</span>
+<span id="L269"><a href="#L269">  269</a> - **Validation**: The plugin automatically validates storage layout compatibility</span>
+<span id="L270"><a href="#L270">  270</a> - **Safety Checks**: Prevents common upgrade mistakes like storage collisions</span>
+<span id="L271"><a href="#L271">  271</a> </span>
+<span id="L272"><a href="#L272">  272</a> ## Environment Variables</span>
+<span id="L273"><a href="#L273">  273</a> </span>
+<span id="L274"><a href="#L274">  274</a> ### Required</span>
+<span id="L275"><a href="#L275">  275</a> - `KMS_CONTRACT_ADDR` - Address of deployed KMS proxy</span>
+<span id="L276"><a href="#L276">  276</a> - `APP_CONTRACT_ADDR` - Address of specific app (for app operations)</span>
+<span id="L277"><a href="#L277">  277</a> - `PRIVATE_KEY` - Private key for transactions</span>
+<span id="L278"><a href="#L278">  278</a> </span>
+<span id="L279"><a href="#L279">  279</a> ### Optional</span>
+<span id="L280"><a href="#L280">  280</a> - `RPC_URL` - RPC endpoint (default: http://localhost:8545)</span>
+<span id="L281"><a href="#L281">  281</a> - Various operation-specific variables (see examples above)</span>
+<span id="L282"><a href="#L282">  282</a> </span>
+<span id="L283"><a href="#L283">  283</a> ## Script Categories</span>
+<span id="L284"><a href="#L284">  284</a> </span>
+<span id="L285"><a href="#L285">  285</a> ### Management Scripts (`Manage.s.sol`)</span>
+<span id="L286"><a href="#L286">  286</a> - Write operations: Add/remove/set functions</span>
+<span id="L287"><a href="#L287">  287</a> - Factory deployment</span>
+<span id="L288"><a href="#L288">  288</a> - Batch operations</span>
+<span id="L289"><a href="#L289">  289</a> </span>
+<span id="L290"><a href="#L290">  290</a> ### Query Scripts (`Query.s.sol`)  </span>
+<span id="L291"><a href="#L291">  291</a> - Read-only operations: Check/get functions</span>
+<span id="L292"><a href="#L292">  292</a> - Storage inspection</span>
+<span id="L293"><a href="#L293">  293</a> - Boot authorization validation</span>
+<span id="L294"><a href="#L294">  294</a> </span>
+<span id="L295"><a href="#L295">  295</a> ### Upgrade Scripts (`Upgrade.s.sol`)</span>
+<span id="L296"><a href="#L296">  296</a> - Safe contract upgrades with validation</span>
+<span id="L297"><a href="#L297">  297</a> - Version-specific upgrade paths</span>
+<span id="L298"><a href="#L298">  298</a> </span>
+<span id="L299"><a href="#L299">  299</a> ### Deploy Scripts (`Deploy.s.sol`)</span>
+<span id="L300"><a href="#L300">  300</a> - Initial contract deployment</span>
+<span id="L301"><a href="#L301">  301</a> - Various deployment configurations</span>
+<span id="L302"><a href="#L302">  302</a> </span>
+<span id="L303"><a href="#L303">  303</a> ## Benefits</span>
+<span id="L304"><a href="#L304">  304</a> </span>
+<span id="L305"><a href="#L305">  305</a> 1. **Type Safety**: Solidity types prevent encoding errors</span>
+<span id="L306"><a href="#L306">  306</a> 2. **Validation**: Built-in parameter validation</span>
+<span id="L307"><a href="#L307">  307</a> 3. **Logging**: Clear console output</span>
+<span id="L308"><a href="#L308">  308</a> 4. **Batch Operations**: Execute multiple transactions efficiently  </span>
+<span id="L309"><a href="#L309">  309</a> 5. **Maintainability**: Easy to modify and extend</span>
+<span id="L310"><a href="#L310">  310</a> </span>
+<span id="L311"><a href="#L311">  311</a> ## Creating Custom Scripts</span>
+<span id="L312"><a href="#L312">  312</a> </span>
+<span id="L313"><a href="#L313">  313</a> To create your own management script:</span>
+<span id="L314"><a href="#L314">  314</a> </span>
+<span id="L315"><a href="#L315">  315</a> 1. Extend `BaseScript` for common functionality</span>
+<span id="L316"><a href="#L316">  316</a> 2. Implement the `run()` function</span>
+<span id="L317"><a href="#L317">  317</a> 3. Use `vm.env*` functions to read parameters</span>
+<span id="L318"><a href="#L318">  318</a> 4. Use `vm.startBroadcast()` / `vm.stopBroadcast()` for transactions</span>
+<span id="L319"><a href="#L319">  319</a> 5. Add console.log statements for clarity</span>
+<span id="L320"><a href="#L320">  320</a> </span>
+<span id="L321"><a href="#L321">  321</a> Example:</span>
+<span id="L322"><a href="#L322">  322</a> ```solidity</span>
+<span id="L323"><a href="#L323">  323</a> contract MyCustomScript is BaseScript {</span>
+<span id="L324"><a href="#L324">  324</a>     function run() external {</span>
+<span id="L325"><a href="#L325">  325</a>         // Read parameters</span>
+<span id="L326"><a href="#L326">  326</a>         uint256 value = vm.envUint(&quot;MY_VALUE&quot;);</span>
+<span id="L327"><a href="#L327">  327</a> </span>
+<span id="L328"><a href="#L328">  328</a>         // Execute transaction</span>
+<span id="L329"><a href="#L329">  329</a>         vm.startBroadcast();</span>
+<span id="L330"><a href="#L330">  330</a>         kms.someFunction(value);</span>
+<span id="L331"><a href="#L331">  331</a>         vm.stopBroadcast();</span>
+<span id="L332"><a href="#L332">  332</a> </span>
+<span id="L333"><a href="#L333">  333</a>         // Log result</span>
+<span id="L334"><a href="#L334">  334</a>         console.log(&quot;Executed with value:&quot;, value);</span>
+<span id="L335"><a href="#L335">  335</a>     }</span>
+<span id="L336"><a href="#L336">  336</a> }</span>
+<span id="L337"><a href="#L337">  337</a> ```</span>
+<span id="L338"><a href="#L338">  338</a> </span>
+<span id="L339"><a href="#L339">  339</a> ## Tips</span>
+<span id="L340"><a href="#L340">  340</a> </span>
+<span id="L341"><a href="#L341">  341</a> - Use `--dry-run` to simulate without broadcasting</span>
+<span id="L342"><a href="#L342">  342</a> - Add `-vvvv` for detailed trace output</span>
+<span id="L343"><a href="#L343">  343</a> - Check gas usage with `--gas-report`</span>
+<span id="L344"><a href="#L344">  344</a> - Use `.env` files to manage environment variables</span></pre>

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "family": "dstack-kms-app",
+  "adapter": "0x9Ae0b152215abCD150F0F398Cbc7cA2A3230Db4A",
+  "runtimeKeccak": "0x3f364fc013d18a0372629d89aa6fb78b05138ec0666526b2e8ff4ee741b27d9f",
+  "appId": "0x2a45f45c1a504d2e5245b8fb322f9dd718597210",
+  "kmsRoot": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+  "kmsManager": "0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C",
+  "kmsChainId": 8453,
+  "composeHash": "4c9af7aa2ff6eecbcaec4f7476e46fc672c38bc62893c918a62bca28d582c7fa",
+  "imageDigest": "sha256:7117b370188b752a43295c9e2c464b61151c185c597138a45d052e10ff53fd17",
+  "purpose": "ethereum",
+  "appPolicyOwnerRequired": "0x0000000000000000000000000000000000000000",
+  "appImplementation": "0x257fF5b049c27Cf99037217927daF7BB0802b0D9",
+  "appImplementationRuntimeKeccak": "0x5f964edbfc8bf8d0a540529acefb64ed0c23c7bacde59e6814a245b6de6e17f0",
+  "custody": "group and session keys in process memory; fresh network recovery after restart",
+  "identityScope": "KMS-derived workload identity; replicas may share subject",
+  "chainStateTrust": "TLS https://sepolia.base.org; no light client",
+  "overallEligible": true,
+  "kmsTrust": "Phala KMS service and its on-chain manager policy, including OS/device policy; manager governance remains a trust assumption"
+}

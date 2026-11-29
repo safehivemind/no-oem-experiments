@@ -1,0 +1,1 @@
+#define SL_PSA_KEY_LOCATION_WRAPPED 1u

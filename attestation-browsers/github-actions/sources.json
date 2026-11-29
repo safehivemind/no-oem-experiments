@@ -1,0 +1,98 @@
+{
+  "sigstore-python-verifier.py": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/sigstore-python-verifier.py",
+    "sha256": "70f59ef678178bc1b3b1aea28d5840bbeb8765321acddf2033f4b7963d4d9336",
+    "url": "https://github.com/sigstore/sigstore-python/blob/v4.2.0/sigstore/verify/verifier.py",
+    "revision": "sigstore-python 4.2.0 as installed from the PyPI wheel (site-packages copy, 2026-09-23); not compared with the v4.2.0 git tag (no network)"
+  },
+  "sigstore-python-policy.py": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/sigstore-python-policy.py",
+    "sha256": "c34565f519221434c57039a6200fc613c403b5355f575ed2eb360b6af5107fba",
+    "url": "https://github.com/sigstore/sigstore-python/blob/v4.2.0/sigstore/verify/policy.py",
+    "revision": "sigstore-python 4.2.0 as installed from the PyPI wheel (site-packages copy, 2026-09-23); not compared with the v4.2.0 git tag (no network)"
+  },
+  "sigstore-python-cli.py": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/sigstore-python-cli.py",
+    "sha256": "376adc57a74f8bedfcb707bf5f59d42fb8a8e3aff75d9c68ad18d19f7e4a70a1",
+    "url": "https://github.com/sigstore/sigstore-python/blob/v4.2.0/sigstore/_cli.py",
+    "revision": "sigstore-python 4.2.0 as installed from the PyPI wheel (site-packages copy, 2026-09-23); not compared with the v4.2.0 git tag (no network)"
+  },
+  "sigstore-python-models.py": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/sigstore-python-models.py",
+    "sha256": "36e77d2eeeff512f761350f9661bea888eb354414f7d9f22eb8f5d7a626f7d10",
+    "url": "https://github.com/sigstore/sigstore-python/blob/v4.2.0/sigstore/models.py",
+    "revision": "sigstore-python 4.2.0 as installed from the PyPI wheel (site-packages copy, 2026-09-23); not compared with the v4.2.0 git tag (no network)"
+  },
+  "sigstore-python-dsse.py": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/sigstore-python-dsse.py",
+    "sha256": "3ce3a0596aa8b1a0d1242b65dc298182bdf92a8c65bfae47a92e16ab470f3ed7",
+    "url": "https://github.com/sigstore/sigstore-python/blob/v4.2.0/sigstore/dsse/__init__.py",
+    "revision": "sigstore-python 4.2.0 as installed from the PyPI wheel (site-packages copy, 2026-09-23); not compared with the v4.2.0 git tag (no network)"
+  },
+  "sigstore_rekor.proto": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/sigstore_rekor.proto",
+    "sha256": "6c8820365ece6f9cf39ec7d127c972806eb9fb86ab259d3e3be20786d04eb1b8",
+    "url": "https://github.com/sigstore/protobuf-specs/blob/v0.5.0/protos/sigstore_rekor.proto",
+    "revision": "sigstore/protobuf-specs v0.5.0, Go module cache copy (~/go/pkg/mod/github.com/sigstore/protobuf-specs@v0.5.0), 2026-09-23"
+  },
+  "envelope.proto": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/envelope.proto",
+    "sha256": "09593d61871393494bb199ec39be0d7f7b7f101683a09c26b122e85934e04919",
+    "url": "https://github.com/sigstore/protobuf-specs/blob/v0.5.0/protos/envelope.proto",
+    "revision": "sigstore/protobuf-specs v0.5.0, Go module cache copy (~/go/pkg/mod/github.com/sigstore/protobuf-specs@v0.5.0), 2026-09-23"
+  },
+  "sigstore_bundle.proto": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/sigstore_bundle.proto",
+    "sha256": "bf8d01cc4a52f8485f5eb795f499396f2e05cc4e0e45d131375b4c780b190792",
+    "url": "https://github.com/sigstore/protobuf-specs/blob/v0.5.0/protos/sigstore_bundle.proto",
+    "revision": "sigstore/protobuf-specs v0.5.0, Go module cache copy (~/go/pkg/mod/github.com/sigstore/protobuf-specs@v0.5.0), 2026-09-23"
+  },
+  "sigstore_trustroot.proto": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/sigstore_trustroot.proto",
+    "sha256": "c152c35140ab4eedbfd3c34e3d5591766c24cc09424d7c4e89312855327d8b21",
+    "url": "https://github.com/sigstore/protobuf-specs/blob/v0.5.0/protos/sigstore_trustroot.proto",
+    "revision": "sigstore/protobuf-specs v0.5.0, Go module cache copy (~/go/pkg/mod/github.com/sigstore/protobuf-specs@v0.5.0), 2026-09-23"
+  },
+  "substitution-RESULTS.md": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/substitution-RESULTS.md",
+    "sha256": "57d303cde0fd34da1ad0d75545d82b30a44e5527b0f3c4b5711f25a8e69b0d31",
+    "url": null,
+    "revision": "experiment-repo tasks/substitution-demo/RESULTS.md, git-tracked, experiment-repo commit 8061c46 (2026-08-21)"
+  },
+  "substitution-RESULTS-compile.md": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/substitution-RESULTS-compile.md",
+    "sha256": "0f44a9dca50d37b1e1c2c635518cc8871a0c6757c49f5409c0894f83354583a3",
+    "url": null,
+    "revision": "experiment-repo tasks/substitution-demo/RESULTS-compile.md, untracked working-tree file (2026-08-23), snapshot 2026-09-23"
+  },
+  "substitution-mkB.yml": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/substitution-mkB.yml",
+    "sha256": "4733fd61abe6c9acad939a40713009042217b79eadb3c9d5fed34a3ff0cae7ae",
+    "url": null,
+    "revision": "experiment-repo tasks/substitution-demo/mkB.yml (image build for shimB), experiment-repo working tree at c9e4aef"
+  },
+  "substitution-collect.sh": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/substitution-collect.sh",
+    "sha256": "529e07fbe2499521b53e552e735e11d9e77edddc75840194dbffcd5cdf8ccfc1",
+    "url": null,
+    "revision": "experiment-repo tasks/substitution-demo/collect.sh (evidence collection script), experiment-repo working tree at c9e4aef"
+  },
+  "log-32432324709.txt": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/log-32432324709.txt",
+    "sha256": "dc154c7dbf1e1359e9dab4960ed175a8db63ea3b5445db54b17c73a8380d2731",
+    "url": null,
+    "revision": "experiment-repo tasks/substitution-demo/evidence/32432324709/log.txt: job log of the substituted run as returned by gh run view --log, 2026-08-21"
+  },
+  "log-32670426653.txt": {
+    "origin": "tools/paper_review/attestation_browsers/github_actions/sources/log-32670426653.txt",
+    "sha256": "5259b830622e8993acdd8f73b87c14b850799bf14f75c3596ca8c49ab1738214",
+    "url": null,
+    "revision": "experiment-repo tasks/substitution-demo/compile-evidence/log-32670426653.txt: job log of the consumer-verification run, 2026-08-23"
+  },
+  "github-actions-provenance.json": {
+    "origin": "paper/chains/data/github-actions-provenance.json",
+    "sha256": "0c0ab004c8063645b3c550d66eb2410be4aa19207779766246373ab10e9346bd",
+    "url": null,
+    "revision": "Repository chain ledger, working tree 2026-09-23; repository name replaced by \"experiment-repo\" for anonymous review; the pin is of the edited text"
+  }
+}

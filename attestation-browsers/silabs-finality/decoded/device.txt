@@ -1,0 +1,13 @@
+SE device key: {  / repository view: se.pem and the native page token /
+  se.pem subject CN: "EUI:20A716FFFEB31DAE S:SE1 ID:SE",
+  public key X||Y (P-256): h'60af6eb5b0dc7a3b432bb45d1a18839e4a8546e2b322e3e0daede8289b30679cd01cb79c98686751ccdeb5125cf427e845879bc294422021620d40cc3e72ad8a',
+  0x01 || SHA-256(X||Y): h'011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22',
+  native token -75009 (2026-06-12): h'011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22',
+  certificate files (SHA-256): {
+    se.pem: 7cce63a4de59b2dcf39cc028c18f25839aca837423d558b6013ce942b19610b6,
+    batch.pem: 3c201f3ae4cd9a1ab02f700cd9a661bccbb43b6b3dc80414c7cb04cedc179bbe,
+    factory-prod.pem: 540dc0a9232d4bddbff963e19d2ca19ebd0deaf96fb1bdbd76bce458e1d45bb4,
+    device-root-prod.pem: d18b2b45382260b05e4e7680fe2c854ab71311197c92e2a6fd07e0002a4177a6
+  },
+  Device Root CA DER SHA-256: dbf5f0b3b3fded073c5f19289548e626adcb1f8f5346b93351c2d5775fa72153
+}

@@ -1,0 +1,886 @@
+{
+  "iat": {
+    "": {
+      "name": "COSE_Sign1 envelope (PSA initial attestation token)",
+      "authority": "neutral",
+      "authority_label": "COSE format",
+      "role": "compared",
+      "meaning": "CBOR tag 18 around [protected, unprotected, payload, signature]; 413 bytes as returned by the Secure Engine. The decoder re-serializes them byte for byte and refuses any other encoding.",
+      "producer": "Secure Engine attestation service, called by the SDK example through sl_se_attestation_get_psa_iat_token; captured from the board's serial console on 2026-06-12.",
+      "operation": "Sig_structure [\"Signature1\", protected, h'', payload] → SHA-256 → ECDSA P-256 verification with the SE device key.",
+      "reference": "RFC 9052 COSE_Sign1 structure, with ES256 required in the protected header.",
+      "consumer": "check.py --crypto and the existing verify_token.py (pycose), both run here; SilabsVerifier._verify rebuilds the same Sig_structure on chain.",
+      "evidence": "executed",
+      "evidence_note": "check.py --crypto verifies the retained bytes and rejects a one-byte change.",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "For asymmetric key algorithms, the signature structure must be COSE-Sign1."
+        }
+      ]
+    },
+    "/0/1": {
+      "name": "Protected header: alg",
+      "authority": "neutral",
+      "authority_label": "COSE alg",
+      "role": "compared",
+      "meaning": "-7 = ES256 (ECDSA P-256 with SHA-256). The protected header is covered by the signature.",
+      "producer": "Secure Engine.",
+      "reference": "Fixed: verifiers accept only ES256.",
+      "consumer": "check.py requires the protected bytes to equal a10126; SilabsVerifier hard-codes the same bytes in its Sig_structure prefix.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "SilabsVerifier.sol",
+          "quote": "bytes constant SIG_PREFIX = hex\"846a5369676e61747572653143a1012640\";"
+        }
+      ]
+    },
+    "/1": {
+      "name": "Unprotected header",
+      "authority": "neutral",
+      "authority_label": "unsigned",
+      "role": "unchecked",
+      "meaning": "Empty map. Anything here would lie outside the signature.",
+      "producer": "Secure Engine.",
+      "reference": "None; no verifier reads it.",
+      "consumer": "Not used.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "A COSE-Sign1 is a CBOR encoded, self-secured data blob that contains headers, a payload, and a signature."
+        }
+      ]
+    },
+    "/2": {
+      "name": "Signed payload (claims map)",
+      "authority": "neutral",
+      "authority_label": "signed payload",
+      "role": "authenticated",
+      "meaning": "Byte string holding a CBOR map of eight PSA claims with numeric keys. Every claim below is authenticated by the one signature; that says who signed, not whether each value is acceptable.",
+      "producer": "Secure Engine.",
+      "reference": "Per-claim, below.",
+      "consumer": "Signature check first; claim predicates after.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "An EAT is a collection of Key ID-Value pairs relating to device pedigree or any other information one wants the device to attest."
+        }
+      ]
+    },
+    "/2/-75008": {
+      "name": "-75008 Auth challenge (nonce)",
+      "authority": "neutral",
+      "authority_label": "no challenge",
+      "role": "unchecked",
+      "meaning": "64 bytes. In this capture the SDK example generated the value on the device itself; no remote verifier chose it.",
+      "producer": "The example application on the attested device (sl_se_get_random), passed to the Secure Engine, which copies it into the token.",
+      "reference": "None. Freshness needs a verifier-chosen challenge in this field. The archived token shows only that the device key signed these bytes at some point.",
+      "consumer": "SilabsVerifier returns it as userData without judging it. SilabsAdmissionV1 requires a 32-byte value equal to the application's request context, so this 64-byte value would fail there.",
+      "evidence": "source-level",
+      "evidence_note": "Nonce origin is read from the SDK example source; the June image was not rebuilt from that source.",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Input object from the caller. For example, this can be a cryptographic nonce or a hash of locally attested data. The length must be 32, 48, or 64 bytes."
+        },
+        {
+          "source": "sdk-app_se_manager_attestation.c",
+          "quote": "retval = sl_se_get_random(&cmd_ctx, &nonce, nonce_size);"
+        },
+        {
+          "source": "SilabsAdmissionV1.sol",
+          "quote": "if (nonce.length != 32 || abi.decode(nonce, (bytes32)) != expectedContext)"
+        }
+      ]
+    },
+    "/2/-75000": {
+      "name": "-75000 Profile definition",
+      "authority": "neutral",
+      "authority_label": "profile id",
+      "role": "authenticated",
+      "meaning": "PSA_IOT_PROFILE_1 identifies the PSA initial attestation token. The separate security configuration token below carries SILABS_1.",
+      "producer": "Secure Engine.",
+      "reference": "Format constant; no acceptance comparison beyond parsing.",
+      "consumer": "Decoders select the claim table by this value.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Name of a document that describes the profile of the report."
+        }
+      ]
+    },
+    "/2/-75009": {
+      "name": "-75009 Instance ID (UEID)",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "33 bytes: type byte 0x01, then SHA-256 of the SE device public key's X||Y coordinates. Silicon Labs' page documents a 9-byte EUI-64 form with type 0x06; the observed value does not have that form.",
+      "producer": "Secure Engine.",
+      "operation": "0x01 || SHA-256(X || Y of the SE leaf key) → UEID. This formula was found by recomputation; Silicon Labs' page does not state it.",
+      "reference": "Public key in the SE leaf certificate (related chain below).",
+      "consumer": "check.py --crypto compares it. SilabsVerifier ignores this claim and derives identity from the leaf key itself.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Device EUI-64 unique ID with type byte 0x06 (9 bytes)"
+        }
+      ],
+      "links": [
+        {
+          "label": "SE leaf public key",
+          "object": "chain",
+          "path": "/0/Certificate/Data/Subject Public Key Info/Public Key Algorithm/pub"
+        }
+      ]
+    },
+    "/2/-75001": {
+      "name": "-75001 Client ID",
+      "authority": "neutral",
+      "authority_label": "caller id",
+      "role": "authenticated",
+      "meaning": "1: requested by a secure bus master.",
+      "producer": "Secure Engine.",
+      "reference": "No acceptance rule.",
+      "consumer": "Not used by the repository verifiers.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Otherwise the value 1 for a token requested by a secure bus master and -1 for a non-secure master."
+        }
+      ]
+    },
+    "/2/-75002": {
+      "name": "-75002 Security lifecycle",
+      "authority": "application",
+      "authority_label": "lifecycle policy",
+      "role": "compared",
+      "meaning": "16385 = 0x4001, in the NON_PSA_ROT_DEBUG (0x4000) band. The board was in a development state with debug access, not SECURED (0x3000).",
+      "producer": "Secure Engine, from its lifecycle state.",
+      "reference": "Set by the verifier's application policy. SilabsVerifier accepts lifecycles its owner allowlists (its tests allow 0x4001 explicitly). SilabsAdmissionV1 accepts one exact value in 0x30xx, which excludes 0x4001.",
+      "consumer": "check.py applies the SilabsAdmissionV1 constructor rule (lifecycle & 0xffffff00 == 0x3000) and records that this token fails it.",
+      "authority_note": "The admission-contract deployer fixes the allowed value. SilabsVerifier's owner can change its allowlist until freezePolicy().",
+      "evidence": "executed",
+      "evidence_note": "Python restatement of the contract predicate; the contract itself did not run here.",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "NON_PSA_ROT_DEBUG (0x4000)"
+        },
+        {
+          "source": "SilabsAdmissionV1.sol",
+          "quote": "if ((lifecycle & 0xffffff00) != 0x3000)"
+        },
+        {
+          "source": "SilabsVerifier.sol",
+          "quote": "if (!allowedLifecycle[lifecycle]) revert LifecycleNotAllowed(lifecycle);"
+        }
+      ]
+    },
+    "/2/-75003": {
+      "name": "-75003 Implementation ID",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "32 bytes identifying the immutable PSA RoT implementation. Silicon Labs documents word fields (die revision, HSE OTP version, HSE-SVH bit, production version); this page does not map the observed bytes onto them.",
+      "producer": "Secure Engine.",
+      "reference": "None supplied.",
+      "consumer": "Not used by the repository verifiers.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Word[2]: Bit indicating it is an HSE-SVH device"
+        }
+      ]
+    },
+    "/2/-75004": {
+      "name": "-75004 Boot seed",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "Random value created at boot. It differs among the three retained tokens, so they come from different boots.",
+      "producer": "Secure Engine at boot.",
+      "reference": "None.",
+      "consumer": "Not used.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Represents a random value created at system boot time."
+        }
+      ]
+    },
+    "/2/-75006": {
+      "name": "-75006 Software components",
+      "authority": "neutral",
+      "authority_label": "measured list",
+      "role": "authenticated",
+      "meaning": "Two entries: PRoT (Secure Engine firmware) and ARoT (the secure-booted application). The pre-provisioning token (evidence/psa-iat-preprovisioning.hex, checked by check.py) lists only PRoT.",
+      "producer": "Secure Engine.",
+      "reference": "Per component, below.",
+      "consumer": "SilabsVerifier rejects a token with no ARoT entry and duplicate PRoT/ARoT entries.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "If secure booted application exists at flash starting address — ARoT"
+        }
+      ]
+    },
+    "/2/-75006/0/2": {
+      "name": "PRoT measurement (Secure Engine firmware)",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "SHA-256 of the Secure Engine firmware, reported by the Secure Engine about itself.",
+      "producer": "Secure Engine.",
+      "reference": "None used. A Silicon Labs-published SE firmware image would be the natural expected value; this page has none and does not compare it.",
+      "consumer": "Not compared by any repository verifier.",
+      "authority_note": "Silicon Labs issues SE firmware. SE updates were not exercised.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Key ID 2: SHA-256 hash (32 bytes) of the firmware (HSE, Gecko Bootloader, or application)"
+        }
+      ]
+    },
+    "/2/-75006/0/4": {
+      "name": "PRoT version",
+      "authority": "neutral",
+      "authority_label": "version",
+      "role": "authenticated",
+      "meaning": "\"30030302\": SE firmware 3.3.2, matching Commander's separate status readout before provisioning (SE Firmware version: 3.3.2).",
+      "producer": "Secure Engine.",
+      "reference": "No acceptance rule.",
+      "consumer": "Not used.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Key ID 4: Version of the firmware (HSE, Gecko Bootloader, or application)"
+        }
+      ]
+    },
+    "/2/-75006/1/1": {
+      "name": "ARoT measurement type",
+      "authority": "neutral",
+      "authority_label": "component type",
+      "role": "compared",
+      "meaning": "\"ARoT\" appears only when a secure-booted application sits at the flash start, consistent with the SECURE_BOOT_ENABLE bit in the configuration token.",
+      "producer": "Secure Engine.",
+      "reference": "Required label for the application entry.",
+      "consumer": "check.py and SilabsVerifier select the application measurement by this label.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "HSE always exists — PRoT"
+        }
+      ],
+      "links": [
+        {
+          "label": "Secure-boot flags in the configuration token",
+          "object": "config",
+          "path": "/2/-76001"
+        }
+      ]
+    },
+    "/2/-75006/1/2": {
+      "name": "ARoT measurement (application code hash)",
+      "authority": "reconstructed",
+      "authority_label": "signed image hash",
+      "role": "compared",
+      "meaning": "SHA-256 of the application image that passed secure boot.",
+      "producer": "Secure Engine secure-boot path, measuring the application at flash 0x01000000 at startup.",
+      "operation": "SHA-256 over flash [0x01000000, signatureLocation) → this value. The owner's signature over the same digest sits after signatureLocation and is not measured.",
+      "reference": "SHA-256 of that range recomputed from the retained signed S-record se_manager_attestation-signed.s37: 9aeba9ff…662efe5e. Equal.",
+      "consumer": "check.py --crypto recomputes and compares. SilabsVerifier returns it as codeId; SilabsAdmissionV1 compares codeId with a constructor-fixed firmwareMeasurement; the historical SilabsVerifier test pins this value as a constant.",
+      "authority_note": "The expected value comes from the image bytes, not from Silicon Labs and not from the owner key. check.py hashes a retained signed image. It did not rebuild the image from the SDK example source, so it does not show that published source produces these bytes.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Represents a hash of the invariant software component in memory at startup time."
+        },
+        {
+          "source": "an1218-rev1.1.txt",
+          "quote": "Computes the SHA-256 digest (32 bytes) of the associated image, which is proportional to the size of the firmware image."
+        },
+        {
+          "source": "SilabsAdmissionV1.sol",
+          "quote": "if (measuredFirmware != firmwareMeasurement) revert WrongFirmware();"
+        }
+      ],
+      "links": [
+        {
+          "label": "Recomputed from the signed image",
+          "object": "image",
+          "path": "/sha256"
+        }
+      ]
+    },
+    "/2/-75006/1/4": {
+      "name": "ARoT version",
+      "authority": "reconstructed",
+      "authority_label": "image header",
+      "role": "compared",
+      "meaning": "\"00000001\": application version 1, equal to app.version in the signed image's ApplicationProperties_t.",
+      "producer": "Secure Engine, from the application's properties struct.",
+      "reference": "app.version read from the retained signed image.",
+      "consumer": "check.py --crypto compares; no admission rule uses it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "sdk-application_properties.h",
+          "quote": "/// Version number for this application"
+        }
+      ],
+      "links": [
+        {
+          "label": "app.version in the image",
+          "object": "image",
+          "path": "/ApplicationProperties_t/app.version"
+        }
+      ]
+    },
+    "/3": {
+      "name": "Token signature",
+      "authority": "manufacturer",
+      "authority_label": "Silicon Labs chain",
+      "role": "authenticated",
+      "meaning": "ECDSA P-256 r||s over the COSE Sig_structure, made with the per-device key inside the Secure Engine.",
+      "producer": "Secure Engine private device key, generated in manufacturing and not exported.",
+      "operation": "Verify with the SE leaf public key; the leaf chains Batch → Factory → Device Root CA.",
+      "reference": "Silicon Labs Device Root CA pinned by SHA-256(DER) dbf5f0b3…fa72153. The SDK's secure-identity example embeds the same certificate.",
+      "consumer": "check.py --crypto: token signature, three certificate signatures, and the root pin. SilabsVerifier._verify performs the same steps on chain with the P-256 precompile.",
+      "authority_note": "Silicon Labs endorses the device key. The endorsement does not say which application runs; ARoT does.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "The HSE-SVH device uses the Private Device Key (aka attestation key) to sign the token, and the caller uses the Public Device Key to verify the token's authenticity."
+        },
+        {
+          "source": "an1268-rev0.6.txt",
+          "quote": "Each certificate in the chain is signed by the certificate above it"
+        }
+      ],
+      "links": [
+        {
+          "label": "Device → Batch → Factory → Root chain",
+          "object": "chain",
+          "path": "/0"
+        }
+      ]
+    }
+  },
+  "image": {
+    "/file_sha256": {
+      "name": "Retained signed image file",
+      "authority": "neutral",
+      "authority_label": "provenance",
+      "role": "unchecked",
+      "meaning": "SHA-256 of silabs-secure-vault/hw/provision/se_manager_attestation-signed.s37, the file staged for flashing after the secure-boot burn.",
+      "producer": "Simplicity Commander `convert --secureboot` run by the owner on 2026-06-12, from the SDK se_manager_attestation example built with Arm GCC 12.2.",
+      "reference": "None; the runbook records this file as the image to flash.",
+      "consumer": "Input to the ARoT comparison.",
+      "evidence": "documented",
+      "evidence_note": "No flash readback of the board is retained; the match with ARoT is the evidence that this image ran.",
+      "sources": [
+        {
+          "source": "BURN-RUNBOOK.md",
+          "quote": "app signed with our key (ECDSA-P256, direct signing, App Properties present, version 0x1)"
+        }
+      ]
+    },
+    "/ApplicationProperties_t/signatureType": {
+      "name": "signatureType",
+      "authority": "neutral",
+      "authority_label": "image format",
+      "role": "compared",
+      "meaning": "1 = APPLICATION_SIGNATURE_ECDSA_P256, written by Commander at signing time.",
+      "producer": "Simplicity Commander.",
+      "reference": "Must be ECDSA P-256.",
+      "consumer": "image parser in decode.py; secure boot (documented).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "sdk-application_properties.h",
+          "quote": "#define APPLICATION_SIGNATURE_ECDSA_P256 (1UL << 0UL)"
+        }
+      ]
+    },
+    "/ApplicationProperties_t/signatureLocation": {
+      "name": "signatureLocation",
+      "authority": "neutral",
+      "authority_label": "image format",
+      "role": "compared",
+      "meaning": "0x01013514: the appended 64-byte signature starts here, so the measured range ends here.",
+      "producer": "Simplicity Commander.",
+      "reference": "decode.py requires it to point at the final 64 bytes of the image.",
+      "consumer": "decode.py image_facts.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "sdk-application_properties.h",
+          "quote": "/// Location of the signature. Typically points to the end of the application"
+        }
+      ]
+    },
+    "/ApplicationProperties_t/app.version": {
+      "name": "app.version",
+      "authority": "reconstructed",
+      "authority_label": "image header",
+      "role": "compared",
+      "meaning": "1; the token reports the ARoT version string \"00000001\".",
+      "producer": "Application build (app properties source).",
+      "reference": "Compared with the token's ARoT version.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "sdk-application_properties.h",
+          "quote": "/// Version number for this application"
+        }
+      ],
+      "links": [
+        {
+          "label": "ARoT version in the token",
+          "object": "iat",
+          "path": "/2/-75006/1/4"
+        }
+      ]
+    },
+    "/measured_range": {
+      "name": "Measured byte range",
+      "authority": "reconstructed",
+      "authority_label": "covered bytes",
+      "role": "compared",
+      "meaning": "Flash 0x01000000 up to signatureLocation: the whole signed application except its appended signature.",
+      "producer": "decode.py from the S-record (contiguous, checksummed records; gaps are errors).",
+      "reference": "The range whose hash equals ARoT.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1218-rev1.1.txt",
+          "quote": "Computes the SHA-256 digest (32 bytes) of the associated image, which is proportional to the size of the firmware image."
+        }
+      ]
+    },
+    "/sha256": {
+      "name": "Expected ARoT: SHA-256 of the measured range",
+      "authority": "reconstructed",
+      "authority_label": "signed image hash",
+      "role": "compared",
+      "meaning": "The reference value for the token's ARoT claim, computed here from the image bytes.",
+      "producer": "decode.py (hashlib SHA-256).",
+      "operation": "SHA-256(flash[0x01000000, 0x01013514)) → 9aeba9ff…662efe5e.",
+      "reference": "Equals token claim -75006[1][2].",
+      "consumer": "check.py --crypto; a negative control with one image byte flipped is rejected.",
+      "authority_note": "Anyone holding the image can recompute this value; no Silicon Labs or owner authority is needed for the comparison.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Key ID 2: SHA-256 hash (32 bytes) of the firmware (HSE, Gecko Bootloader, or application)"
+        }
+      ],
+      "links": [
+        {
+          "label": "ARoT in the token",
+          "object": "iat",
+          "path": "/2/-75006/1/2"
+        }
+      ]
+    },
+    "/signature": {
+      "name": "Owner signature over the image",
+      "authority": "application",
+      "authority_label": "owner key",
+      "role": "authenticated",
+      "meaning": "The owner's ECDSA P-256 signature over SHA-256 of the measured range.",
+      "producer": "Simplicity Commander, with the owner's private signing key (held by the owner; not included).",
+      "operation": "ECDSA verify(owner public key, SHA-256(measured range), r||s).",
+      "reference": "Owner public key secureboot_20a716fffeb31dae_pub.pem, also reported as claim -76002 in the configuration token.",
+      "consumer": "The Secure Engine's secure boot checks it before starting the application (documented); check.py --crypto verifies it offline.",
+      "authority_note": "The owner chose this key and installed it irreversibly. Any image it signs can boot. Because the measured range excludes the signature, the same code signed by a different owner key would report the same ARoT. The key authorizes boot; it does not identify the code.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1218-rev1.1.txt",
+          "quote": "Verifies the ECDSA-P256 signature of the SHA-256 digest above, which is independent of image size."
+        },
+        {
+          "source": "an1504-rev0.1.txt",
+          "quote": "A third party cannot change this setting once it"
+        }
+      ],
+      "links": [
+        {
+          "label": "Owner key in OTP (configuration token)",
+          "object": "config",
+          "path": "/2/-76002"
+        }
+      ]
+    }
+  },
+  "config": {
+    "/2/-75000": {
+      "name": "-75000 Profile definition",
+      "authority": "neutral",
+      "authority_label": "profile id",
+      "role": "authenticated",
+      "meaning": "SILABS_1: the Silicon Labs security configuration token, separate from the PSA token.",
+      "producer": "Secure Engine (sl_se_attestation_get_config_token).",
+      "reference": "Format constant.",
+      "consumer": "Decoders select the claim table by this value.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "SILABS_1"
+        }
+      ]
+    },
+    "/2/-75008": {
+      "name": "-75008 Auth challenge (nonce)",
+      "authority": "neutral",
+      "authority_label": "no challenge",
+      "role": "unchecked",
+      "meaning": "32 bytes generated on the device by the SDK example, as for the PSA token.",
+      "producer": "Example application (sl_se_get_random).",
+      "reference": "None; no verifier-chosen challenge, so no freshness.",
+      "consumer": "Not used.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "sdk-app_se_manager_attestation.c",
+          "quote": "retval = sl_se_get_random(&cmd_ctx, &nonce, nonce_size);"
+        }
+      ]
+    },
+    "/2/-75009": {
+      "name": "-75009 Instance ID (UEID)",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "Same 33-byte value as in the PSA token: 0x01 || SHA-256(X||Y of the SE key).",
+      "producer": "Secure Engine.",
+      "reference": "SE leaf public key.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Unique identifier of the instance."
+        }
+      ]
+    },
+    "/2/-76000": {
+      "name": "-76000 SE status",
+      "authority": "application",
+      "authority_label": "debug policy",
+      "role": "unchecked",
+      "meaning": "{{se_status}}",
+      "producer": "Secure Engine.",
+      "operation": "Repository interpretation: ten big-endian 32-bit words, read with the word layout of sl_se_get_status in SDK v2025.6.3. Word 4 (boot status 0x20) and word 5 (SE firmware 0x30030302) match Commander's separate status readout, which supports this byte order. Silicon Labs' page documents 36 bytes; 40 were returned.",
+      "reference": "None enforced. Whether a debug-unlocked, erasable device is acceptable is an application policy decision.",
+      "consumer": "No repository verifier reads the configuration token; SilabsVerifier parses only the PSA token.",
+      "authority_note": "Applying the debug lock is an owner action, not done at this capture. Before provisioning, Commander decoded this claim with words 6 and 8 = 0xffffffff (no application version, secure boot off).",
+      "evidence": "source-level",
+      "evidence_note": "Byte interpretation from SDK source plus cross-checks; not an official decoder.",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Key ID 76000: Refer to the Get Status section in Programming Series 2 Devices using the Debug Challenge Interface (DCI) and Serial Wire Debug (SWD) for the description (HSE-SVH) of the value."
+        },
+        {
+          "source": "sdk-sl_se_manager_util.c",
+          "quote": "debug_status->device_erase_enabled = status_word & (1 << 1);"
+        },
+        {
+          "source": "sdk-sl_se_manager_util.c",
+          "quote": "((output[8] & 0x1U) && ((output[8] & ~0x1U) == 0));"
+        }
+      ]
+    },
+    "/2/-76001": {
+      "name": "-76001 OTP configuration",
+      "authority": "application",
+      "authority_label": "owner config",
+      "role": "compared",
+      "meaning": "{{otp_flags}}",
+      "producer": "Secure Engine, reading OTP written by the owner's `commander security writeconfig`.",
+      "operation": "Repository interpretation: the first four bytes are the little-endian mcu_settings_flags word of sl_se_read_otp; bit 16 SECURE_BOOT_ENABLE, bit 17 VERIFY_CERTIFICATE, bit 18 ANTI_ROLLBACK.",
+      "reference": "The owner's user_configuration.json: SECURE_BOOT_ENABLE true, ANTI_ROLLBACK true, VERIFY_CERTIFICATE false. Equal.",
+      "consumer": "check.py compares. No repository verifier reads this claim.",
+      "authority_note": "Owner-written, one-time-programmable, irreversible.",
+      "evidence": "executed",
+      "evidence_note": "The comparison ran; the bit layout is source-level.",
+      "sources": [
+        {
+          "source": "sdk-sl_se_manager_util.c",
+          "quote": "#define SE_OTP_MCU_SETTINGS_FLAG_SECURE_BOOT_ENABLE (1 << 16)"
+        },
+        {
+          "source": "user_configuration.json",
+          "quote": "\"SECURE_BOOT_ENABLE\": true"
+        },
+        {
+          "source": "an1504-rev0.1.txt",
+          "quote": "feature is IRREVERSIBLE, which means once enabled, Secure Boot can no longer be disabled throughout the life of the device."
+        }
+      ]
+    },
+    "/2/-76002": {
+      "name": "-76002 OTP MCU boot key (owner public sign key)",
+      "authority": "application",
+      "authority_label": "owner key",
+      "role": "compared",
+      "meaning": "64-byte X||Y of the public sign key in OTP: the key secure boot uses to authorize application images.",
+      "producer": "Secure Engine, reading OTP written by `commander security writekey --sign`.",
+      "reference": "The owner's public key file (evidence/); equal. The same key verifies the signed image's appended signature.",
+      "consumer": "check.py --crypto. Admission does not need this key: another operator could install its own key, sign the same application, and report the same ARoT.",
+      "authority_note": "Chosen and written once by the owner. Silicon Labs does not endorse it; the device certificate chain says nothing about it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Public Sign Key in HSE OTP if provisioned."
+        },
+        {
+          "source": "BURN-RUNBOOK.md",
+          "quote": "./commander/commander security writekey --sign keys/secureboot_20a716fffeb31dae_pub.pem --serialno 440360992"
+        }
+      ],
+      "links": [
+        {
+          "label": "Owner signature on the image",
+          "object": "image",
+          "path": "/signature"
+        }
+      ]
+    },
+    "/2/-76004": {
+      "name": "-76004 Current applied tamper settings",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "One nibble per tamper source; unchanged from Commander's pre-provisioning readout.",
+      "producer": "Secure Engine.",
+      "reference": "None applied.",
+      "consumer": "Not used.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "silabs-eat-claims.txt",
+          "quote": "Key ID 76004: One nibble per tamper source."
+        }
+      ]
+    },
+    "/3": {
+      "name": "Token signature",
+      "authority": "manufacturer",
+      "authority_label": "Silicon Labs chain",
+      "role": "authenticated",
+      "meaning": "Signed by the same SE device key as the PSA token.",
+      "producer": "Secure Engine private device key.",
+      "reference": "SE leaf key chained to the pinned Device Root CA.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1504-rev0.1.txt",
+          "quote": "The private key associated with the public key in the device certificate is securely stored on the device to facilitate"
+        }
+      ],
+      "links": [
+        {
+          "label": "SE leaf certificate",
+          "object": "chain",
+          "path": "/0"
+        }
+      ]
+    }
+  },
+  "chain": {
+    "/0/Certificate/Data/Subject": {
+      "name": "Device (SE) certificate subject",
+      "authority": "manufacturer",
+      "authority_label": "Silicon Labs endorsement",
+      "role": "authenticated",
+      "meaning": "Per-device certificate for the Secure Engine key. The CN carries EUI 20A716FFFEB31DAE, the Unique ID Commander read from the chip.",
+      "producer": "Silicon Labs manufacturing; read from the chip with `commander security readcert`.",
+      "reference": "Authenticated by the Batch CA signature.",
+      "consumer": "check.py --crypto; SilabsVerifier._verifyCert(leaf, batch).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1268-rev0.6.txt",
+          "quote": "The batch certificate and device certificate are stored on the device."
+        }
+      ]
+    },
+    "/0/Certificate/Data/Subject Public Key Info/Public Key Algorithm/pub": {
+      "name": "SE device public key",
+      "authority": "manufacturer",
+      "authority_label": "device key",
+      "role": "authenticated",
+      "meaning": "Uncompressed P-256 point. It verifies both tokens, and its X||Y hashes to the UEID.",
+      "producer": "Secure Engine key generation in manufacturing; certified by Silicon Labs.",
+      "reference": "Endorsed through the Batch → Factory → Root signatures.",
+      "consumer": "check.py --crypto; SilabsVerifier returns it as the member key.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1504-rev0.1.txt",
+          "quote": "The private key associated with the public key in the device certificate is securely stored on the device to facilitate"
+        }
+      ],
+      "links": [
+        {
+          "label": "Token signature",
+          "object": "iat",
+          "path": "/3"
+        }
+      ]
+    },
+    "/0/Certificate/Data/Validity/Not After": {
+      "name": "Device certificate expiry",
+      "authority": "neutral",
+      "authority_label": "validity window",
+      "role": "compared",
+      "meaning": "Valid until 2125. Every certificate here is valid at the capture date (2026-06-12).",
+      "producer": "Silicon Labs CA.",
+      "reference": "Capture date.",
+      "consumer": "check.py --crypto checks each certificate's window at 2026-06-12. SilabsVerifier does not check validity dates.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1268-rev0.6.txt",
+          "quote": "All certificates are X.509 standard format."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/X509v3 Basic Constraints": {
+      "name": "Device certificate basic constraints",
+      "authority": "neutral",
+      "authority_label": "CA flag",
+      "role": "compared",
+      "meaning": "CA:FALSE for the leaf; each issuer above it has CA:TRUE.",
+      "producer": "Silicon Labs CA.",
+      "reference": "Standard path rule.",
+      "consumer": "check.py --crypto. SilabsVerifier checks signatures and key types only.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1268-rev0.6.txt",
+          "quote": "Each certificate in the chain is signed by the certificate above it"
+        }
+      ]
+    },
+    "/0/Certificate/Signature Value": {
+      "name": "Device certificate signature",
+      "authority": "manufacturer",
+      "authority_label": "Batch CA",
+      "role": "authenticated",
+      "meaning": "ECDSA-with-SHA256 signature by the Batch CA key.",
+      "producer": "Silicon Labs Batch CA.",
+      "reference": "Batch certificate public key.",
+      "consumer": "check.py --crypto; a one-byte change to the leaf is rejected.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1268-rev0.6.txt",
+          "quote": "Each certificate in the chain is signed by the certificate above it"
+        }
+      ]
+    },
+    "/1/Certificate/Data/Subject": {
+      "name": "Batch CA certificate",
+      "authority": "manufacturer",
+      "authority_label": "Silicon Labs endorsement",
+      "role": "authenticated",
+      "meaning": "Batch 1237800; stored on the chip and rotated per production batch.",
+      "producer": "Silicon Labs; read from the chip.",
+      "reference": "Factory CA signature.",
+      "consumer": "check.py --crypto; SilabsVerifier._verifyCert(batch, factory).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1268-rev0.6.txt",
+          "quote": "The batch certificate is rolled per production batch."
+        }
+      ]
+    },
+    "/2/Certificate/Data/Subject": {
+      "name": "Factory CA certificate",
+      "authority": "manufacturer",
+      "authority_label": "Silicon Labs endorsement",
+      "role": "authenticated",
+      "meaning": "Not stored on the chip. Silicon Labs publishes it; the SDK secure-identity example embeds the same DER.",
+      "producer": "Silicon Labs.",
+      "reference": "Device Root CA signature.",
+      "consumer": "check.py --crypto; SilabsVerifier._verifyCert(factory, root).",
+      "authority_note": "Public material. Downloading it is not an appraisal by Silicon Labs.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "an1268-rev0.6.txt",
+          "quote": "The remote device looks up the factory certificate and root certificate from the Silicon Labs Server."
+        },
+        {
+          "source": "sdk-app_mbedtls_x509.c",
+          "quote": "static const uint8_t factory[] ="
+        }
+      ]
+    },
+    "/3/Certificate/Data/Subject": {
+      "name": "Silicon Labs Device Root CA",
+      "authority": "manufacturer",
+      "authority_label": "trust anchor",
+      "role": "anchor",
+      "meaning": "Self-signed root, valid 2018–2118. SHA-256(DER) = dbf5f0b3b3fded073c5f19289548e626adcb1f8f5346b93351c2d5775fa72153.",
+      "producer": "Silicon Labs.",
+      "reference": "Pinned by fingerprint. The SDK v2025.6.3 secure-identity example embeds the same certificate. The retained PEM is recorded as copied from Block's Bitkey repository (proto-at-block/bitkey@ad1ee5e) and described there as identical to ca.silabs.com; it was not re-fetched here.",
+      "consumer": "check.py --crypto; SilabsVerifier compares sha256(root) with its allowlist.",
+      "authority_note": "Silicon Labs is the only authority in the device-identity path. No account or license was needed to obtain these certificates.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "sdk-app_mbedtls_x509.c",
+          "quote": "static const uint8_t root[] ="
+        },
+        {
+          "source": "SilabsVerifier.sol",
+          "quote": "if (!allowedRootFingerprints[sha256(root)]) revert RootNotAllowed();"
+        }
+      ]
+    },
+    "/3/Certificate/Data/X509v3 extensions/X509v3 CRL Distribution Points": {
+      "name": "Revocation list location",
+      "authority": "manufacturer",
+      "authority_label": "revocation",
+      "role": "unchecked",
+      "meaning": "http://ca.silabs.com/deviceroot.crl. Not fetched, so revocation status is unknown.",
+      "producer": "Silicon Labs CA.",
+      "reference": "A current CRL from Silicon Labs.",
+      "consumer": "No verifier here checks revocation.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "an1268-rev0.6.txt",
+          "quote": "The certificate revocation lists are stored in the Silicon"
+        }
+      ]
+    }
+  }
+}

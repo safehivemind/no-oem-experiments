@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "chain_id": 11155111,
+  "application": "0x6aA1136a52EC5f556834e35Bf8B558a53a0581a4",
+  "source_commit": "c5d4e387b236c371a8b5612505e50b5b771721a0",
+  "verifier": {
+    "address": "0x6dC14c935eA0591a0eb510Db5F6E70E51D4cAE3E",
+    "runtime_keccak": "0x0e3cd424d145e496322744f5105bfc5e40be4d125a3e7589abbe7de9f9239e42",
+    "transaction_hash": "0x963e72906ff9584da9d7c13797d6674ffcf5582a9e52ffa46434365c201fa355"
+  },
+  "address": "0x984298d9195285372683273BC891636585ba12e3",
+  "runtime_keccak": "0x7be777c106fdb7f9a0d4a2395c37e8a0df8c4768bf46024627df8cd98bbb36ee",
+  "transaction_hash": "0x3b85511ae026bc2f13c0191930c2be2283266813dbe5f527b6084cab8f9ae3db",
+  "category": "0x75ba7658e899fad7a05d4b2263ccd36f1945ad04d5fc564d874b9c999f31e2f5",
+  "category_transaction_hash": "0x64269c41061d1c31382c3d813eedb8f04f3420b3f2bfb3b982cb93258e932e5e",
+  "enable_transaction_hash": "0xfd98c3f188f777976fe55840984ff67c1badd5099cf74096f35188fc1df4ef8d",
+  "enable_finalized_block": 11769131,
+  "enable_finalized_block_hash": "0x39b54c185f011d45851dace88db3ac649d3ce61de7fbb60f2aea45fee7d4a23b",
+  "status": "enabled_paused"
+}

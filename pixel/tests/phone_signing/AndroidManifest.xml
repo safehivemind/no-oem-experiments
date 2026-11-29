@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.nooem.signprobe">
+    <queries><package android:name="com.edgetee.supervisor" /></queries>
+    <application android:label="No-OEM signing probe">
+        <receiver android:name=".SignProbeReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="com.nooem.signprobe.RUN" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

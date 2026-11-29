@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>pack.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="pack.py">raw file</a></p><h1>pack.py</h1><p>Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run</p><p>No public URL. Origin: silabs-secure-vault/light-client/host/pack.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Encode beacon API data into bounded firmware messages; never a trust authority.</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> The firmware independently hashes headers/committees and verifies every supplied</span>
+<span id="L5"><a href="#L5">    5</a> branch. Execution field branches are derived here solely to reduce wire size.</span>
+<span id="L6"><a href="#L6">    6</a> &quot;&quot;&quot;</span>
+<span id="L7"><a href="#L7">    7</a> import argparse,json,time</span>
+<span id="L8"><a href="#L8">    8</a> from pathlib import Path</span>
+<span id="L9"><a href="#L9">    9</a> from fetch import get,h,hx,u64,merkle,beacon_bytes,beacon_root,committee_bytes</span>
+<span id="L10"><a href="#L10">   10</a> </span>
+<span id="L11"><a href="#L11">   11</a> def proof(leaves,index):</span>
+<span id="L12"><a href="#L12">   12</a>     v=list(leaves);v += [bytes(32)]*((1&lt;&lt;(len(v)-1).bit_length())-len(v));out=[]</span>
+<span id="L13"><a href="#L13">   13</a>     while len(v)&gt;1:</span>
+<span id="L14"><a href="#L14">   14</a>         out.append(v[index^1]);index//=2;v=[h(v[i]+v[i+1]) for i in range(0,len(v),2)]</span>
+<span id="L15"><a href="#L15">   15</a>     return b&#x27;&#x27;.join(out)</span>
+<span id="L16"><a href="#L16">   16</a> def execution(header):</span>
+<span id="L17"><a href="#L17">   17</a>     e=header[&#x27;execution&#x27;]</span>
+<span id="L18"><a href="#L18">   18</a>     def chunks(data):return [data[i:i+32].ljust(32,b&#x27;\0&#x27;) for i in range(0,len(data),32)]</span>
+<span id="L19"><a href="#L19">   19</a>     leaves=[hx(e[&#x27;parent_hash&#x27;]),hx(e[&#x27;fee_recipient&#x27;]).ljust(32,b&#x27;\0&#x27;),hx(e[&#x27;state_root&#x27;]),hx(e[&#x27;receipts_root&#x27;]),merkle(chunks(hx(e[&#x27;logs_bloom&#x27;]))),hx(e[&#x27;prev_randao&#x27;])]</span>
+<span id="L20"><a href="#L20">   20</a>     leaves += [u64(e[k])+bytes(24) for k in [&#x27;block_number&#x27;,&#x27;gas_limit&#x27;,&#x27;gas_used&#x27;,&#x27;timestamp&#x27;]]</span>
+<span id="L21"><a href="#L21">   21</a>     extra=hx(e[&#x27;extra_data&#x27;]);assert len(extra)&lt;=32</span>
+<span id="L22"><a href="#L22">   22</a>     leaves += [h(extra.ljust(32,b&#x27;\0&#x27;)+len(extra).to_bytes(32,&#x27;little&#x27;)),int(e[&#x27;base_fee_per_gas&#x27;]).to_bytes(32,&#x27;little&#x27;),hx(e[&#x27;block_hash&#x27;]),hx(e[&#x27;transactions_root&#x27;]),hx(e[&#x27;withdrawals_root&#x27;])]</span>
+<span id="L23"><a href="#L23">   23</a>     leaves += [u64(e[k])+bytes(24) for k in [&#x27;blob_gas_used&#x27;,&#x27;excess_blob_gas&#x27;]]</span>
+<span id="L24"><a href="#L24">   24</a>     assert len(leaves)==17 and len(header[&#x27;execution_branch&#x27;])==4</span>
+<span id="L25"><a href="#L25">   25</a>     return merkle(leaves)+b&#x27;&#x27;.join(map(hx,header[&#x27;execution_branch&#x27;]))+leaves[2]+proof(leaves,2)+u64(e[&#x27;block_number&#x27;])+proof(leaves,6)</span>
+<span id="L26"><a href="#L26">   26</a> def bootstrap(d):</span>
+<span id="L27"><a href="#L27">   27</a>     assert len(d[&#x27;current_sync_committee_branch&#x27;])==6</span>
+<span id="L28"><a href="#L28">   28</a>     return beacon_bytes(d[&#x27;header&#x27;][&#x27;beacon&#x27;])+committee_bytes(d[&#x27;current_sync_committee&#x27;])+b&#x27;&#x27;.join(map(hx,d[&#x27;current_sync_committee_branch&#x27;]))</span>
+<span id="L29"><a href="#L29">   29</a> def update(d):</span>
+<span id="L30"><a href="#L30">   30</a>     assert len(d[&#x27;finality_branch&#x27;])==7</span>
+<span id="L31"><a href="#L31">   31</a>     nextc=d.get(&#x27;next_sync_committee&#x27;)</span>
+<span id="L32"><a href="#L32">   32</a>     b=beacon_bytes(d[&#x27;attested_header&#x27;][&#x27;beacon&#x27;])+beacon_bytes(d[&#x27;finalized_header&#x27;][&#x27;beacon&#x27;])+b&#x27;&#x27;.join(map(hx,d[&#x27;finality_branch&#x27;]))+u64(d[&#x27;signature_slot&#x27;])+hx(d[&#x27;sync_aggregate&#x27;][&#x27;sync_committee_bits&#x27;])+hx(d[&#x27;sync_aggregate&#x27;][&#x27;sync_committee_signature&#x27;])+bytes([bool(nextc)])</span>
+<span id="L33"><a href="#L33">   33</a>     if nextc:</span>
+<span id="L34"><a href="#L34">   34</a>         assert len(d[&#x27;next_sync_committee_branch&#x27;])==6</span>
+<span id="L35"><a href="#L35">   35</a>         b+=committee_bytes(nextc)+b&#x27;&#x27;.join(map(hx,d[&#x27;next_sync_committee_branch&#x27;]))</span>
+<span id="L36"><a href="#L36">   36</a>     return b+execution(d[&#x27;finalized_header&#x27;])</span>
+<span id="L37"><a href="#L37">   37</a> def main(a):</span>
+<span id="L38"><a href="#L38">   38</a>     p=a.directory;p.mkdir(parents=True,exist_ok=True)</span>
+<span id="L39"><a href="#L39">   39</a>     previous=json.loads((p/&#x27;consensus-config.json&#x27;).read_text()) if (p/&#x27;consensus-config.json&#x27;).exists() else {}</span>
+<span id="L40"><a href="#L40">   40</a>     if a.fetch:</span>
+<span id="L41"><a href="#L41">   41</a>         finality=get(a.endpoint,&#x27;/eth/v1/beacon/light_client/finality_update&#x27;);period=int(finality[&#x27;data&#x27;][&#x27;signature_slot&#x27;])//8192</span>
+<span id="L42"><a href="#L42">   42</a>         updates=get(a.endpoint,f&#x27;/eth/v1/beacon/light_client/updates?start_period={period-1}&amp;count=2&#x27;)</span>
+<span id="L43"><a href="#L43">   43</a>         assert len(updates)==2</span>
+<span id="L44"><a href="#L44">   44</a>         root=beacon_root(updates[0][&#x27;data&#x27;][&#x27;finalized_header&#x27;][&#x27;beacon&#x27;])</span>
+<span id="L45"><a href="#L45">   45</a>         boot=get(a.endpoint,&#x27;/eth/v1/beacon/light_client/bootstrap/0x&#x27;+root.hex())</span>
+<span id="L46"><a href="#L46">   46</a>         for name,obj in [(&#x27;consensus-bootstrap&#x27;,boot),(&#x27;sequence&#x27;,updates),(&#x27;consensus-finality&#x27;,finality)]:</span>
+<span id="L47"><a href="#L47">   47</a>             (p/(name+&#x27;.json&#x27;)).write_text(json.dumps(obj,indent=2)+&#x27;\n&#x27;)</span>
+<span id="L48"><a href="#L48">   48</a>     boot=json.loads((p/&#x27;consensus-bootstrap.json&#x27;).read_text())[&#x27;data&#x27;]</span>
+<span id="L49"><a href="#L49">   49</a>     updates=json.loads((p/&#x27;sequence.json&#x27;).read_text());finality=json.loads((p/&#x27;consensus-finality.json&#x27;).read_text())[&#x27;data&#x27;]</span>
+<span id="L50"><a href="#L50">   50</a>     (p/&#x27;bootstrap.bin&#x27;).write_bytes(bootstrap(boot))</span>
+<span id="L51"><a href="#L51">   51</a>     for i,u in enumerate(updates):(p/f&#x27;update-{i}.bin&#x27;).write_bytes(update(u[&#x27;data&#x27;]))</span>
+<span id="L52"><a href="#L52">   52</a>     (p/&#x27;finality.bin&#x27;).write_bytes(update(finality))</span>
+<span id="L53"><a href="#L53">   53</a>     root=beacon_root(boot[&#x27;header&#x27;][&#x27;beacon&#x27;]);genesis=bytes.fromhex(&#x27;d8ea171f3c94aea21ebc42a1ed61052acf3f9209c00e4efbaaddac09ed9b8078&#x27;)</span>
+<span id="L54"><a href="#L54">   54</a>     unix=int(time.time());slot=(unix-1655733600)//12</span>
+<span id="L55"><a href="#L55">   55</a>     source=a.endpoint if a.fetch else previous.get(&#x27;checkpoint_source&#x27;,&#x27;unspecified local capture&#x27;)</span>
+<span id="L56"><a href="#L56">   56</a>     metadata={&#x27;chain_id&#x27;:11155111,&#x27;genesis_root&#x27;:genesis.hex(),&#x27;checkpoint&#x27;:root.hex(),&#x27;build_unix&#x27;:unix,&#x27;build_slot&#x27;:slot,&#x27;checkpoint_source&#x27;:source,&#x27;checkpoint_trust&#x27;:&#x27;operator-selected HTTPS source; pinned at build, not independently consensus-verified&#x27;,&#x27;scope&#x27;:&#x27;Sepolia Fulu finalized-only prototype; RAM state, no durable anti-rollback&#x27;}</span>
+<span id="L57"><a href="#L57">   57</a>     (p/&#x27;consensus-config.json&#x27;).write_text(json.dumps(metadata,indent=2)+&#x27;\n&#x27;)</span>
+<span id="L58"><a href="#L58">   58</a>     def carr(b):return &#x27;{&#x27;+&#x27;,&#x27;.join(&#x27;0x%02x&#x27;%x for x in b)+&#x27;}&#x27;</span>
+<span id="L59"><a href="#L59">   59</a>     header=&#x27;#ifndef LC_NETWORK_H\n#define LC_NETWORK_H\n#include &quot;consensus.h&quot;\n&#x27;</span>
+<span id="L60"><a href="#L60">   60</a>     header+=&#x27;static const lc_config network={&#x27;+carr(root)+&#x27;,&#x27;+carr(genesis)+&#x27;};\n&#x27;</span>
+<span id="L61"><a href="#L61">   61</a>     header+=f&#x27;#define LC_BUILD_SLOT {slot}ULL\n#endif\n&#x27;</span>
+<span id="L62"><a href="#L62">   62</a>     # Build-local configuration: no automatic network checkpoint refresh at boot.</span>
+<span id="L63"><a href="#L63">   63</a>     (p/&#x27;network.h&#x27;).write_text(header)</span>
+<span id="L64"><a href="#L64">   64</a>     print(json.dumps(metadata,indent=2))</span>
+<span id="L65"><a href="#L65">   65</a> if __name__==&#x27;__main__&#x27;:</span>
+<span id="L66"><a href="#L66">   66</a>     p=argparse.ArgumentParser();p.add_argument(&#x27;--directory&#x27;,type=Path,required=True);p.add_argument(&#x27;--fetch&#x27;,action=&#x27;store_true&#x27;);p.add_argument(&#x27;--endpoint&#x27;,default=&#x27;https://ethereum-sepolia-beacon-api.publicnode.com&#x27;);main(p.parse_args())</span></pre>

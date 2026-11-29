@@ -1,0 +1,10 @@
+digest a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122
+e185aeb1217eb284122961d818945e5fedd75414881c667c3c309b5d86ac1438  edgetee-ota-v7.zip
+  signer sha256 764720bf6ab570ad122aa3e99e3eb2cbeba641a5252366f2926d3e480d02940c — key destroyed
+supervisor layer version: v7-mtime-oneshot
+ ctime: 0x6aafd8d0:00000000 -- Sun Sep 20 08:00:00 2026
+ mtime: 0x6aafd8d0:00000000 -- Sun Sep 20 08:00:00 2026
+User:     0   Group:     0   Project:     0   Size: 725518
+Fragment:  Address: 0    Number: 0    Size: 0
+ mtime: 0x6aafd8d0:00000000 -- Sun Sep 20 08:00:00 2026
+Size of extra inode fields: 32

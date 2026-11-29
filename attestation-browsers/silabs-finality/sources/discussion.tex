@@ -1,0 +1,86 @@
+\section{Discussion}
+\label{sec:discussion}
+
+Our comparison identifies two separable questions for a prospective node.
+First, can a stranger establish from manufacturer-rooted evidence which device
+and software state produced a fresh key? Second, can that stranger obtain and
+appraise all required endorsements under a public network policy? The table's
+properties are inputs to these questions rather than independent votes of
+confidence. In particular, a unique device key can aid admission and
+duplicate detection without authenticating the application, and a persistent
+sealing key can preserve data without preventing an older or differently signed
+program from reading it. A reset may also change the identity available to a
+verifier. The admission rule must state the identity scope and the key-release
+rule for each supported configuration (Table~\ref{tab:compact-attestation}).
+
+Silicon Labs' SiMG301 provides the clearest embedded path in this study: public
+device certificates, a Secure Engine-signed application measurement, and an
+owner-configured boot key let a network select code by hash rather than by the
+operator's signer. The owner still has to configure boot security and lock down
+debug access; our board's reported application hash came from a secure-boot
+configuration while the board remained in a development lifecycle. The Pixel
+path has a different granularity: independent verification can pin a relocked
+owner OS image, while an ordinary APK is identified by signer. Its continuing
+Remote Key Provisioning path also depends on Google renewing attestation
+certificates. These dependencies should be explicit in a network's policy,
+along with which claims are actually present in a given device's evidence.
+
+For other parts, a successful signature check is not enough. The U385's DUA
+authenticates bytes supplied by the running application but does not attest
+that OEMiRoT enforced the application whose hash those bytes claim. H573 Secure
+Manager reports the installed nonsecure image, but ST distributes its official
+attestation CA certificate under license. The NXP ELE reports a fused device
+identifier and firmware state, yet our retained material does not authenticate
+the captured native signer to NXP or identify the calling application. These are
+different failures: one concerns the measurement, another acquisition of the
+endorsement, and another provenance of the signer. Software can only work
+around them once its starting evidence authenticates the relevant fact.
+
+The cloud baseline has an additional participant. Earlier client SGX protects
+enclave pages with memory encryption, integrity, and freshness; the server SGX
+and TDX configurations studied by TEE.fail use a different memory-protection
+design. There, a DDR memory-bus interposer enabled extraction of a provisioning
+key and forgery of server SGX and TDX evidence. DCAP's independent verification
+therefore does not make arbitrary physical custodians safe for these server
+configurations~\cite{chuang2026tee}. Proof of Cloud and owner endorsements
+express an additional provider or owner trust assumption rather than removing
+it. A network using cloud machines can publish an accepted-custodian policy,
+while one targeting owner-operated devices must evaluate the physical
+protections of each device family~\cite{rezabek2025proof,intel-platform-ownership}.
+Silicon Labs documents tamper and side-channel countermeasures for its Secure
+Engine, and PSA certification evaluates the security root of trust. Neither
+fact alone proves that application RAM and every secret handled by the main
+processor resist an operator with physical access~\cite{silabs-an1504,psa-level3}.
+The physical claim must name the protected component and attack surface.
+A network need not protect arbitrary application memory if its software can
+confine the relevant secret operations to a protected component. The table's
+qualified marks identify a scoped hardware boundary; they do not decide whether
+such a software construction is feasible.
+
+Our hardware captures establish concrete attestation fields and local verifier
+behavior on selected boards and phones. The Mac--dstack demonstration goes
+further: a Mac process and a confidential VM under different admission policies transferred
+one overall key and recovered it from a surviving holder after a Mac process
+restart~\cite{network-demo}. It does not establish independent operator
+participation or a permissionless, fault-tolerant secret-sharing network. The
+SiMG301 light-client prototype checks finality updates but has not completed a
+registry storage-proof-to-encryption path; the Pixel contract has not verified
+the hardware chain. The proposed historical-admission rule and distributed
+rollback controls remain designs. A deployed system would need to specify
+freshness, revocation, software-update and rollback policy, as well as quorum
+availability, before claiming that secret custody survives larger node losses.
+
+\section{Conclusion}
+
+Manufacturer trust does not require manufacturer approval of every application
+or operator. The SiMG301 and an owner-signed Pixel image show concrete paths
+from purchasable hardware to independently chosen code and verifiable evidence,
+though they expose different code identities and operational dependencies.
+Other surveyed interfaces reveal exactly where the path stops: at a missing
+code measurement, an inaccessible endorsement, a hosted verdict, or an
+unauthenticated signer. Naming those boundaries makes the No-OEM goal testable.
+The Mac--dstack run demonstrates shared admission and recovery across two
+different attestations. The next systems step is to admit independently operated
+devices under public rules and extend that protocol to the supported embedded
+and phone paths, while preserving each device's real physical and provisioning
+assumptions.

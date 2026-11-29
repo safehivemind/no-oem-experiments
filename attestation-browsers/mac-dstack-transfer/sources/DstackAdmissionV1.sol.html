@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DstackAdmissionV1.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="DstackAdmissionV1.sol">raw file</a></p><h1>DstackAdmissionV1.sol</h1><p>interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/DstackAdmissionV1.sol</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/DstackAdmissionV1.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> import {IAdmissionV1} from &quot;./IAdmissionV1.sol&quot;;</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> /// KMS-rooted app-id policy, not an assertion of full compose measurement.</span>
+<span id="L6"><a href="#L6">    6</a> /// Use only a reviewed workload/KMS policy and a NEW non-exported derived key.</span>
+<span id="L7"><a href="#L7">    7</a> contract DstackAdmissionV1 is IAdmissionV1 {</span>
+<span id="L8"><a href="#L8">    8</a>     address public immutable kmsRoot;</span>
+<span id="L9"><a href="#L9">    9</a>     bytes20 public immutable appId;</span>
+<span id="L10"><a href="#L10">   10</a>     bytes32 public immutable purposeHash;</span>
+<span id="L11"><a href="#L11">   11</a>     struct DstackProof {</span>
+<span id="L12"><a href="#L12">   12</a>         bytes32 messageHash;</span>
+<span id="L13"><a href="#L13">   13</a>         bytes messageSignature;</span>
+<span id="L14"><a href="#L14">   14</a>         bytes appSignature;</span>
+<span id="L15"><a href="#L15">   15</a>         bytes kmsSignature;</span>
+<span id="L16"><a href="#L16">   16</a>         bytes derivedCompressedPubkey;</span>
+<span id="L17"><a href="#L17">   17</a>         bytes appCompressedPubkey;</span>
+<span id="L18"><a href="#L18">   18</a>         string purpose;</span>
+<span id="L19"><a href="#L19">   19</a>     }</span>
+<span id="L20"><a href="#L20">   20</a>     constructor(address root, bytes20 approvedAppId, string memory purpose) {</span>
+<span id="L21"><a href="#L21">   21</a>         require(root != address(0) &amp;&amp; approvedAppId != bytes20(0) &amp;&amp; bytes(purpose).length &gt; 0, &quot;empty policy&quot;);</span>
+<span id="L22"><a href="#L22">   22</a>         kmsRoot = root;</span>
+<span id="L23"><a href="#L23">   23</a>         appId = approvedAppId;</span>
+<span id="L24"><a href="#L24">   24</a>         purposeHash = keccak256(bytes(purpose));</span>
+<span id="L25"><a href="#L25">   25</a>     }</span>
+<span id="L26"><a href="#L26">   26</a>     function verify(bytes32 expectedContext, bytes calldata proof) external view override returns (bytes32 subject) {</span>
+<span id="L27"><a href="#L27">   27</a>         require(proof.length &lt;= 4096, &quot;oversized proof&quot;);</span>
+<span id="L28"><a href="#L28">   28</a>         (bytes32 code, DstackProof memory p) = abi.decode(proof, (bytes32, DstackProof));</span>
+<span id="L29"><a href="#L29">   29</a>         require(code == bytes32(appId), &quot;noncanonical/wrong app id&quot;);</span>
+<span id="L30"><a href="#L30">   30</a>         require(p.messageHash == expectedContext, &quot;wrong context&quot;);</span>
+<span id="L31"><a href="#L31">   31</a>         require(keccak256(bytes(p.purpose)) == purposeHash, &quot;wrong purpose&quot;);</span>
+<span id="L32"><a href="#L32">   32</a>         require(_verifyDstackChain(code, p), &quot;bad chain&quot;);</span>
+<span id="L33"><a href="#L33">   33</a>         return keccak256(p.derivedCompressedPubkey);</span>
+<span id="L34"><a href="#L34">   34</a>     }</span>
+<span id="L35"><a href="#L35">   35</a>     function _verifyDstackChain(bytes32 _appId, DstackProof memory p) internal view returns (bool) {</span>
+<span id="L36"><a href="#L36">   36</a>         // Step 1: App signs &quot;purpose:derivedPubkeyHex&quot;</span>
+<span id="L37"><a href="#L37">   37</a>         address recoveredApp;</span>
+<span id="L38"><a href="#L38">   38</a>         {</span>
+<span id="L39"><a href="#L39">   39</a>             string memory derivedHex = _bytesToHex(p.derivedCompressedPubkey);</span>
+<span id="L40"><a href="#L40">   40</a>             bytes32 appMsgHash = keccak256(bytes(abi.encodePacked(p.purpose, &quot;:&quot;, derivedHex)));</span>
+<span id="L41"><a href="#L41">   41</a>             recoveredApp = _recoverSigner(appMsgHash, p.appSignature);</span>
+<span id="L42"><a href="#L42">   42</a>         }</span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a>         // Step 2: KMS signs &quot;dstack-kms-issued:&quot; + bytes20(appId) + appPubkey</span>
+<span id="L45"><a href="#L45">   45</a>         {</span>
+<span id="L46"><a href="#L46">   46</a>             bytes32 kmsMsgHash = keccak256(abi.encodePacked(</span>
+<span id="L47"><a href="#L47">   47</a>                 &quot;dstack-kms-issued:&quot;, bytes20(_appId), p.appCompressedPubkey</span>
+<span id="L48"><a href="#L48">   48</a>             ));</span>
+<span id="L49"><a href="#L49">   49</a>             if (_recoverSigner(kmsMsgHash, p.kmsSignature) != kmsRoot) return false;</span>
+<span id="L50"><a href="#L50">   50</a>         }</span>
+<span id="L51"><a href="#L51">   51</a> </span>
+<span id="L52"><a href="#L52">   52</a>         // Step 3: Derived key signs the message (EIP-191)</span>
+<span id="L53"><a href="#L53">   53</a>         {</span>
+<span id="L54"><a href="#L54">   54</a>             bytes32 ethHash = keccak256(abi.encodePacked(&quot;\x19Ethereum Signed Message:\n32&quot;, p.messageHash));</span>
+<span id="L55"><a href="#L55">   55</a>             address messageSigner = _recoverSigner(ethHash, p.messageSignature);</span>
+<span id="L56"><a href="#L56">   56</a>             if (messageSigner != _compressedPubkeyToAddress(p.derivedCompressedPubkey)) return false;</span>
+<span id="L57"><a href="#L57">   57</a>         }</span>
+<span id="L58"><a href="#L58">   58</a> </span>
+<span id="L59"><a href="#L59">   59</a>         // Step 4: App pubkey matches recovered app signer</span>
+<span id="L60"><a href="#L60">   60</a>         if (recoveredApp != _compressedPubkeyToAddress(p.appCompressedPubkey)) return false;</span>
+<span id="L61"><a href="#L61">   61</a> </span>
+<span id="L62"><a href="#L62">   62</a>         return true;</span>
+<span id="L63"><a href="#L63">   63</a>     }</span>
+<span id="L64"><a href="#L64">   64</a> </span>
+<span id="L65"><a href="#L65">   65</a>     function _recoverSigner(bytes32 hash, bytes memory sig) internal pure returns (address) {</span>
+<span id="L66"><a href="#L66">   66</a>         require(sig.length == 65, &quot;bad sig len&quot;);</span>
+<span id="L67"><a href="#L67">   67</a>         bytes32 r; bytes32 s; uint8 v;</span>
+<span id="L68"><a href="#L68">   68</a>         assembly {</span>
+<span id="L69"><a href="#L69">   69</a>             r := mload(add(sig, 32))</span>
+<span id="L70"><a href="#L70">   70</a>             s := mload(add(sig, 64))</span>
+<span id="L71"><a href="#L71">   71</a>             v := byte(0, mload(add(sig, 96)))</span>
+<span id="L72"><a href="#L72">   72</a>         }</span>
+<span id="L73"><a href="#L73">   73</a>         if (v &lt; 27) v += 27;</span>
+<span id="L74"><a href="#L74">   74</a>         require(v == 27 || v == 28, &quot;bad v&quot;);</span>
+<span id="L75"><a href="#L75">   75</a>         require(uint256(s) &lt;= 0x7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0 &amp;&amp; uint256(s) != 0, &quot;bad s&quot;);</span>
+<span id="L76"><a href="#L76">   76</a>         address signer = ecrecover(hash, v, r, s);</span>
+<span id="L77"><a href="#L77">   77</a>         require(signer != address(0), &quot;invalid recovery&quot;);</span>
+<span id="L78"><a href="#L78">   78</a>         return signer;</span>
+<span id="L79"><a href="#L79">   79</a>     }</span>
+<span id="L80"><a href="#L80">   80</a> </span>
+<span id="L81"><a href="#L81">   81</a>     function _compressedPubkeyToAddress(bytes memory pubkey) internal view returns (address) {</span>
+<span id="L82"><a href="#L82">   82</a>         require(pubkey.length == 33, &quot;need compressed pubkey&quot;);</span>
+<span id="L83"><a href="#L83">   83</a>         uint8 prefix = uint8(pubkey[0]);</span>
+<span id="L84"><a href="#L84">   84</a>         require(prefix == 0x02 || prefix == 0x03, &quot;invalid prefix&quot;);</span>
+<span id="L85"><a href="#L85">   85</a> </span>
+<span id="L86"><a href="#L86">   86</a>         uint256 x;</span>
+<span id="L87"><a href="#L87">   87</a>         assembly { x := mload(add(pubkey, 33)) }</span>
+<span id="L88"><a href="#L88">   88</a> </span>
+<span id="L89"><a href="#L89">   89</a>         uint256 p = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F;</span>
+<span id="L90"><a href="#L90">   90</a>         require(x &lt; p, &quot;x out of range&quot;);</span>
+<span id="L91"><a href="#L91">   91</a>         uint256 y2 = addmod(mulmod(mulmod(x, x, p), x, p), 7, p);</span>
+<span id="L92"><a href="#L92">   92</a>         uint256 y = _modExp(y2, (p + 1) / 4, p);</span>
+<span id="L93"><a href="#L93">   93</a> </span>
+<span id="L94"><a href="#L94">   94</a>         require(mulmod(y, y, p) == y2, &quot;not on curve&quot;);</span>
+<span id="L95"><a href="#L95">   95</a>         if ((prefix == 0x02 &amp;&amp; y % 2 != 0) || (prefix == 0x03 &amp;&amp; y % 2 == 0)) {</span>
+<span id="L96"><a href="#L96">   96</a>             y = p - y;</span>
+<span id="L97"><a href="#L97">   97</a>         }</span>
+<span id="L98"><a href="#L98">   98</a> </span>
+<span id="L99"><a href="#L99">   99</a>         bytes32 hash = keccak256(abi.encodePacked(x, y));</span>
+<span id="L100"><a href="#L100">  100</a>         return address(uint160(uint256(hash)));</span>
+<span id="L101"><a href="#L101">  101</a>     }</span>
+<span id="L102"><a href="#L102">  102</a> </span>
+<span id="L103"><a href="#L103">  103</a>     function _modExp(uint256 base, uint256 exp, uint256 mod) internal view returns (uint256) {</span>
+<span id="L104"><a href="#L104">  104</a>         bytes memory input = abi.encodePacked(uint256(32), uint256(32), uint256(32), base, exp, mod);</span>
+<span id="L105"><a href="#L105">  105</a>         bytes memory output = new bytes(32);</span>
+<span id="L106"><a href="#L106">  106</a>         assembly {</span>
+<span id="L107"><a href="#L107">  107</a>             if iszero(staticcall(gas(), 0x05, add(input, 32), 192, add(output, 32), 32)) { revert(0, 0) }</span>
+<span id="L108"><a href="#L108">  108</a>         }</span>
+<span id="L109"><a href="#L109">  109</a>         return abi.decode(output, (uint256));</span>
+<span id="L110"><a href="#L110">  110</a>     }</span>
+<span id="L111"><a href="#L111">  111</a> </span>
+<span id="L112"><a href="#L112">  112</a>     function _bytesToHex(bytes memory data) internal pure returns (string memory) {</span>
+<span id="L113"><a href="#L113">  113</a>         bytes memory alphabet = &quot;0123456789abcdef&quot;;</span>
+<span id="L114"><a href="#L114">  114</a>         bytes memory str = new bytes(data.length * 2);</span>
+<span id="L115"><a href="#L115">  115</a>         for (uint i = 0; i &lt; data.length; i++) {</span>
+<span id="L116"><a href="#L116">  116</a>             str[i*2] = alphabet[uint8(data[i] &gt;&gt; 4)];</span>
+<span id="L117"><a href="#L117">  117</a>             str[i*2+1] = alphabet[uint8(data[i] &amp; 0x0f)];</span>
+<span id="L118"><a href="#L118">  118</a>         }</span>
+<span id="L119"><a href="#L119">  119</a>         return string(str);</span>
+<span id="L120"><a href="#L120">  120</a>     }</span>
+<span id="L121"><a href="#L121">  121</a> }</span></pre>

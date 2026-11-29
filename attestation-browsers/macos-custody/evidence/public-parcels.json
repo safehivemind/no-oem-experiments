@@ -1,0 +1,66 @@
+{
+  "format": "repository public record of the four custody parcels; ciphertext withheld, SHA-256 kept",
+  "run": "custody-20260916T173508Z",
+  "parcels": [
+    {
+      "file": "volatile-first-parcel-1.json",
+      "file_sha256": "359a1aedb38b8a981f8174391629475fd83a03fc5f7ec43acfeee2beec1759de",
+      "delivered_to": "volatile-first/parcel-1.json",
+      "sender_public_key": "BPKVfGEFT42B8DBwq4S7tFFOPCwMn6Bfomk36lSQXjmHGLpupCqRu+iYFXeS6bg093t28fsPBC1/pyssZwOJYn4=",
+      "ciphertext": {
+        "withheld": "category private key wrapped to the receiver key",
+        "bytes": 60,
+        "sha256": "fae68744f53f3699c7ee65f62b2fd3142043652995d5bf015454b67161014cf9"
+      },
+      "authorization": "MEUCIA+bSmpDCAyscGlLhpKrdwGh4t89nwN5Y98n7n7AVsrcAiEAxckY4tK887RWBJu2Jji667qkGyD8+krZA75u2sLccPA=",
+      "authorized_session": "custody-20260916T173508Z/volatile-first",
+      "signed_message": "custody-parcel/v1.<sender_public_key>.<ciphertext base64>.<authorized_session>",
+      "signed_message_sha256": "7e67b60733b9d87357240c88a4373e45b4bbf8087edf8280356b25a8756ea106"
+    },
+    {
+      "file": "volatile-restart-parcel-1.json",
+      "file_sha256": "c757557a53c4591d40991276ded020eda699dc37b77932df6f792159990195f4",
+      "delivered_to": "volatile-restart/parcel-1.json",
+      "sender_public_key": "BPKVfGEFT42B8DBwq4S7tFFOPCwMn6Bfomk36lSQXjmHGLpupCqRu+iYFXeS6bg093t28fsPBC1/pyssZwOJYn4=",
+      "ciphertext": {
+        "withheld": "category private key wrapped to the receiver key",
+        "bytes": 60,
+        "sha256": "fae68744f53f3699c7ee65f62b2fd3142043652995d5bf015454b67161014cf9"
+      },
+      "authorization": "MEYCIQCSuecsFNbxCFzugPJTiMjjY8luk8Ol0XGMEwEcuaFabwIhAIVHrtghUJNsSIgMuU7E7EDprLk67cZ5mzDKkTjKnucR",
+      "authorized_session": "custody-20260916T173508Z/volatile-restart",
+      "signed_message": "custody-parcel/v1.<sender_public_key>.<ciphertext base64>.<authorized_session>",
+      "signed_message_sha256": "e9d0fbb83361844628cc9c389d2aa8736e1e091fce62b862f1b1b62aba6d6e92"
+    },
+    {
+      "file": "volatile-restart-parcel-2.json",
+      "file_sha256": "6fa68085d2c7e38ef105066b7ffa5bbedc198cdcb750166d3d571dab73dd9d6b",
+      "delivered_to": "volatile-restart/parcel-2.json",
+      "sender_public_key": "BEg08ywixYJXcuHYm/96svvYic2P1uwS2tDYmApYwAHoKo8Kj0aMrFw3nTtL/LTIhcaGAQqhwSentQh9gOuvaes=",
+      "ciphertext": {
+        "withheld": "category private key wrapped to the receiver key",
+        "bytes": 60,
+        "sha256": "eddec0f3576f578e36f5cd400bdec57f35dab281e171c07a44e100f45bdd8d87"
+      },
+      "authorization": "MEQCIH/+pNn0Dc61UyQ47jfqAxNOiE/7KjKXxgKmeQmlFh2qAiBi6qSqDhHq1YOQ+0eSp9WANMHHaqgxUw7AT1U8nBS/sQ==",
+      "authorized_session": "custody-20260916T173508Z/volatile-restart",
+      "signed_message": "custody-parcel/v1.<sender_public_key>.<ciphertext base64>.<authorized_session>",
+      "signed_message_sha256": "cbbb9c40610f01b17aef2f30c31ee34a3c44de3f3b3f33dee792680bf11365b8"
+    },
+    {
+      "file": "volatile-modified-parcel-1.json",
+      "file_sha256": "359a1aedb38b8a981f8174391629475fd83a03fc5f7ec43acfeee2beec1759de",
+      "delivered_to": "volatile-modified/parcel-1.json",
+      "sender_public_key": "BPKVfGEFT42B8DBwq4S7tFFOPCwMn6Bfomk36lSQXjmHGLpupCqRu+iYFXeS6bg093t28fsPBC1/pyssZwOJYn4=",
+      "ciphertext": {
+        "withheld": "category private key wrapped to the receiver key",
+        "bytes": 60,
+        "sha256": "fae68744f53f3699c7ee65f62b2fd3142043652995d5bf015454b67161014cf9"
+      },
+      "authorization": "MEUCIA+bSmpDCAyscGlLhpKrdwGh4t89nwN5Y98n7n7AVsrcAiEAxckY4tK887RWBJu2Jji667qkGyD8+krZA75u2sLccPA=",
+      "authorized_session": "custody-20260916T173508Z/volatile-first",
+      "signed_message": "custody-parcel/v1.<sender_public_key>.<ciphertext base64>.<authorized_session>",
+      "signed_message_sha256": "7e67b60733b9d87357240c88a4373e45b4bbf8087edf8280356b25a8756ea106"
+    }
+  ]
+}

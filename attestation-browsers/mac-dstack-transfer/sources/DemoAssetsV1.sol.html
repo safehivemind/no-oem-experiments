@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DemoAssetsV1.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="DemoAssetsV1.sol">raw file</a></p><h1>DemoAssetsV1.sol</h1><p>interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/DemoAssetsV1.sol</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/DemoAssetsV1.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> import {ERC20} from &quot;openzeppelin-contracts/contracts/token/ERC20/ERC20.sol&quot;;</span>
+<span id="L4"><a href="#L4">    4</a> import {ERC721} from &quot;openzeppelin-contracts/contracts/token/ERC721/ERC721.sol&quot;;</span>
+<span id="L5"><a href="#L5">    5</a> import {Strings} from &quot;openzeppelin-contracts/contracts/utils/Strings.sol&quot;;</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> contract DemoTokenV1 is ERC20 {</span>
+<span id="L8"><a href="#L8">    8</a>     constructor() ERC20(&quot;TEE Interop Demo&quot;, &quot;TEED&quot;) { _mint(msg.sender, 10_000 ether); }</span>
+<span id="L9"><a href="#L9">    9</a> }</span>
+<span id="L10"><a href="#L10">   10</a> </span>
+<span id="L11"><a href="#L11">   11</a> /// Historical membership receipt, not a physical-device or current-status claim.</span>
+<span id="L12"><a href="#L12">   12</a> contract MembershipReceiptV1 is ERC721 {</span>
+<span id="L13"><a href="#L13">   13</a>     address public immutable registry;</span>
+<span id="L14"><a href="#L14">   14</a>     mapping(uint256 =&gt; bytes32) public categoryOf;</span>
+<span id="L15"><a href="#L15">   15</a>     constructor() ERC721(&quot;TEE Interop Membership Receipt&quot;, &quot;TEEM&quot;) { registry = msg.sender; }</span>
+<span id="L16"><a href="#L16">   16</a>     function mint(address to, uint256 id, bytes32 category) external {</span>
+<span id="L17"><a href="#L17">   17</a>         require(msg.sender == registry, &quot;registry only&quot;);</span>
+<span id="L18"><a href="#L18">   18</a>         categoryOf[id] = category;</span>
+<span id="L19"><a href="#L19">   19</a>         // No receiver callback: ownership is recorded only to the consenting caller.</span>
+<span id="L20"><a href="#L20">   20</a>         _mint(to, id);</span>
+<span id="L21"><a href="#L21">   21</a>     }</span>
+<span id="L22"><a href="#L22">   22</a>     function approve(address, uint256) public pure override { revert(&quot;non-transferable&quot;); }</span>
+<span id="L23"><a href="#L23">   23</a>     function setApprovalForAll(address, bool) public pure override { revert(&quot;non-transferable&quot;); }</span>
+<span id="L24"><a href="#L24">   24</a>     function _beforeTokenTransfer(address from, address to, uint256 firstId, uint256 batchSize) internal override {</span>
+<span id="L25"><a href="#L25">   25</a>         require(from == address(0), &quot;non-transferable&quot;);</span>
+<span id="L26"><a href="#L26">   26</a>         super._beforeTokenTransfer(from, to, firstId, batchSize);</span>
+<span id="L27"><a href="#L27">   27</a>     }</span>
+<span id="L28"><a href="#L28">   28</a>     function tokenURI(uint256 id) public view override returns (string memory) {</span>
+<span id="L29"><a href="#L29">   29</a>         _requireMinted(id);</span>
+<span id="L30"><a href="#L30">   30</a>         return string(abi.encodePacked(&#x27;data:application/json;utf8,{&quot;name&quot;:&quot;TEE membership receipt&quot;,&quot;description&quot;:&quot;Historical member receipt; not unique-device identity or current eligibility&quot;,&quot;member&quot;:&quot;&#x27;, Strings.toHexString(id,32), &#x27;&quot;,&quot;category&quot;:&quot;&#x27;, Strings.toHexString(uint256(categoryOf[id]),32), &#x27;&quot;}&#x27;));</span>
+<span id="L31"><a href="#L31">   31</a>     }</span>
+<span id="L32"><a href="#L32">   32</a> }</span></pre>

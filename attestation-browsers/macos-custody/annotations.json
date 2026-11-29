@@ -1,0 +1,1042 @@
+{
+  "checkin": {
+    "/fmt": {
+      "name": "fmt",
+      "authority": "neutral",
+      "authority_label": "constant",
+      "role": "compared",
+      "meaning": "\"apple-appattest\": the App Attest attestation statement format.",
+      "producer": "App Attest (attestKey) on the Mac.",
+      "reference": "The literal \"apple-appattest\".",
+      "consumer": "verify_attestation() in verifier/core.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "obj.get('fmt') == 'apple-appattest', 'wrong_attestation_format')"
+        }
+      ]
+    },
+    "/attStmt/x5c/0": {
+      "name": "x5c[0]: credCert",
+      "authority": "manufacturer",
+      "authority_label": "Apple chain",
+      "role": "authenticated",
+      "meaning": "DER certificate that Apple issued for this process’s new App Attest key during attestKey. Decoded in the credential-certificate object below.",
+      "producer": "Apple App Attestation CA 1, online, at attestKey time. Every check-in in this run is a fresh Apple issuance for a new key.",
+      "operation": "Chain credCert ← CA 1 ← pinned root, validity at 2026-09-16T18:00Z.",
+      "reference": "Apple App Attestation Root CA, pinned by SHA-256 1cb9823b… in check_evidence.py; the root is not taken from the evidence.",
+      "consumer": "verify_chain() in verifier/core.py (openssl verify with the pinned root), called by the coordinator’s verify() at check-in and by check.py --crypto here.",
+      "authority_note": "Apple controls issuance and the Team ID behind it; checking issued material needs only the public root.",
+      "evidence": "executed",
+      "evidence_note": "At the current time the chain check fails ({{current}}); credCert expired 2026-09-18.",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "command = ['openssl', 'verify', '-no-CAfile', '-no-CApath', '-no-CAstore',"
+        },
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "verified = verify_attestation((folder / 'attestation.cbor').read_bytes(),"
+        }
+      ],
+      "links": [
+        {
+          "label": "Its nonce extension",
+          "object": "credcert",
+          "path": "/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.2"
+        }
+      ]
+    },
+    "/attStmt/x5c/1": {
+      "name": "x5c[1]: Apple App Attestation CA 1",
+      "authority": "manufacturer",
+      "authority_label": "Apple chain",
+      "role": "authenticated",
+      "meaning": "Intermediate certificate included by the Mac with the attestation.",
+      "producer": "Apple; supplied inside the evidence.",
+      "reference": "Must chain to the pinned root; supplying it as the trust anchor is rejected (negative control).",
+      "consumer": "verify_chain() in verifier/core.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "check_evidence-run.py",
+          "quote": "ROOT_SHA256 = '1cb9823ba28ba6ad2d33a006941de2ae4f513ef1d4e831b9f7e0fa7b6242c932'"
+        }
+      ]
+    },
+    "/attStmt/receipt": {
+      "name": "receipt",
+      "authority": "neutral",
+      "authority_label": "not validated",
+      "role": "unchecked",
+      "meaning": "Apple’s signed receipt for the key, usable for an optional fraud-metric request to Apple.",
+      "producer": "Apple, at attestKey.",
+      "reference": "None in this path.",
+      "consumer": "Retained by verify_attestation(); neither the coordinator nor check.py validates it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "'receipt_status': 'retained_not_validated'"
+        }
+      ]
+    },
+    "/authData": {
+      "name": "authData",
+      "authority": "neutral",
+      "authority_label": "nonce binding",
+      "role": "authenticated",
+      "meaning": "Authenticator data (280 bytes): App ID hash, counter 0, the new key and an extensions map carrying the current CDHash. Split in the next object.",
+      "producer": "App Attest on the Mac, for the calling process.",
+      "operation": "nonce = SHA-256(authData ‖ SHA-256(clientData.bin)); compared with credCert extension 1.2.840.113635.100.8.2.",
+      "reference": "The nonce in the Apple-signed credCert. authData is not signed by the App Attest key at enrollment; Apple’s certificate covers it.",
+      "consumer": "verify_attestation(): attestation_nonce_mismatch unless the nonce matches; check.py recomputes it independently for all five check-ins.",
+      "evidence": "executed",
+      "evidence_note": "Flipping one CDHash byte in authData, even with a policy that allows the altered value, is rejected by the nonce check.",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Generate a new SHA256 hash of the composite item to create nonce."
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "sha(auth + sha(challenge)), 'attestation_nonce_mismatch')"
+        }
+      ],
+      "links": [
+        {
+          "label": "The attested CDHash",
+          "object": "authdata",
+          "path": "/extensions/apple_cd_hash_hash_01"
+        },
+        {
+          "label": "The receiver key in clientData",
+          "object": "clientdata",
+          "path": "/ephemeral_public_key"
+        }
+      ]
+    }
+  },
+  "authdata": {
+    "/rpIdHash": {
+      "name": "rpIdHash",
+      "authority": "application",
+      "authority_label": "App ID",
+      "role": "compared",
+      "meaning": "SHA-256 of \"DC9JH5DRMY.dev.dsmack.provider\" (Team ID + bundle ID).",
+      "producer": "App Attest on the Mac, from the signed app’s identity.",
+      "reference": "The App ID the verifier configures (check_evidence.APP_ID).",
+      "consumer": "authenticator() in verifier/core.py: wrong_app_id otherwise.",
+      "authority_note": "Apple assigns the Team ID; the verifier decides which App ID to accept. The honest and modified builds share it, so it cannot separate them.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(data[:32] == sha(policy.app_id.encode()), 'wrong_app_id')"
+        },
+        {
+          "source": "check_evidence-run.py",
+          "quote": "APP_ID = 'DC9JH5DRMY.dev.dsmack.provider'"
+        }
+      ]
+    },
+    "/attestedCredentialData/aaguid": {
+      "name": "aaguid",
+      "authority": "application",
+      "authority_label": "environment",
+      "role": "compared",
+      "meaning": "\"appattest\": production environment.",
+      "producer": "App Attest on the Mac.",
+      "reference": "Production, as chosen in check_evidence.policy().",
+      "consumer": "authenticator(): wrong_environment_aaguid otherwise.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(data[37:53] == policy.aaguid, 'wrong_environment_aaguid')"
+        }
+      ]
+    },
+    "/attestedCredentialData/credentialId": {
+      "name": "credentialId",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "SHA-256 of the new App Attest public key; equals keyId.txt and the credCert subject CN.",
+      "producer": "App Attest on the Mac; a new key for every check-in. The five keyIds of this run all differ, and none occurs in the native page’s run.",
+      "reference": "SHA-256 of the key in credCert.",
+      "consumer": "verify_attestation(): credential_id_mismatch / key_id_mismatch; check.py repeats it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(sha(point) == kid, 'key_id_mismatch')"
+        }
+      ]
+    },
+    "/extensions/apple_cd_hash_hash_01": {
+      "name": "apple_cd_hash_hash_01 (CDHash)",
+      "authority": "reconstructed",
+      "authority_label": "retained exe",
+      "role": "compared",
+      "meaning": "{{cd_first}}: SHA-256 of the running executable’s CodeDirectory, present because the app carries the CDhash opt-in entitlement.",
+      "producer": "App Attest on the Mac, for the calling process; Apple’s certificate binds it through the nonce. The expected value does not come from Apple.",
+      "operation": "Equality with the approved CDHash, after the chain and nonce checks authenticate the field.",
+      "reference": "The approved CDHash: SHA-256(CodeDirectory) of the honest volatile probe that the coordinator built, launched first and copied back over SSH (volatile_digest). That executable is withheld here because its signature names the author; the build recomputed its CDHash with every code-page hash checked, and it equals summary.json decisions[2].cdhash.",
+      "consumer": "Coordinator verify(): admission = own_digest == approved. check.py: verify_attestation() with policy(approved) → cdhash_policy_failed on mismatch.",
+      "authority_note": "Green names the reference source (a retained executable), not who chose it: the coordinator picked which build is approved. The native macOS page decodes a CodeDirectory for a different run.",
+      "evidence": "executed",
+      "evidence_note": "Rerun here on all five check-ins; the extraction from the executable ran at the original bundle build only (the executables are withheld).",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "accepted = own_digest == (accepted_digest or own_digest)"
+        },
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "fields, volatile_digest, _ = verify('volatile-first')"
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        }
+      ],
+      "links": [
+        {
+          "label": "Decisions across the memory-only run",
+          "object": "lifecycle",
+          "path": "/rerun/approved-code policy: CDHash ∈ {volatile-first}"
+        },
+        {
+          "label": "Coordinator’s recorded value",
+          "object": "decision",
+          "path": "/decisions/2/cdhash"
+        }
+      ]
+    },
+    "/extensions/apple_validation_category_01": {
+      "name": "apple_validation_category_01",
+      "authority": "application",
+      "authority_label": "category",
+      "role": "unchecked",
+      "meaning": "Little-endian 3: the Mac validation category.",
+      "producer": "App Attest on the Mac.",
+      "reference": "None in the policy as run: check_evidence.policy() in the run snapshot sets no categories.",
+      "consumer": "Not checked by the coordinator or by check.py. The build-time run of verify_evidence.py imports the current check_evidence.py, which requires 3.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "check_evidence-run.py",
+          "quote": "return Policy(APP_ID, environment='production', cdhashes=(digest,), require_macos_acl=True)"
+        }
+      ]
+    }
+  },
+  "credcert": {
+    "/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.2": {
+      "name": "1.2.840.113635.100.8.2 (nonce)",
+      "authority": "neutral",
+      "authority_label": "nonce binding",
+      "role": "compared",
+      "meaning": "DER SEQUENCE { [1] OCTET STRING } holding SHA-256(authData ‖ SHA-256(clientData.bin)).",
+      "producer": "Apple App Attestation CA 1, over the clientDataHash the probe passed to attestKey.",
+      "reference": "Recomputed from the retained authData and clientData.bin.",
+      "consumer": "verify_attestation(): attestation_nonce_mismatch; check.py recomputes it.",
+      "authority_note": "This is the only link from Apple’s signature to the receiver key: substituting another ephemeral key in clientData breaks it (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Obtain the value of the credCert extension with OID 1.2.840.113635.100.8.2"
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "sha(auth + sha(challenge)), 'attestation_nonce_mismatch')"
+        },
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "service.attestKey(keyID, clientDataHash: Data(SHA256.hash(data: clientData))) { data, error in"
+        }
+      ],
+      "links": [
+        {
+          "label": "The receiver key it covers",
+          "object": "clientdata",
+          "path": "/ephemeral_public_key"
+        }
+      ]
+    },
+    "/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.6": {
+      "name": "1.2.840.113635.100.8.6 (Mac key ACL)",
+      "authority": "manufacturer",
+      "authority_label": "Apple Mac ACL",
+      "role": "compared",
+      "meaning": "The key’s access-control list as Apple encodes it for a Mac App Attest key.",
+      "producer": "Apple App Attestation CA 1.",
+      "reference": "The exact aclBlob in Apple’s validation article, hard-coded in verifier/core.py.",
+      "consumer": "verify_attestation() with require_macos_acl=True.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "'macos_acl_policy_failed')"
+        }
+      ]
+    },
+    "/Certificate/Data/Validity/Not After": {
+      "name": "Not After",
+      "authority": "neutral",
+      "authority_label": "validity",
+      "role": "compared",
+      "meaning": "Sep 18 17:35:28 2026 GMT: a three-day certificate.",
+      "producer": "Apple App Attestation CA 1.",
+      "reference": "The replay time 2026-09-16T18:00Z from the experiment record.",
+      "consumer": "openssl verify -attime in verify_chain(); check.py also runs once at the current time.",
+      "evidence": "executed",
+      "evidence_note": "Current time: {{current}}. A historical replay does not authorize a new release.",
+      "sources": [
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "After certificate expiry, add `--at-time 1789581600` (September 16, 2026, 18:00 UTC)"
+        }
+      ]
+    },
+    "/Certificate/Data/Subject": {
+      "name": "Subject CN",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "CN = SHA-256 of the certified key, equal to keyId.txt.",
+      "producer": "Apple App Attestation CA 1.",
+      "reference": "SHA-256 of the key in this certificate.",
+      "consumer": "check.py (independent) and verify_attestation().",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(sha(point) == kid, 'key_id_mismatch')"
+        }
+      ]
+    }
+  },
+  "clientdata": {
+    "/ephemeral_public_key": {
+      "name": "ephemeral_public_key (receiver key)",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "authenticated",
+      "meaning": "Uncompressed P-256 public key (X9.63, base64) of a key-agreement key the probe generated in RAM at launch. Every release to this process is encrypted to it.",
+      "producer": "The volatile probe (Custody.swift) before attestKey. Per the source, the private half is never written.",
+      "operation": "SHA-256(clientData.bin) → clientDataHash in attestKey → credCert nonce.",
+      "reference": "No expected value; it must be fresh. check.py checks that the three volatile check-ins carry three different keys.",
+      "consumer": "Coordinator parcel(): ECDH with a new sender key, HKDF-SHA256 (salt SHA-256(nonce), info custody-volatile/v1), AES-GCM with the session as associated data.",
+      "authority_note": "The key is trusted only because the same attestation shows approved code produced it; its binding is exactly as strong as the CDHash check on that attestation.",
+      "evidence": "executed",
+      "evidence_note": "That the private key stayed in RAM is source-level; it is not observable in the evidence.",
+      "sources": [
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "let ephemeral = P256.KeyAgreement.PrivateKey()"
+        },
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "// This private key and any delivered category key are never serialized."
+        },
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "shared = sender.exchange(ec.ECDH(), receiver)"
+        }
+      ],
+      "links": [
+        {
+          "label": "Receiver keys across restart and modified code",
+          "object": "lifecycle",
+          "path": "/checkin/clientData.ephemeral_public_key"
+        }
+      ]
+    },
+    "/nonce": {
+      "name": "nonce",
+      "authority": "neutral",
+      "authority_label": "challenge",
+      "role": "compared",
+      "meaning": "32 random bytes as hex, chosen by the coordinator for this process.",
+      "producer": "Coordinator start(): secrets.token_hex(32), sent to the Mac in a config file.",
+      "reference": "The coordinator’s config for this step (withheld: it contains home-directory paths).",
+      "consumer": "verify_evidence.py at the original bundle build compared it with the config; the category key later signs it.",
+      "evidence": "executed",
+      "evidence_note": "Equality with the withheld config ran at the original bundle build; here it is used as the message for the release signature.",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "cfg = {'session': run + '/' + step, 'nonce': secrets.token_hex(32),"
+        }
+      ],
+      "links": [
+        {
+          "label": "Signed by the delivered category key",
+          "object": "receipt",
+          "path": "/signature"
+        }
+      ]
+    },
+    "/session": {
+      "name": "session",
+      "authority": "neutral",
+      "authority_label": "session",
+      "role": "compared",
+      "meaning": "Run and step name. It is AES-GCM associated data for the parcel and the last field of the parcel’s signed message.",
+      "producer": "Coordinator; echoed by the probe.",
+      "reference": "custody-20260916T173508Z/<step>.",
+      "consumer": "check.py; the probe decrypts only with this associated data.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "let raw = try AES.GCM.open(box, using: transport, authenticating: Data(session.utf8))"
+        }
+      ]
+    },
+    "/protocol": {
+      "name": "protocol",
+      "authority": "neutral",
+      "authority_label": "constant",
+      "role": "compared",
+      "meaning": "\"custody-volatile/v1\": the memory-only build, which has no Keychain branch.",
+      "producer": "The volatile probe.",
+      "reference": "The literal for the volatile path.",
+      "consumer": "check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "let fields = [\"protocol\": \"custody-volatile/v1\", \"session\": session,"
+        }
+      ]
+    }
+  },
+  "decision": {
+    "/decisions/2/admission": {
+      "name": "decisions[2].admission (volatile-first)",
+      "authority": "application",
+      "authority_label": "coordinator",
+      "role": "compared",
+      "meaning": "true: the coordinator admitted the first memory-only process and then encrypted the category key to its receiver key.",
+      "producer": "run_experiment.py verify() on the lab controller host, reaching the Mac over SSH.",
+      "reference": "None for this step: accepted_digest is None, so its own CDHash is accepted and becomes the approved value for later steps.",
+      "consumer": "The coordinator calls parcel() only after admission; nothing outside the coordinator enforces that order.",
+      "authority_note": "One unattested Python process on the lab controller chose the approved build, generated and held the category key and the parcel-signing key, and could have encrypted to any key. check.py recomputes the decision from the attestations; nothing here shows that the coordinator released only where it recorded.",
+      "evidence": "executed",
+      "evidence_note": "check.py recomputes all five decisions from the attestations and requires them to equal this record.",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "accepted = own_digest == (accepted_digest or own_digest)"
+        },
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "RAM. It models the releasing peer; it is **not** an attested peer, a smart"
+        }
+      ],
+      "links": [
+        {
+          "label": "What was released, in order",
+          "object": "lifecycle",
+          "path": "/deliveries"
+        },
+        {
+          "label": "The CDHash it was based on",
+          "object": "authdata",
+          "path": "/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    },
+    "/decisions/2/cdhash": {
+      "name": "decisions[2].cdhash",
+      "authority": "reconstructed",
+      "authority_label": "retained exe",
+      "role": "compared",
+      "meaning": "The CodeDirectory hash of the probe the coordinator copied back from the Mac.",
+      "producer": "Coordinator: code_directory_hash() on the retained probe.",
+      "reference": "The CDHash attested by Apple for this check-in.",
+      "consumer": "check.py: equal to apple_cd_hash_hash_01 for all five; build: equal to a fresh extraction from the withheld executables.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "own_digest = code_directory_hash((folder / 'probe').read_bytes())"
+        }
+      ]
+    },
+    "/decisions/2/apple_chain_acl_and_code_valid": {
+      "name": "apple_chain_acl_and_code_valid",
+      "authority": "neutral",
+      "authority_label": "constant",
+      "role": "unchecked",
+      "meaning": "Literal true, written after verify_attestation() returned; that function raises on any failure.",
+      "producer": "Coordinator.",
+      "reference": "None: not computed from the evidence.",
+      "consumer": "Nothing reads it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "decisions.append({'step': step, 'apple_chain_acl_and_code_valid': True,"
+        }
+      ]
+    },
+    "/decisions/1/admission": {
+      "name": "decisions[1].admission (persist-replaced)",
+      "authority": "application",
+      "authority_label": "coordinator",
+      "role": "compared",
+      "meaning": "false: the modified Keychain build failed the approved-code comparison.",
+      "producer": "Coordinator verify(step, persistent_digest).",
+      "reference": "The CDHash of persist-store.",
+      "consumer": "Nothing: the Keychain path has no release step, so the decision reaches no stored secret.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "_, _, admitted = verify('persist-replaced', persistent_digest)"
+        }
+      ],
+      "links": [
+        {
+          "label": "The replacement still used the stored key",
+          "object": "keychain",
+          "path": "/rerun/signature.der over own nonce, Keychain key"
+        }
+      ]
+    },
+    "/decisions/4/admission": {
+      "name": "decisions[4].admission (volatile-modified)",
+      "authority": "application",
+      "authority_label": "coordinator",
+      "role": "compared",
+      "meaning": "false: the modified memory-only build was refused a new release.",
+      "producer": "Coordinator verify(step, volatile_digest).",
+      "reference": "The CDHash of volatile-first.",
+      "consumer": "The coordinator did not call parcel() for it; it replayed the original parcel instead as a control.",
+      "evidence": "executed",
+      "evidence_note": "That no other parcel was sent is the coordinator’s record, not something the evidence can show.",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "_, _, admitted = verify('volatile-modified', volatile_digest)"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay outcome",
+          "object": "lifecycle",
+          "path": "/deliveries/volatile-modified · result-1.json"
+        }
+      ]
+    },
+    "/category_public_key": {
+      "name": "category_public_key",
+      "authority": "application",
+      "authority_label": "coordinator",
+      "role": "anchor",
+      "meaning": "Public half of the synthetic category signing key. Releases deliver its private half.",
+      "producer": "Coordinator, generated in RAM for this run.",
+      "reference": "None outside the coordinator: unlike Fig. 2 there is no contract commitment; this record is the only one.",
+      "consumer": "check.py, verify_evidence.py and the coordinator check result signatures against it.",
+      "authority_note": "The coordinator holds the private key too, so any signature under it could also be the coordinator’s.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "category = ec.generate_private_key(ec.SECP256R1())"
+        }
+      ]
+    },
+    "/authority_public_key": {
+      "name": "authority_public_key",
+      "authority": "application",
+      "authority_label": "pinned key",
+      "role": "anchor",
+      "meaning": "Public key that signs parcels. It was written into NetworkKey.swift and compiled into the probe, so the CDHash policy also fixes which authority the receiver accepts.",
+      "producer": "Coordinator, generated in RAM for this run.",
+      "reference": "The constant in NetworkKey.swift (in ../../data/macos/custody/) and inside each volatile executable (withheld).",
+      "consumer": "The probe verifies each parcel with it; check.py checks it equals NetworkKey.swift; the build checked it occurs in each volatile executable.",
+      "authority_note": "The coordinator both chose the key and built the code that pins it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "network_source.write_text('let networkPublicKeyBase64 = \"' + b64(point(authority)) + '\"\\n')"
+        },
+        {
+          "source": "verify_evidence.py",
+          "quote": "assert summary['authority_public_key'].encode() in (folder / step / 'probe').read_bytes()"
+        }
+      ]
+    },
+    "/persistent_test_keychain_account": {
+      "name": "persistent_test_keychain_account",
+      "authority": "neutral",
+      "authority_label": "label only",
+      "role": "unchecked",
+      "meaning": "Account name of the synthetic Keychain test item. The item and its value are not included and were never read.",
+      "producer": "Coordinator, random per run.",
+      "reference": "None.",
+      "consumer": "The persistent probe used it as kSecAttrAccount.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "account = 'custody-test-' + secrets.token_hex(12)"
+        }
+      ]
+    },
+    "/raw_category_key_found_in_outputs": {
+      "name": "raw_category_key_found_in_outputs",
+      "authority": "neutral",
+      "authority_label": "self-report",
+      "role": "unchecked",
+      "meaning": "false: the coordinator searched its own saved output directory for the raw category key bytes.",
+      "producer": "Coordinator.",
+      "reference": "None available to a third party.",
+      "consumer": "An assertion in run_experiment.py.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "assert all(category_raw not in f.read_bytes() for f in local.rglob('*') if f.is_file())"
+        },
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "outputs; this bounded scan is not disk/memory forensics."
+        }
+      ]
+    },
+    "/limitations": {
+      "name": "limitations",
+      "authority": "neutral",
+      "authority_label": "self-report",
+      "role": "unchecked",
+      "meaning": "The coordinator’s own list of what the run does not test.",
+      "producer": "Coordinator.",
+      "reference": "None.",
+      "consumer": "Not enforced.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "- Kernel attacks, swap/hibernation recovery, core dumps, debug bypasses and malicious"
+        }
+      ]
+    }
+  },
+  "receipt": {
+    "/signature": {
+      "name": "signature",
+      "authority": "application",
+      "authority_label": "category key",
+      "role": "compared",
+      "meaning": "DER ECDSA signature under the delivered category key over this process’s nonce.",
+      "producer": "Per Custody.swift, the volatile probe after decrypting parcel-1. The file came back to the coordinator over SSH.",
+      "reference": "category_public_key in summary.json; message = clientData.nonce, which Apple’s nonce extension covers.",
+      "consumer": "Coordinator check_delivery(); verify_evidence.py; check.py.",
+      "authority_note": "It shows that a holder of the category key signed after this nonce was chosen. The coordinator held the same key and relayed the file, so the signature alone does not prove the Mac process made it; that rests on the lab transcript.",
+      "evidence": "executed",
+      "evidence_note": "Checked against the restart nonce, or under the authority key, it is rejected.",
+      "sources": [
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "let signature = try category!.signature(for: Data(config[\"nonce\"]!.utf8))"
+        },
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "category.public_key().verify(base64.b64decode(result['signature']), configs[step]['nonce'].encode(), ec.ECDSA(hashes.SHA256()))"
+        }
+      ],
+      "links": [
+        {
+          "label": "Same key after restart",
+          "object": "lifecycle",
+          "path": "/deliveries/volatile-restart · result-2.json"
+        }
+      ]
+    },
+    "/public_key": {
+      "name": "public_key",
+      "authority": "application",
+      "authority_label": "category key",
+      "role": "compared",
+      "meaning": "{{category_pub}}: the category public key, derived by the probe from the private key it received.",
+      "producer": "written by the probe (Custody.swift).",
+      "reference": "summary.json category_public_key.",
+      "consumer": "check.py; coordinator check_delivery().",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "category.public_key().verify(base64.b64decode(result['signature']), configs[step]['nonce'].encode(), ec.ECDSA(hashes.SHA256()))"
+        }
+      ]
+    },
+    "/plaintext_sha256": {
+      "name": "plaintext_sha256",
+      "authority": "neutral",
+      "authority_label": "self-report",
+      "role": "unchecked",
+      "meaning": "SHA-256 of synthetic data the probe decrypted with the delivered key.",
+      "producer": "written by the probe.",
+      "reference": "The synthetic plaintext is withheld with the data ciphertext; the coordinator compared it at run time.",
+      "consumer": "Coordinator check_delivery().",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "assert result['plaintext_sha256'] == b64(hashlib.sha256(plaintext).digest())"
+        }
+      ]
+    },
+    "/accepted": {
+      "name": "accepted",
+      "authority": "neutral",
+      "authority_label": "self-report",
+      "role": "unchecked",
+      "meaning": "true: the probe’s own summary of the delivery.",
+      "producer": "written by the probe.",
+      "reference": "None.",
+      "consumer": "Read by the coordinator; the signature, not this flag, is what check.py checks.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "try json(\"result-\\(index).json\", [\"accepted\": true,"
+        }
+      ]
+    }
+  },
+  "keychain": {
+    "/rerun/signature.der over own nonce, Keychain key": {
+      "name": "Keychain key used by both builds",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "Both processes signed their own fresh nonce with the Keychain-stored key, and both signatures verify under the same public key.",
+      "producer": "persist-store generated and stored the key; persist-replaced, modified code with the same Team ID, bundle ID and access group, read it.",
+      "reference": "clientData.public_key of persist-store, which Apple’s nonce binds to that check-in.",
+      "consumer": "check.py; verify_evidence.py; the coordinator.",
+      "authority_note": "Keychain access followed the app identity and access group, not the CDHash. Exact-code admission rejected the replacement, but that decision never reaches an item already stored.",
+      "evidence": "executed",
+      "evidence_note": "The replaced signature checked against the store nonce is rejected, so each signature is fresh for its own session.",
+      "sources": [
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "let status = SecItemCopyMatching(query as CFDictionary, &result)"
+        },
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly"
+        },
+        {
+          "source": "exposition-app-attest.tex",
+          "quote": "policy follows the application identity and protection class; it is not an"
+        }
+      ],
+      "links": [
+        {
+          "label": "The rejection that did not help",
+          "object": "decision",
+          "path": "/decisions/1/admission"
+        }
+      ]
+    },
+    "/rerun/approved-code policy: CDHash ∈ {persist-store}": {
+      "name": "approved-code policy, Keychain path",
+      "authority": "reconstructed",
+      "authority_label": "retained exe",
+      "role": "compared",
+      "meaning": "Honest build accepted; modified build cdhash_policy_failed.",
+      "producer": "check.py --crypto with verifier/core.py.",
+      "reference": "The persist-store CDHash {{cd_store}}.",
+      "consumer": "verify_attestation() with check_evidence.policy().",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        }
+      ]
+    },
+    "/rerun/identity-only policy: no CDHash": {
+      "name": "identity-only policy, Keychain path",
+      "authority": "application",
+      "authority_label": "App ID",
+      "role": "compared",
+      "meaning": "Both builds accepted: App ID, environment, ACL and chain alone cannot tell them apart.",
+      "producer": "check.py --crypto.",
+      "reference": "The App ID only.",
+      "consumer": "verify_attestation() with cdhashes=().",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "if policy.cdhashes:"
+        }
+      ]
+    },
+    "/changed/apple_cd_hash_hash_01": {
+      "name": "CDHash, store vs replaced",
+      "authority": "reconstructed",
+      "authority_label": "retained exe",
+      "role": "compared",
+      "meaning": "{{cd_store}} vs {{cd_replaced}}.",
+      "producer": "App Attest on the Mac for each process.",
+      "reference": "The persist-store value.",
+      "consumer": "check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        }
+      ]
+    },
+    "/unchanged/clientData.public_key": {
+      "name": "clientData.public_key",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "The persistent key’s public half; identical in both check-ins.",
+      "producer": "The persistent probe, from the Keychain item.",
+      "reference": "Equal across the two check-ins, and equal to custody.json and publicKey.bin.",
+      "consumer": "check.py.",
+      "authority_note": "Apple’s nonce binds this key into the modified build’s own attestation, so the Apple-rooted evidence itself records the modified code presenting the old key.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "\"nonce\": config[\"nonce\"]!, \"public_key\": key.publicKey.x963Representation.base64EncodedString()])"
+        }
+      ]
+    },
+    "/unchanged/custody.json plaintext_sha256": {
+      "name": "custody.json plaintext_sha256",
+      "authority": "neutral",
+      "authority_label": "self-report",
+      "role": "unchecked",
+      "meaning": "The replaced build reports decrypting the honest build’s sealed data to the same plaintext.",
+      "producer": "written by the probe.",
+      "reference": "The sealed ciphertext and plaintext are withheld.",
+      "consumer": "Coordinator assertion at run time.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "app successfully read that Keychain item, signed a new verifier challenge under"
+        }
+      ]
+    },
+    "/changed/runtime.json variant": {
+      "name": "runtime.json variant",
+      "authority": "neutral",
+      "authority_label": "self-report",
+      "role": "unchecked",
+      "meaning": "honest / modified, compiled into each build.",
+      "producer": "written by the probe.",
+      "reference": "None; the CDHash is the evidence of different code.",
+      "consumer": "Not used by any check.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "Custody.swift.excerpt.txt",
+          "quote": "try json(\"runtime.json\", [\"variant\": variant, \"pid\": ProcessInfo.processInfo.processIdentifier,"
+        }
+      ]
+    },
+    "/archived/persistent_replacement_can_use_key": {
+      "name": "persistent_replacement_can_use_key",
+      "authority": "neutral",
+      "authority_label": "self-report",
+      "role": "unchecked",
+      "meaning": "The coordinator’s conclusion.",
+      "producer": "Coordinator.",
+      "reference": "None.",
+      "consumer": "Not used; the signature rows above are the checked evidence.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "code policy. That rejection did not prevent use of the already stored key."
+        }
+      ]
+    }
+  },
+  "lifecycle": {
+    "/deliveries": {
+      "name": "Deliveries in run order",
+      "authority": "application",
+      "authority_label": "coordinator",
+      "role": "compared",
+      "meaning": "Four parcels: the first release, a stale re-authorized parcel to the restarted process, a fresh release after its new check-in, and a replay to modified code.",
+      "producer": "Parcels: the coordinator. Outcomes: the probes. Signature checks: rerun by check.py.",
+      "reference": "Each outcome is checked against the parcel’s authorized session, the receiver key it was encrypted to, and the category public key.",
+      "consumer": "The volatile probe per Custody.swift; check.py for signatures and commitments.",
+      "authority_note": "One unattested Python process on the lab controller chose the approved build, generated and held the category key and the parcel-signing key, and could have encrypted to any key. check.py recomputes the decision from the attestations; nothing here shows that the coordinator released only where it recorded.",
+      "evidence": "executed",
+      "evidence_note": "Rows marked “result (probe)” are the probe’s own reports; the category-signature rows are rerun.",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "accepted = own_digest == (accepted_digest or own_digest)"
+        }
+      ]
+    },
+    "/checkin/clientData.ephemeral_public_key": {
+      "name": "Receiver keys",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "Three different receiver keys, one per process.",
+      "producer": "Each volatile process at launch.",
+      "reference": "Must differ (check.py).",
+      "consumer": "Coordinator parcel() encrypts to the key of the process being released to.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "Attest client data binds the ephemeral public key, protocol, fresh network challenge"
+        }
+      ]
+    },
+    "/rerun/approved-code policy: CDHash ∈ {volatile-first}": {
+      "name": "approved-code policy, memory-only path",
+      "authority": "reconstructed",
+      "authority_label": "retained exe",
+      "role": "compared",
+      "meaning": "first and restart accepted (same executable); modified cdhash_policy_failed.",
+      "producer": "check.py --crypto with verifier/core.py at 2026-09-16T18:00Z.",
+      "reference": "The volatile-first CDHash {{cd_first}}.",
+      "consumer": "verify_attestation() with check_evidence.policy().",
+      "authority_note": "The modified build’s attestation is otherwise valid: the identity-only row accepts it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        }
+      ]
+    },
+    "/deliveries/volatile-first · result-1.json": {
+      "name": "First release",
+      "authority": "application",
+      "authority_label": "coordinator",
+      "role": "compared",
+      "meaning": "Parcel signed for volatile-first and encrypted to its receiver key; the probe reports acceptance and the category signature verifies.",
+      "producer": "Coordinator, then the probe.",
+      "reference": "Session volatile-first; category public key.",
+      "consumer": "check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "check_delivery('volatile-first', deliver('volatile-first', 1, original_parcel))"
+        }
+      ]
+    },
+    "/deliveries/volatile-restart · result-1.json": {
+      "name": "Stale parcel to the restarted process",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "Old ciphertext, newly signed for the restart session: signature accepted, transport decryption failed, no category key.",
+      "producer": "Coordinator (parcel); the probe (outcome).",
+      "reference": "The restarted process’s new receiver key, which the old ciphertext was not encrypted to.",
+      "consumer": "The probe; check.py confirms the ciphertext commitment equals the first parcel’s.",
+      "evidence": "observed",
+      "evidence_note": "The failure stage is the probe’s report; it cannot be recomputed without the receiver’s private key, which never left RAM.",
+      "sources": [
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "| Reauthorize old ciphertext for the new session without re-encrypting | Network signature passes; transport decryption fails; category key still absent |"
+        }
+      ]
+    },
+    "/deliveries/volatile-restart · result-2.json": {
+      "name": "Release after a fresh check-in",
+      "authority": "application",
+      "authority_label": "coordinator",
+      "role": "compared",
+      "meaning": "New ciphertext for the new receiver key; the same category key signs the restart nonce.",
+      "producer": "Coordinator, then the probe.",
+      "reference": "Session volatile-restart; the same category public key as the first release.",
+      "consumer": "check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "the same category key only after a fresh approved check-in and encrypted delivery."
+        }
+      ]
+    },
+    "/deliveries/volatile-modified · result-1.json": {
+      "name": "Replay to modified code",
+      "authority": "neutral",
+      "authority_label": "session",
+      "role": "compared",
+      "meaning": "Parcel 0 replayed unchanged: the modified probe rejected it at network_signature. No new release was made for this code.",
+      "producer": "Coordinator (replay); the probe (outcome).",
+      "reference": "The modified process’s own session.",
+      "consumer": "The probe.",
+      "evidence": "observed",
+      "evidence_note": "The refusal of a new release is the coordinator’s decision (rerun above); the replay outcome is the probe’s report.",
+      "sources": [
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "| Replay old parcel to modified process | Rejected; no category key obtained |"
+        }
+      ]
+    },
+    "/checkin/runtime.json pid": {
+      "name": "Process IDs",
+      "authority": "neutral",
+      "authority_label": "self-report",
+      "role": "unchecked",
+      "meaning": "The coordinator killed volatile-first by this PID with SIGKILL after its release. Until then an approved process held the key; no later decision could take it back.",
+      "producer": "written by the probe.",
+      "reference": "None.",
+      "consumer": "Coordinator: ps check of the executable path, then kill -KILL.",
+      "evidence": "observed",
+      "evidence_note": "Termination is a lab observation, not evidence that no copy survived.",
+      "sources": [
+        {
+          "source": "run_experiment.py.excerpt.txt",
+          "quote": "ssh('kill -KILL ' + str(pid))"
+        },
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "  dynamic dependencies were not tested. A process can retain the key while alive;"
+        },
+        {
+          "source": "no-oem-framework.tex",
+          "quote": "It cannot by itself erase a secret already released, enforce freshness of a"
+        }
+      ]
+    },
+    "/archived/modified_restart_denied_release": {
+      "name": "modified_restart_denied_release",
+      "authority": "neutral",
+      "authority_label": "self-report",
+      "role": "unchecked",
+      "meaning": "The coordinator’s conclusion.",
+      "producer": "Coordinator.",
+      "reference": "None.",
+      "consumer": "Not used; the rerun predicate recomputes the decision.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "| Start modified code | Apple-rooted evidence valid, but CDHash admission rejects; no new category-key delivery |"
+        }
+      ]
+    }
+  }
+}

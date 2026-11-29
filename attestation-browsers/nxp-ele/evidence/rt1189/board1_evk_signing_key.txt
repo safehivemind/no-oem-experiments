@@ -1,0 +1,6 @@
+Board #1 = MIMXRT1180-EVK (first-light 2026-05-17)
+uid      = 94af1285c2a64c379c0a9b2f24111780
+soc_id   = 0x1180
+hash     = sha384, signed payload = blob[0:176], sig = P-384 r||s @ off176
+pubkey(x||y hex) = 7b4ed17d1f2f3041c275e02ab949385bed65657ab96ccfd42cc1b7f93e52c5c268e34ec31163464b8f6be917fd81c27cfb7e3d3257f0530e5a1a5d0d28f5deb17b2bbf32bdcf1423a6b7beef8c5f8182848b9c069a5e3ce966ca732731284b44
+Compare against board #2 (FRDM MIMXRT1186): same key => universal NXP root; different => per-die/intermediate.

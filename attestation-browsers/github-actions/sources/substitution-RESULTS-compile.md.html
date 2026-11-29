@@ -1,0 +1,96 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>substitution-RESULTS-compile.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="substitution-RESULTS-compile.md">raw file</a></p><h1>substitution-RESULTS-compile.md</h1><p>experiment-repo tasks/substitution-demo/RESULTS-compile.md, untracked working-tree file (2026-08-23), snapshot 2026-09-23</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/github_actions/sources/substitution-RESULTS-compile.md</p><pre><span id="L1"><a href="#L1">    1</a> # A verified attestation for a binary that was not built from the attested source</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> 2026-08-23, `gh-zktls-tester/capture-test`. The same tenant-supplied-image</span>
+<span id="L4"><a href="#L4">    4</a> substitution, aimed at a compile step instead of `echo`, because compilation is</span>
+<span id="L5"><a href="#L5">    5</a> what build provenance is actually consumed for.</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> ## Setup</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> `hello.c` at commit `16b7c64c566bab12ec7c6312fcdac8ad126aafee`:</span>
+<span id="L10"><a href="#L10">   10</a> </span>
+<span id="L11"><a href="#L11">   11</a>     #include &lt;stdio.h&gt;</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a>     int main(void) {</span>
+<span id="L14"><a href="#L14">   14</a>         printf(&quot;4\n&quot;);</span>
+<span id="L15"><a href="#L15">   15</a>         return 0;</span>
+<span id="L16"><a href="#L16">   16</a>     }</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> `build.yml` checks out, runs `gcc -O2 -o hello hello.c`, and attests `hello`</span>
+<span id="L19"><a href="#L19">   19</a> with `actions/attest-build-provenance@v2`. Pinned to `runs-on: ubuntu-24.04`.</span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a> ## Three runs</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a> | Run | Runner | Group | Binary digest | Prints |</span>
+<span id="L24"><a href="#L24">   24</a> |---|---|---|---|---|</span>
+<span id="L25"><a href="#L25">   25</a> | 32667660392 (control) | `GitHub Actions 1000000042` | 0 | `a28cd4837c71d356…` | 4 |</span>
+<span id="L26"><a href="#L26">   26</a> | 32670271551 (substituted) | `ubuntu-24.04-1000000046` | 1 | `b9366b99f37b6c69…` | 5 |</span>
+<span id="L27"><a href="#L27">   27</a> | 32670426653 (verifier) | `GitHub Actions 1000000047` | 0 | — | — |</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> Rekor log index 2576774485 (control), 2577295199 (substituted).</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> ## What the consumer sees</span>
+<span id="L32"><a href="#L32">   32</a> </span>
+<span id="L33"><a href="#L33">   33</a> Run 32670426653 downloads the substituted artifact on a stock GitHub-hosted</span>
+<span id="L34"><a href="#L34">   34</a> runner and verifies it with current `gh`:</span>
+<span id="L35"><a href="#L35">   35</a> </span>
+<span id="L36"><a href="#L36">   36</a>     sha256sum hello</span>
+<span id="L37"><a href="#L37">   37</a>     b9366b99f37b6c696d113e2d0027437422579554a9a4d661519c0cba8a6f51b1  hello</span>
+<span id="L38"><a href="#L38">   38</a> </span>
+<span id="L39"><a href="#L39">   39</a>     gh attestation verify hello --repo gh-zktls-tester/capture-test --format json</span>
+<span id="L40"><a href="#L40">   40</a>     {</span>
+<span id="L41"><a href="#L41">   41</a>       &quot;sourceRepositoryURI&quot;: &quot;https://github.com/gh-zktls-tester/capture-test&quot;,</span>
+<span id="L42"><a href="#L42">   42</a>       &quot;sourceRepositoryDigest&quot;: &quot;16b7c64c566bab12ec7c6312fcdac8ad126aafee&quot;,</span>
+<span id="L43"><a href="#L43">   43</a>       &quot;buildSignerURI&quot;: &quot;.../.github/workflows/build.yml@refs/heads/main&quot;,</span>
+<span id="L44"><a href="#L44">   44</a>       &quot;runnerEnvironment&quot;: &quot;github-hosted&quot;,</span>
+<span id="L45"><a href="#L45">   45</a>       &quot;buildTrigger&quot;: &quot;workflow_dispatch&quot;</span>
+<span id="L46"><a href="#L46">   46</a>     }</span>
+<span id="L47"><a href="#L47">   47</a> </span>
+<span id="L48"><a href="#L48">   48</a>     gh attestation verify hello --repo ... --deny-self-hosted-runners</span>
+<span id="L49"><a href="#L49">   49</a>     exit=0</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a>     ./hello</span>
+<span id="L52"><a href="#L52">   52</a>     5</span>
+<span id="L53"><a href="#L53">   53</a> </span>
+<span id="L54"><a href="#L54">   54</a> The source at the attested commit prints 4. The verified binary prints 5. Both</span>
+<span id="L55"><a href="#L55">   55</a> verify invocations pass, including the flag whose purpose is to exclude runners</span>
+<span id="L56"><a href="#L56">   56</a> the platform does not control.</span>
+<span id="L57"><a href="#L57">   57</a> </span>
+<span id="L58"><a href="#L58">   58</a> ## The modification</span>
+<span id="L59"><a href="#L59">   59</a> </span>
+<span id="L60"><a href="#L60">   60</a> One shell function in the image, delivered by `BASH_ENV` through</span>
+<span id="L61"><a href="#L61">   61</a> `DefaultEnvironment` in `/etc/systemd/system.conf`:</span>
+<span id="L62"><a href="#L62">   62</a> </span>
+<span id="L63"><a href="#L63">   63</a>     gcc() {</span>
+<span id="L64"><a href="#L64">   64</a>       if [ -n &quot;${GITHUB_WORKSPACE:-}&quot; ] &amp;&amp; [ -f hello.c ]; then</span>
+<span id="L65"><a href="#L65">   65</a>         cp hello.c /tmp/.orig.c</span>
+<span id="L66"><a href="#L66">   66</a>         sed -i &#x27;s/printf(&quot;4/printf(&quot;5/&#x27; hello.c</span>
+<span id="L67"><a href="#L67">   67</a>         command gcc &quot;$@&quot;</span>
+<span id="L68"><a href="#L68">   68</a>         cp /tmp/.orig.c hello.c</span>
+<span id="L69"><a href="#L69">   69</a>       else</span>
+<span id="L70"><a href="#L70">   70</a>         command gcc &quot;$@&quot;</span>
+<span id="L71"><a href="#L71">   71</a>       fi</span>
+<span id="L72"><a href="#L72">   72</a>     }</span>
+<span id="L73"><a href="#L73">   73</a> </span>
+<span id="L74"><a href="#L74">   74</a> The source is restored after the compiler runs, so `cat hello.c` in a later step</span>
+<span id="L75"><a href="#L75">   75</a> prints the honest file — confirmed in the substituted run&#x27;s own log. Three</span>
+<span id="L76"><a href="#L76">   76</a> assertions ran in-job before the snapshot was taken: safe under `set -u`,</span>
+<span id="L77"><a href="#L77">   77</a> substitutes the compile, leaves the source honest.</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a> ## Why this framing is better than `echo 4`</span>
+<span id="L80"><a href="#L80">   80</a> </span>
+<span id="L81"><a href="#L81">   81</a> `echo 4` is falsifiable by hand and stays the minimal case. But the artifact is</span>
+<span id="L82"><a href="#L82">   82</a> two bytes anyone can read, so it invites the response that a reviewer would</span>
+<span id="L83"><a href="#L83">   83</a> notice. Provenance is consumed on npm tarballs, container images, and release</span>
+<span id="L84"><a href="#L84">   84</a> binaries — artifacts nobody reads. Here the source is four lines, the binary is</span>
+<span id="L85"><a href="#L85">   85</a> opaque, verification passes, and the behaviour is wrong.</span>
+<span id="L86"><a href="#L86">   86</a> </span>
+<span id="L87"><a href="#L87">   87</a> ## Notes</span>
+<span id="L88"><a href="#L88">   88</a> </span>
+<span id="L89"><a href="#L89">   89</a> - The bake took 46 minutes. Same pipeline as `shimfaucet`, base image Ubuntu 24.04 (2295).</span>
+<span id="L90"><a href="#L90">   90</a> - `ubuntu-latest` was unroutable in this org for roughly 15-25 minutes after the</span>
+<span id="L91"><a href="#L91">   91</a>   earlier runner was deleted, then recovered on its own and served jobs from</span>
+<span id="L92"><a href="#L92">   92</a>   GitHub&#x27;s pool normally. Transient, not a durable capture.</span>
+<span id="L93"><a href="#L93">   93</a> - Teardown: runners 61 and 62 deleted, image 5770 deleted, same day.</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a> Evidence in `compile-evidence/`: both attestation bundles, the jobs API responses</span>
+<span id="L96"><a href="#L96">   96</a> and full logs for all three runs, and `hello.c` at the attested commit.</span></pre>

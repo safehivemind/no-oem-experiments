@@ -1,0 +1,109 @@
+NXP Semiconductors
+                                                                                                                   RM00284
+                                                                                EdgeLock Enclave Hardware Security Module API
+
+
+3.11.3 Function documentation
+
+3.11.3.1 dump_firmware_log()
+
+ hsm_err_t dump_firmware_log (hsm_hdl_t session_hdl)
+
+This command is designed to dump the firmware logs.
+Parameters
+
+session_hdl                 Handle identifying the session handle.
+
+Returns
+Error code
+
+3.12 Dev attest
+Data Structures
+• struct op_dev_attest_args_t
+Macros
+• #define DEV_ATTEST_NOUNCE_SIZE_V1 (4)
+• #define DEV_ATTEST_NOUNCE_SIZE_V2 (16)
+Functions
+• hsm_err_t hsm_dev_attest (hsm_hdl_t sess_hdl, op_dev_attest_args_t *args)
+
+3.12.1 Detailed description
+
+3.12.2 Data structure documentation
+
+3.12.2.1 struct op_dev_attest_args_t
+Structure describing the device attestation operation member arguments. Memory for storing uid/
+sha_rom_patch/sha_fw/signature is allocated by the HSM library. Caller of the function hsm_dev_attest() needs
+to ensure freeing up memory.
+
+Data Fields
+uint16_t              soc_id                        SoC ID.
+uint16_t              soc_rev                       SoC Revision.
+uint16_t              lmda_val                      Lmda Lifecycle value.
+uint8_t               ssm_state                     Security Subsystem State Machine state.
+uint8_t               uid_sz                        Buffer size in bytes for Chip Unique Identifier.
+uint8_t *             uid                           Pointer to the Chip Unique Identifier buffer.
+uint16_t              rom_patch_sha_sz              Buffer size in bytes for SHA256 of Sentinel ROM patch fuses.
+uint16_t              sha_fw_sz                     Buffer size in bytes for the first 256 bits of installed FW SHA.
+uint8_t *             sha_rom_patch                 Pointer to the buffer containing SHA256 of Sentinel ROM patch fuses.
+uint8_t *             sha_fw                        Pointer to the buffer containing first 256 bits of installed FW SHA.
+RM00284                               All information provided in this document is subject to legal disclaimers.   © 2026 NXP B.V. All rights reserved.
+
+Reference manual                                    Rev. 4.3 — 26 March 2026                                           Document feedback
+                                                                                                                                 65 / 139
+NXP Semiconductors
+                                                                                                                        RM00284
+                                                                                     EdgeLock Enclave Hardware Security Module API
+
+
+Data Fields...continued
+uint16_t                  nounce_sz                      Buffer size in bytes for request nounce value.
+uint8_t *                 nounce                         Pointer to the input/request nounce value buffer.
+uint16_t                  rsp_nounce_sz                  Size in bytes for FW nounce buffer, returned with FW resp.
+uint8_t *                 rsp_nounce                     Pointer to the FW nounce buffer, returned with FW resp.
+uint16_t                  oem_srkh_sz                    Buffer size in bytes for OEM SRKH (version 2).
+uint8_t *                 oem_srkh                       Pointer to the buffer of OEM SRKH (version 2).
+uint8_t                   imem_state                     IMEM state (version 2).
+uint8_t                   csal_state                     CSAL state (version 2).
+uint8_t                   trng_state                     TRNG state (version 2).
+uint16_t                  oem_pqc_srkh_sz                Buffer size in bytes for OEM PQC SRKH (version 3).
+uint8_t*                  oem_pqc_srkh                   Pointer to the buffer of OEM PQC SRKH (version 3).
+uint16_t                  info_buf_sz                    Size in bytes for info buffer.
+uint8_t *                 info_buf                       Pointer to the info buffer, for verification of the signature.
+uint16_t                  sign_sz                        Buffer size in bytes for signature.
+uint8_t *                 signature                      Pointer to the signature buffer.
+
+
+3.12.3 Macro definition documentation
+
+3.12.3.1 DEV_ATTEST_NOUNCE_SIZE_V1
+
+ #define DEV_ATTEST_NOUNCE_SIZE_V1                               (4)
+
+Device Attestation Nounce sizes.
+
+3.12.4 Function documentation
+
+3.12.4.1 hsm_dev_attest()
+
+ hsm_err_t hsm_dev_attest (
+ hsm_hdl_t sess_hdl,
+ op_dev_attest_args_t * args)
+
+Perform device attestation operation.
+Users can call this function only after opening the session.
+
+Parameters
+sess_hdl                        Handle identifying the active session.
+args                            Pointer to the structure containing the function arguments.
+
+Returns
+Error code
+
+
+
+
+RM00284                                    All information provided in this document is subject to legal disclaimers.   © 2026 NXP B.V. All rights reserved.
+
+Reference manual                                         Rev. 4.3 — 26 March 2026                                           Document feedback
+                                                                                                                                      66 / 139
+

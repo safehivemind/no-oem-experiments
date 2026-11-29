@@ -1,0 +1,10 @@
+{  / repository record: values quoted from pixel-workspace/repro/MANIFEST.md; image not retained here /
+  on-chain codeId / verifiedBootHash: fa7ba3c6e6680c9970a7a826cfa54c35d8d6da821f8b07537d5dc86b251c8a5e,
+  computed as: sha256(vbmeta_a partition bytes),
+  system_a contains: /system/priv-app/com.edgetee.attest/base.apk,
+  sha256(base.apk extracted FROM the image via debugfs): b8e1aa42a591561221694556c001ddae50d5b852b47e16fc743781c4832422de,
+  base OS: bluejay-install-2026052400.zip: 98546e818fa10bce99d7e8f522f40d53251482d14bcf28bd683efea42f923f30,
+  AVB public key our_avb_pkmd.bin: 8cc41c74f9e9c4597ae04f476047c7de40327001c92f03bc8f7a180e57c5de67,
+  rebuild: 15/15 runs reproduce the hash,
+  flashed: 2026-07-23
+}

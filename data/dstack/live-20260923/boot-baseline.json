@@ -1,0 +1,56 @@
+{
+  "schema": "no-oem-dstack-os-measurement-baseline-v1",
+  "created_utc": "2026-09-23T18:52:18.498273+00:00",
+  "os_release": {
+    "repository": "Dstack-TEE/meta-dstack",
+    "tag": "v0.5.8",
+    "archive": "dstack-0.5.8.tar.gz",
+    "archive_sha256": "685ed1799623269109f72a40d5554e1724185598445eafe0ab5428994009b688",
+    "sha256sum_txt_sha256": "6427f4f5ded88b72d326bd973e581c1689c5080c6444a0cf90fec7d9e4c8b92a",
+    "all_listed_file_hashes_verified": true,
+    "metadata_git_revision": "48dd3df6f443bfe25a65701d4453fb7cf9c3dbb9"
+  },
+  "measurement_cli": {
+    "source_repository": "https://github.com/Dstack-TEE/dstack",
+    "source_commit": "368c62e7de5d4016bd75332824aa7f2ef1d7d19e",
+    "source_tag": "rust-sdk-v0.5.8",
+    "build": "cargo build --release -p dstack-mr-cli --bin dstack-mr",
+    "acpi_helper_image": "dstacktee/dstack-kms@sha256:11ac59f524a22462ccd2152219b0bec48a28ceb734e32500152d4abefab7a62a",
+    "acpi_helper_sha256": "b32e114c4ee78bec98b6242732d907bbefa4b498f233c92308186475f0118030",
+    "acpi_helper_note": "Binary extracted from pinned public OCI image; not independently rebuilt from source"
+  },
+  "vm_configuration": {
+    "cpu_count": 1,
+    "memory": "2G",
+    "pic": true,
+    "two_pass_add_pages": true,
+    "hotplug_off": false,
+    "root_verity": true,
+    "smm": false,
+    "hugepages": false,
+    "gpus": 0,
+    "nvswitches": 0,
+    "pci_hole64_size": null,
+    "qemu_version": null,
+    "host_share_mode": "9p default"
+  },
+  "expected_boot_mrs": {
+    "mrtd": "f06dfda6dce1cf904d4e2bab1dc370634cf95cefa2ceb2de2eee127c9382698090d7a4a13e14c536ec6c9c3c8fa87077",
+    "rtmr0": "68102e7b524af310f7b7d426ce75481e36c40f5d513a9009c046e9d37e31551f0134d954b496a3357fd61d03f07ffe96",
+    "rtmr1": "b598fde9491427341bc4683b75d10d3e36770af3a36a6954d8b6b7b22aa66358f13e1f172e51b7d6e6710d99a8d8532f",
+    "rtmr2": "9284cde236231d5ddace01104a440fd504df5182a2ad1ac3d2138b80c6a7864bd2c30f69041d8264217f3d24541580cf"
+  },
+  "quote_boot_mrs": {
+    "mrtd": "f06dfda6dce1cf904d4e2bab1dc370634cf95cefa2ceb2de2eee127c9382698090d7a4a13e14c536ec6c9c3c8fa87077",
+    "rtmr0": "68102e7b524af310f7b7d426ce75481e36c40f5d513a9009c046e9d37e31551f0134d954b496a3357fd61d03f07ffe96",
+    "rtmr1": "b598fde9491427341bc4683b75d10d3e36770af3a36a6954d8b6b7b22aa66358f13e1f172e51b7d6e6710d99a8d8532f",
+    "rtmr2": "9284cde236231d5ddace01104a440fd504df5182a2ad1ac3d2138b80c6a7864bd2c30f69041d8264217f3d24541580cf"
+  },
+  "all_boot_mrs_match": true,
+  "configuration_search_note": "Eight pic/two-pass/hotplug boolean combinations were tested; only pic=true, two-pass=true, hotplug=false matched both MRTD and RTMR0; CPU and memory from deployment resource. This reconstructs actual config; it is not evidence of authenticated VM config by itself.",
+  "limitations": [
+    "Pinned ACPI helper binary is trusted as a published OCI artifact, not independently source-rebuilt.",
+    "This offline reconstruction does not show production KMS image.verify runtime setting.",
+    "Historical quote/collateral verification time and status recorded separately."
+  ]
+}

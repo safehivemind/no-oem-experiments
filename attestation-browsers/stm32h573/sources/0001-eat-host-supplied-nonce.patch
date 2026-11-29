@@ -1,0 +1,137 @@
+--- a/Projects/STM32H573I-DK/Applications/ROT/SMAK_Appli/Src/eat.c
++++ b/Projects/STM32H573I-DK/Applications/ROT/SMAK_Appli/Src/eat.c
+@@ -36,6 +36,8 @@
+ /* Private functions ---------------------------------------------------------*/
+ static void FW_APP_EAT_PrintMenu(void);
+ static void FW_APP_EAT_DumpEatToken(uint8_t *token, size_t token_size);
++static int FW_APP_EAT_ReadHexChallenge(void);
++static void FW_APP_EAT_EmitToken(size_t chall_size);
+ 
+ /**
+   * @brief  Display the EAT Menu choices on HyperTerminal
+@@ -46,6 +48,7 @@
+ {
+   (void)printf("\r\n============== Initial Attestation Menu ==================\r\n\r\n");
+   (void)printf("  Token ------------------------------------------------ 1\r\n\r\n");
++  (void)printf("  Token with host nonce (send 64 hex chars) ------------- 2\r\n\r\n");
+   (void)printf("  Previous menu ---------------------------------------- x\r\n\r\n");
+   (void)printf("  Selection :\r\n\r\n");
+   (void)printf("  ");
+@@ -60,11 +63,8 @@
+ {
+   uint8_t key = 0U;
+   uint8_t exit = 0U;
+-  psa_status_t psa_status = PSA_ERROR_GENERIC_ERROR;
+ 
+-  size_t chall_size     = 32;
+-  size_t token_buf_size = 0U;
+-  size_t token_size     = 0U;
++  size_t chall_size = 32;
+ 
+   /* Print Menu message*/
+   FW_APP_EAT_PrintMenu();
+@@ -83,16 +83,20 @@
+         case '1':
+           (void)printf(" ---- To decode the token : scripts are available in \r\n");
+           (void)printf("   'Utilities >> PC_Software >> IAT_Verifier >> st_tools' \r\n");
+-          psa_status = psa_initial_attest_get_token_size(chall_size, &token_buf_size);
+-          (void)printf("\r\n Get token size ");
+-          (psa_status == PSA_SUCCESS) ? (void)printf("SUCCESS\r\n") : (void)printf("FAILED: %d\r\n", (int)psa_status);
+-          psa_status = psa_initial_attest_get_token(AuthChallenge, chall_size, TokenBuf, token_buf_size, &token_size);
+-          (psa_status == PSA_SUCCESS) ? (void)printf("\rTEST PASSED\r\n") : (void)printf("\rTEST FAILED:%d\r\n", (int)psa_status);
+-          if (psa_status == PSA_SUCCESS)
++          FW_APP_EAT_EmitToken(chall_size);
++          break;
++
++        case '2':
++          /* Freshness: without a caller-supplied challenge the token is a
++             constant and replays forever. Read 32 bytes as 64 hex chars. */
++          (void)printf("\r\nSend 64 hex chars: ");
++          if (FW_APP_EAT_ReadHexChallenge() != 0)
+           {
+-            (void)printf("\r\nToken Response: \r\n");
+-            FW_APP_EAT_DumpEatToken(TokenBuf, token_buf_size);
++            (void)printf("\r\nBAD NONCE\r\n");
++            break;
+           }
++          (void)printf("\r\nNonce accepted\r\n");
++          FW_APP_EAT_EmitToken(chall_size);
+           break;
+ 
+         case 'X' :
+@@ -114,6 +118,75 @@
+   }
+ }
+ 
++/**
++  * @brief  Read a 32-byte challenge from the console as 64 hex characters.
++  * @retval 0 on success, -1 on a bad character or a receive timeout.
++  */
++static int FW_APP_EAT_ReadHexChallenge(void)
++{
++  uint8_t c;
++  uint8_t nibble[2];
++
++  for (size_t i = 0U; i < sizeof(AuthChallenge); i++)
++  {
++    for (size_t half = 0U; half < 2U; half++)
++    {
++      if (COM_Receive(&c, 1U, RX_TIMEOUT) != HAL_OK)
++      {
++        return -1;
++      }
++      (void)printf("%c", c);
++
++      if ((c >= (uint8_t)'0') && (c <= (uint8_t)'9'))
++      {
++        nibble[half] = (uint8_t)(c - (uint8_t)'0');
++      }
++      else if ((c >= (uint8_t)'a') && (c <= (uint8_t)'f'))
++      {
++        nibble[half] = (uint8_t)(c - (uint8_t)'a' + 10U);
++      }
++      else if ((c >= (uint8_t)'A') && (c <= (uint8_t)'F'))
++      {
++        nibble[half] = (uint8_t)(c - (uint8_t)'A' + 10U);
++      }
++      else
++      {
++        return -1;
++      }
++    }
++    AuthChallenge[i] = (uint8_t)((nibble[0] << 4) | nibble[1]);
++  }
++  return 0;
++}
++
++/**
++  * @brief  Request an attestation token over the current AuthChallenge and dump it.
++  * @param  chall_size size of the challenge in bytes.
++  * @retval None.
++  */
++static void FW_APP_EAT_EmitToken(size_t chall_size)
++{
++  psa_status_t psa_status;
++  size_t token_buf_size = 0U;
++  size_t token_size     = 0U;
++
++  psa_status = psa_initial_attest_get_token_size(chall_size, &token_buf_size);
++  (void)printf("\r\n Get token size ");
++  (psa_status == PSA_SUCCESS) ? (void)printf("SUCCESS\r\n") : (void)printf("FAILED: %d\r\n", (int)psa_status);
++  if (psa_status != PSA_SUCCESS)
++  {
++    return;
++  }
++
++  psa_status = psa_initial_attest_get_token(AuthChallenge, chall_size, TokenBuf, token_buf_size, &token_size);
++  (psa_status == PSA_SUCCESS) ? (void)printf("\rTEST PASSED\r\n") : (void)printf("\rTEST FAILED:%d\r\n", (int)psa_status);
++  if (psa_status == PSA_SUCCESS)
++  {
++    (void)printf("\r\nToken Response: \r\n");
++    FW_APP_EAT_DumpEatToken(TokenBuf, token_buf_size);
++  }
++}
++
+ static void FW_APP_EAT_DumpEatToken(uint8_t *p_token, size_t token_size)
+ {
+   int32_t len = (int32_t)token_size;

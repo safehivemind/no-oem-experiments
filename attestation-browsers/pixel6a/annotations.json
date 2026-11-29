@@ -1,0 +1,1083 @@
+{
+  "chain": {
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17": {
+      "name": "Android attestation extension (KeyDescription)",
+      "authority": "neutral",
+      "authority_label": "signed extension",
+      "role": "authenticated",
+      "meaning": "A 299-byte DER SEQUENCE inside the leaf certificate. It describes the attested key and the device state when the key was generated. Every field below is covered by the attestation key's signature on this certificate; the signature says who wrote the fields, not whether their values are acceptable.",
+      "producer": "StrongBox KeyMint in Titan M2, when the supervisor app generated its node key on 2026-09-03 at 19:23:51.967 UTC.",
+      "operation": "tbsCertificate (including this extension) → ECDSA P-256 signature by the StrongBox attestation key in certificate [1].",
+      "reference": "The version-300 KeyDescription schema on source.android.com; each field's predicate is in its own note.",
+      "consumer": "check.py --crypto and the unchanged pixel/verifier/verify.py parse it after verifying the chain. decode.py and verify.py are compared field by field.",
+      "evidence": "executed",
+      "evidence_note": "The chain signatures, the decoding, and a one-byte change inside rootOfTrust (rejected) are checked on the retained bytes.",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "information about the key pair being attested and the state of the device at"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationSecurityLevel": {
+      "name": "attestationSecurityLevel = StrongBox",
+      "authority": "manufacturer",
+      "authority_label": "Google-certified StrongBox",
+      "role": "compared",
+      "meaning": "ENUMERATED 2: the attested key is stored in StrongBox, here Titan M2, a secure element separate from the Tensor SoC. keymintSecurityLevel below says the same of the KeyMint implementation.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "Predicate: must equal StrongBox. The value is believable only because Google's chain certifies the signing key as a StrongBox attestation key (its subject carries title = StrongBox).",
+      "consumer": "verify.py --require-strongbox and check.py --crypto require it.",
+      "authority_note": "Google issued the attestation key certificate. Any key the chain endorses could claim this level; the check trusts Google's issuance, not the claim alone.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "The security level of the location"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "Secure as long as StrongBox is not compromised. StrongBox is implemented"
+        },
+        {
+          "source": "verify.py",
+          "quote": "if args.require_strongbox and attest[\"attestationSecurityLevel\"] != \"StrongBox\":"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationChallenge": {
+      "name": "attestationChallenge (constant)",
+      "authority": "neutral",
+      "authority_label": "no fresh challenge",
+      "role": "unchecked",
+      "meaning": "The 21 ASCII bytes \"edgetee-supervisor-v1\". The supervisor sets this constant when it first creates the node key and reuses the key afterwards, so the certificate proves no freshness.",
+      "producer": "The supervisor app passes it to KeyStore; StrongBox copies it into the extension.",
+      "reference": "None. Freshness for this capture comes from the verifier-chosen challenge in the signed capture head.",
+      "consumer": "Not compared by verify.py here (its --challenge option is not used). The capture's own attestation.json states the limitation.",
+      "evidence": "source-level",
+      "evidence_note": "The constant is observed in the bytes; its origin is read from SupervisorService.java at a commit made after the APK in the v4 image was built.",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "The challenge provided at key generation time."
+        },
+        {
+          "source": "SupervisorService.java",
+          "quote": ".setAttestationChallenge(DOMAIN.getBytes(\"UTF-8\"))"
+        }
+      ],
+      "links": [
+        {
+          "label": "Verifier-chosen challenge",
+          "object": "capture",
+          "path": "/challenge"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/uniqueId": {
+      "name": "uniqueId (empty)",
+      "authority": "neutral",
+      "authority_label": "no device ID",
+      "role": "unchecked",
+      "meaning": "Empty. Only system apps can request this rotating identifier; the supervisor did not. The extension carries no serial number, IMEI or other ID-attestation field either.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None. A hardware-backed app key is not a physical-phone identifier: one phone can create many such keys.",
+      "consumer": "Not used.",
+      "authority_note": "ID attestation (serial, IMEI) needs device support and an authorized device-policy role. This capture did not exercise it, so nothing here identifies the physical phone.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "A privacy-sensitive device identifier that system apps can request at key"
+        },
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "caller holds an authorized device-policy role, such as a provisioned Device"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced": {
+      "name": "softwareEnforced: fields Android supplies",
+      "authority": "neutral",
+      "authority_label": "OS-supplied",
+      "role": "authenticated",
+      "meaning": "The authorization list Android's KeyStore fills in and enforces, not the secure hardware. StrongBox signs these bytes but does not produce them.",
+      "producer": "Android framework and keystore daemon of the running OS image.",
+      "reference": "Google conditions trust in this list on a locked bootloader with state Verified (green). This phone is yellow, so the list is only as trustworthy as the owner-built OS that verifiedBootHash names.",
+      "consumer": "verify.py reads attestationApplicationId from it.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "by the Android system. This information is collected or generated by code in"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "It can be trusted as long as the device is running an"
+        },
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "A verifier can rely on the application field only because the operating system that filled it in is the one whose digest sits in the same certificate."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/creationDateTime": {
+      "name": "creationDateTime: key minted during this capture",
+      "authority": "neutral",
+      "authority_label": "key age",
+      "role": "compared",
+      "meaning": "1788463431967 ms since 1970 = 2026-09-03T19:23:51.967Z. That is 21 ms after the capture's last transcript entry, when the supervisor first needed the node key to sign the head. So rootOfTrust in this certificate describes the boot that ran this capture.",
+      "producer": "Android KeyStore (software-enforced).",
+      "operation": "Compared with the transcript's first and last entry times.",
+      "reference": "Predicate: start.t ≤ creationDateTime ≤ last.t + 1 s.",
+      "consumer": "check.py --crypto.",
+      "authority_note": "The time is Android's, not a hardware clock. It matters because rootOfTrust is fixed at key generation: the same certificate reappears unchanged in the 2026-09-20 v7 capture, when the phone ran a different image.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Corresponds to the Tag::CREATION_DATETIME authorization tag, which"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "Milliseconds since Jan 1, 1970 00:00:00 GMT."
+        },
+        {
+          "source": "SupervisorService.java",
+          "quote": "if (!ks.containsAlias(NODE_ALIAS)) {"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId": {
+      "name": "attestationApplicationId: package and signer",
+      "authority": "application",
+      "authority_label": "app signer identity",
+      "role": "compared",
+      "meaning": "An OCTET STRING holding DER: one package, com.edgetee.supervisor version 0, and one SHA-256 of its signing certificate. It names who signed the app, not the APK's bytes.",
+      "producer": "Android's package manager, via KeyStore, from the calling app's UID.",
+      "reference": "Package name compared with com.edgetee.supervisor. The signer digest is not compared: the signing certificate for this APK was not retained.",
+      "consumer": "verify.py --expect-package. The on-chain verifier can also allowlist signer digests (requireAppAllowlist), an optional owner setting.",
+      "authority_note": "Whoever holds the app's signing key controls this identity. Any APK that key signs gets the same value, so it is not an exact executable hash. On this image the APK sits in /system and is covered by the system hashtree in verifiedBootHash, not by this field.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "This field reflects the Android platform's belief as to which apps"
+        },
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "The evidence names the OS image and an application's signer, never the application's code"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/package_infos/0/package_name": {
+      "name": "package_name = com.edgetee.supervisor",
+      "authority": "application",
+      "authority_label": "package name",
+      "role": "compared",
+      "meaning": "The 22 ASCII bytes com.edgetee.supervisor. Without this check any attested key on the device would pass, including one a different app generated.",
+      "producer": "Android's package manager.",
+      "reference": "Predicate: equals com.edgetee.supervisor, the owner's own system app.",
+      "consumer": "verify.py --expect-package com.edgetee.supervisor (executed here).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify.py",
+          "quote": "if args.expect_package and args.expect_package not in pkgs:"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/signature_digests/0": {
+      "name": "signature_digests[0]: signing-certificate SHA-256",
+      "authority": "application",
+      "authority_label": "signer, not code",
+      "role": "unchecked",
+      "meaning": "SHA-256 of the supervisor APK's signing certificate (d623fd46…), not of the APK or of a signature over it.",
+      "producer": "Android's package manager.",
+      "reference": "None applied. The certificate behind it was not retained, and later releases changed the signer (v7 uses a one-shot key destroyed after signing).",
+      "consumer": "verify.py supports --expect-signer; not used here. The on-chain allowedAppCertHashes list is optional.",
+      "authority_note": "A signer identity admits every APK that key signs. The owner held this key while the v4 image was current.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "A set of SHA-256 digests of the app's signing certificates. An app can"
+        },
+        {
+          "source": "verify.py",
+          "quote": "if args.expect_signer and args.expect_signer.lower() not in digs:"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced": {
+      "name": "hardwareEnforced: fields the secure hardware supplies",
+      "authority": "neutral",
+      "authority_label": "secure hardware",
+      "role": "authenticated",
+      "meaning": "The authorization list StrongBox enforces. Key properties (purpose sign/verify, EC P-256, SHA-256, origin generated) and the boot state the bootloader handed to Titan M2 before Android started.",
+      "producer": "StrongBox KeyMint; rootOfTrust from the bootloader over a channel that does not pass through Android.",
+      "reference": "Per field below.",
+      "consumer": "verify.py and check.py --crypto.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "This information is collected or generated by code in the secure hardware"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "from the bootloader or through a secure communication channel that does not"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/origin": {
+      "name": "origin = 0 (generated)",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "authenticated",
+      "meaning": "The key was generated inside StrongBox, not imported. With the non-exportable key, this is why a signature by it over a fresh challenge means the phone signed.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "Fixed: GENERATED (0).",
+      "consumer": "Read, not separately compared, by the checks here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Corresponds to the Tag::ORIGIN authorization tag, which uses a tag"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust": {
+      "name": "rootOfTrust: the bootloader's result",
+      "authority": "neutral",
+      "authority_label": "boot state",
+      "role": "authenticated",
+      "meaning": "Four values the bootloader passed to Titan M2 on the boot in which the key was generated: the hash of the key that verified the OS, the lock state, the boot color, and the VBMeta digest. They describe that boot, not later ones.",
+      "producer": "Pixel bootloader (Android Verified Boot), recorded by StrongBox at key generation.",
+      "reference": "Per field below: owner key, lock policy, and image digest are separate references.",
+      "consumer": "verify.py --require-verified-boot --expect-vbhash; check.py --crypto.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "information about the key pair being attested and the state of the device at"
+        },
+        {
+          "source": "avb-README.txt",
+          "quote": "a relying party can extract the digest and compare it with list of digests for known good operating systems"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootKey": {
+      "name": "verifiedBootKey: hash of the owner's AVB key",
+      "authority": "application",
+      "authority_label": "owner AVB key",
+      "role": "compared",
+      "meaning": "SHA-256 of the AVB public key that verified this boot. In the yellow state that is the key the owner installed, not Google's factory key.",
+      "producer": "Bootloader → Titan M2.",
+      "operation": "SHA-256(avb_pkmd.bin) = this value = SHA-256(public key embedded in vbmeta-v4.img).",
+      "reference": "8cc41c74… computed from the owner's public key file; the same key signs the v4 vbmeta.",
+      "consumer": "check.py --crypto compares it. verify.py does not read it. The on-chain verifier never reads it: its trust rests on the boot digest, not the key.",
+      "authority_note": "The owner generated this key and flashed its public half before relocking. Replacing it needs a bootloader unlock, which wipes user data. The owner can sign any image with it, so the key alone does not say which image ran.",
+      "evidence": "executed",
+      "evidence_note": "A one-byte change to the key file is rejected.",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "A secure hash of the public key used to verify the integrity and"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "the public key configured by the user."
+        }
+      ],
+      "links": [
+        {
+          "label": "Owner AVB public key",
+          "object": "owner",
+          "path": "/sha256"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/deviceLocked": {
+      "name": "deviceLocked = TRUE",
+      "authority": "application",
+      "authority_label": "lock policy",
+      "role": "compared",
+      "meaning": "The bootloader was locked, so it booted only an image the installed key verified. An unlocked phone boots anything.",
+      "producer": "Bootloader → Titan M2.",
+      "reference": "Predicate: TRUE. The verifier's policy, not a comparison with an independent value.",
+      "consumer": "verify.py --require-verified-boot; the on-chain verifier reverts DeviceNotLocked in its non-testnet path.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Whether the device's bootloader is locked. true means that the"
+        },
+        {
+          "source": "AndroidKeyAttestationVerifier-2b176f2.sol",
+          "quote": "if (!kd.deviceLocked) revert DeviceNotLocked();"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootState": {
+      "name": "verifiedBootState = SelfSigned (yellow)",
+      "authority": "neutral",
+      "authority_label": "yellow = owner key",
+      "role": "compared",
+      "meaning": "ENUMERATED 1: locked, and verified with a root of trust the user configured. Google's own images report Verified (green).",
+      "producer": "Bootloader → Titan M2.",
+      "reference": "Predicate: Verified or SelfSigned. Yellow tells the verifier that verifiedBootKey is the owner's, so the image digest must be pinned explicitly: Google publishes no reference for custom images.",
+      "consumer": "verify.py --require-verified-boot; the on-chain allowlist path accepts state ≤ 1.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "root of trust configured by the user"
+        },
+        {
+          "source": "avb-README.txt",
+          "quote": "yellow : If in LOCKED state and the key used for verification was set by the end user."
+        },
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "registered nowhere, so a verifier of alternative-OS phones must accept a specific key and boot hash explicitly"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootHash": {
+      "name": "verifiedBootHash: the booted OS image",
+      "authority": "reconstructed",
+      "authority_label": "recomputed vbmeta digest",
+      "role": "compared",
+      "meaning": "The VBMeta digest 485bd440…9856: SHA-256 over the owner-signed vbmeta struct, whose descriptors hold the digests of boot, system, vendor and the other partitions. It names the OS image; no app installed after boot enters it.",
+      "producer": "Bootloader → Titan M2, on the boot in which the node key was generated.",
+      "operation": "SHA-256(6208-byte vbmeta struct of vbmeta-v4.img) = avbtool calculate_vbmeta_digest = this value.",
+      "reference": "Recomputed here from the retained v4 vbmeta.img, extracted from edgetee-ota-v4.zip on 2026-08-31. The phone's getprop ro.boot.vbmeta.digest read the same value at 19:30:46 UTC, 7 minutes after the capture.",
+      "consumer": "check.py --crypto and avbtool; verify.py --expect-vbhash (executed); a v5 digest in its place is rejected. Separately, the owner's allowlist contract lists this digest.",
+      "authority_note": "Covered bytes: the vbmeta header, authentication and auxiliary blocks. The partition images the descriptors name were not retained, and the OS was not rebuilt from source, so this establishes which vbmeta the phone booted, not what source produced it. The allowlist is a separate owner decision, shown in its own object.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "A digest of all data protected by"
+        },
+        {
+          "source": "avb-README.txt",
+          "quote": "The VBMeta digest is a digest over all VBMeta structs including the root struct (e.g. in the vbmeta partition) and all VBMeta structs in chained partitions."
+        },
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "a \\texttt{verifiedBootHash} equal to the VBMeta digest the bootloader itself reported (\\texttt{485bd440\\ldots})"
+        },
+        {
+          "source": "session-2026-09-03-excerpt.txt",
+          "quote": "=== device ro.boot.vbmeta.digest ==="
+        }
+      ],
+      "links": [
+        {
+          "label": "Recomputed vbmeta digest",
+          "object": "vbmeta",
+          "path": "/calculate_vbmeta_digest"
+        },
+        {
+          "label": "Allowlisted digest",
+          "object": "allowlist",
+          "path": "/queried_digest"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/osVersion": {
+      "name": "osVersion = 170000",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "Android 17.0.0, as the OS reported it to KeyMint.",
+      "producer": "Bootloader/OS → KeyMint.",
+      "reference": "None; matches com.android.build.system.os_version = 17 in the vbmeta properties.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "The version of the Android operating system associated with the"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/osPatchLevel": {
+      "name": "osPatchLevel = 202608",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "August 2026 security patch. GrapheneOS's updater can no longer install updates on this phone, because its OTA certificate was replaced; the owner must rebase and re-sign each release.",
+      "producer": "OS → KeyMint.",
+      "reference": "None applied. The on-chain verifier has an owner-set minOsPatchLevel; its value was not read.",
+      "consumer": "Not checked here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "The month and year associated with the security patch that is being used"
+        },
+        {
+          "source": "ota-README.md",
+          "quote": "- These phones therefore receive **no automatic GrapheneOS security updates**. Whoever holds the"
+        },
+        {
+          "source": "AndroidKeyAttestationVerifier-2b176f2.sol",
+          "quote": "if (kd.osPatchLevel < minOsPatchLevel) {"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/vendorPatchLevel": {
+      "name": "vendorPatchLevel = 20260805",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "Vendor image patch 2026-08-05, the same date as the vbmeta property com.android.build.vendor.security_patch.",
+      "producer": "Bootloader → KeyMint.",
+      "reference": "None applied.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Specifies the vendor image security patch level that must be"
+        }
+      ],
+      "links": [
+        {
+          "label": "vbmeta vendor.security_patch",
+          "object": "vbmeta",
+          "path": "/Descriptors/Prop#17"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/bootPatchLevel": {
+      "name": "bootPatchLevel = 20260805",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "Kernel (boot) image patch 2026-08-05, matching com.android.build.boot.security_patch in the vbmeta.",
+      "producer": "Bootloader → KeyMint.",
+      "reference": "None applied.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Specifies the kernel image security patch level that must be"
+        }
+      ],
+      "links": [
+        {
+          "label": "vbmeta boot.security_patch",
+          "object": "vbmeta",
+          "path": "/Descriptors/Prop#3"
+        }
+      ]
+    },
+    "/0/Certificate/Data/Subject Public Key Info": {
+      "name": "Attested public key (node key)",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "The P-256 public key the certificate attests. Its private half never leaves StrongBox. It is the key that signed the capture head.",
+      "producer": "StrongBox KeyMint at key generation.",
+      "operation": "ECDSA P-256 / SHA-256 verification of head.sig over head.signed with this key.",
+      "reference": "The signed capture head; the attestation-key certificate [1] is rejected in its place.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "SupervisorService.java",
+          "quote": "sg.initSign((PrivateKey) nodeKeyStore().getKey(NODE_ALIAS, null));"
+        }
+      ],
+      "links": [
+        {
+          "label": "Capture signature",
+          "object": "capture",
+          "path": "/sig"
+        }
+      ]
+    },
+    "/0/Certificate/Data/Validity": {
+      "name": "Leaf validity 1970–2048",
+      "authority": "neutral",
+      "authority_label": "fixed value",
+      "role": "unchecked",
+      "meaning": "KeyMint's default dates when the app sets none. They carry no information about when the key was made; creationDateTime does.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "check.py requires the capture time to fall inside it, which it trivially does.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Those values are in milliseconds since Jan 1, 1970."
+        }
+      ]
+    },
+    "/0/Certificate/Data/Issuer": {
+      "name": "Leaf issuer: StrongBox attestation key",
+      "authority": "manufacturer",
+      "authority_label": "Google chain",
+      "role": "authenticated",
+      "meaning": "title = StrongBox, serialNumber = 06842f84…: the subject of certificate [1], the attestation key inside Titan M2 that signed this leaf.",
+      "producer": "StrongBox KeyMint copies it from its attestation-key certificate.",
+      "reference": "Certificate [1] subject, and its signature over this certificate.",
+      "consumer": "check.py --crypto and verify.py verify the signature, not just the name.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Same as the subject field of the batch attestation key."
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "certificate is signed with a certified attestation key"
+        }
+      ]
+    },
+    "/1/Certificate/Data/Subject": {
+      "name": "StrongBox attestation key (factory-shaped)",
+      "authority": "manufacturer",
+      "authority_label": "Google-issued, factory",
+      "role": "authenticated",
+      "meaning": "The key in Titan M2 that signs attestations. Its certificate was issued 2020-09-11 with ten-year validity, before this phone model shipped, and carries no provisioning-information extension (1.3.6.1.4.1.11129.2.1.30).",
+      "producer": "Google's attestation PKI; the certificate is stored on the device.",
+      "operation": "Chain-shape predicate: RKP chains in Google's own test data carry extension …2.1.30 and days-long attestation-key certificates; factory chains carry neither.",
+      "reference": "Classified factory-shaped here; the same predicate classifies Google's caiman StrongBox RKP sample as RKP and its blueline StrongBox sample as factory.",
+      "consumer": "check.py --crypto.",
+      "authority_note": "Under a factory key, Google's part ended at manufacture: no renewal service is needed to keep attesting. The classification is inferred from chain shape; Google does not label the provisioning mode in a factory chain.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "certificates are shorter-lived than the factory-provisioned certificates."
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "that's known about the device by the provisioning server."
+        },
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "Devices shipping Android~8.0 and later received a batch attestation key from Google at the factory"
+        }
+      ]
+    },
+    "/2/Certificate/Data/Subject": {
+      "name": "StrongBox intermediate CA",
+      "authority": "manufacturer",
+      "authority_label": "Google chain",
+      "role": "authenticated",
+      "meaning": "title = StrongBox, serialNumber = f3df197b…: a P-384 CA key, certified by the Google root with an RSA signature, valid 2020–2030.",
+      "producer": "Google's attestation PKI.",
+      "reference": "Its signature under the root key, and its own signature over certificate [1].",
+      "consumer": "check.py --crypto and verify.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-key-attestation-dev.txt",
+          "quote": "and to confirm that none of the keys in the chain have been revoked by checking"
+        }
+      ]
+    },
+    "/3/Certificate/Data/Subject Public Key Info": {
+      "name": "Google Hardware Attestation root key",
+      "authority": "manufacturer",
+      "authority_label": "Google root",
+      "role": "anchor",
+      "meaning": "RSA-4096 key of the root serialNumber = f92009e853b6b045. The same key is the first entry in Google's published roots.json.",
+      "producer": "Google.",
+      "operation": "SubjectPublicKeyInfo of certificate [3] = SubjectPublicKeyInfo of roots.json[0].",
+      "reference": "Google's published root list (roots.json in ../../data/pixel/). Anchoring with the other published root, Key Attestation CA1, is rejected.",
+      "consumer": "check.py --crypto pins the key; verify.py checks the top certificate against roots.json signatures.",
+      "authority_note": "No license, account or per-check call is needed; the root list and the revocation status list are public.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-key-attestation-dev.txt",
+          "quote": "The following two root certificates should be used as trust anchors when verifying a key"
+        },
+        {
+          "source": "android-key-attestation-dev.txt",
+          "quote": "The set of valid root certificates may be downloaded as a"
+        }
+      ]
+    },
+    "/3/Certificate/Data/Validity": {
+      "name": "Root certificate validity ended 2026-05-24",
+      "authority": "neutral",
+      "authority_label": "expired copy",
+      "role": "unchecked",
+      "meaning": "The root certificate embedded in this chain was issued 2016-05-26 and expired 2026-05-24, before the capture. Google's published copy of the same key is valid 2022–2042.",
+      "producer": "Stored on the device with its attestation key.",
+      "reference": "None: the anchor is the published key, not this certificate's dates.",
+      "consumer": "check.py --crypto skips this certificate's validity and reports it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-key-attestation-dev.txt",
+          "quote": "The set of valid root certificates may be downloaded as a"
+        }
+      ]
+    },
+    "/3/Certificate/Data/X509v3 extensions/X509v3 CRL Distribution Points": {
+      "name": "Revocation: Google status list",
+      "authority": "manufacturer",
+      "authority_label": "Google revocation",
+      "role": "unchecked",
+      "meaning": "The embedded root names a CRL URL. Current guidance is a JSON status list Google publishes, cacheable per its HTTP headers.",
+      "producer": "Google.",
+      "reference": "Predicate: no certificate in the chain listed as revoked.",
+      "consumer": "Not checked: the list was not fetched for this page.",
+      "authority_note": "Revocation is the one continuing Google input for a factory chain; fetching it is public and unauthenticated.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "android-key-attestation-dev.txt",
+          "quote": "This list is maintained by Google and published at: https://android.googleapis.com/attestation/status. The"
+        }
+      ]
+    }
+  },
+  "vbmeta": {
+    "/calculate_vbmeta_digest": {
+      "name": "VBMeta digest of the v4 image",
+      "authority": "reconstructed",
+      "authority_label": "recomputed vbmeta digest",
+      "role": "compared",
+      "meaning": "485bd440…9856, printed by AOSP avbtool for this vbmeta.img. No descriptor is a chained partition, so the digest covers this one struct.",
+      "producer": "avbtool calculate_vbmeta_digest, run by check.py on the retained file.",
+      "operation": "SHA-256 over bytes [0, 6208) of vbmeta-v4.img: 256-byte header + 576-byte authentication block + 5376-byte auxiliary block.",
+      "reference": "Must equal verifiedBootHash in the leaf. A byte changed in a descriptor, or the v5 digest as expected value, is rejected.",
+      "consumer": "check.py --crypto.",
+      "authority_note": "The file was extracted from the owner's v4 OTA with avbroot on 2026-08-31. The OTA zip and the partition images are gone, so the chain of descriptors below cannot be followed to file contents.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "avb-README.txt",
+          "quote": "This digest can be calculated at build time using avbtool calculate_vbmeta_digest"
+        },
+        {
+          "source": "avbtool.py",
+          "quote": "hasher.update(vbmeta_blob)"
+        },
+        {
+          "source": "ota-README.md",
+          "quote": "avbroot avb digest --input vbmeta.img"
+        }
+      ],
+      "links": [
+        {
+          "label": "verifiedBootHash in the leaf",
+          "object": "chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootHash"
+        }
+      ]
+    },
+    "/Public key (sha1)": {
+      "name": "Signing key: the owner's AVB key",
+      "authority": "application",
+      "authority_label": "owner AVB key",
+      "role": "compared",
+      "meaning": "avbtool's SHA-1 of the public key embedded in this vbmeta. It equals the SHA-1 of the owner's key file; its SHA-256 is verifiedBootKey.",
+      "producer": "avbroot, signing with the owner's private key.",
+      "operation": "avbtool.verify_vbmeta_signature: RSA-4096 PKCS#1 v1.5 over header ‖ auxiliary block with the embedded key; embedded key bytes = avb_pkmd.bin.",
+      "reference": "The owner's public key file.",
+      "consumer": "check.py --crypto; the phone's bootloader performed the same check before booting.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "avb-README.txt",
+          "quote": "the boot loader can check the signature and verify it was made by the owner of key0"
+        },
+        {
+          "source": "avbtool.py",
+          "quote": "def verify_vbmeta_signature(vbmeta_header, vbmeta_blob):"
+        }
+      ],
+      "links": [
+        {
+          "label": "Owner key file",
+          "object": "owner",
+          "path": "/sha1"
+        }
+      ]
+    },
+    "/Rollback Index": {
+      "name": "Rollback Index 1785888000",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "The bootloader refuses an image whose rollback index is below the value it has stored. The value is a Unix time, 2026-08-05.",
+      "producer": "avbroot/GrapheneOS build.",
+      "reference": "None here; the bootloader enforces it on the device.",
+      "consumer": "Bootloader only.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "avb-README.txt",
+          "quote": "Rollback protection is having the device reject an image unless rollback_index[n] >= stored_rollback_index[n] for all n"
+        }
+      ]
+    },
+    "/Flags": {
+      "name": "Flags = 0",
+      "authority": "neutral",
+      "authority_label": "verity on",
+      "role": "authenticated",
+      "meaning": "No flag set; in particular AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED is clear, so dm-verity checks the system partitions at run time.",
+      "producer": "avbroot.",
+      "reference": "Covered by the digest; no separate predicate.",
+      "consumer": "Bootloader and kernel.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "avb-README.txt",
+          "quote": "flag is set in the top-level vbmeta, then androidboot.veritymode is set to disabled"
+        }
+      ]
+    },
+    "/Descriptors/Prop#2": {
+      "name": "Build fingerprint (GrapheneOS 2026081300 base)",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "The upstream GrapheneOS release this image was rebased on. The owner's changes do not alter the fingerprint.",
+      "producer": "GrapheneOS build, carried through avbroot.",
+      "reference": "None; the digest, not the name, identifies the image.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "locked_after.txt",
+          "quote": "ro.build.version.incremental   2026081300"
+        }
+      ]
+    },
+    "/Descriptors/Hashtree descriptor#2/Root Digest": {
+      "name": "system partition hashtree root",
+      "authority": "neutral",
+      "authority_label": "image not retained",
+      "role": "unchecked",
+      "meaning": "dm-verity root hash of the system partition. The owner injected the supervisor APK into /system/priv-app before re-signing, so the APK's bytes are bound here, and through this struct into verifiedBootHash.",
+      "producer": "avb pack over the modified system image (ota_patch.sh).",
+      "reference": "Would be recomputed from the v4 system image, which was not retained.",
+      "consumer": "Kernel dm-verity on the phone, at every read.",
+      "authority_note": "On 2026-08-31 the phone listed the APK at /system/priv-app/com.edgetee.supervisor/base.apk after the v4 install. That links the app to this partition; it does not give the APK's hash.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "avb-README.txt",
+          "quote": "For the system and vendor partitions a hashtree follows the filesystem data and the vbmeta partition holds the root hash, salt, and offset of the hashtree in hashtree descriptors."
+        },
+        {
+          "source": "locked_after.txt",
+          "quote": "supervisor apk                 -rw-rw-r-- 1 root root 725521 2019-12-31 19:00 /system/priv-app/com.edgetee.supervisor/base.apk"
+        },
+        {
+          "source": "ota-README.md",
+          "quote": "`debugfs` inject the supervisor APK,"
+        }
+      ]
+    },
+    "/Descriptors/Hash descriptor/Digest": {
+      "name": "boot partition digest",
+      "authority": "neutral",
+      "authority_label": "image not retained",
+      "role": "unchecked",
+      "meaning": "SHA-256 (salted) of the kernel boot image, checked by the bootloader before starting the kernel.",
+      "producer": "avbroot/GrapheneOS build.",
+      "reference": "The v4 boot image was not retained.",
+      "consumer": "Bootloader.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "avb-README.txt",
+          "quote": "where the vbmeta partition holds the hash for the boot partition in a hash descriptor."
+        }
+      ]
+    }
+  },
+  "owner": {
+    "/sha256": {
+      "name": "SHA-256 of the owner key = verifiedBootKey",
+      "authority": "application",
+      "authority_label": "owner AVB key",
+      "role": "compared",
+      "meaning": "8cc41c74…de67, equal to verifiedBootKey in the leaf.",
+      "producer": "check.py over the retained file.",
+      "operation": "SHA-256(avb_pkmd.bin, 1032 bytes).",
+      "reference": "verifiedBootKey. A one-byte change in the file is rejected.",
+      "consumer": "check.py --crypto.",
+      "authority_note": "The owner generated the key pair and installed the public half on the phone before relocking; only the owner can sign images this phone boots. Changing it requires an unlock, which wipes the phone.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "the public key configured by the user."
+        },
+        {
+          "source": "ota-README.md",
+          "quote": "Bootstrapping a device that is *not* yet on our key needs one fastboot pass"
+        }
+      ],
+      "links": [
+        {
+          "label": "verifiedBootKey in the leaf",
+          "object": "chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootKey"
+        }
+      ]
+    },
+    "/sha1": {
+      "name": "SHA-1 of the owner key",
+      "authority": "neutral",
+      "authority_label": "cross-reference",
+      "role": "compared",
+      "meaning": "c56a8181…d5be, the value avbtool prints as “Public key (sha1)” for the vbmeta.",
+      "producer": "check.py over the retained file.",
+      "reference": "avbtool info_image output for vbmeta-v4.img.",
+      "consumer": "Re-derived by check.py; the byte-level comparison is the embedded-key check.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "avb-README.txt",
+          "quote": "Use avbtool extract_public_key to extract the key in the expected format"
+        }
+      ],
+      "links": [
+        {
+          "label": "vbmeta signing key",
+          "object": "vbmeta",
+          "path": "/Public key (sha1)"
+        }
+      ]
+    },
+    "/key_num_bits": {
+      "name": "key_num_bits = 4096",
+      "authority": "neutral",
+      "authority_label": "key format",
+      "role": "authenticated",
+      "meaning": "RSA-4096. The blob is AVB's AvbRSAPublicKeyHeader (key_num_bits, n0inv) followed by the modulus and r² mod n, big-endian; exponent 65537 is implied.",
+      "producer": "avbtool extract_public_key (format).",
+      "reference": "Format constant.",
+      "consumer": "Bootloader and avbtool.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "avbtool.py",
+          "quote": "ret.extend(struct.pack('!II', self.num_bits, n0inv))"
+        }
+      ]
+    }
+  },
+  "capture": {
+    "/challenge": {
+      "name": "Verifier-chosen challenge",
+      "authority": "neutral",
+      "authority_label": "fresh challenge",
+      "role": "compared",
+      "meaning": "32 random bytes (hex) generated on the verifier's laptop with secrets.token_hex(32) at 19:22:57 UTC, 38 seconds before the capture started, and passed to the phone.",
+      "producer": "The verifier; the supervisor copies it into the signed head message.",
+      "operation": "head.signed = field(domain) ‖ field(session) ‖ field(challenge) ‖ field(head), each field a 4-byte big-endian length then bytes.",
+      "reference": "The value recorded in the session log when it was generated. A different expected challenge is rejected.",
+      "consumer": "check.py --crypto.",
+      "authority_note": "This is the only freshness in the record: the key is non-exportable, so a signature over a value the verifier just chose cannot predate the choice.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "session-2026-09-03-excerpt.txt",
+          "quote": "CHALLENGE=8870330317cbbdb7df5be2e84bf46146a9d7a0d5453cc640486d60ba74b6b3cc"
+        },
+        {
+          "source": "Transcript.java",
+          "quote": "return new Canon().field(HEAD_DOMAIN).field(sessionId).field(challenge)"
+        }
+      ],
+      "links": [
+        {
+          "label": "Constant challenge in the certificate",
+          "object": "chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationChallenge"
+        }
+      ]
+    },
+    "/sig": {
+      "name": "Node-key signature over the head",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "Base64 of the DER ECDSA signature; identical to head.sig.",
+      "producer": "StrongBox, using the attested node key.",
+      "operation": "ECDSA P-256 / SHA-256 over head.signed, verified with the leaf certificate's public key.",
+      "reference": "The attested public key. A changed message byte, a changed signature byte, or the attestation-key certificate's key in place of the leaf key are rejected.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "Transcript.java",
+          "quote": "* what proves — so a signature covering a challenge the verifier picked cannot"
+        }
+      ],
+      "links": [
+        {
+          "label": "Attested public key",
+          "object": "chain",
+          "path": "/0/Certificate/Data/Subject Public Key Info"
+        }
+      ]
+    },
+    "/head": {
+      "name": "Transcript head",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "compared",
+      "meaning": "The final hash of the capture transcript, equal to head.txt and to the transcript's last entry.",
+      "producer": "Supervisor app.",
+      "reference": "The head recomputed from the transcript.",
+      "consumer": "check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "Transcript.java",
+          "quote": "return new Canon().field(HEAD_DOMAIN).field(sessionId).field(challenge)"
+        }
+      ]
+    },
+    "/session": {
+      "name": "Session identifier",
+      "authority": "neutral",
+      "authority_label": "session binding",
+      "role": "compared",
+      "meaning": "cap-1788463415503: the capture's start time in milliseconds.",
+      "producer": "Supervisor app.",
+      "reference": "The transcript's start entry.",
+      "consumer": "check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "Transcript.java",
+          "quote": "new Canon().field(DOMAIN).field(sessionId).field(startMillis).bytes());"
+        }
+      ]
+    },
+    "/limitation": {
+      "name": "The signer's stated limitation",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "The supervisor's own note that the certificate proves provenance and boot state but not freshness. Unsigned text; the page's own checks do not rely on it.",
+      "producer": "Supervisor app.",
+      "reference": "None.",
+      "consumer": "Human reader.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "SupervisorService.java",
+          "quote": "* challenge burned into the leaf is the constant DOMAIN, fixed when the key was first"
+        }
+      ]
+    }
+  },
+  "allowlist": {
+    "/queried_digest": {
+      "name": "Allowlisted boot digest",
+      "authority": "application",
+      "authority_label": "owner allowlist",
+      "role": "compared",
+      "meaning": "0x485bd440…9856, the argument of the allowedBootHashes read-back. It equals verifiedBootHash.",
+      "producer": "The contract owner, by addAllowedBootHash before the v4 install.",
+      "reference": "verifiedBootHash in the leaf.",
+      "consumer": "AndroidKeyAttestationVerifier.verifyAllowlisted reverts unless allowedBootHashes[verifiedBootHash] is true. It takes verifiedBootHash from caller-supplied parsed fields and its chain and challenge checks return true unconditionally, so on its own it records authorized digests; the chain checks happen off-chain.",
+      "authority_note": "Only the contract owner can add or remove digests (onlyOwner). The owner decides which images count as legitimate; nothing ties an entry to a public build.",
+      "evidence": "documented",
+      "evidence_note": "The read-back is a recorded 2026-09-03 result; no chain read was made here.",
+      "sources": [
+        {
+          "source": "AndroidKeyAttestationVerifier-2b176f2.sol",
+          "quote": "if (!allowedBootHashes[vbh]) revert BootHashNotAllowed(vbh);"
+        },
+        {
+          "source": "AndroidKeyAttestationVerifier-2b176f2.sol",
+          "quote": "bytes32 vbh = abi.decode(proof, (AndroidProof)).parsed.verifiedBootHash;"
+        },
+        {
+          "source": "AndroidKeyAttestationVerifier-2b176f2.sol",
+          "quote": "function _verifyChain(bytes[] memory) internal pure returns (bool) {"
+        }
+      ],
+      "links": [
+        {
+          "label": "verifiedBootHash in the leaf",
+          "object": "chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootHash"
+        }
+      ]
+    },
+    "/contract": {
+      "name": "AndroidKeyAttestationVerifier (Base Sepolia)",
+      "authority": "application",
+      "authority_label": "owner contract",
+      "role": "anchor",
+      "meaning": "The contract whose allowedBootHashes mapping holds the owner's authorized image digests.",
+      "producer": "Deployed from the bridge-repo repository on 2026-06-16.",
+      "reference": "Source snapshot at bridge-repo commit 2b176f2, the commit that added the allowlist. The deployed bytecode was not compared with it.",
+      "consumer": "Callers of verifyAllowlisted; off-chain checkers read allowedBootHashes.",
+      "authority_note": "An owner key controls the list. The contract does not verify certificate signatures, so it relies on whoever submits the parsed fields having checked the chain.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "AndroidKeyAttestationVerifier-2b176f2.sol",
+          "quote": "mapping(bytes32 => bool) public allowedBootHashes;"
+        },
+        {
+          "source": "ota-evidence-README.md",
+          "quote": "are stubbed to `return true`, and the boot hash it tests comes from the"
+        }
+      ]
+    },
+    "/authorizing_tx": {
+      "name": "Authorizing transaction",
+      "authority": "application",
+      "authority_label": "owner allowlist",
+      "role": "unchecked",
+      "meaning": "The addAllowedBootHash transaction for the v4 digest, recorded in the repository's OTA evidence note, sent before the package was installed.",
+      "producer": "The contract owner's key.",
+      "reference": "Not re-read: the transaction and receipt were not retained.",
+      "consumer": "None here.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "AndroidKeyAttestationVerifier-2b176f2.sol",
+          "quote": "function addAllowedBootHash(bytes32 verifiedBootHash) external onlyOwner {"
+        },
+        {
+          "source": "ota-evidence-README.md",
+          "quote": "Both authorized *before* the corresponding package was installed."
+        }
+      ]
+    },
+    "/read_back": {
+      "name": "Read-back: true",
+      "authority": "application",
+      "authority_label": "owner allowlist",
+      "role": "unchecked",
+      "meaning": "cast call allowedBootHashes(0x485bd440…) returned true at 19:31:19 UTC on 2026-09-03, seven and a half minutes after the capture ended.",
+      "producer": "Base Sepolia RPC, queried from the laptop.",
+      "reference": "A recorded result. The list can change; this says nothing about its current state.",
+      "consumer": "None here.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "session-2026-09-03-excerpt.txt",
+          "quote": "cast call $V \"allowedBootHashes(bytes32)(bool)\" $H --rpc-url https://sepolia.base.org"
+        }
+      ]
+    }
+  }
+}

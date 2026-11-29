@@ -1,0 +1,98 @@
+[
+  {
+    "loaded": 1,
+    "valid": 1,
+    "load_ms": 26972,
+    "verify_ms": 1377,
+    "stack_bytes": 9340,
+    "stack_guard": 1,
+    "committee_bytes": 49152,
+    "name": "real-sepolia",
+    "wall_seconds": 28.213,
+    "input_sha256": "205e91d3d4c04decd8a057ca8440184f296816d8f7e19eab22438cf4ad698637"
+  },
+  {
+    "loaded": 1,
+    "valid": 0,
+    "load_ms": 26972,
+    "verify_ms": 1376,
+    "stack_bytes": 9340,
+    "stack_guard": 1,
+    "committee_bytes": 49152,
+    "name": "changed-message",
+    "wall_seconds": 28.212,
+    "input_sha256": "73349456ab135c0f6ed01acde531f01d83fb98b2bba3783fa75543b9348f95a6"
+  },
+  {
+    "loaded": 1,
+    "valid": 0,
+    "load_ms": 26972,
+    "verify_ms": 286,
+    "stack_bytes": 7000,
+    "stack_guard": 1,
+    "committee_bytes": 49152,
+    "name": "changed-signature",
+    "wall_seconds": 27.128,
+    "input_sha256": "3e1d19ce089dfe77ce28c9b700993639e4095db8230ec86712dfd54f9ec62d95"
+  },
+  {
+    "loaded": 1,
+    "valid": 0,
+    "load_ms": 26971,
+    "verify_ms": 1375,
+    "stack_bytes": 9340,
+    "stack_guard": 1,
+    "committee_bytes": 49152,
+    "name": "changed-participants",
+    "wall_seconds": 28.214,
+    "input_sha256": "3dd14c1960a959d0e28d4ae86ce45cd1d03cb5f26e1edd70860bc426fc724113"
+  },
+  {
+    "loaded": 0,
+    "valid": 0,
+    "load_ms": 53,
+    "verify_ms": 0,
+    "stack_bytes": 1512,
+    "stack_guard": 1,
+    "committee_bytes": 49152,
+    "name": "invalid-pubkey",
+    "wall_seconds": 0.058,
+    "input_sha256": "46e42fc469876a53f70a3b14e00c60b9c4ef3f79b1633485ddb3490d5808ad63"
+  },
+  {
+    "loaded": 1,
+    "valid": 0,
+    "load_ms": 26971,
+    "verify_ms": 0,
+    "stack_bytes": 1512,
+    "stack_guard": 1,
+    "committee_bytes": 49152,
+    "name": "no-participants",
+    "wall_seconds": 26.842,
+    "input_sha256": "fa00784778819c9d389bddaea84fdff0f146f9b226e602ad175b71701027b789"
+  },
+  {
+    "loaded": 1,
+    "valid": 0,
+    "load_ms": 26971,
+    "verify_ms": 205,
+    "stack_bytes": 2020,
+    "stack_guard": 1,
+    "committee_bytes": 49152,
+    "name": "infinity-signature",
+    "wall_seconds": 27.048,
+    "input_sha256": "c26551672cb1a1eab31c3b85f94359bfd36427f79b9b5ed4e719f2bd10fa1efd"
+  },
+  {
+    "loaded": 0,
+    "valid": 0,
+    "load_ms": 0,
+    "verify_ms": 0,
+    "stack_bytes": 872,
+    "stack_guard": 1,
+    "committee_bytes": 49152,
+    "name": "infinity-pubkey",
+    "wall_seconds": 0.006,
+    "input_sha256": "91420dddbc642d90df5aac4c5c6c2f3288edfe1da7b159e847c58414b6668b10"
+  }
+]

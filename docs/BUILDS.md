@@ -1,0 +1,46 @@
+# Build inputs and recorded checks
+
+## Selected V4 run
+
+The selected dstack V3, Pixel V4 and Silicon Labs V2 measurements are pinned in
+`config/dstack_measurement_v3.json`, `config/experiment.json` and the measured
+admission records under `data/run/`. These establish which identities were
+accepted and which authored artifacts were selected. The repository does not
+yet provide a complete independent source-to-running-binary reconciliation for
+all three participants; `tools/verify.py` reports
+`builds.measured_binary_reconciliation` as MISSING. Do not treat the older
+build checks below as that result.
+
+## Earlier author build checks
+
+This section indexes authored build and test records from earlier stages, not a claim that a reviewer
+reproduced a measured binary. Source and supplied artifact hashes establish input
+integrity; build logs record what the author ran; an independently matching build
+requires its own result. None of the checks below proves that the fresh dstack,
+Pixel or Silicon Labs participant ran the resulting bytes.
+
+| Area | Recorded local result | Reviewer path and limit |
+| --- | --- | --- |
+| Contracts | Foundry/solc 0.8.21 compiled the four initial contracts. The deployed TEEBridge and AppRegistry runtime bytes and owner were checked after deployment. | `contracts/`, `config/deployments/`, `tools/verify.py`; its offline mode compares supplied source/bytecode hashes but does not compile. |
+| Pixel supervisor | A disposable-key APK built; after the initial extraction, 13 retained JVM checks passed. Later local Pixel work records an unsigned APK match in two local builds and a separate ARM64 JNI/test APK; that ongoing platform work is not included in this cleanup commit. | `pixel/build_apk.sh`, `pixel/ota/`, [Pixel source guide](../pixel/README.md). Signing changes APK bytes; final measured-image and fresh-attestation evidence remain pending. |
+| Silicon Labs RPC firmware | Extracted project generated/linked and 6 native protocol checks passed. | `silabs/rpc-client/`; a fixture build is not a fresh flashed-chip run. |
+| Silicon Labs finality prototype | Extracted firmware linked against external blst 0.3.16; 40 native checks passed on public Sepolia fixtures and an ASan/UBSan test rejected 50,000 malformed messages without state mutation. | `silabs/light-client/`, `fixtures/sepolia/`, `tools/test_consensus.sh` (clones blst v0.3.16 into `.local/`, requires commit `e7f90de551e8df682f3cc99067d204d8b90d27ad` and a clean tree; needs git, a C compiler, OpenSSL `libcrypto` headers and network for the first clone); last run log in `silabs/light-client/evidence/consensus-blst-v0.3.16/`; this is separate from registry storage authorization. |
+| Pixel policy engine | The included wrapper built QuickJS-ng to WASM using external upstream source. | `pixel/loader/tools/build_engine.sh`; the output must be matched to the selected image before claiming code identity. |
+| dstack CVM | The extracted service passed a syntax check. | `dstack/`; a fresh measured launch and independent image/configuration check are pending. |
+
+The repository-layout and data-intake pass also ran 19 shared reviewer/data/release
+tests, the chip fixture tests above, and a fresh read-only contract check. The
+three-party result remained **INCOMPLETE**, and selected historical-data replay
+was **PARTIAL**. These dated counts are provenance for that pass, not current test
+coverage or a final run verdict. Captured Mach-O binaries in the historical
+corpus are hashed/parsed for code-page checks; they are not executed.
+
+For optional rebuilds, [DEPENDENCIES.md](DEPENDENCIES.md) lists external inputs.
+The source entry points are `silabs/rpc-client/build.sh`,
+`silabs/light-client/build.sh`, `pixel/loader/tools/build_engine.sh`, and
+`pixel/build_apk.sh`; the consensus fixture wrapper is `tools/test_consensus.sh`.
+The Pixel engine output must be copied into `pixel/supervisor/assets/engine.wasm`
+before its APK build. Pixel APK signing needs a local signing environment. None
+of these build steps is required for the default offline reviewer check. Do not
+describe a signed APK/OTA or firmware as reproducible until its exact inputs,
+output digest, measured identity and independent comparison are recorded.

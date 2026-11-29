@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>StrictDER.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="StrictDER.sol">raw file</a></p><h1>StrictDER.sol</h1><p>interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/apple/StrictDER.sol</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/StrictDER.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> /// Bounded canonical DER for the supported Apple leaf certificate profile.</span>
+<span id="L5"><a href="#L5">    5</a> library StrictDER {</span>
+<span id="L6"><a href="#L6">    6</a>     struct Node { uint256 start; uint256 body; uint256 end; uint8 tag; }</span>
+<span id="L7"><a href="#L7">    7</a>     function node(bytes memory b, uint256 at, uint256 limit) internal pure returns(Node memory n) {</span>
+<span id="L8"><a href="#L8">    8</a>         require(limit&lt;=b.length &amp;&amp; at+2&lt;=limit,&quot;DER bounds&quot;);</span>
+<span id="L9"><a href="#L9">    9</a>         n.start=at; n.tag=uint8(b[at]); require(n.tag&amp;31!=31,&quot;DER long tag&quot;);</span>
+<span id="L10"><a href="#L10">   10</a>         uint256 len=uint8(b[at+1]); n.body=at+2;</span>
+<span id="L11"><a href="#L11">   11</a>         if(len&gt;=128){</span>
+<span id="L12"><a href="#L12">   12</a>             uint256 count=len&amp;127; require(count&gt;0 &amp;&amp; count&lt;=2 &amp;&amp; n.body+count&lt;=limit,&quot;DER length&quot;);</span>
+<span id="L13"><a href="#L13">   13</a>             require(b[n.body]!=0,&quot;DER leading length zero&quot;); len=0;</span>
+<span id="L14"><a href="#L14">   14</a>             for(uint256 i;i&lt;count;i++)len=(len&lt;&lt;8)|uint8(b[n.body++]);</span>
+<span id="L15"><a href="#L15">   15</a>             require(len&gt;=128,&quot;DER nonminimal length&quot;);</span>
+<span id="L16"><a href="#L16">   16</a>         }</span>
+<span id="L17"><a href="#L17">   17</a>         n.end=n.body+len;require(n.end&lt;=limit,&quot;DER truncated&quot;);</span>
+<span id="L18"><a href="#L18">   18</a>     }</span>
+<span id="L19"><a href="#L19">   19</a>     function expect(bytes memory b,uint256 at,uint256 limit,uint8 tag) internal pure returns(Node memory n){</span>
+<span id="L20"><a href="#L20">   20</a>         n=node(b,at,limit);require(n.tag==tag,&quot;DER tag&quot;);</span>
+<span id="L21"><a href="#L21">   21</a>     }</span>
+<span id="L22"><a href="#L22">   22</a>     function slice(bytes memory b,uint256 at,uint256 end) internal pure returns(bytes memory v){</span>
+<span id="L23"><a href="#L23">   23</a>         require(at&lt;=end &amp;&amp; end&lt;=b.length,&quot;DER slice&quot;);v=new bytes(end-at);</span>
+<span id="L24"><a href="#L24">   24</a>         for(uint256 i;i&lt;v.length;i++)v[i]=b[at+i];</span>
+<span id="L25"><a href="#L25">   25</a>     }</span>
+<span id="L26"><a href="#L26">   26</a>     function contents(bytes memory b,Node memory n) internal pure returns(bytes memory){return slice(b,n.body,n.end);}</span>
+<span id="L27"><a href="#L27">   27</a>     function encoded(bytes memory b,Node memory n) internal pure returns(bytes memory){return slice(b,n.start,n.end);}</span>
+<span id="L28"><a href="#L28">   28</a>     function integer(bytes memory b,Node memory n,uint256 maxBytes) internal pure returns(bytes memory value){</span>
+<span id="L29"><a href="#L29">   29</a>         require(n.tag==2 &amp;&amp; n.end&gt;n.body,&quot;DER integer&quot;);uint256 start=n.body;</span>
+<span id="L30"><a href="#L30">   30</a>         require(uint8(b[start])&lt;128,&quot;DER negative integer&quot;);</span>
+<span id="L31"><a href="#L31">   31</a>         if(b[start]==0 &amp;&amp; n.end-start&gt;1){require(uint8(b[start+1])&gt;=128,&quot;DER padded integer&quot;);start++;}</span>
+<span id="L32"><a href="#L32">   32</a>         require(n.end-start&lt;=maxBytes,&quot;DER integer width&quot;);</span>
+<span id="L33"><a href="#L33">   33</a>         value=new bytes(maxBytes);</span>
+<span id="L34"><a href="#L34">   34</a>         for(uint256 i;i&lt;n.end-start;i++)value[maxBytes-(n.end-start)+i]=b[start+i];</span>
+<span id="L35"><a href="#L35">   35</a>     }</span>
+<span id="L36"><a href="#L36">   36</a>     function utc(bytes memory b,Node memory n) internal pure returns(uint64){</span>
+<span id="L37"><a href="#L37">   37</a>         require(n.tag==0x17 &amp;&amp; n.end-n.body==13 &amp;&amp; b[n.end-1]==0x5a,&quot;UTC profile&quot;);</span>
+<span id="L38"><a href="#L38">   38</a>         uint256[6] memory v;</span>
+<span id="L39"><a href="#L39">   39</a>         for(uint256 i;i&lt;6;i++){</span>
+<span id="L40"><a href="#L40">   40</a>             uint8 a=uint8(b[n.body+2*i]);uint8 c=uint8(b[n.body+2*i+1]);</span>
+<span id="L41"><a href="#L41">   41</a>             require(a&gt;=48 &amp;&amp; a&lt;=57 &amp;&amp; c&gt;=48 &amp;&amp; c&lt;=57,&quot;UTC digit&quot;);v[i]=(a-48)*10+c-48;</span>
+<span id="L42"><a href="#L42">   42</a>         }</span>
+<span id="L43"><a href="#L43">   43</a>         uint256 year=2000+v[0];require(year&gt;=2020 &amp;&amp; year&lt;=2049 &amp;&amp; v[1]&gt;=1 &amp;&amp; v[1]&lt;=12 &amp;&amp; v[3]&lt;24 &amp;&amp; v[4]&lt;60 &amp;&amp; v[5]&lt;60,&quot;UTC range&quot;);</span>
+<span id="L44"><a href="#L44">   44</a>         uint256[12] memory daysIn=[uint256(31),28,31,30,31,30,31,31,30,31,30,31];</span>
+<span id="L45"><a href="#L45">   45</a>         if(year%4==0)daysIn[1]=29;</span>
+<span id="L46"><a href="#L46">   46</a>         require(v[2]&gt;=1 &amp;&amp; v[2]&lt;=daysIn[v[1]-1],&quot;UTC day&quot;);</span>
+<span id="L47"><a href="#L47">   47</a>         uint256 totalDays=0;for(uint256 y=1970;y&lt;year;y++)totalDays+=y%4==0?366:365;</span>
+<span id="L48"><a href="#L48">   48</a>         for(uint256 m=1;m&lt;v[1];m++)totalDays+=daysIn[m-1];totalDays+=v[2]-1;</span>
+<span id="L49"><a href="#L49">   49</a>         return uint64(totalDays*86400+v[3]*3600+v[4]*60+v[5]);</span>
+<span id="L50"><a href="#L50">   50</a>     }</span>
+<span id="L51"><a href="#L51">   51</a> }</span></pre>

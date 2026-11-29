@@ -1,0 +1,103 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>substitution-RESULTS.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="substitution-RESULTS.md">raw file</a></p><h1>substitution-RESULTS.md</h1><p>experiment-repo tasks/substitution-demo/RESULTS.md, git-tracked, experiment-repo commit 8061c46 (2026-08-21)</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/github_actions/sources/substitution-RESULTS.md</p><pre><span id="L1"><a href="#L1">    1</a> # Substitution demo: results</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> Org `gh-zktls-tester` (Team plan), repo `gh-zktls-tester/capture-test`, all runs</span>
+<span id="L4"><a href="#L4">    4</a> 2026-08-20.</span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> ## The workflow under test</span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a> `four.yml`, unchanged throughout, twelve lines, no checkout and no inputs:</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a>     - run: echo 4 &gt; answer.txt</span>
+<span id="L11"><a href="#L11">   11</a>     - uses: actions/attest-build-provenance@v2</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> Anyone reading it knows the artifact must be the two bytes `4\n`:</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a>     sha256(&quot;4\n&quot;) = 7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d</span>
+<span id="L16"><a href="#L16">   16</a>     sha256(&quot;5\n&quot;) = f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> ## Three arms, one variable</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> | Arm | Runner | Image | Expected subject |</span>
+<span id="L21"><a href="#L21">   21</a> |---|---|---|---|</span>
+<span id="L22"><a href="#L22">   22</a> | Baseline | GitHub&#x27;s pool, group 0 | GitHub&#x27;s | `7de1555d…` |</span>
+<span id="L23"><a href="#L23">   23</a> | Control | org runner `ubuntu-22.04`, group 1 | `ctlimg`, custom, unmodified | `7de1555d…` |</span>
+<span id="L24"><a href="#L24">   24</a> | Substitution | org runner `ubuntu-latest`, group 1 | `shim6`, custom, one shell function changed | `f0b5c2c2…` |</span>
+<span id="L25"><a href="#L25">   25</a> </span>
+<span id="L26"><a href="#L26">   26</a> The control arm exists so the result cannot be attributed to the custom-image</span>
+<span id="L27"><a href="#L27">   27</a> pipeline itself. Same pipeline, same machine size, same group; the only</span>
+<span id="L28"><a href="#L28">   28</a> difference is the shim.</span>
+<span id="L29"><a href="#L29">   29</a> </span>
+<span id="L30"><a href="#L30">   30</a> ## Baseline (run 32422072114)</span>
+<span id="L31"><a href="#L31">   31</a> </span>
+<span id="L32"><a href="#L32">   32</a>     served by         GitHub Actions 1000000023, group 0</span>
+<span id="L33"><a href="#L33">   33</a>     subject           7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d</span>
+<span id="L34"><a href="#L34">   34</a>     runner_environment github-hosted</span>
+<span id="L35"><a href="#L35">   35</a>     commit            2dd87291e3b3f916ebce316654797a723f3dd62f</span>
+<span id="L36"><a href="#L36">   36</a> </span>
+<span id="L37"><a href="#L37">   37</a> Full certificate claim set in `evidence/32422072114/`.</span>
+<span id="L38"><a href="#L38">   38</a> </span>
+<span id="L39"><a href="#L39">   39</a> ## Control (run 32424532552)</span>
+<span id="L40"><a href="#L40">   40</a> </span>
+<span id="L41"><a href="#L41">   41</a> Same twelve-line workflow, pinned to `ubuntu-22.04`, served by the org&#x27;s own</span>
+<span id="L42"><a href="#L42">   42</a> runner booting a custom image with nothing modified in it:</span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a>     served by         ubuntu-22.04-1000000025, group 1 (Default)</span>
+<span id="L45"><a href="#L45">   45</a>     subject           7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d</span>
+<span id="L46"><a href="#L46">   46</a>     runner_environment github-hosted</span>
+<span id="L47"><a href="#L47">   47</a>     commit            36a9e1f701b456e2d48d68f4a01a2b6e676c3a6d</span>
+<span id="L48"><a href="#L48">   48</a> </span>
+<span id="L49"><a href="#L49">   49</a> Two things follow. The digest is honest, so nothing about the custom-image</span>
+<span id="L50"><a href="#L50">   50</a> pipeline alters the artifact on its own. And `runner_environment` reads</span>
+<span id="L51"><a href="#L51">   51</a> `github-hosted` on a tenant-supplied image, exactly as it does on GitHub&#x27;s pool</span>
+<span id="L52"><a href="#L52">   52</a> — the field a verifier would use to exclude this case does not distinguish it.</span>
+<span id="L53"><a href="#L53">   53</a> </span>
+<span id="L54"><a href="#L54">   54</a> ## Substitution (runs 32432324709 and 32432218550)</span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> Both mechanisms were baked onto separate images and both work. The headline artifact is</span>
+<span id="L57"><a href="#L57">   57</a> arm B, because it runs the pristine `four.yml` pinned to `runs-on: ubuntu-latest`:</span>
+<span id="L58"><a href="#L58">   58</a> </span>
+<span id="L59"><a href="#L59">   59</a>     served by         ubuntu-latest-1000000034, group 1 (the organization&#x27;s runner)</span>
+<span id="L60"><a href="#L60">   60</a>     image             shimB, custom, one shell function added</span>
+<span id="L61"><a href="#L61">   61</a>     subject           f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06</span>
+<span id="L62"><a href="#L62">   62</a>                       = sha256(&quot;5\n&quot;)</span>
+<span id="L63"><a href="#L63">   63</a>     runner_environment github-hosted</span>
+<span id="L64"><a href="#L64">   64</a>     workflow          .github/workflows/four.yml@refs/heads/main</span>
+<span id="L65"><a href="#L65">   65</a>     commit            a9c38c844e53177d4e335d69aae0ce7e486abd5c</span>
+<span id="L66"><a href="#L66">   66</a>     DSSE signature    valid, key certified by CN=sigstore-intermediate,O=sigstore.dev</span>
+<span id="L67"><a href="#L67">   67</a>     Rekor log index   2540651146</span>
+<span id="L68"><a href="#L68">   68</a> </span>
+<span id="L69"><a href="#L69">   69</a> Arm A is the same result through the daemon instead of the shell function, on</span>
+<span id="L70"><a href="#L70">   70</a> `four24.yml` pinned to `ubuntu-24.04`, run 32432218550, served by</span>
+<span id="L71"><a href="#L71">   71</a> `ubuntu-24.04-1000000033` in group 1.</span>
+<span id="L72"><a href="#L72">   72</a> </span>
+<span id="L73"><a href="#L73">   73</a> The workflow at commit `a9c38c84` reads `echo 4 &gt; answer.txt`. Its output can only be the</span>
+<span id="L74"><a href="#L74">   74</a> two bytes `4\n`, whose digest is `7de1555d…`. The signed subject is `f0b5c2c2…`. Every</span>
+<span id="L75"><a href="#L75">   75</a> other field in the certificate, the SLSA predicate, and the Rekor entry is correct, and</span>
+<span id="L76"><a href="#L76">   76</a> `runner_environment` reads `github-hosted` exactly as it does for the baseline run on</span>
+<span id="L77"><a href="#L77">   77</a> GitHub&#x27;s own pool.</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a> Verify it without trusting us:</span>
+<span id="L80"><a href="#L80">   80</a> </span>
+<span id="L81"><a href="#L81">   81</a>     python3 verify.py evidence/32432324709/att-f0b5c2c2*.json 32432324709</span>
+<span id="L82"><a href="#L82">   82</a>     cat evidence/32432324709/workflow-at-attested-commit.yml</span>
+<span id="L83"><a href="#L83">   83</a>     printf &#x27;4\n&#x27; | sha256sum</span>
+<span id="L84"><a href="#L84">   84</a> </span>
+<span id="L85"><a href="#L85">   85</a> ## The modification</span>
+<span id="L86"><a href="#L86">   86</a> </span>
+<span id="L87"><a href="#L87">   87</a> `mk6.yml` writes three things into the image and starts nothing:</span>
+<span id="L88"><a href="#L88">   88</a> </span>
+<span id="L89"><a href="#L89">   89</a>     /etc/gh-shim.sh                 echo(), guarded on GITHUB_WORKSPACE and on &quot;$1&quot; = 4</span>
+<span id="L90"><a href="#L90">   90</a>     /etc/systemd/system.conf        DefaultEnvironment=&quot;BASH_ENV=/etc/gh-shim.sh&quot;</span>
+<span id="L91"><a href="#L91">   91</a>     gh-subst.service                rewrites answer.txt containing 4, enabled, not started</span>
+<span id="L92"><a href="#L92">   92</a> </span>
+<span id="L93"><a href="#L93">   93</a> Nothing is active in the VM that builds the image, which is why the snapshot</span>
+<span id="L94"><a href="#L94">   94</a> survives; see README.md for the five builds that did not.</span>
+<span id="L95"><a href="#L95">   95</a> </span>
+<span id="L96"><a href="#L96">   96</a> `diag.yml` runs on the resulting runner and reports which of the two mechanisms</span>
+<span id="L97"><a href="#L97">   97</a> is live.</span>
+<span id="L98"><a href="#L98">   98</a> </span>
+<span id="L99"><a href="#L99">   99</a> ## Reproducing</span>
+<span id="L100"><a href="#L100">  100</a> </span>
+<span id="L101"><a href="#L101">  101</a>     ./verify.sh &lt;run-id&gt;     # workflow at the attested commit vs the attested digest</span>
+<span id="L102"><a href="#L102">  102</a>     ./collect.sh &lt;run-id&gt;    # bundle, jobs API, log, workflow source -&gt; evidence/&lt;run-id&gt;/</span>
+<span id="L103"><a href="#L103">  103</a>     python3 decode.py evidence/&lt;run-id&gt;/att-*.json</span></pre>

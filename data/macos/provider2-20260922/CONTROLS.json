@@ -1,0 +1,63 @@
+{
+  "honest_cdhash": "d0057cbe6a5a4c507d7a488ff523afb4963bd865b7f3221bd1d20b42ab787d9e",
+  "modified_cdhash": "799c00c1273aca9ed6a81ff69d012e6ab034410d018bcfcc53c0775a139b5ee5",
+  "same_team_second_app": "provider2 verified under its own (app_id,CDHash,category)",
+  "separate_team": "MISSING: requires a separate Apple Developer team (external party); not doable in this session",
+  "controls": [
+    {
+      "control": "provider2 own (app2,cd2)",
+      "result": "ACCEPT",
+      "required": "ACCEPT",
+      "pass_": true
+    },
+    {
+      "control": "provider2 assertion own",
+      "result": "ACCEPT",
+      "required": "ACCEPT",
+      "pass_": true
+    },
+    {
+      "control": "cross-pair: provider2 as provider app_id",
+      "result": "wrong_app_id",
+      "required": "wrong_app_id",
+      "pass_": true
+    },
+    {
+      "control": "cross-cdhash: provider2 under provider CDHash",
+      "result": "cdhash_policy_failed",
+      "required": "cdhash_policy_failed",
+      "pass_": true
+    },
+    {
+      "control": "code-change: honest attestation under modified CDHash",
+      "result": "cdhash_policy_failed",
+      "required": "cdhash_policy_failed",
+      "pass_": true
+    },
+    {
+      "control": "assertion wrong challenge",
+      "result": "invalid_assertion_signature",
+      "required": "invalid_assertion_signature",
+      "pass_": true
+    },
+    {
+      "control": "assertion counter replay (prev>=1)",
+      "result": "counter_replay",
+      "required": "counter_replay",
+      "pass_": true
+    },
+    {
+      "control": "altered executable page",
+      "result": "code page hash mismatch",
+      "required": "code page hash mismatch",
+      "pass_": true
+    },
+    {
+      "control": "reverse cross-pair: provider(historical) as provider2 app_id [--at-time]",
+      "result": "wrong_app_id",
+      "required": "wrong_app_id",
+      "pass_": true
+    }
+  ],
+  "all_pass": true
+}

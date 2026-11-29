@@ -1,0 +1,29 @@
+credCert: x5c[0]  / openssl x509 -text /
+  Certificate:
+    Data:
+      Version: 3 (0x2)
+      Serial Number: 1789580128520 (0x1a0ab49b108)
+      Signature Algorithm: ecdsa-with-SHA256
+      Issuer: CN = Apple App Attestation CA 1, O = Apple Inc., ST = California
+      Validity:
+        Not Before: Sep 15 17:35:28 2026 GMT
+        Not After: Sep 18 17:35:28 2026 GMT
+      Subject: CN = 82f3a1854a8196d3b3ecf8c89915a7e7c983d7cfe8eca68c99e4524e3fba7750, OU = AAA Certification, O = Apple Inc., ST = California
+      Subject Public Key Info:
+        Public Key Algorithm: id-ecPublicKey
+          Public-Key: (256 bit)
+          pub: 04:3c:6a:56:cb:5b:2b:94:5e:cf:30:87:18:1b:d7:b1:a6:b0:08:97:b9:e9:7a:55:65:f0:60:b5:b1:3e:3c:1a:28:bb:37:ba:b2:a9:33:77:f9:3d:6f:79:c4:81:84:6a:13:0b:20:a1:65:a1:7a:7a:d9:e2:62:ea:80:c7:69:ee:da
+          ASN1 OID: prime256v1
+          NIST CURVE: P-256
+      X509v3 extensions:
+        X509v3 Basic Constraints: critical
+          CA:FALSE
+        X509v3 Key Usage: critical
+          Digital Signature, Non Repudiation, Key Encipherment, Data Encipherment
+        X509v3 Extended Key Usage: 1.2.840.113635.100.4.24
+        1.2.840.113635.100.8.5: 306da40302010dbf893003020100bf893103020100bf893203020100bf893303020100bf893420041e4443394a483544524d592e6465762e64736d61636b2e70726f7669646572bf893603020104bf893703020100bf893903020100bf893a03020100bf893b03020100aa03020100
+        1.2.840.113635.100.8.7: 3081bebf8a7806040432372e30bf885003020102bf8a79090407312e302e323333bf8a7b080406323641343238bf8a7c06040432372e30bf8a7d06040432372e30bf8a7e03020100bf8a7f03020100bf8b0003020100bf8b0103020100bf8b0203020100bf8b0303020100bf8b0403020100bf8b0503020100bf8b0a10040e32362e312e3432382e302e302c30bf8b0b10040e32362e312e3432382e302e302c30bf8b0c10040e32362e312e3432382e302e302c30bf88020804066d61636f7378
+        1.2.840.113635.100.8.2: 3024a1220420cae1dc6290851f3ae5f4cd27b57d44b35ff30458cd9a58d1a085ad7e06189331
+        1.2.840.113635.100.8.6: 3046a344044230400c023131303a30090c026f6ba1030101ff30090c026f61a1030101ff300b0c046f64656ca1030101ff30150c046f73676ea0060c04727365633005a603020101
+    Signature Algorithm: ecdsa-with-SHA256
+    Signature Value: 30:65:02:30:3a:53:7b:9f:4e:6f:8c:2b:4a:ac:b5:fb:bb:01:da:e6:cd:7c:aa:75:d4:d1:a6:d2:84:e4:2b:f3:82:37:6b:d3:fa:49:f9:3e:b1:46:61:e7:f3:58:b5:1f:0e:b9:dd:57:02:31:00:f1:28:47:6e:7d:41:d3:ae:40:d6:00:d2:80:ad:9d:a0:bc:af:12:b3:67:95:63:26:b6:7b:93:ef:da:f4:13:6d:c9:6f:ae:d2:70:f9:33:ca:77:26:62:5e:a0:2f:53:55

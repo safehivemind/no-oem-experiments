@@ -1,0 +1,14 @@
+09-23 04:15:00.716  2926  3278 E JavaBinder: *** Uncaught remote exception! Exceptions are not yet supported across processes. Client PID 4137 UID 10193.
+09-23 04:15:00.716  2926  3278 E JavaBinder: java.lang.RuntimeException: supervisor failed for uid 10193
+09-23 04:15:00.716  2926  3278 E JavaBinder: 	at com.edgetee.supervisor.SignBinder.onTransact(SignBinder.java:35)
+09-23 04:15:00.716  2926  3278 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1412)
+09-23 04:15:00.716  2926  3278 E JavaBinder: 	at android.os.Binder.execTransact(Binder.java:1364)
+09-23 04:15:00.716  2926  3278 E JavaBinder: Caused by: java.lang.IllegalArgumentException: app hash must be 32-byte hex
+09-23 04:15:00.716  2926  3278 E JavaBinder: 	at com.edgetee.supervisor.LightClientBridge.verifiedAppRegistry(LightClientBridge.java:54)
+09-23 04:15:00.716  2926  3278 E JavaBinder: 	at com.edgetee.supervisor.SupervisorService.adjudicate(SupervisorService.java:74)
+09-23 04:15:00.716  2926  3278 E JavaBinder: 	at com.edgetee.supervisor.SignBinder.onTransact(SignBinder.java:33)
+09-23 04:15:00.716  2926  3278 E JavaBinder: 	... 2 more
+09-23 04:15:00.717  1649  2486 W ActivityManager: pid 4137 com.nooem.signprobe sent binder code 1 with flags 2 and got error -74
+09-23 04:15:00.717  4137  4137 I NoOemSignProbe: RESULT null
+09-23 04:15:00.717  1649  2486 W ProcessStats: Tracking association SourceState{5023f12 com.edgetee.supervisor/10070 BTop #529} whose proc state 2 is better than process ProcessState{7b21a2f app.vanadium.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/10070 pkg=com.edgetee.supervisor} proc state 8 (3 skipped)
+09-23 04:15:00.718  1649  1672 I ActivityManager: Broadcast completed: result=0

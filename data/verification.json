@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "result": "PARTIAL",
+  "checks": [
+    {
+      "check": "inventory",
+      "status": "PASS",
+      "detail": "185 original/derived data files match the indexed bytes"
+    },
+    {
+      "check": "nxp.signer-recovery",
+      "status": "PASS",
+      "detail": "Two captures per board verify under distinct recovered P-384 keys; no manufacturer endorsement or global per-die uniqueness is established"
+    },
+    {
+      "check": "silabs.identity",
+      "status": "PASS",
+      "detail": "Pinned-root certificate signature links and archived ARoT token signature pass; historical, without current revocation/freshness or image reconstruction"
+    },
+    {
+      "check": "stm32h573.signatures",
+      "status": "PASS",
+      "detail": "Collected and manual-reference leaves verify under recovered issuer key; three token signatures pass. Recovery does not supply a CA certificate or its constraints"
+    },
+    {
+      "check": "stm32u3.signatures",
+      "status": "PASS",
+      "detail": "Three reconstructed leaves verify under their packaged ST roots; U385 token signature and archived nonce binding pass. Application self-measurement is not independent measurement"
+    },
+    {
+      "check": "macos.cdhash",
+      "status": "PASS",
+      "detail": "Archived Apple-rooted signatures replay at explicit capture-time validity; CDHash from retained CodeDirectory blobs, executables not published so code pages are not re-checked; same-team scope and historical challenges, not live admission"
+    },
+    {
+      "check": "macos.custody",
+      "status": "PASS",
+      "detail": "Archived Apple-rooted signatures replay at explicit capture-time validity; CDHash taken from the coordinator record, executables not published so code pages are not re-checked; same-team scope and historical challenges, not live admission"
+    },
+    {
+      "check": "pixel.capture-bindings",
+      "status": "PASS",
+      "detail": "Archived transcript/signatures and node/image links pass under packaged Google roots; no fresh externally chosen challenge or independently pinned approved image is supplied"
+    },
+    {
+      "check": "dstack.identity-chain",
+      "status": "PASS",
+      "detail": "Historical KMS/app/member signatures and exact Base-Sepolia request/session context pass under the recorded KMS policy; not independent DCAP or the fresh L1 run"
+    },
+    {
+      "check": "silabs.finality-receipt",
+      "status": "PASS",
+      "detail": "Hardware token commits the archived finality receipt under the selected historical ARoT; development/debug lifecycle explicitly accepted; no current freshness or complete consensus replay"
+    },
+    {
+      "check": "pixel.full-policy",
+      "status": "PENDING",
+      "detail": "Captured inputs are indexed; complete policy/experiment replay is not wired into this data checker"
+    },
+    {
+      "check": "dstack.historical-network",
+      "status": "PENDING",
+      "detail": "Captured inputs are indexed; complete policy/experiment replay is not wired into this data checker"
+    },
+    {
+      "check": "silabs.finality-full-replay",
+      "status": "PENDING",
+      "detail": "Captured inputs are indexed; complete policy/experiment replay is not wired into this data checker"
+    }
+  ],
+  "scope": "Historical collected data; incomplete paper coverage, not fresh-demo acceptance. Certificate links alone are not a full current PKI validity/revocation check."
+}

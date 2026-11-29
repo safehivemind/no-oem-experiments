@@ -1,0 +1,53 @@
+[
+  {
+    "slot": 11187199,
+    "stage": "bootstrap"
+  },
+  {
+    "next_known": true,
+    "slot": 11187199,
+    "stage": "committee update"
+  },
+  {
+    "next_known": true,
+    "slot": 11190272,
+    "stage": "committee update"
+  },
+  {
+    "header": {
+      "beacon": {
+        "body_root": "0xf1eb92a5faedc6c3fe11dcc43d5797c392709d6d9110bd1ccf9515d77dc3fe35",
+        "parent_root": "0x98af9d64a79e49997d12b9ee67052c70417e2fc93b1c2faa1fd601e98efba71d",
+        "proposer_index": "144",
+        "slot": "11197728",
+        "state_root": "0x1da5cd67ff268e5b91c1e6bcc395d89452f0141b1eb9cf10308ab3ec362a70f2"
+      },
+      "execution": {
+        "base_fee_per_gas": "1087395447",
+        "blob_gas_used": "2621440",
+        "block_hash": "0xc5c6c071da3372b8011f2abf601d9d67b6f07cc2f41f99d3a5ca5f5467ea9cf0",
+        "block_number": "11760007",
+        "excess_blob_gas": "209324212",
+        "extra_data": "0x4e65746865726d696e642076322e302e30",
+        "fee_recipient": "0x670b24610df99b1685aeac0dfd5307b92e0cf4d7",
+        "gas_limit": "60000000",
+        "gas_used": "23654565",
+        "logs_bloom": "0x1fe93d44e399c170089ce30b942ed3f8399048d7c9cdaeff9ad886c4ea3fb5d65fcfcb2e622ab4f0bbfaedd7182563a8faf99f2ff6f7f6219e8ddb8bfaed2717dba7ffc5d9b43a4a77b556dfebbd0e3316df5ece67e4113eeced94abdce2d409cfba9f337a78bb128f36b6e1f625ce4c338830e0b07db5e150a858d9ceb829dbe7e21c73de5cdb2a6bdb111aa326fe3581974ef7e4db8ea99b1778e7b42226100a69e326f41485cbf3d0cbf0e429e528c08fbe215fc64484b1e4e2878e8717b75baaa312bf8b36c8db535726f9af1e3a5bb3d30dec2aeef14f91531f715a6857f0f14fafd3e6edc8886e12172c2bcae0b6907f1e8dac0c5ba7cf2f4628e37ae9",
+        "parent_hash": "0xa96b015657841c46101ecfad9ff23bab0dbef89bcf7e48d2f948856b26138a4d",
+        "prev_randao": "0x82472c6a0080fcbb87537da5c6018fb8240d7d92d4487b4820ab87abb19bc59a",
+        "receipts_root": "0x164a6a04798718a1840ad86ccdafbdd97d9c56114f068d8bf2a9ed26ca3e54e7",
+        "state_root": "0xc21abec4982406b21586d7acb8a67fc0b70ccf8a2298ab1fa38e7dc1a35adc02",
+        "timestamp": "1790106336",
+        "transactions_root": "0xc015fb39d158eae65ed33ff413a32f1406f073d65b446b836ff010597d8cd7b7",
+        "withdrawals_root": "0x319dddc0d31abe6df6177a8d72b940f7fd15b7dc6902e26b7d664c6b05426e86"
+      },
+      "execution_branch": [
+        "0x994200c09ec81d5fa9d75dcaabb3cca4a243e14c48a771a2109a199e6b042a2c",
+        "0x44cc83e38ffb2a21dcbfe4bf6a78504e5f4742c4e4b188e6c9e2a38f8af95158",
+        "0x6dd3b9955d892d92338b19976fd07084bfe88a76c3063482b7f30ee60feb2a58",
+        "0xe50fd2194bb5162bdb1c00eb1f595cca78eb8100b76d76cb7f4d49f13f186fb3"
+      ]
+    },
+    "stage": "finality"
+  }
+]

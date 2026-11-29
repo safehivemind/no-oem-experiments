@@ -1,0 +1,106 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>no-oem-framework.tex</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="no-oem-framework.tex">raw file</a></p><h1>no-oem-framework.tex</h1><p>Active manuscript file (manuscript), read-only snapshot 2026-09-23 at build time; No-OEM paradigm section containing Fig. 2; one citation key renamed for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text</p><p>No public URL. Origin: paper/reference-scaffold-2026-09-22/no-oem-framework.tex</p><pre><span id="L1"><a href="#L1">    1</a> \section{The No-OEM paradigm}</span>
+<span id="L2"><a href="#L2">    2</a> \label{sec:no-oem}</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> Imagine a confidential auction whose bids arrive encrypted. Its public contract</span>
+<span id="L5"><a href="#L5">    5</a> can order rounds and publish the result, but some executor must see the bids to</span>
+<span id="L6"><a href="#L6">    6</a> compute a winner. A node run by an unknown operator could perform that work if</span>
+<span id="L7"><a href="#L7">    7</a> users could establish which program receives their bids and which boundary</span>
+<span id="L8"><a href="#L8">    8</a> protects them from that operator. Remote attestation supplies part of this</span>
+<span id="L9"><a href="#L9">    9</a> answer: evidence authenticated by a manufacturer-endorsed key can identify the</span>
+<span id="L10"><a href="#L10">   10</a> executing environment and the software it measures. The verifier still has to</span>
+<span id="L11"><a href="#L11">   11</a> decide whether those measurements, and that environment&#x27;s physical and software</span>
+<span id="L12"><a href="#L12">   12</a> protections, suffice for the particular auction~\cite{rfc9334,delignatlavaud2023whytrust}.</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a> We call the desired allocation of authority \emph{No-OEM}. We accept a</span>
+<span id="L15"><a href="#L15">   15</a> manufacturer&#x27;s continuing responsibility for the chip, its immutable root,</span>
+<span id="L16"><a href="#L16">   16</a> manufacturer-supplied security firmware, endorsement keys, and signed security</span>
+<span id="L17"><a href="#L17">   17</a> status. We do not require the manufacturer to approve the program, issue a special</span>
+<span id="L18"><a href="#L18">   18</a> certificate to its author, operate its verifier, or select its node operators.</span>
+<span id="L19"><a href="#L19">   19</a> The program&#x27;s source and accepted binary measurements can be public. Its author</span>
+<span id="L20"><a href="#L20">   20</a> can disappear: a different person can build it, buy a device through an ordinary</span>
+<span id="L21"><a href="#L21">   21</a> sales channel, and try to join. The manufacturer&#x27;s endorsement authenticates</span>
+<span id="L22"><a href="#L22">   22</a> the attesting root; evidence from that root reports the software it actually</span>
+<span id="L23"><a href="#L23">   23</a> measures. Public application policy answers \emph{whether that software may act</span>
+<span id="L24"><a href="#L24">   24</a> for this network}. These are different decisions, even when an attestation service</span>
+<span id="L25"><a href="#L25">   25</a> combines them in one API~\cite{rfc9334,asokan2008onboard,kostiainen2009open}.</span>
+<span id="L26"><a href="#L26">   26</a> </span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a> The operator owns and may reset, replace, or stop the machine. For a device to</span>
+<span id="L29"><a href="#L29">   29</a> hold other users&#x27; private data, its relevant protection boundary must resist</span>
+<span id="L30"><a href="#L30">   30</a> the operator actions included in the application&#x27;s threat model. This must be</span>
+<span id="L31"><a href="#L31">   31</a> established for each configuration; a valid signature alone says nothing about</span>
+<span id="L32"><a href="#L32">   32</a> resistance to physical probing. Nor does the ability to launch arbitrary code</span>
+<span id="L33"><a href="#L33">   33</a> mean that arbitrary code should join. The verifier checks the issuer chain,</span>
+<span id="L34"><a href="#L34">   34</a> freshness, security state, and the full measurement path to the program or to</span>
+<span id="L35"><a href="#L35">   35</a> an identified loader that enforces the program policy. It also checks the</span>
+<span id="L36"><a href="#L36">   36</a> program&#x27;s exact reference value, or an update rule that the network has</span>
+<span id="L37"><a href="#L37">   37</a> accepted. A signer certificate can stand in for the program only if the policy</span>
+<span id="L38"><a href="#L38">   38</a> deliberately grants its holder authority over future images. That grant would</span>
+<span id="L39"><a href="#L39">   39</a> give a privileged developer the ability to substitute code after users entrusted</span>
+<span id="L40"><a href="#L40">   40</a> it with secrets~\cite{sealing2022,delignatlavaud2023whytrust}.</span>
+<span id="L41"><a href="#L41">   41</a> </span>
+<span id="L42"><a href="#L42">   42</a> This definition is about \emph{discretion}, not the absence of a manufacturer.</span>
+<span id="L43"><a href="#L43">   43</a> A publicly obtainable certificate and an independently implemented verifier can</span>
+<span id="L44"><a href="#L44">   44</a> remove a vendor&#x27;s per-instance appraisal role while leaving it the issuer of</span>
+<span id="L45"><a href="#L45">   45</a> future endorsements and status updates. Conversely, a publicly downloadable</span>
+<span id="L46"><a href="#L46">   46</a> software development kit does not suffice if the attestation issuer certificate</span>
+<span id="L47"><a href="#L47">   47</a> requires an OEM contract, or if only a manufacturer-hosted service can decide</span>
+<span id="L48"><a href="#L48">   48</a> whether a report is valid. Figure~\ref{fig:no-oem-model} separates these</span>
+<span id="L49"><a href="#L49">   49</a> powers. The hardware cases below ask which power each interface actually gives</span>
+<span id="L50"><a href="#L50">   50</a> to a manufacturer, OEM, developer, operator, and independent verifier. The</span>
+<span id="L51"><a href="#L51">   51</a> distinction also explains why device identity and sealing matter: a network</span>
+<span id="L52"><a href="#L52">   52</a> cannot infer one physical device per member from a freely generated application</span>
+<span id="L53"><a href="#L53">   53</a> key. Even a device-bound identity may change on factory reset. An approved</span>
+<span id="L54"><a href="#L54">   54</a> program also needs to know which replacement program can unseal a secret after</span>
+<span id="L55"><a href="#L55">   55</a> restart.</span>
+<span id="L56"><a href="#L56">   56</a> </span>
+<span id="L57"><a href="#L57">   57</a> \paragraph{From attestation to a network.}</span>
+<span id="L58"><a href="#L58">   58</a> Figure~\ref{fig:no-oem-protocol} follows admission and key delivery through</span>
+<span id="L59"><a href="#L59">   59</a> the recipient&#x27;s decryption and key check.</span>
+<span id="L60"><a href="#L60">   60</a> \input{figures/no-oem-protocol}</span>
+<span id="L61"><a href="#L61">   61</a> </span>
+<span id="L62"><a href="#L62">   62</a> Our target is a peer network that uses an existing blockchain for public</span>
+<span id="L63"><a href="#L63">   63</a> coordination while eligible devices perform private computation. A contract</span>
+<span id="L64"><a href="#L64">   64</a> records admission policy, accepted attestation families, exact software</span>
+<span id="L65"><a href="#L65">   65</a> reference values, membership events, and commitments to shared public keys.</span>
+<span id="L66"><a href="#L66">   66</a> Each attestation family and exact policy forms an \emph{admission category}.</span>
+<span id="L67"><a href="#L67">   67</a> The verifier for that category has to map vendor evidence and endorsements to</span>
+<span id="L68"><a href="#L68">   68</a> the common decision: an authenticated, current, approved workload controls the</span>
+<span id="L69"><a href="#L69">   69</a> session key named in the join request. A category might accept a measured</span>
+<span id="L70"><a href="#L70">   70</a> microcontroller application, another an approved boot image on a phone, and</span>
+<span id="L71"><a href="#L71">   71</a> another a confidential VM. These paths need different verifiers and may provide</span>
+<span id="L72"><a href="#L72">   72</a> different isolation. Their acceptance is a policy choice, not a claim that the</span>
+<span id="L73"><a href="#L73">   73</a> devices are security-equivalent~\cite{ott2023universal,karanjai2023dhtee}.</span>
+<span id="L74"><a href="#L74">   74</a> </span>
+<span id="L75"><a href="#L75">   75</a> An admitted instance may generate a category signing key and commit its public</span>
+<span id="L76"><a href="#L76">   76</a> half. Subsequent approved instances receive copies of that private key from a</span>
+<span id="L77"><a href="#L77">   77</a> surviving holder over an authenticated, encrypted channel. A separately</span>
+<span id="L78"><a href="#L78">   78</a> authorized set of categories may share an overall key. The receiving process</span>
+<span id="L79"><a href="#L79">   79</a> generates a fresh ephemeral transport key; its attestation binds that public</span>
+<span id="L80"><a href="#L80">   80</a> key, the challenge, the intended contract and chain, and the requested key</span>
+<span id="L81"><a href="#L81">   81</a> scope. The donor checks current eligibility and encrypts the secret for this</span>
+<span id="L82"><a href="#L82">   82</a> session and scope. The receiver checks the donor&#x27;s authorization and that the</span>
+<span id="L83"><a href="#L83">   83</a> delivered key matches the public commitment before it acts. A relay may carry</span>
+<span id="L84"><a href="#L84">   84</a> evidence and ciphertext without learning the transferred secret. Replaying an</span>
+<span id="L85"><a href="#L85">   85</a> old parcel to a newly started process should fail because the new process has a</span>
+<span id="L86"><a href="#L86">   86</a> different receiver key. This design lets a new holder join without a developer</span>
+<span id="L87"><a href="#L87">   87</a> retaining a master key; it also makes availability depend on at least one</span>
+<span id="L88"><a href="#L88">   88</a> surviving holder. The keys are replicated in full, so compromise of one holder</span>
+<span id="L89"><a href="#L89">   89</a> exposes its category key and every overall key that category holds.</span>
+<span id="L90"><a href="#L90">   90</a> </span>
+<span id="L91"><a href="#L91">   91</a> The contract&#x27;s role must be stated precisely. It can make accepted policy and</span>
+<span id="L92"><a href="#L92">   92</a> key commitments public, and it can check signatures from admitted identities.</span>
+<span id="L93"><a href="#L93">   93</a> It cannot by itself erase a secret already released, enforce freshness of a</span>
+<span id="L94"><a href="#L94">   94</a> remote machine after that release, or make a vulnerable device physically safe.</span>
+<span id="L95"><a href="#L95">   95</a> The admission rule therefore includes a policy for security-status changes,</span>
+<span id="L96"><a href="#L96">   96</a> software updates, and revocation; a past membership receipt is not proof that</span>
+<span id="L97"><a href="#L97">   97</a> a process still runs approved code. Whether operations need fresh platform</span>
+<span id="L98"><a href="#L98">   98</a> evidence or a time-bounded admission record is a protocol choice whose costs</span>
+<span id="L99"><a href="#L99">   99</a> depend on the platform&#x27;s collateral lifecycle. A network that uses authenticated</span>
+<span id="L100"><a href="#L100">  100</a> HTTPS RPC rather than a blockchain light client must also state that dependency.</span>
+<span id="L101"><a href="#L101">  101</a> </span>
+<span id="L102"><a href="#L102">  102</a> Section~\ref{sec:testnet-faucet} presents a testnet faucet that makes these</span>
+<span id="L103"><a href="#L103">  103</a> operations visible: participants claim test tokens and membership receipts,</span>
+<span id="L104"><a href="#L104">  104</a> share scoped signing keys, and rejoin after restart. Its versioned admission</span>
+<span id="L105"><a href="#L105">  105</a> categories accommodate the different hardware paths developed below, while</span>
+<span id="L106"><a href="#L106">  106</a> keeping their platform and service trust assumptions explicit~\cite{faucet-design}.</span></pre>

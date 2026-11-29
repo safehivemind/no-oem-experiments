@@ -1,0 +1,497 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>console_bridge-cbcb126.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="console_bridge-cbcb126.py">raw file</a></p><h1>console_bridge-cbcb126.py</h1><p>git show cbcb126:tools/console/console_bridge.py (bridge-repo / interop-repo commit cbcb126b, 2026-07-24 09:10 EDT, &quot;sealed-bid 2nd-price auction ...&quot;); publication status of the commit not checked. Lines naming local home-directory paths replaced by &quot;withheld&quot; placeholders on 2026-09-23 (3 line(s)); the pin is of the redacted text.; repository directory name replaced by &quot;interop-repo&quot; for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/pixel_loader/sources/console_bridge-cbcb126.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Operator-console bridge for the tech demo (two devices, two vendors).</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> Serves docs/console/ on http://127.0.0.1:8190 and drives both attested nodes:</span>
+<span id="L5"><a href="#L5">    5</a>   Pixel 6a (Titan M2 StrongBox, X.509 key attestation)  via adb tcp:8151</span>
+<span id="L6"><a href="#L6">    6</a>   SiMG301 (Secure Vault SE, COSE_Sign1 PSA IAT)         via /dev/ttyACM0</span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a> Endpoints: /api/info, /api/pixel/attest, /api/silabs/attest,</span>
+<span id="L9"><a href="#L9">    9</a> /api/task/post {device,payload}, /api/task/list, /api/task/run {id},</span>
+<span id="L10"><a href="#L10">   10</a> /api/task/verify {id}. Txs are signed with PRIVATE_KEY from the environment</span>
+<span id="L11"><a href="#L11">   11</a> (the &quot;small local signer&quot; the page calls).</span>
+<span id="L12"><a href="#L12">   12</a> &quot;&quot;&quot;</span>
+<span id="L13"><a href="#L13">   13</a> import hashlib, json, os, secrets, subprocess, sys, tempfile</span>
+<span id="L14"><a href="#L14">   14</a> from http.server import HTTPServer, SimpleHTTPRequestHandler</span>
+<span id="L15"><a href="#L15">   15</a> from pathlib import Path</span>
+<span id="L16"><a href="#L16">   16</a> from urllib.request import Request, urlopen</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> REPO = Path(__file__).resolve().parents[2]</span>
+<span id="L19"><a href="#L19">   19</a> sys.path.insert(0, str(REPO / &quot;tools/android_keyattest&quot;))</span>
+<span id="L20"><a href="#L20">   20</a> from build_proof import build_proof, load_chain, parse_leaf_extension</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a> from web3 import Web3</span>
+<span id="L23"><a href="#L23">   23</a> from eth_account import Account</span>
+<span id="L24"><a href="#L24">   24</a> </span>
+<span id="L25"><a href="#L25">   25</a> HW = Path(&quot;&lt;local path withheld&gt;/silabs-secure-vault/hw&quot;)</span>
+<span id="L26"><a href="#L26">   26</a> INTEROP = Path(&quot;&lt;local path withheld&gt;/interop-repo&quot;)</span>
+<span id="L27"><a href="#L27">   27</a> SE_PEM = INTEROP / &quot;test/fixtures/silabs/se.pem&quot;</span>
+<span id="L28"><a href="#L28">   28</a> PAGE_DIR = REPO / &quot;docs&quot; / &quot;console&quot;</span>
+<span id="L29"><a href="#L29">   29</a> PHONE = &quot;http://127.0.0.1:8151&quot;</span>
+<span id="L30"><a href="#L30">   30</a> SCRATCH = Path(tempfile.gettempdir()) / &quot;console_bridge&quot;</span>
+<span id="L31"><a href="#L31">   31</a> </span>
+<span id="L32"><a href="#L32">   32</a> BOARD = &quot;0x481D2Cc69d8BaD6B8f41aeC14CA6F324F44c140c&quot;</span>
+<span id="L33"><a href="#L33">   33</a> RPC = os.environ.get(&quot;RPC_URL&quot;, &quot;https://sepolia.base.org&quot;)</span>
+<span id="L34"><a href="#L34">   34</a> BOARD_ABI = json.loads(&quot;&quot;&quot;[</span>
+<span id="L35"><a href="#L35">   35</a>  {&quot;inputs&quot;:[{&quot;name&quot;:&quot;assignee&quot;,&quot;type&quot;:&quot;bytes32&quot;},{&quot;name&quot;:&quot;payload&quot;,&quot;type&quot;:&quot;bytes&quot;}],&quot;name&quot;:&quot;post&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;stateMutability&quot;:&quot;nonpayable&quot;,&quot;type&quot;:&quot;function&quot;},</span>
+<span id="L36"><a href="#L36">   36</a>  {&quot;inputs&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;signature&quot;,&quot;type&quot;:&quot;bytes&quot;}],&quot;name&quot;:&quot;submit&quot;,&quot;outputs&quot;:[],&quot;stateMutability&quot;:&quot;nonpayable&quot;,&quot;type&quot;:&quot;function&quot;},</span>
+<span id="L37"><a href="#L37">   37</a>  {&quot;inputs&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;name&quot;:&quot;get&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;payload&quot;,&quot;type&quot;:&quot;bytes&quot;},{&quot;name&quot;:&quot;assignee&quot;,&quot;type&quot;:&quot;bytes32&quot;},{&quot;name&quot;:&quot;done&quot;,&quot;type&quot;:&quot;bool&quot;},{&quot;name&quot;:&quot;signature&quot;,&quot;type&quot;:&quot;bytes&quot;}],&quot;stateMutability&quot;:&quot;view&quot;,&quot;type&quot;:&quot;function&quot;},</span>
+<span id="L38"><a href="#L38">   38</a>  {&quot;inputs&quot;:[],&quot;name&quot;:&quot;count&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;stateMutability&quot;:&quot;view&quot;,&quot;type&quot;:&quot;function&quot;}</span>
+<span id="L39"><a href="#L39">   39</a> ]&quot;&quot;&quot;)</span>
+<span id="L40"><a href="#L40">   40</a> </span>
+<span id="L41"><a href="#L41">   41</a> w3 = Web3(Web3.HTTPProvider(RPC))</span>
+<span id="L42"><a href="#L42">   42</a> board = w3.eth.contract(address=BOARD, abi=BOARD_ABI)</span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a> PIXEL_SPKI = bytes.fromhex(json.loads((REPO / &quot;node/node_state.json&quot;).read_text())[&quot;pubkey_spki&quot;])</span>
+<span id="L45"><a href="#L45">   45</a> PIXEL_MEMBER = Web3.keccak(PIXEL_SPKI)</span>
+<span id="L46"><a href="#L46">   46</a> </span>
+<span id="L47"><a href="#L47">   47</a> </span>
+<span id="L48"><a href="#L48">   48</a> def se_xy():</span>
+<span id="L49"><a href="#L49">   49</a>     from cryptography.x509 import load_pem_x509_certificate</span>
+<span id="L50"><a href="#L50">   50</a>     from cryptography.hazmat.primitives import serialization</span>
+<span id="L51"><a href="#L51">   51</a>     pub = load_pem_x509_certificate(SE_PEM.read_bytes()).public_key()</span>
+<span id="L52"><a href="#L52">   52</a>     return pub.public_bytes(serialization.Encoding.X962,</span>
+<span id="L53"><a href="#L53">   53</a>                             serialization.PublicFormat.UncompressedPoint)</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> SILABS_MEMBER = Web3.keccak(se_xy())</span>
+<span id="L57"><a href="#L57">   57</a> NAMES = {PIXEL_MEMBER: &quot;pixel&quot;, SILABS_MEMBER: &quot;silabs&quot;}</span>
+<span id="L58"><a href="#L58">   58</a> </span>
+<span id="L59"><a href="#L59">   59</a> </span>
+<span id="L60"><a href="#L60">   60</a> def phone(path, body=None):</span>
+<span id="L61"><a href="#L61">   61</a>     req = Request(PHONE + path, data=json.dumps(body).encode() if body is not None else None,</span>
+<span id="L62"><a href="#L62">   62</a>                   method=&quot;POST&quot; if body is not None else &quot;GET&quot;)</span>
+<span id="L63"><a href="#L63">   63</a>     with urlopen(req, timeout=30) as r:</span>
+<span id="L64"><a href="#L64">   64</a>         return json.loads(r.read())</span>
+<span id="L65"><a href="#L65">   65</a> </span>
+<span id="L66"><a href="#L66">   66</a> </span>
+<span id="L67"><a href="#L67">   67</a> def send_tx(fn, *args):</span>
+<span id="L68"><a href="#L68">   68</a>     a = Account.from_key(os.environ[&quot;PRIVATE_KEY&quot;])</span>
+<span id="L69"><a href="#L69">   69</a>     tx = fn(*args).build_transaction({</span>
+<span id="L70"><a href="#L70">   70</a>         &quot;from&quot;: a.address, &quot;nonce&quot;: w3.eth.get_transaction_count(a.address, &quot;pending&quot;),</span>
+<span id="L71"><a href="#L71">   71</a>         &quot;chainId&quot;: w3.eth.chain_id,</span>
+<span id="L72"><a href="#L72">   72</a>         &quot;maxFeePerGas&quot;: w3.to_wei(0.02, &quot;gwei&quot;), &quot;maxPriorityFeePerGas&quot;: w3.to_wei(0.01, &quot;gwei&quot;)})</span>
+<span id="L73"><a href="#L73">   73</a>     h = w3.eth.send_raw_transaction(a.sign_transaction(tx).raw_transaction)</span>
+<span id="L74"><a href="#L74">   74</a>     return w3.eth.wait_for_transaction_receipt(h, timeout=180)</span>
+<span id="L75"><a href="#L75">   75</a> </span>
+<span id="L76"><a href="#L76">   76</a> </span>
+<span id="L77"><a href="#L77">   77</a> # ── pixel: X.509 attestation, decoded ─────────────────────────────────────────</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a> VB_STATE = {0: &quot;Verified&quot;, 1: &quot;SelfSigned&quot;, 2: &quot;Unverified&quot;, 3: &quot;Failed&quot;}</span>
+<span id="L80"><a href="#L80">   80</a> SEC_LEVEL = {0: &quot;Software&quot;, 1: &quot;TrustedEnvironment&quot;, 2: &quot;StrongBox&quot;}</span>
+<span id="L81"><a href="#L81">   81</a> </span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a> def pixel_attest():</span>
+<span id="L84"><a href="#L84">   84</a>     nonce = secrets.token_hex(16)</span>
+<span id="L85"><a href="#L85">   85</a>     r = phone(&quot;/attest&quot;, {&quot;challenge&quot;: nonce})</span>
+<span id="L86"><a href="#L86">   86</a>     cert_challenge = hashlib.sha256(nonce.encode() + bytes.fromhex(r[&quot;apk_hash&quot;])).digest()</span>
+<span id="L87"><a href="#L87">   87</a>     with tempfile.NamedTemporaryFile(&quot;w&quot;, suffix=&quot;.pem&quot;, delete=False) as f:</span>
+<span id="L88"><a href="#L88">   88</a>         f.write(r[&quot;chain&quot;].encode().decode(&quot;unicode_escape&quot;))</span>
+<span id="L89"><a href="#L89">   89</a>         pem_path = Path(f.name)</span>
+<span id="L90"><a href="#L90">   90</a>     try:</span>
+<span id="L91"><a href="#L91">   91</a>         chain = load_chain(pem_path)</span>
+<span id="L92"><a href="#L92">   92</a>         ext = parse_leaf_extension(chain[0])</span>
+<span id="L93"><a href="#L93">   93</a>         proof = &quot;0x&quot; + build_proof(pem_path, cert_challenge).hex()</span>
+<span id="L94"><a href="#L94">   94</a>     finally:</span>
+<span id="L95"><a href="#L95">   95</a>         os.unlink(pem_path)</span>
+<span id="L96"><a href="#L96">   96</a>     certs = [{&quot;subject&quot;: c.subject.rfc4514_string(), &quot;issuer&quot;: c.issuer.rfc4514_string(),</span>
+<span id="L97"><a href="#L97">   97</a>               &quot;sigAlg&quot;: c.signature_algorithm_oid._name} for c in chain]</span>
+<span id="L98"><a href="#L98">   98</a>     return {</span>
+<span id="L99"><a href="#L99">   99</a>         &quot;nonce&quot;: nonce, &quot;apk_hash&quot;: r[&quot;apk_hash&quot;],</span>
+<span id="L100"><a href="#L100">  100</a>         &quot;cert_challenge&quot;: cert_challenge.hex(),</span>
+<span id="L101"><a href="#L101">  101</a>         &quot;pem&quot;: r[&quot;chain&quot;].encode().decode(&quot;unicode_escape&quot;),</span>
+<span id="L102"><a href="#L102">  102</a>         &quot;chain&quot;: certs,</span>
+<span id="L103"><a href="#L103">  103</a>         &quot;ext&quot;: {</span>
+<span id="L104"><a href="#L104">  104</a>             &quot;challenge&quot;: ext[&quot;challenge&quot;].hex(),</span>
+<span id="L105"><a href="#L105">  105</a>             &quot;attestSecLevel&quot;: SEC_LEVEL.get(ext[&quot;attestSecLevel&quot;], str(ext[&quot;attestSecLevel&quot;])),</span>
+<span id="L106"><a href="#L106">  106</a>             &quot;keyMintSecLevel&quot;: SEC_LEVEL.get(ext[&quot;keyMintSecLevel&quot;], str(ext[&quot;keyMintSecLevel&quot;])),</span>
+<span id="L107"><a href="#L107">  107</a>             &quot;verifiedBootState&quot;: VB_STATE.get(ext[&quot;verifiedBootState&quot;], str(ext[&quot;verifiedBootState&quot;])),</span>
+<span id="L108"><a href="#L108">  108</a>             &quot;deviceLocked&quot;: ext[&quot;deviceLocked&quot;],</span>
+<span id="L109"><a href="#L109">  109</a>             &quot;verifiedBootHash&quot;: ext[&quot;verifiedBootHash&quot;].hex(),</span>
+<span id="L110"><a href="#L110">  110</a>             &quot;osPatchLevel&quot;: ext[&quot;osPatchLevel&quot;],</span>
+<span id="L111"><a href="#L111">  111</a>             &quot;appCertSha256&quot;: ext[&quot;appCertSha256&quot;].hex(),</span>
+<span id="L112"><a href="#L112">  112</a>         },</span>
+<span id="L113"><a href="#L113">  113</a>         &quot;proof&quot;: proof,</span>
+<span id="L114"><a href="#L114">  114</a>     }</span>
+<span id="L115"><a href="#L115">  115</a> </span>
+<span id="L116"><a href="#L116">  116</a> </span>
+<span id="L117"><a href="#L117">  117</a> # ── silabs: COSE_Sign1 PSA IAT, decoded ───────────────────────────────────────</span>
+<span id="L118"><a href="#L118">  118</a> </span>
+<span id="L119"><a href="#L119">  119</a> CLAIM_NAMES = {-75000: &quot;profile&quot;, -75001: &quot;client-id&quot;, -75002: &quot;security-lifecycle&quot;,</span>
+<span id="L120"><a href="#L120">  120</a>                -75003: &quot;implementation-id&quot;, -75004: &quot;boot-seed&quot;,</span>
+<span id="L121"><a href="#L121">  121</a>                -75006: &quot;software-components&quot;, -75008: &quot;nonce&quot;, -75009: &quot;instance-id (UEID)&quot;}</span>
+<span id="L122"><a href="#L122">  122</a> </span>
+<span id="L123"><a href="#L123">  123</a> </span>
+<span id="L124"><a href="#L124">  124</a> def silabs_attest(nonce: bytes):</span>
+<span id="L125"><a href="#L125">  125</a>     import cbor2</span>
+<span id="L126"><a href="#L126">  126</a>     from pycose.messages import Sign1Message</span>
+<span id="L127"><a href="#L127">  127</a>     from pycose.keys import EC2Key</span>
+<span id="L128"><a href="#L128">  128</a>     from pycose.keys.curves import P256</span>
+<span id="L129"><a href="#L129">  129</a>     from cryptography.x509 import load_pem_x509_certificate</span>
+<span id="L130"><a href="#L130">  130</a>     tok = subprocess.check_output([&quot;python3&quot;, &quot;attest_nonce.py&quot;, nonce.hex()], cwd=HW).decode().strip()</span>
+<span id="L131"><a href="#L131">  131</a>     token = bytes.fromhex(tok)</span>
+<span id="L132"><a href="#L132">  132</a> </span>
+<span id="L133"><a href="#L133">  133</a>     nums = load_pem_x509_certificate(SE_PEM.read_bytes()).public_key().public_numbers()</span>
+<span id="L134"><a href="#L134">  134</a>     msg = Sign1Message.decode(token)</span>
+<span id="L135"><a href="#L135">  135</a>     msg.key = EC2Key(crv=P256, x=nums.x.to_bytes(32, &quot;big&quot;), y=nums.y.to_bytes(32, &quot;big&quot;))</span>
+<span id="L136"><a href="#L136">  136</a>     if not msg.verify_signature():</span>
+<span id="L137"><a href="#L137">  137</a>         raise RuntimeError(&quot;COSE signature invalid vs SE cert&quot;)</span>
+<span id="L138"><a href="#L138">  138</a>     claims = cbor2.loads(msg.payload)</span>
+<span id="L139"><a href="#L139">  139</a> </span>
+<span id="L140"><a href="#L140">  140</a>     SCRATCH.mkdir(exist_ok=True)</span>
+<span id="L141"><a href="#L141">  141</a>     (SCRATCH / &quot;token.hex&quot;).write_text(token.hex())</span>
+<span id="L142"><a href="#L142">  142</a>     subprocess.check_call([&quot;python3&quot;, &quot;tools/silabs/build_proof.py&quot;,</span>
+<span id="L143"><a href="#L143">  143</a>                            &quot;--token&quot;, str(SCRATCH / &quot;token.hex&quot;),</span>
+<span id="L144"><a href="#L144">  144</a>                            &quot;--out&quot;, str(SCRATCH / &quot;proof.json&quot;)],</span>
+<span id="L145"><a href="#L145">  145</a>                           cwd=INTEROP, stdout=subprocess.DEVNULL)</span>
+<span id="L146"><a href="#L146">  146</a>     proof = json.loads((SCRATCH / &quot;proof.json&quot;).read_text())</span>
+<span id="L147"><a href="#L147">  147</a> </span>
+<span id="L148"><a href="#L148">  148</a>     def render(v):</span>
+<span id="L149"><a href="#L149">  149</a>         if isinstance(v, bytes):</span>
+<span id="L150"><a href="#L150">  150</a>             return v.hex()</span>
+<span id="L151"><a href="#L151">  151</a>         if isinstance(v, list):</span>
+<span id="L152"><a href="#L152">  152</a>             return [{(&quot;name&quot; if k == 1 else &quot;sha256&quot; if k == 2 else &quot;version&quot; if k == 4 else str(k)):</span>
+<span id="L153"><a href="#L153">  153</a>                      (x.hex() if isinstance(x, bytes) else x) for k, x in c.items()} for c in v]</span>
+<span id="L154"><a href="#L154">  154</a>         return v</span>
+<span id="L155"><a href="#L155">  155</a> </span>
+<span id="L156"><a href="#L156">  156</a>     return {</span>
+<span id="L157"><a href="#L157">  157</a>         &quot;token_hex&quot;: token.hex(),</span>
+<span id="L158"><a href="#L158">  158</a>         &quot;alg&quot;: msg.phdr and str(list(msg.phdr.values())[0].__name__ if hasattr(list(msg.phdr.values())[0], &quot;__name__&quot;) else list(msg.phdr.values())[0]),</span>
+<span id="L159"><a href="#L159">  159</a>         &quot;claims&quot;: {f&quot;{k} ({CLAIM_NAMES.get(k, &#x27;?&#x27;)})&quot;: render(v) for k, v in claims.items()},</span>
+<span id="L160"><a href="#L160">  160</a>         &quot;sig_valid_vs_se_cert&quot;: True,</span>
+<span id="L161"><a href="#L161">  161</a>         &quot;measurement&quot;: proof[&quot;measurement&quot;],</span>
+<span id="L162"><a href="#L162">  162</a>         &quot;measurementName&quot;: proof[&quot;measurementName&quot;],</span>
+<span id="L163"><a href="#L163">  163</a>         &quot;proof&quot;: proof[&quot;proof&quot;],</span>
+<span id="L164"><a href="#L164">  164</a>     }</span>
+<span id="L165"><a href="#L165">  165</a> </span>
+<span id="L166"><a href="#L166">  166</a> </span>
+<span id="L167"><a href="#L167">  167</a> # ── pixel loader: JS workload → signed transcript ────────────────────────────</span>
+<span id="L168"><a href="#L168">  168</a> </span>
+<span id="L169"><a href="#L169">  169</a> LOADER = Path(&quot;&lt;local path withheld&gt;/pixel-workspace/loader&quot;)</span>
+<span id="L170"><a href="#L170">  170</a> LOADER_REMOTE = &quot;/sdcard/Android/data/com.edgetee.loader/files&quot;</span>
+<span id="L171"><a href="#L171">  171</a> </span>
+<span id="L172"><a href="#L172">  172</a> </span>
+<span id="L173"><a href="#L173">  173</a> def loader_run(js: str, input_str: str, nonce_hex: str) -&gt; dict:</span>
+<span id="L174"><a href="#L174">  174</a>     SCRATCH.mkdir(exist_ok=True)</span>
+<span id="L175"><a href="#L175">  175</a>     (SCRATCH / &quot;workload.js&quot;).write_text(js)</span>
+<span id="L176"><a href="#L176">  176</a>     adb = lambda *a: subprocess.run([&quot;adb&quot;, *a], check=True, capture_output=True, text=True)</span>
+<span id="L177"><a href="#L177">  177</a>     adb(&quot;shell&quot;, f&quot;mkdir -p {LOADER_REMOTE}&quot;)</span>
+<span id="L178"><a href="#L178">  178</a>     adb(&quot;shell&quot;, f&quot;rm -f {LOADER_REMOTE}/workload.pem {LOADER_REMOTE}/workload.json {LOADER_REMOTE}/workload.err&quot;)</span>
+<span id="L179"><a href="#L179">  179</a>     adb(&quot;push&quot;, str(SCRATCH / &quot;workload.js&quot;), f&quot;{LOADER_REMOTE}/workload.js&quot;)</span>
+<span id="L180"><a href="#L180">  180</a>     adb(&quot;shell&quot;, &quot;am start -W -n com.edgetee.loader/.LoaderActivity &quot;</span>
+<span id="L181"><a href="#L181">  181</a>         f&quot;-e input &#x27;{input_str}&#x27; -e nonce {nonce_hex} -e strongbox true&quot;)</span>
+<span id="L182"><a href="#L182">  182</a>     import time</span>
+<span id="L183"><a href="#L183">  183</a>     for _ in range(30):</span>
+<span id="L184"><a href="#L184">  184</a>         time.sleep(1)</span>
+<span id="L185"><a href="#L185">  185</a>         err = subprocess.run([&quot;adb&quot;, &quot;shell&quot;, f&quot;cat {LOADER_REMOTE}/workload.err&quot;],</span>
+<span id="L186"><a href="#L186">  186</a>                              capture_output=True, text=True)</span>
+<span id="L187"><a href="#L187">  187</a>         if err.returncode == 0 and err.stdout.strip():</span>
+<span id="L188"><a href="#L188">  188</a>             raise RuntimeError(f&quot;loader: {err.stdout.strip()}&quot;)</span>
+<span id="L189"><a href="#L189">  189</a>         rec = subprocess.run([&quot;adb&quot;, &quot;shell&quot;, f&quot;cat {LOADER_REMOTE}/workload.json&quot;],</span>
+<span id="L190"><a href="#L190">  190</a>                              capture_output=True, text=True)</span>
+<span id="L191"><a href="#L191">  191</a>         if rec.returncode == 0 and rec.stdout.strip():</span>
+<span id="L192"><a href="#L192">  192</a>             break</span>
+<span id="L193"><a href="#L193">  193</a>     else:</span>
+<span id="L194"><a href="#L194">  194</a>         raise RuntimeError(&quot;loader timed out&quot;)</span>
+<span id="L195"><a href="#L195">  195</a>     record = json.loads(rec.stdout)</span>
+<span id="L196"><a href="#L196">  196</a>     record[&quot;chain_pem&quot;] = adb(&quot;shell&quot;, f&quot;cat {LOADER_REMOTE}/workload.pem&quot;).stdout</span>
+<span id="L197"><a href="#L197">  197</a>     return record</span>
+<span id="L198"><a href="#L198">  198</a> </span>
+<span id="L199"><a href="#L199">  199</a> </span>
+<span id="L200"><a href="#L200">  200</a> def loader_verify(payload: bytes, sig: bytes) -&gt; dict:</span>
+<span id="L201"><a href="#L201">  201</a>     job = json.loads(payload)</span>
+<span id="L202"><a href="#L202">  202</a>     record = json.loads(sig)</span>
+<span id="L203"><a href="#L203">  203</a>     SCRATCH.mkdir(exist_ok=True)</span>
+<span id="L204"><a href="#L204">  204</a>     (SCRATCH / &quot;v_workload.js&quot;).write_text(job[&quot;js&quot;])</span>
+<span id="L205"><a href="#L205">  205</a>     (SCRATCH / &quot;v_record.json&quot;).write_text(json.dumps(record))</span>
+<span id="L206"><a href="#L206">  206</a>     (SCRATCH / &quot;v_chain.pem&quot;).write_text(record[&quot;chain_pem&quot;])</span>
+<span id="L207"><a href="#L207">  207</a>     r = subprocess.run(</span>
+<span id="L208"><a href="#L208">  208</a>         [&quot;python3&quot;, str(LOADER / &quot;verifier/verify_workload.py&quot;), str(SCRATCH / &quot;v_chain.pem&quot;),</span>
+<span id="L209"><a href="#L209">  209</a>          str(SCRATCH / &quot;v_workload.js&quot;), &quot;--nonce&quot;, record[&quot;nonce&quot;],</span>
+<span id="L210"><a href="#L210">  210</a>          &quot;--record&quot;, str(SCRATCH / &quot;v_record.json&quot;)],</span>
+<span id="L211"><a href="#L211">  211</a>         capture_output=True, text=True)</span>
+<span id="L212"><a href="#L212">  212</a>     return {&quot;report&quot;: r.stdout + r.stderr, &quot;workloadId&quot;: record[&quot;workloadId&quot;],</span>
+<span id="L213"><a href="#L213">  213</a>             &quot;output&quot;: record[&quot;output&quot;],</span>
+<span id="L214"><a href="#L214">  214</a>             &quot;input_matches_task&quot;: json.loads(record[&quot;input&quot;]) == job.get(&quot;input&quot;, {})}</span>
+<span id="L215"><a href="#L215">  215</a> </span>
+<span id="L216"><a href="#L216">  216</a> </span>
+<span id="L217"><a href="#L217">  217</a> # ── sealed-bid auction (payload = auction.js, bids ECIES-sealed on-chain) ─────</span>
+<span id="L218"><a href="#L218">  218</a> </span>
+<span id="L219"><a href="#L219">  219</a> AUCTION = &quot;0x1cdb41cd3F1e71d5B8a3440ab912ECD5414E0782&quot;</span>
+<span id="L220"><a href="#L220">  220</a> AUCTION_JS = LOADER / &quot;workloads/auction/auction.js&quot;</span>
+<span id="L221"><a href="#L221">  221</a> AUCTION_ABI = json.loads(&quot;&quot;&quot;[</span>
+<span id="L222"><a href="#L222">  222</a>  {&quot;inputs&quot;:[{&quot;name&quot;:&quot;workloadId&quot;,&quot;type&quot;:&quot;bytes32&quot;},{&quot;name&quot;:&quot;announceKey&quot;,&quot;type&quot;:&quot;bytes&quot;}],&quot;name&quot;:&quot;create&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;stateMutability&quot;:&quot;nonpayable&quot;,&quot;type&quot;:&quot;function&quot;},</span>
+<span id="L223"><a href="#L223">  223</a>  {&quot;inputs&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;ciphertext&quot;,&quot;type&quot;:&quot;bytes&quot;}],&quot;name&quot;:&quot;bid&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;bidIndex&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;stateMutability&quot;:&quot;nonpayable&quot;,&quot;type&quot;:&quot;function&quot;},</span>
+<span id="L224"><a href="#L224">  224</a>  {&quot;inputs&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;winner&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;price&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;record&quot;,&quot;type&quot;:&quot;bytes&quot;}],&quot;name&quot;:&quot;resolve&quot;,&quot;outputs&quot;:[],&quot;stateMutability&quot;:&quot;nonpayable&quot;,&quot;type&quot;:&quot;function&quot;},</span>
+<span id="L225"><a href="#L225">  225</a>  {&quot;inputs&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;name&quot;:&quot;get&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;workloadId&quot;,&quot;type&quot;:&quot;bytes32&quot;},{&quot;name&quot;:&quot;announceKey&quot;,&quot;type&quot;:&quot;bytes&quot;},{&quot;name&quot;:&quot;nBids&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;resolved&quot;,&quot;type&quot;:&quot;bool&quot;},{&quot;name&quot;:&quot;winner&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;price&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;stateMutability&quot;:&quot;view&quot;,&quot;type&quot;:&quot;function&quot;},</span>
+<span id="L226"><a href="#L226">  226</a>  {&quot;inputs&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;i&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;name&quot;:&quot;getBid&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;&quot;,&quot;type&quot;:&quot;bytes&quot;}],&quot;stateMutability&quot;:&quot;view&quot;,&quot;type&quot;:&quot;function&quot;},</span>
+<span id="L227"><a href="#L227">  227</a>  {&quot;inputs&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;name&quot;:&quot;getRecord&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;&quot;,&quot;type&quot;:&quot;bytes&quot;}],&quot;stateMutability&quot;:&quot;view&quot;,&quot;type&quot;:&quot;function&quot;},</span>
+<span id="L228"><a href="#L228">  228</a>  {&quot;inputs&quot;:[],&quot;name&quot;:&quot;count&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;&quot;,&quot;type&quot;:&quot;uint256&quot;}],&quot;stateMutability&quot;:&quot;view&quot;,&quot;type&quot;:&quot;function&quot;}</span>
+<span id="L229"><a href="#L229">  229</a> ]&quot;&quot;&quot;)</span>
+<span id="L230"><a href="#L230">  230</a> auction_c = w3.eth.contract(address=AUCTION, abi=AUCTION_ABI)</span>
+<span id="L231"><a href="#L231">  231</a> </span>
+<span id="L232"><a href="#L232">  232</a> </span>
+<span id="L233"><a href="#L233">  233</a> def _leaf_spki(chain_pem: str) -&gt; bytes:</span>
+<span id="L234"><a href="#L234">  234</a>     from cryptography.x509 import load_pem_x509_certificate</span>
+<span id="L235"><a href="#L235">  235</a>     from cryptography.hazmat.primitives import serialization</span>
+<span id="L236"><a href="#L236">  236</a>     first = chain_pem.split(&quot;-----END CERTIFICATE-----&quot;)[0] + &quot;-----END CERTIFICATE-----\n&quot;</span>
+<span id="L237"><a href="#L237">  237</a>     return load_pem_x509_certificate(first.encode()).public_key().public_bytes(</span>
+<span id="L238"><a href="#L238">  238</a>         serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)</span>
+<span id="L239"><a href="#L239">  239</a> </span>
+<span id="L240"><a href="#L240">  240</a> </span>
+<span id="L241"><a href="#L241">  241</a> def _ecies_encrypt(spki: bytes, plaintext: bytes) -&gt; dict:</span>
+<span id="L242"><a href="#L242">  242</a>     import secrets as pysecrets</span>
+<span id="L243"><a href="#L243">  243</a>     from cryptography.hazmat.primitives import hashes, serialization</span>
+<span id="L244"><a href="#L244">  244</a>     from cryptography.hazmat.primitives.asymmetric import ec</span>
+<span id="L245"><a href="#L245">  245</a>     from cryptography.hazmat.primitives.ciphers.aead import AESGCM</span>
+<span id="L246"><a href="#L246">  246</a>     from cryptography.hazmat.primitives.kdf.hkdf import HKDF</span>
+<span id="L247"><a href="#L247">  247</a>     from cryptography.hazmat.primitives.serialization import load_der_public_key</span>
+<span id="L248"><a href="#L248">  248</a>     pub = load_der_public_key(spki)</span>
+<span id="L249"><a href="#L249">  249</a>     eph = ec.generate_private_key(ec.SECP256R1())</span>
+<span id="L250"><a href="#L250">  250</a>     key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None,</span>
+<span id="L251"><a href="#L251">  251</a>                info=b&quot;tee-interop/auction/v1&quot;).derive(eph.exchange(ec.ECDH(), pub))</span>
+<span id="L252"><a href="#L252">  252</a>     nonce = pysecrets.token_bytes(12)</span>
+<span id="L253"><a href="#L253">  253</a>     return {&quot;eph_spki_hex&quot;: eph.public_key().public_bytes(</span>
+<span id="L254"><a href="#L254">  254</a>                 serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo).hex(),</span>
+<span id="L255"><a href="#L255">  255</a>             &quot;nonce_hex&quot;: nonce.hex(),</span>
+<span id="L256"><a href="#L256">  256</a>             &quot;ct_hex&quot;: AESGCM(key).encrypt(nonce, plaintext, None).hex()}</span>
+<span id="L257"><a href="#L257">  257</a> </span>
+<span id="L258"><a href="#L258">  258</a> </span>
+<span id="L259"><a href="#L259">  259</a> AUCTION_NONCE = &quot;07&quot;   # cert challenge = sha256(js)||nonce, fixed at key mint;</span>
+<span id="L260"><a href="#L260">  260</a>                        # the auction key is long-lived by design (bids span runs)</span>
+<span id="L261"><a href="#L261">  261</a> </span>
+<span id="L262"><a href="#L262">  262</a> </span>
+<span id="L263"><a href="#L263">  263</a> def auction_create():</span>
+<span id="L264"><a href="#L264">  264</a>     js = AUCTION_JS.read_text()</span>
+<span id="L265"><a href="#L265">  265</a>     record = loader_run(js, &#x27;{&quot;phase&quot;:&quot;announce&quot;}&#x27;, AUCTION_NONCE)</span>
+<span id="L266"><a href="#L266">  266</a>     spki = _leaf_spki(record[&quot;chain_pem&quot;])</span>
+<span id="L267"><a href="#L267">  267</a>     wid = bytes.fromhex(record[&quot;workloadId&quot;])</span>
+<span id="L268"><a href="#L268">  268</a>     rcpt = send_tx(auction_c.functions.create, wid, spki)</span>
+<span id="L269"><a href="#L269">  269</a>     aid = int(rcpt.logs[0].topics[1].hex(), 16)</span>
+<span id="L270"><a href="#L270">  270</a>     return {&quot;auction_id&quot;: aid, &quot;workloadId&quot;: record[&quot;workloadId&quot;],</span>
+<span id="L271"><a href="#L271">  271</a>             &quot;announce_key_spki&quot;: spki.hex(), &quot;tx&quot;: rcpt.transactionHash.hex(),</span>
+<span id="L272"><a href="#L272">  272</a>             &quot;rules&quot;: json.loads(record[&quot;output&quot;]).get(&quot;rules&quot;, &quot;&quot;)}</span>
+<span id="L273"><a href="#L273">  273</a> </span>
+<span id="L274"><a href="#L274">  274</a> </span>
+<span id="L275"><a href="#L275">  275</a> def _retry_call(f, ok=lambda v: True, tries=12, delay=3):</span>
+<span id="L276"><a href="#L276">  276</a>     &quot;&quot;&quot;Base Sepolia&#x27;s public RPC is load-balanced over nodes with uneven lag;</span>
+<span id="L277"><a href="#L277">  277</a>     a read right after a mined tx can hit a stale node. Retry until the state</span>
+<span id="L278"><a href="#L278">  278</a>     is visible; raise if it never converges.&quot;&quot;&quot;</span>
+<span id="L279"><a href="#L279">  279</a>     import time</span>
+<span id="L280"><a href="#L280">  280</a>     last = None</span>
+<span id="L281"><a href="#L281">  281</a>     for _ in range(tries):</span>
+<span id="L282"><a href="#L282">  282</a>         try:</span>
+<span id="L283"><a href="#L283">  283</a>             v = f()</span>
+<span id="L284"><a href="#L284">  284</a>             if ok(v):</span>
+<span id="L285"><a href="#L285">  285</a>                 return v</span>
+<span id="L286"><a href="#L286">  286</a>             last = f&quot;predicate false: {v!r}&quot;</span>
+<span id="L287"><a href="#L287">  287</a>         except Exception as e:</span>
+<span id="L288"><a href="#L288">  288</a>             last = e</span>
+<span id="L289"><a href="#L289">  289</a>         time.sleep(delay)</span>
+<span id="L290"><a href="#L290">  290</a>     raise RuntimeError(f&quot;chain state not visible after {tries*delay}s: {last}&quot;)</span>
+<span id="L291"><a href="#L291">  291</a> </span>
+<span id="L292"><a href="#L292">  292</a> </span>
+<span id="L293"><a href="#L293">  293</a> def auction_bid(aid: int, amount: int):</span>
+<span id="L294"><a href="#L294">  294</a>     _, spki, _, resolved, _, _ = _retry_call(lambda: auction_c.functions.get(aid).call())</span>
+<span id="L295"><a href="#L295">  295</a>     if resolved:</span>
+<span id="L296"><a href="#L296">  296</a>         raise RuntimeError(&quot;auction already resolved&quot;)</span>
+<span id="L297"><a href="#L297">  297</a>     ct = _ecies_encrypt(bytes(spki), str(amount).encode())</span>
+<span id="L298"><a href="#L298">  298</a>     rcpt = send_tx(auction_c.functions.bid, aid, json.dumps(ct).encode())</span>
+<span id="L299"><a href="#L299">  299</a>     return {&quot;tx&quot;: rcpt.transactionHash.hex(), &quot;ciphertext&quot;: ct[&quot;ct_hex&quot;]}</span>
+<span id="L300"><a href="#L300">  300</a> </span>
+<span id="L301"><a href="#L301">  301</a> </span>
+<span id="L302"><a href="#L302">  302</a> def auction_resolve(aid: int, n_expected=None):</span>
+<span id="L303"><a href="#L303">  303</a>     wid, _, n, resolved, _, _ = _retry_call(</span>
+<span id="L304"><a href="#L304">  304</a>         lambda: auction_c.functions.get(aid).call(),</span>
+<span id="L305"><a href="#L305">  305</a>         ok=lambda g: g[2] &gt;= (n_expected or 2))</span>
+<span id="L306"><a href="#L306">  306</a>     if resolved:</span>
+<span id="L307"><a href="#L307">  307</a>         raise RuntimeError(&quot;already resolved&quot;)</span>
+<span id="L308"><a href="#L308">  308</a>     cts = [json.loads(bytes(_retry_call(lambda i=i: auction_c.functions.getBid(aid, i).call())))</span>
+<span id="L309"><a href="#L309">  309</a>            for i in range(n)]</span>
+<span id="L310"><a href="#L310">  310</a>     inp = json.dumps({&quot;phase&quot;: &quot;resolve&quot;, &quot;bids_ct&quot;: cts})</span>
+<span id="L311"><a href="#L311">  311</a>     record = loader_run(AUCTION_JS.read_text(), inp, AUCTION_NONCE)</span>
+<span id="L312"><a href="#L312">  312</a>     out = json.loads(record[&quot;output&quot;])</span>
+<span id="L313"><a href="#L313">  313</a>     rcpt = send_tx(auction_c.functions.resolve, aid, out[&quot;winner&quot;], out[&quot;price&quot;],</span>
+<span id="L314"><a href="#L314">  314</a>                    json.dumps(record).encode())</span>
+<span id="L315"><a href="#L315">  315</a>     return {&quot;winner&quot;: out[&quot;winner&quot;], &quot;price&quot;: out[&quot;price&quot;], &quot;n_bids&quot;: n,</span>
+<span id="L316"><a href="#L316">  316</a>             &quot;tx&quot;: rcpt.transactionHash.hex()}</span>
+<span id="L317"><a href="#L317">  317</a> </span>
+<span id="L318"><a href="#L318">  318</a> </span>
+<span id="L319"><a href="#L319">  319</a> def auction_verify(aid: int):</span>
+<span id="L320"><a href="#L320">  320</a>     import hashlib as h</span>
+<span id="L321"><a href="#L321">  321</a>     wid, spki, n, resolved, winner, price = _retry_call(</span>
+<span id="L322"><a href="#L322">  322</a>         lambda: auction_c.functions.get(aid).call(), ok=lambda g: g[3])</span>
+<span id="L323"><a href="#L323">  323</a>     record = json.loads(bytes(_retry_call(</span>
+<span id="L324"><a href="#L324">  324</a>         lambda: auction_c.functions.getRecord(aid).call(), ok=lambda b: len(b) &gt; 0)))</span>
+<span id="L325"><a href="#L325">  325</a>     js = AUCTION_JS.read_text()</span>
+<span id="L326"><a href="#L326">  326</a>     out = json.loads(record[&quot;output&quot;])</span>
+<span id="L327"><a href="#L327">  327</a>     rec_input = json.loads(record[&quot;input&quot;])</span>
+<span id="L328"><a href="#L328">  328</a>     chain_cts = [json.loads(bytes(auction_c.functions.getBid(aid, i).call()))[&quot;ct_hex&quot;]</span>
+<span id="L329"><a href="#L329">  329</a>                  for i in range(n)]</span>
+<span id="L330"><a href="#L330">  330</a>     SCRATCH.mkdir(exist_ok=True)</span>
+<span id="L331"><a href="#L331">  331</a>     (SCRATCH / &quot;av_w.js&quot;).write_text(js)</span>
+<span id="L332"><a href="#L332">  332</a>     (SCRATCH / &quot;av_rec.json&quot;).write_text(json.dumps(</span>
+<span id="L333"><a href="#L333">  333</a>         {k: v for k, v in record.items() if k != &quot;chain_pem&quot;}))</span>
+<span id="L334"><a href="#L334">  334</a>     (SCRATCH / &quot;av_chain.pem&quot;).write_text(record[&quot;chain_pem&quot;])</span>
+<span id="L335"><a href="#L335">  335</a>     r = subprocess.run(</span>
+<span id="L336"><a href="#L336">  336</a>         [&quot;python3&quot;, str(LOADER / &quot;verifier/verify_workload.py&quot;), str(SCRATCH / &quot;av_chain.pem&quot;),</span>
+<span id="L337"><a href="#L337">  337</a>          str(SCRATCH / &quot;av_w.js&quot;), &quot;--nonce&quot;, record[&quot;nonce&quot;],</span>
+<span id="L338"><a href="#L338">  338</a>          &quot;--record&quot;, str(SCRATCH / &quot;av_rec.json&quot;)], capture_output=True, text=True)</span>
+<span id="L339"><a href="#L339">  339</a>     return {</span>
+<span id="L340"><a href="#L340">  340</a>         &quot;resolved&quot;: True,</span>
+<span id="L341"><a href="#L341">  341</a>         &quot;workloadId_matches_sha256_of_js&quot;: h.sha256(js.encode()).hexdigest() == wid.hex(),</span>
+<span id="L342"><a href="#L342">  342</a>         &quot;record_key_matches_announced_key&quot;: _leaf_spki(record[&quot;chain_pem&quot;]) == bytes(spki),</span>
+<span id="L343"><a href="#L343">  343</a>         &quot;transcript_input_is_exactly_the_onchain_ciphertexts&quot;:</span>
+<span id="L344"><a href="#L344">  344</a>             [c[&quot;ct_hex&quot;] for c in rec_input[&quot;bids_ct&quot;]] == chain_cts,</span>
+<span id="L345"><a href="#L345">  345</a>         &quot;output_matches_onchain_result&quot;: out[&quot;winner&quot;] == winner and out[&quot;price&quot;] == price,</span>
+<span id="L346"><a href="#L346">  346</a>         &quot;winner&quot;: winner, &quot;price&quot;: price, &quot;n_bids&quot;: n,</span>
+<span id="L347"><a href="#L347">  347</a>         &quot;hidden&quot;: &quot;all bid amounts (including the winner&#x27;s) — only index+price revealed&quot;,</span>
+<span id="L348"><a href="#L348">  348</a>         &quot;transcript_report&quot;: r.stdout + r.stderr,</span>
+<span id="L349"><a href="#L349">  349</a>     }</span>
+<span id="L350"><a href="#L350">  350</a> </span>
+<span id="L351"><a href="#L351">  351</a> </span>
+<span id="L352"><a href="#L352">  352</a> # ── taskboard ─────────────────────────────────────────────────────────────────</span>
+<span id="L353"><a href="#L353">  353</a> </span>
+<span id="L354"><a href="#L354">  354</a> def task_list():</span>
+<span id="L355"><a href="#L355">  355</a>     n = board.functions.count().call()</span>
+<span id="L356"><a href="#L356">  356</a>     out = []</span>
+<span id="L357"><a href="#L357">  357</a>     for i in range(n):</span>
+<span id="L358"><a href="#L358">  358</a>         payload, assignee, done, sig = board.functions.get(i).call()</span>
+<span id="L359"><a href="#L359">  359</a>         out.append({&quot;id&quot;: i, &quot;payload&quot;: payload.decode(&quot;utf-8&quot;, &quot;replace&quot;),</span>
+<span id="L360"><a href="#L360">  360</a>                     &quot;assignee&quot;: NAMES.get(bytes(assignee), bytes(assignee).hex()[:16]),</span>
+<span id="L361"><a href="#L361">  361</a>                     &quot;done&quot;: done, &quot;sig_len&quot;: len(sig)})</span>
+<span id="L362"><a href="#L362">  362</a>     return out</span>
+<span id="L363"><a href="#L363">  363</a> </span>
+<span id="L364"><a href="#L364">  364</a> </span>
+<span id="L365"><a href="#L365">  365</a> def task_run(task_id: int):</span>
+<span id="L366"><a href="#L366">  366</a>     payload, assignee, done, _ = board.functions.get(task_id).call()</span>
+<span id="L367"><a href="#L367">  367</a>     if done:</span>
+<span id="L368"><a href="#L368">  368</a>         raise RuntimeError(&quot;task already done&quot;)</span>
+<span id="L369"><a href="#L369">  369</a>     who = NAMES.get(bytes(assignee))</span>
+<span id="L370"><a href="#L370">  370</a>     job = None</span>
+<span id="L371"><a href="#L371">  371</a>     try:</span>
+<span id="L372"><a href="#L372">  372</a>         job = json.loads(payload)</span>
+<span id="L373"><a href="#L373">  373</a>     except ValueError:</span>
+<span id="L374"><a href="#L374">  374</a>         pass</span>
+<span id="L375"><a href="#L375">  375</a>     if who == &quot;pixel&quot; and isinstance(job, dict) and &quot;js&quot; in job:</span>
+<span id="L376"><a href="#L376">  376</a>         nonce = hashlib.sha256(payload).hexdigest()</span>
+<span id="L377"><a href="#L377">  377</a>         record = loader_run(job[&quot;js&quot;], json.dumps(job.get(&quot;input&quot;, {})), nonce)</span>
+<span id="L378"><a href="#L378">  378</a>         result = json.dumps(record).encode()</span>
+<span id="L379"><a href="#L379">  379</a>         detail = {&quot;device&quot;: &quot;pixel-loader&quot;,</span>
+<span id="L380"><a href="#L380">  380</a>                   &quot;signed_with&quot;: &quot;workload-bound StrongBox key (transcript sig)&quot;,</span>
+<span id="L381"><a href="#L381">  381</a>                   &quot;workloadId&quot;: record[&quot;workloadId&quot;], &quot;output&quot;: record[&quot;output&quot;]}</span>
+<span id="L382"><a href="#L382">  382</a>     elif who == &quot;pixel&quot;:</span>
+<span id="L383"><a href="#L383">  383</a>         r = phone(&quot;/sign&quot;, {&quot;message_hex&quot;: &quot;0x&quot; + payload.hex()})</span>
+<span id="L384"><a href="#L384">  384</a>         result = bytes.fromhex(r[&quot;signature_der_hex&quot;])</span>
+<span id="L385"><a href="#L385">  385</a>         detail = {&quot;device&quot;: &quot;pixel&quot;, &quot;signed_with&quot;: &quot;StrongBox node key (ECDSA-P256 DER)&quot;}</span>
+<span id="L386"><a href="#L386">  386</a>     elif who == &quot;silabs&quot;:</span>
+<span id="L387"><a href="#L387">  387</a>         nonce = hashlib.sha256(payload).digest()</span>
+<span id="L388"><a href="#L388">  388</a>         att = silabs_attest(nonce)</span>
+<span id="L389"><a href="#L389">  389</a>         result = bytes.fromhex(att[&quot;token_hex&quot;])</span>
+<span id="L390"><a href="#L390">  390</a>         detail = {&quot;device&quot;: &quot;silabs&quot;, &quot;signed_with&quot;: &quot;SE PSA IAT, nonce=sha256(payload)&quot;,</span>
+<span id="L391"><a href="#L391">  391</a>                   &quot;measurement&quot;: att[&quot;measurement&quot;], &quot;measurementName&quot;: att[&quot;measurementName&quot;],</span>
+<span id="L392"><a href="#L392">  392</a>                   &quot;proof&quot;: att[&quot;proof&quot;]}</span>
+<span id="L393"><a href="#L393">  393</a>     else:</span>
+<span id="L394"><a href="#L394">  394</a>         raise RuntimeError(f&quot;unknown assignee {bytes(assignee).hex()}&quot;)</span>
+<span id="L395"><a href="#L395">  395</a>     rcpt = send_tx(board.functions.submit, task_id, result)</span>
+<span id="L396"><a href="#L396">  396</a>     detail.update({&quot;tx&quot;: rcpt.transactionHash.hex(), &quot;result_hex&quot;: result.hex()})</span>
+<span id="L397"><a href="#L397">  397</a>     return detail</span>
+<span id="L398"><a href="#L398">  398</a> </span>
+<span id="L399"><a href="#L399">  399</a> </span>
+<span id="L400"><a href="#L400">  400</a> def task_verify(task_id: int):</span>
+<span id="L401"><a href="#L401">  401</a>     payload, assignee, done, sig = board.functions.get(task_id).call()</span>
+<span id="L402"><a href="#L402">  402</a>     if not done:</span>
+<span id="L403"><a href="#L403">  403</a>         return {&quot;done&quot;: False}</span>
+<span id="L404"><a href="#L404">  404</a>     who = NAMES.get(bytes(assignee))</span>
+<span id="L405"><a href="#L405">  405</a>     out = {&quot;done&quot;: True, &quot;device&quot;: who, &quot;payload&quot;: payload.decode(&quot;utf-8&quot;, &quot;replace&quot;)}</span>
+<span id="L406"><a href="#L406">  406</a>     if who == &quot;pixel&quot; and bytes(sig)[:1] == b&quot;{&quot;:</span>
+<span id="L407"><a href="#L407">  407</a>         out[&quot;device&quot;] = &quot;pixel-loader&quot;</span>
+<span id="L408"><a href="#L408">  408</a>         out.update(loader_verify(bytes(payload), bytes(sig)))</span>
+<span id="L409"><a href="#L409">  409</a>     elif who == &quot;pixel&quot;:</span>
+<span id="L410"><a href="#L410">  410</a>         from cryptography.hazmat.primitives.serialization import load_der_public_key</span>
+<span id="L411"><a href="#L411">  411</a>         from cryptography.hazmat.primitives.asymmetric import ec</span>
+<span id="L412"><a href="#L412">  412</a>         from cryptography.hazmat.primitives import hashes</span>
+<span id="L413"><a href="#L413">  413</a>         from cryptography.exceptions import InvalidSignature</span>
+<span id="L414"><a href="#L414">  414</a>         pub = load_der_public_key(PIXEL_SPKI)</span>
+<span id="L415"><a href="#L415">  415</a>         try:</span>
+<span id="L416"><a href="#L416">  416</a>             pub.verify(bytes(sig), bytes(payload), ec.ECDSA(hashes.SHA256()))</span>
+<span id="L417"><a href="#L417">  417</a>             out[&quot;sig_valid_vs_member_key&quot;] = True</span>
+<span id="L418"><a href="#L418">  418</a>         except InvalidSignature:</span>
+<span id="L419"><a href="#L419">  419</a>             out[&quot;sig_valid_vs_member_key&quot;] = False</span>
+<span id="L420"><a href="#L420">  420</a>     else:</span>
+<span id="L421"><a href="#L421">  421</a>         import cbor2</span>
+<span id="L422"><a href="#L422">  422</a>         from pycose.messages import Sign1Message</span>
+<span id="L423"><a href="#L423">  423</a>         from pycose.keys import EC2Key</span>
+<span id="L424"><a href="#L424">  424</a>         from pycose.keys.curves import P256</span>
+<span id="L425"><a href="#L425">  425</a>         from cryptography.x509 import load_pem_x509_certificate</span>
+<span id="L426"><a href="#L426">  426</a>         nums = load_pem_x509_certificate(SE_PEM.read_bytes()).public_key().public_numbers()</span>
+<span id="L427"><a href="#L427">  427</a>         msg = Sign1Message.decode(bytes(sig))</span>
+<span id="L428"><a href="#L428">  428</a>         msg.key = EC2Key(crv=P256, x=nums.x.to_bytes(32, &quot;big&quot;), y=nums.y.to_bytes(32, &quot;big&quot;))</span>
+<span id="L429"><a href="#L429">  429</a>         claims = cbor2.loads(msg.payload)</span>
+<span id="L430"><a href="#L430">  430</a>         comps = {c[1]: c for c in claims[-75006]}</span>
+<span id="L431"><a href="#L431">  431</a>         out.update({</span>
+<span id="L432"><a href="#L432">  432</a>             &quot;sig_valid_vs_se_cert&quot;: msg.verify_signature(),</span>
+<span id="L433"><a href="#L433">  433</a>             &quot;nonce_matches_sha256_payload&quot;: claims[-75008] == hashlib.sha256(bytes(payload)).digest(),</span>
+<span id="L434"><a href="#L434">  434</a>             &quot;live_measurement_ARoT&quot;: comps[&quot;ARoT&quot;][2].hex(),</span>
+<span id="L435"><a href="#L435">  435</a>         })</span>
+<span id="L436"><a href="#L436">  436</a>     return out</span>
+<span id="L437"><a href="#L437">  437</a> </span>
+<span id="L438"><a href="#L438">  438</a> </span>
+<span id="L439"><a href="#L439">  439</a> # ── http ──────────────────────────────────────────────────────────────────────</span>
+<span id="L440"><a href="#L440">  440</a> </span>
+<span id="L441"><a href="#L441">  441</a> class Handler(SimpleHTTPRequestHandler):</span>
+<span id="L442"><a href="#L442">  442</a>     def __init__(self, *a, **kw):</span>
+<span id="L443"><a href="#L443">  443</a>         super().__init__(*a, directory=str(PAGE_DIR), **kw)</span>
+<span id="L444"><a href="#L444">  444</a> </span>
+<span id="L445"><a href="#L445">  445</a>     def _json(self, obj, code=200):</span>
+<span id="L446"><a href="#L446">  446</a>         body = json.dumps(obj).encode()</span>
+<span id="L447"><a href="#L447">  447</a>         self.send_response(code)</span>
+<span id="L448"><a href="#L448">  448</a>         self.send_header(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span id="L449"><a href="#L449">  449</a>         self.send_header(&quot;Content-Length&quot;, str(len(body)))</span>
+<span id="L450"><a href="#L450">  450</a>         self.end_headers()</span>
+<span id="L451"><a href="#L451">  451</a>         self.wfile.write(body)</span>
+<span id="L452"><a href="#L452">  452</a> </span>
+<span id="L453"><a href="#L453">  453</a>     def do_GET(self):</span>
+<span id="L454"><a href="#L454">  454</a>         if self.path == &quot;/api/info&quot;:</span>
+<span id="L455"><a href="#L455">  455</a>             st = phone(&quot;/state&quot;)</span>
+<span id="L456"><a href="#L456">  456</a>             return self._json({</span>
+<span id="L457"><a href="#L457">  457</a>                 &quot;board&quot;: BOARD, &quot;phone&quot;: st,</span>
+<span id="L458"><a href="#L458">  458</a>                 &quot;pixel_member&quot;: PIXEL_MEMBER.hex(), &quot;pixel_spki&quot;: PIXEL_SPKI.hex(),</span>
+<span id="L459"><a href="#L459">  459</a>                 &quot;silabs_member&quot;: SILABS_MEMBER.hex(), &quot;silabs_xy&quot;: se_xy().hex()})</span>
+<span id="L460"><a href="#L460">  460</a>         if self.path == &quot;/api/task/list&quot;:</span>
+<span id="L461"><a href="#L461">  461</a>             return self._json(task_list())</span>
+<span id="L462"><a href="#L462">  462</a>         super().do_GET()</span>
+<span id="L463"><a href="#L463">  463</a> </span>
+<span id="L464"><a href="#L464">  464</a>     def do_POST(self):</span>
+<span id="L465"><a href="#L465">  465</a>         n = int(self.headers.get(&quot;Content-Length&quot;) or 0)</span>
+<span id="L466"><a href="#L466">  466</a>         body = json.loads(self.rfile.read(n)) if n else {}</span>
+<span id="L467"><a href="#L467">  467</a>         try:</span>
+<span id="L468"><a href="#L468">  468</a>             if self.path == &quot;/api/pixel/attest&quot;:</span>
+<span id="L469"><a href="#L469">  469</a>                 return self._json(pixel_attest())</span>
+<span id="L470"><a href="#L470">  470</a>             if self.path == &quot;/api/silabs/attest&quot;:</span>
+<span id="L471"><a href="#L471">  471</a>                 return self._json(silabs_attest(secrets.token_bytes(32)))</span>
+<span id="L472"><a href="#L472">  472</a>             if self.path == &quot;/api/task/post&quot;:</span>
+<span id="L473"><a href="#L473">  473</a>                 member = {&quot;pixel&quot;: PIXEL_MEMBER, &quot;silabs&quot;: SILABS_MEMBER}[body[&quot;device&quot;]]</span>
+<span id="L474"><a href="#L474">  474</a>                 rcpt = send_tx(board.functions.post, member, body[&quot;payload&quot;].encode())</span>
+<span id="L475"><a href="#L475">  475</a>                 return self._json({&quot;tx&quot;: rcpt.transactionHash.hex(),</span>
+<span id="L476"><a href="#L476">  476</a>                                    &quot;count&quot;: board.functions.count().call()})</span>
+<span id="L477"><a href="#L477">  477</a>             if self.path == &quot;/api/task/run&quot;:</span>
+<span id="L478"><a href="#L478">  478</a>                 return self._json(task_run(int(body[&quot;id&quot;])))</span>
+<span id="L479"><a href="#L479">  479</a>             if self.path == &quot;/api/task/verify&quot;:</span>
+<span id="L480"><a href="#L480">  480</a>                 return self._json(task_verify(int(body[&quot;id&quot;])))</span>
+<span id="L481"><a href="#L481">  481</a>             if self.path == &quot;/api/auction/create&quot;:</span>
+<span id="L482"><a href="#L482">  482</a>                 return self._json(auction_create())</span>
+<span id="L483"><a href="#L483">  483</a>             if self.path == &quot;/api/auction/bid&quot;:</span>
+<span id="L484"><a href="#L484">  484</a>                 return self._json(auction_bid(int(body[&quot;id&quot;]), int(body[&quot;amount&quot;])))</span>
+<span id="L485"><a href="#L485">  485</a>             if self.path == &quot;/api/auction/resolve&quot;:</span>
+<span id="L486"><a href="#L486">  486</a>                 return self._json(auction_resolve(int(body[&quot;id&quot;]), body.get(&quot;n&quot;)))</span>
+<span id="L487"><a href="#L487">  487</a>             if self.path == &quot;/api/auction/verify&quot;:</span>
+<span id="L488"><a href="#L488">  488</a>                 return self._json(auction_verify(int(body[&quot;id&quot;])))</span>
+<span id="L489"><a href="#L489">  489</a>             self.send_error(404)</span>
+<span id="L490"><a href="#L490">  490</a>         except Exception as e:</span>
+<span id="L491"><a href="#L491">  491</a>             self._json({&quot;error&quot;: f&quot;{type(e).__name__}: {e}&quot;}, 500)</span>
+<span id="L492"><a href="#L492">  492</a> </span>
+<span id="L493"><a href="#L493">  493</a> </span>
+<span id="L494"><a href="#L494">  494</a> if __name__ == &quot;__main__&quot;:</span>
+<span id="L495"><a href="#L495">  495</a>     subprocess.run([&quot;adb&quot;, &quot;forward&quot;, &quot;tcp:8151&quot;, &quot;localabstract:edgetee&quot;], check=True)</span>
+<span id="L496"><a href="#L496">  496</a>     print(f&quot;serving {PAGE_DIR} on http://127.0.0.1:8190&quot;)</span>
+<span id="L497"><a href="#L497">  497</a>     HTTPServer((&quot;127.0.0.1&quot;, 8190), Handler).serve_forever()</span></pre>

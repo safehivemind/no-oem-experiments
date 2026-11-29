@@ -1,0 +1,15 @@
+[package]
+name = "no-oem-proof-gate"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+alloy = { version = "=1.0.37", features = ["rpc-types"] }
+helios-core = { git = "https://github.com/a16z/helios", rev = "89ac422fdf989ac9637bfa646f258316c06fb17d" }
+eyre = "0.6.8"
+
+[dev-dependencies]
+serde_json = "1.0.85"
+serde = "1.0"
+helios-consensus-core = { git = "https://github.com/a16z/helios", rev = "89ac422fdf989ac9637bfa646f258316c06fb17d" }

@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>custody-RESULTS.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="custody-RESULTS.md">raw file</a></p><h1>custody-RESULTS.md</h1><p>Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; custody experiment record written 2026-09-16; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text</p><p>No public URL. Origin: apple-workspace/macos/custody/RESULTS.md</p><pre><span id="L1"><a href="#L1">    1</a> # Persistent and memory-only custody — real Mac tests, September 16, 2026</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> **Result:** the tested Keychain configuration permits modified code to recover an</span>
+<span id="L4"><a href="#L4">    4</a> earlier application&#x27;s stored key. The memory-only alternative passes the tested</span>
+<span id="L5"><a href="#L5">    5</a> crash/restart controls: a restarted process cannot reuse an old delivery and regains</span>
+<span id="L6"><a href="#L6">    6</a> the same category key only after a fresh approved check-in and encrypted delivery.</span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a> ## Persistent storage result</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a> The honest probe generated a disposable P-256 signing key and stored its raw bytes</span>
+<span id="L11"><a href="#L11">   11</a> in the macOS data-protection Keychain, under a unique experiment account, with</span>
+<span id="L12"><a href="#L12">   12</a> `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`. The access group was</span>
+<span id="L13"><a href="#L13">   13</a> `DC9JH5DRMY.dev.dsmack.provider`. It also saved an AES-GCM ciphertext encrypted under</span>
+<span id="L14"><a href="#L14">   14</a> SHA256 of the private-key bytes.</span>
+<span id="L15"><a href="#L15">   15</a> </span>
+<span id="L16"><a href="#L16">   16</a> We replaced the app at the same path with different code signed by the same Apple</span>
+<span id="L17"><a href="#L17">   17</a> Development credential, with the same app ID, version and access group. The modified</span>
+<span id="L18"><a href="#L18">   18</a> app successfully read that Keychain item, signed a new verifier challenge under</span>
+<span id="L19"><a href="#L19">   19</a> the original public key, and decrypted the previously stored ciphertext. Its</span>
+<span id="L20"><a href="#L20">   20</a> fresh Apple-rooted attestation carried a different CDHash and failed the honest</span>
+<span id="L21"><a href="#L21">   21</a> code policy. That rejection did not prevent use of the already stored key.</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a> This demonstrates a failure of **this storage configuration** to bind key access</span>
+<span id="L24"><a href="#L24">   24</a> to approved code. It is not an exhaustive result about every Keychain ACL, Secure</span>
+<span id="L25"><a href="#L25">   25</a> Enclave wrapping construction, or storage API. The synthetic Keychain test items</span>
+<span id="L26"><a href="#L26">   26</a> remain under the experiment&#x27;s unique service/account names; no existing user item</span>
+<span id="L27"><a href="#L27">   27</a> was read, changed or removed.</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> ## Memory-only construction and results</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> The volatile probe is a separate compiled executable, with no Keychain persistence</span>
+<span id="L32"><a href="#L32">   32</a> branch. On each launch it creates a fresh P-256 ECDH private key in RAM. Its App</span>
+<span id="L33"><a href="#L33">   33</a> Attest client data binds the ephemeral public key, protocol, fresh network challenge</span>
+<span id="L34"><a href="#L34">   34</a> and session. The test authority verifies the pinned Apple chain, exact nonce/key</span>
+<span id="L35"><a href="#L35">   35</a> bindings, Mac SIP/Full Security ACL, and approved CodeDirectory SHA-256.</span>
+<span id="L36"><a href="#L36">   36</a> </span>
+<span id="L37"><a href="#L37">   37</a> After acceptance, the authority encrypts a synthetic category signing key to that</span>
+<span id="L38"><a href="#L38">   38</a> ephemeral receiver using ECDH + HKDF-SHA256 + AES-GCM. Each parcel additionally has a</span>
+<span id="L39"><a href="#L39">   39</a> network signature checked against a public key compiled into the measured probe.</span>
+<span id="L40"><a href="#L40">   40</a> The received key signs a fresh challenge and decrypts an existing synthetic data</span>
+<span id="L41"><a href="#L41">   41</a> ciphertext; neither the category private key nor transport private key is written</span>
+<span id="L42"><a href="#L42">   42</a> by the app. The independently verified signatures establish that both accepted</span>
+<span id="L43"><a href="#L43">   43</a> processes used the same category signing key.</span>
+<span id="L44"><a href="#L44">   44</a> </span>
+<span id="L45"><a href="#L45">   45</a> | Test | Observed result |</span>
+<span id="L46"><a href="#L46">   46</a> |---|---|</span>
+<span id="L47"><a href="#L47">   47</a> | Approved first process checks in | Receives category key; decrypts stored data; signature verifies |</span>
+<span id="L48"><a href="#L48">   48</a> | Kill that exact process with SIGKILL | Process holding the delivered key terminates |</span>
+<span id="L49"><a href="#L49">   49</a> | Restart approved code with a new ephemeral key | No category key available before delivery |</span>
+<span id="L50"><a href="#L50">   50</a> | Replay previous parcel | Rejected in the first complete run |</span>
+<span id="L51"><a href="#L51">   51</a> | Reauthorize old ciphertext for the new session without re-encrypting | Network signature passes; transport decryption fails; category key still absent |</span>
+<span id="L52"><a href="#L52">   52</a> | Fresh check-in and newly encrypted parcel | Same category public key; fresh valid signature; same stored data decrypts |</span>
+<span id="L53"><a href="#L53">   53</a> | Start modified code | Apple-rooted evidence valid, but CDHash admission rejects; no new category-key delivery |</span>
+<span id="L54"><a href="#L54">   54</a> | Replay old parcel to modified process | Rejected; no category key obtained |</span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> The stronger replay control was performed in `custody-20260916T173508Z`; its recorded</span>
+<span id="L57"><a href="#L57">   57</a> failure is `transport_decryption`, CryptoKit authentication failure, not merely a</span>
+<span id="L58"><a href="#L58">   58</a> wrong-session network signature. Both transport keys and session-bound derivation</span>
+<span id="L59"><a href="#L59">   59</a> change; this experiment does not isolate each anti-replay mechanism separately.</span>
+<span id="L60"><a href="#L60">   60</a> </span>
+<span id="L61"><a href="#L61">   61</a> ## Evidence and replay</span>
+<span id="L62"><a href="#L62">   62</a> </span>
+<span id="L63"><a href="#L63">   63</a> Two complete runs reproduced the persistent-key recovery and the successful</span>
+<span id="L64"><a href="#L64">   64</a> memory-only fresh-check-in path:</span>
+<span id="L65"><a href="#L65">   65</a> </span>
+<span id="L66"><a href="#L66">   66</a> - `custody-20260916T173339Z`: original-parcel replay control.</span>
+<span id="L67"><a href="#L67">   67</a> - `custody-20260916T173508Z`: stronger reauthorized-old-ciphertext control; canonical</span>
+<span id="L68"><a href="#L68">   68</a>   evidence bundle with source snapshots, five captures and SHA-256 manifest.</span>
+<span id="L69"><a href="#L69">   69</a> </span>
+<span id="L70"><a href="#L70">   70</a> Earlier incomplete run directories are retained as diagnostics. The first delivery</span>
+<span id="L71"><a href="#L71">   71</a> attempt used a non-atomic file upload and failed before a usable category key was</span>
+<span id="L72"><a href="#L72">   72</a> obtained. Deliveries now upload to a staging name and atomically rename before the</span>
+<span id="L73"><a href="#L73">   73</a> receiver reads them. Those incomplete runs are not counted as successful experiments.</span>
+<span id="L74"><a href="#L74">   74</a> </span>
+<span id="L75"><a href="#L75">   75</a> ```sh</span>
+<span id="L76"><a href="#L76">   76</a> python3 apple-workspace/macos/custody/verify_evidence.py \</span>
+<span id="L77"><a href="#L77">   77</a>   apple-workspace/macos/custody/custody-20260916T173508Z</span>
+<span id="L78"><a href="#L78">   78</a> PYTHONPATH=apple-workspace python3 -m pytest -q apple-workspace/tests</span>
+<span id="L79"><a href="#L79">   79</a> ```</span>
+<span id="L80"><a href="#L80">   80</a> </span>
+<span id="L81"><a href="#L81">   81</a> After certificate expiry, add `--at-time 1789581600` (September 16, 2026, 18:00 UTC)</span>
+<span id="L82"><a href="#L82">   82</a> for historical evidence replay only. An archived challenge or historical validation</span>
+<span id="L83"><a href="#L83">   83</a> time must not authorize a new live admission.</span>
+<span id="L84"><a href="#L84">   84</a> </span>
+<span id="L85"><a href="#L85">   85</a> The replay checks Apple-rooted evidence, exact expected challenge/session bindings,</span>
+<span id="L86"><a href="#L86">   86</a> CodeDirectory page hashes, matching/different code identities, persistent-key and</span>
+<span id="L87"><a href="#L87">   87</a> category-key signatures, parcel authority signatures, and the replay ciphertexts.</span>
+<span id="L88"><a href="#L88">   88</a> Recorded negative outcomes and process termination remain lab observations, not</span>
+<span id="L89"><a href="#L89">   89</a> cryptographic proofs that no other recovery path exists.</span>
+<span id="L90"><a href="#L90">   90</a> </span>
+<span id="L91"><a href="#L91">   91</a> Validation: **51 combined Python tests pass**, including real custody transcript</span>
+<span id="L92"><a href="#L92">   92</a> replay, rejection of an attacker-substituted ephemeral receiver key, and rejection</span>
+<span id="L93"><a href="#L93">   93</a> of a claimed network authority that differs from the one embedded in measured code.</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a> ## Scope and consequence for the paper artifact</span>
+<span id="L96"><a href="#L96">   96</a> </span>
+<span id="L97"><a href="#L97">   97</a> - Hardware: one M4 Pro Mac, macOS 27.0 (26A428), same signing credential, Hardened</span>
+<span id="L98"><a href="#L98">   98</a>   Runtime, no `get-task-allow`. No OS security settings or keychain ACLs changed.</span>
+<span id="L99"><a href="#L99">   99</a> - A Python coordinator held the synthetic category key and network signing key in</span>
+<span id="L100"><a href="#L100">  100</a>   RAM. It models the releasing peer; it is **not** an attested peer, a smart</span>
+<span id="L101"><a href="#L101">  101</a>   contract, or a demonstration of distributed category bootstrap.</span>
+<span id="L102"><a href="#L102">  102</a> - SSH transported public attestations and signed ciphertexts and controlled lab</span>
+<span id="L103"><a href="#L103">  103</a>   processes. Successful key delivery did not rely on SSH alone for authenticity</span>
+<span id="L104"><a href="#L104">  104</a>   or confidentiality. No raw category key was found in the experiment&#x27;s saved</span>
+<span id="L105"><a href="#L105">  105</a>   outputs; this bounded scan is not disk/memory forensics.</span>
+<span id="L106"><a href="#L106">  106</a> - Kernel attacks, swap/hibernation recovery, core dumps, debug bypasses and malicious</span>
+<span id="L107"><a href="#L107">  107</a>   dynamic dependencies were not tested. A process can retain the key while alive;</span>
+<span id="L108"><a href="#L108">  108</a>   network revocation does not erase its memory or undo an earlier release.</span>
+<span id="L109"><a href="#L109">  109</a> </span>
+<span id="L110"><a href="#L110">  110</a> **Artifact design:** do not persist the category key, a wrapping key that can</span>
+<span id="L111"><a href="#L111">  111</a> recover it, or another equivalent recovery secret on this path. Bind a fresh</span>
+<span id="L112"><a href="#L112">  112</a> process transport key to fresh attestation and check the current code policy before</span>
+<span id="L113"><a href="#L113">  113</a> each new release. A persistent App Attest identity key may authenticate a check-in,</span>
+<span id="L114"><a href="#L114">  114</a> but must not itself unlock the category secret. At least one surviving holder or</span>
+<span id="L115"><a href="#L115">  115</a> separate recovery arrangement must retain the category key; losing all volatile</span>
+<span id="L116"><a href="#L116">  116</a> copies loses access to the ciphertext.</span>
+<span id="L117"><a href="#L117">  117</a> </span>
+<span id="L118"><a href="#L118">  118</a> Sources: [Apple keychain access groups](https://developer.apple.com/documentation/security/ksecattraccessgroup),</span>
+<span id="L119"><a href="#L119">  119</a> [Apple App Attest validation](https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server).</span>
+<span id="L120"><a href="#L120">  120</a> Hardware conclusions are supported by the saved transcripts, not inferred solely</span>
+<span id="L121"><a href="#L121">  121</a> from those documents. ST contracts remain deferred; no contract was changed here.</span></pre>

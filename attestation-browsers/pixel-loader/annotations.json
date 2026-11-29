@@ -1,0 +1,931 @@
+{
+  "chain-a": {
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootHash": {
+      "name": "verifiedBootHash = fa7ba3c6…, the kiosk image",
+      "authority": "reconstructed",
+      "authority_label": "kiosk vbmeta",
+      "role": "compared",
+      "meaning": "The boot digest the bootloader reported to StrongBox when this key was generated: fa7ba3c6…, the kiosk image. It names the OS image and the apps built into it. The loader that requested the key was installed later into /data/app and is not an input.",
+      "producer": "Bootloader (AVB) at boot; StrongBox copied it into the key’s certificate at generation.",
+      "operation": "SHA-256 over the top-level vbmeta struct → verifiedBootHash; signed by the StrongBox attestation key with the rest of the certificate.",
+      "reference": "fa7ba3c6… as recorded in pixel-workspace/repro/MANIFEST.md, recomputed there on 2026-07-24 from a rebuilt vbmeta.img. Not recomputed here: the kiosk image is not retained. check.py compares the certificate value with the recorded one.",
+      "consumer": "check.py --crypto compares it with the manifest value. verify_workload.py prints it as “loader” and compares it only if --loader-hash is given; the bridge did not give it.",
+      "authority_note": "Matching this digest shows which image was running. It says nothing about which app computed the challenge.",
+      "evidence": "documented",
+      "evidence_note": "check.py --crypto compares the certificate value with the digest recorded in pixel-workspace/repro/MANIFEST.md; that reference is a documented value (recomputed there on 2026-07-24), not recomputed here, because the kiosk image is not retained.",
+      "sources": [
+        {
+          "source": "repro-MANIFEST.md",
+          "quote": "  = sha256(vbmeta_a partition bytes)                        [verified: sha256sum vbmeta.img]"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "A digest of all data protected by"
+        }
+      ],
+      "links": [
+        {
+          "label": "What fa7ba3c6… contains",
+          "object": "image-a",
+          "path": "/system_contains"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationChallenge": {
+      "name": "attestationChallenge = SHA-256(auction.js) || 07",
+      "authority": "application",
+      "authority_label": "auction.js + nonce",
+      "role": "compared",
+      "meaning": "33 bytes: c63ce4f3…11bf9, the SHA-256 of auction.js, then 07. This is the value the paper’s loader passage relies on, now observed in a Google-chained certificate.",
+      "producer": "LoaderActivity computed concat(SHA-256(workload), nonce) and passed it to setAttestationChallenge; StrongBox signed it into the certificate.",
+      "operation": "concat(SHA-256(workload.js), nonce) → attestationChallenge.",
+      "reference": "SHA-256 of pixel-workspace/loader/workloads/auction/auction.js, hashed here, followed by AUCTION_NONCE 07 from console_bridge.py. Both are application choices; neither is fresh. The nonce is a constant and the key is reused.",
+      "consumer": "check.py --crypto; verify_workload.py (“workload not bound” on mismatch); the bridge also compared SHA-256(auction.js) with the on-chain workloadId.",
+      "authority_note": "StrongBox signs whatever challenge the app supplies. The certificate proves the key was requested with these bytes on this image, not that an honest loader chose them, and not that the hashed file is what later ran.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": "byte[] challenge = concat(h, nonce);"
+        },
+        {
+          "source": "console_bridge-cbcb126.py",
+          "quote": "AUCTION_NONCE = \"07\""
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "The challenge provided at key generation time."
+        }
+      ],
+      "links": [
+        {
+          "label": "SHA-256 of the repository auction.js",
+          "object": "workload",
+          "path": "/sha256"
+        },
+        {
+          "label": "Record workloadId in the calldata",
+          "object": "resolve-0",
+          "path": "/resolve(uint256,uint256,uint256,bytes)/record/workloadId"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/creationDateTime": {
+      "name": "creationDateTime: 2026-07-24 12:57:44 UTC",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "compared",
+      "meaning": "Key creation time in ms since the epoch: 1784897864121 = 2026-07-24T12:57:44.121Z. That is 296 s before the auction #0 resolve block and 764 s before auction #2’s. The same certificate appears in both.",
+      "producer": "Android Keystore (softwareEnforced: supplied by the OS, not StrongBox-enforced).",
+      "reference": "The run date of commit cbcb126 (2026-07-24) and the resolve blocks’ timestamps; no verifier-chosen time.",
+      "consumer": "check.py --crypto requires the date to be 2026-07-24 UTC and the time to precede the auction #0 block. Nothing in the bridge checks it.",
+      "authority_note": "LoaderActivity keeps the key under alias wk_<hash> and reuses it unless “fresh” is passed, so one key served several runs. softwareEnforced values come from Android, which on this image is the kiosk OS.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": "String alias = \"wk_\" + bytesToHex(h);"
+        },
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": "if (!ks.containsAlias(alias)) {"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "Corresponds to the Tag::CREATION_DATETIME authorization tag, which"
+        }
+      ],
+      "links": [
+        {
+          "label": "Auction #0 block time",
+          "object": "resolve-0",
+          "path": "/transaction/blockTimestamp"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/package_infos/0/package_name": {
+      "name": "package_name: com.edgetee.loader",
+      "authority": "application",
+      "authority_label": "app package",
+      "role": "unchecked",
+      "meaning": "The app that requested the key, as Android’s package manager reported it: com.edgetee.loader, version 0.",
+      "producer": "Android (Keystore asks the package manager); softwareEnforced.",
+      "reference": "None checked. The kiosk manifest lists com.edgetee.attest, not com.edgetee.loader, as the app inside fa7ba3c6….",
+      "consumer": "Not checked by verify_workload.py or the bridge. check.py confirms the name only to tell the runs apart.",
+      "authority_note": "A package name is chosen by whoever builds the APK; with a sideloaded app, any signer can use it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "run_workload.sh",
+          "quote": "adb install -r app/build/edgetee-loader.apk"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "Corresponds to the Tag::ATTESTATION_APPLICATION_ID authorization"
+        }
+      ],
+      "links": [
+        {
+          "label": "Apps inside the kiosk image",
+          "object": "image-a",
+          "path": "/system_contains"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/signature_digests/0": {
+      "name": "Loader signing-certificate digest caa6ec6d…",
+      "authority": "application",
+      "authority_label": "app signer",
+      "role": "unchecked",
+      "meaning": "SHA-256 of the certificate that signed the installed loader APK: caa6ec6d….",
+      "producer": "Android package manager; softwareEnforced.",
+      "reference": "None. No record of this signer is in the repository, and the APK that ran was not retained.",
+      "consumer": "Not checked by any verifier in this run.",
+      "authority_note": "A signer digest identifies who signed the APK, not which code it contains.",
+      "evidence": "unresolved",
+      "evidence_note": "observed value; no reference to compare it with",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Corresponds to the Tag::ATTESTATION_APPLICATION_ID authorization"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootKey": {
+      "name": "verifiedBootKey: the owner AVB key (same as Run B)",
+      "authority": "application",
+      "authority_label": "owner key",
+      "role": "compared",
+      "meaning": "SHA-256 of the key that signed the kiosk image’s vbmeta: 8cc41c74…. It equals SHA-256(avb_pkmd.bin), the owner key that also signs Run B’s v7 image.",
+      "producer": "Bootloader; StrongBox copied it into the certificate.",
+      "reference": "SHA-256 of the owner public key avb_pkmd.bin (extracted from the v7 OTA). The owner chooses and holds this key.",
+      "consumer": "check.py --crypto compares it; verify_workload.py does not.",
+      "authority_note": "An owner key admits every image the owner signs. It does not pick out the kiosk image; verifiedBootHash does that.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "A secure hash of the public key used to verify the integrity and"
+        }
+      ],
+      "links": [
+        {
+          "label": "Run B vbmeta public key",
+          "object": "vbmeta-b",
+          "path": "/Public key (sha1)"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/deviceLocked": {
+      "name": "deviceLocked: TRUE",
+      "authority": "manufacturer",
+      "authority_label": "Google chain",
+      "role": "compared",
+      "meaning": "The bootloader was locked when this key was generated, with verifiedBootState SelfSigned (yellow: an owner key, not Google’s).",
+      "producer": "Bootloader; StrongBox signed it into the certificate.",
+      "reference": "TRUE. Its authority is the StrongBox attestation key, whose chain check.py verifies to Google’s root key.",
+      "consumer": "check.py --crypto; verify_workload.py (“deviceLocked != true”), which does not verify the chain.",
+      "evidence": "executed",
+      "sources": [
+        {"source": "verify_workload.py", "quote": "  2. deviceLocked == true and verifiedBootState is Verified/SelfSigned,"}
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationSecurityLevel": {
+      "name": "attestationSecurityLevel: StrongBox",
+      "authority": "manufacturer",
+      "authority_label": "Google chain",
+      "role": "compared",
+      "meaning": "The key and its attestation come from StrongBox, the Titan M2 chip.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "StrongBox, authenticated by the chain to Google’s root key.",
+      "consumer": "check.py --crypto. verify_workload.py does not check it; the record’s own \"strongbox\": true is the app’s claim.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": "if (strongBox) b.setIsStrongBoxBacked(true);"
+        }
+      ]
+    },
+    "/1/Certificate/Data/Subject": {
+      "name": "StrongBox attestation certificate 06842f84…",
+      "authority": "manufacturer",
+      "authority_label": "Google chain",
+      "role": "authenticated",
+      "meaning": "The certificate of the StrongBox attestation key that signed the leaf. Byte-identical to the second certificate in both Run B chains, and the owner key matches too, which is consistent with one phone.",
+      "producer": "Google factory provisioning.",
+      "reference": "Signed by the next certificate, which is signed by Google’s root key.",
+      "consumer": "check.py --crypto verifies each issuer signature and validity at the resolve block (2020-09-11 to 2030-09-09).",
+      "authority_note": "This page does not show whether this attestation key is unique to one device.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-key-attestation-dev.txt",
+          "quote": "Unless all are valid and the root is the Google root key, don't"
+        }
+      ],
+      "links": [
+        {
+          "label": "Run B per-image chain",
+          "object": "img-chain",
+          "path": "/1/Certificate/Data/Subject"
+        }
+      ]
+    },
+    "/3/Certificate/Data/Validity/Not After": {
+      "name": "Root certificate expired 2026-05-24",
+      "authority": "manufacturer",
+      "authority_label": "Google root key",
+      "role": "anchor",
+      "meaning": "The chain ends in Google’s 2016 self-signed root certificate (serial e8fa1963…), valid to 2026-05-24, two months before the run. Google republished the same key in a certificate valid to 2042 (roots.json[0]).",
+      "producer": "Google; the device ships this certificate at the end of its chain.",
+      "reference": "The root public key in roots.json[0]. check.py pins the key, not the certificate, so the expiry does not change the result.",
+      "consumer": "check.py --crypto (SPKI pin). verify_workload.py checks no root at all.",
+      "authority_note": "A verifier that pins the certificate or checks its validity would reject this chain today.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-key-attestation-dev.txt",
+          "quote": "The following two root certificates should be used as trust anchors when verifying a key"
+        }
+      ]
+    }
+  },
+  "resolve-0": {
+    "/transaction/hash": {
+      "name": "Transaction hash",
+      "authority": "neutral",
+      "authority_label": "tx hash",
+      "role": "compared",
+      "meaning": "Keccak-256 of the signed type-2 transaction, including the calldata that carries the record.",
+      "producer": "The sender’s wallet signed the transaction; the RPC returned its fields.",
+      "operation": "keccak256(0x02 || rlp([chainId, nonce, tip, maxFee, gas, to, value, calldata, accessList, yParity, r, s])) → hash.",
+      "reference": "The hash the console bridge printed at the time (private session log, not included). check.py recomputes it from the returned fields, so the calldata cannot differ from what this hash commits to.",
+      "consumer": "check.py --crypto. The sender signature (secp256k1 recovery of from) is not checked.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "console_bridge-cbcb126.py",
+          "quote": "rcpt = send_tx(auction_c.functions.resolve, aid, out[\"winner\"], out[\"price\"],"
+        }
+      ]
+    },
+    "/transaction/blockNumber": {
+      "name": "Block number and position",
+      "authority": "neutral",
+      "authority_label": "RPC answer",
+      "role": "compared",
+      "meaning": "The block and index at which the transaction was included on Base Sepolia (chain id 0x14a34).",
+      "producer": "Base Sepolia sequencer; reported by the RPC.",
+      "reference": "The block, fetched from a second public RPC, lists this hash at transactionIndex; the receipt names the same block hash. sepolia.base.org serves the transaction and receipt but answered the block request with “pruned history”.",
+      "consumer": "check.py --crypto compares the three responses.",
+      "authority_note": "Inclusion rests on two RPC operators agreeing. No block-header hash, transactions-trie proof or L1 check was done.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "console_bridge-cbcb126.py",
+          "quote": "AUCTION = \"0x1cdb41cd3F1e71d5B8a3440ab912ECD5414E0782\""
+        }
+      ]
+    },
+    "/transaction/blockTimestamp": {
+      "name": "Block time",
+      "authority": "neutral",
+      "authority_label": "RPC answer",
+      "role": "compared",
+      "meaning": "Unix time of the block: 2026-07-24 13:02:40 UTC for auction #0, 13:10:28 UTC for auction #2.",
+      "producer": "Base Sepolia block header, as reported by the RPC.",
+      "reference": "The run date of commit cbcb126 (2026-07-24) and the session-log timestamps.",
+      "consumer": "check.py --crypto: the key’s creationDateTime must precede it; the verify request in the session log follows it by 6 s.",
+      "evidence": "executed",
+      "sources": [
+        {"source": "SealedBidAuction-cbcb126.sol", "quote": "event Resolved(uint256 indexed id, uint256 winner, uint256 price);"}
+      ]
+    },
+    "/transaction/to": {
+      "name": "SealedBidAuction contract",
+      "authority": "application",
+      "authority_label": "auction contract",
+      "role": "compared",
+      "meaning": "The auction contract address named in console_bridge.py at cbcb126.",
+      "producer": "The console bridge chose the address.",
+      "reference": "AUCTION in console_bridge.py; the contract source at the same commit.",
+      "consumer": "check.py --crypto compares the address, selector and event with that source.",
+      "authority_note": "The deployed bytecode was not fetched, so the source is matched by ABI (selector and event topic), not by bytecode.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "console_bridge-cbcb126.py",
+          "quote": "AUCTION = \"0x1cdb41cd3F1e71d5B8a3440ab912ECD5414E0782\""
+        }
+      ]
+    },
+    "/resolve(uint256,uint256,uint256,bytes)/selector": {
+      "name": "resolve selector 0x8a7e63d3",
+      "authority": "neutral",
+      "authority_label": "ABI",
+      "role": "compared",
+      "meaning": "First four bytes of the calldata: keccak256(\"resolve(uint256,uint256,uint256,bytes)\")[:4].",
+      "producer": "web3.py encoding in the console bridge.",
+      "reference": "The resolve signature in SealedBidAuction.sol at cbcb126. The later source (13643c1) has a different resolve and would not match.",
+      "consumer": "check.py --crypto; a negative control with the later signature is rejected.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "SealedBidAuction-cbcb126.sol",
+          "quote": "function resolve(uint256 id, uint256 winner, uint256 price, bytes calldata record) external {"
+        }
+      ]
+    },
+    "/resolve(uint256,uint256,uint256,bytes)/record": {
+      "name": "record: the loader’s JSON output",
+      "authority": "neutral",
+      "authority_label": "not checked on-chain",
+      "role": "unchecked",
+      "meaning": "json.dumps of the loader record plus chain_pem, passed as the bytes argument. The contract stores it and emits Resolved. It checks only that winner indexes a bid; it verifies no signature or certificate.",
+      "producer": "LoaderActivity wrote workload.json; the console bridge added chain_pem from workload.pem and submitted the transaction.",
+      "reference": "None on-chain. Off-chain checks are on the fields below.",
+      "consumer": "SealedBidAuction.resolve at cbcb126 (storage only); the bridge’s auction_verify read it back with getRecord.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "SealedBidAuction-cbcb126.sol",
+          "quote": "bytes record;          // loader transcript record + cert chain (JSON)"
+        },
+        {
+          "source": "SealedBidAuction-cbcb126.sol",
+          "quote": "require(winner < a.bids.length, \"bad winner\");"
+        },
+        {
+          "source": "console_bridge-cbcb126.py",
+          "quote": "json.dumps(record).encode())"
+        }
+      ]
+    },
+    "/resolve(uint256,uint256,uint256,bytes)/record/workloadId": {
+      "name": "workloadId",
+      "authority": "application",
+      "authority_label": "auction.js",
+      "role": "compared",
+      "meaning": "The loader’s hex SHA-256 of the workload it ran: c63ce4f3….",
+      "producer": "LoaderActivity (unmeasured, sideloaded).",
+      "reference": "SHA-256 of the repository auction.js and the prefix of the certificate’s attestationChallenge.",
+      "consumer": "check.py --crypto; the bridge compared it with the on-chain workloadId.",
+      "authority_note": "This field is the app’s claim; the certificate challenge is the signed copy.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": "// 4. Sign the (workload, input, output) tuple with the challenge-bound key."
+        }
+      ],
+      "links": [
+        {
+          "label": "Challenge in the certificate",
+          "object": "chain-a",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationChallenge"
+        }
+      ]
+    },
+    "/resolve(uint256,uint256,uint256,bytes)/record/input": {
+      "name": "input: the bid ciphertexts the loader consumed",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "authenticated",
+      "meaning": "JSON with three ECIES-encrypted bids. Auction #0 and #2 have different bundles.",
+      "producer": "The console bridge collected the on-chain bids and passed them to the loader.",
+      "reference": "The auction’s on-chain bid transactions. Not fetched here; the bridge compared them at the time (session log, line “transcript_input_is_exactly_the_onchain_ciphertexts = True”).",
+      "consumer": "transcriptSig covers it; check.py verifies that signature.",
+      "evidence": "executed",
+      "evidence_note": "signature over it verified; comparison with bid transactions not repeated",
+      "sources": [
+        {
+          "source": "console_bridge-cbcb126.py",
+          "quote": "\"transcript_input_is_exactly_the_onchain_ciphertexts\":"
+        }
+      ]
+    },
+    "/resolve(uint256,uint256,uint256,bytes)/record/output": {
+      "name": "output: winner 1, price 35",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "authenticated",
+      "meaning": "The workload’s result text. Auctions #0 and #2 produced the same text; their bids differ.",
+      "producer": "auction.js, run by the loader.",
+      "reference": "The call’s winner and price arguments and the Resolved event data.",
+      "consumer": "check.py --crypto (transcript signature; event data equals the call arguments).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "console_bridge-cbcb126.py",
+          "quote": "\"output_matches_onchain_result\": out[\"winner\"] == winner and out[\"price\"] == price,"
+        }
+      ]
+    },
+    "/resolve(uint256,uint256,uint256,bytes)/record/transcriptSig": {
+      "name": "transcriptSig",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "authenticated",
+      "meaning": "ECDSA P-256 over SHA-256(auction.js bytes) || input || output, by the attested workload key.",
+      "producer": "LoaderActivity, with the StrongBox key under alias wk_<hash>.",
+      "operation": "SHA256withECDSA(workload hash || input || output).",
+      "reference": "The leaf public key of chain_pem.",
+      "consumer": "check.py --crypto verifies both auctions’ signatures under the one leaf key; swapping them is rejected. verify_workload.py verifies it too.",
+      "authority_note": "The signature binds the result to the key. Which code produced the result rests on the unmeasured loader.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": "byte[] transcript = concat(h, input, output);"
+        }
+      ]
+    },
+    "/resolve(uint256,uint256,uint256,bytes)/record/chain_pem": {
+      "name": "chain_pem",
+      "authority": "manufacturer",
+      "authority_label": "Google chain",
+      "role": "authenticated",
+      "meaning": "Four PEM certificates: the workload key and its StrongBox attestation chain. Byte-identical in auctions #0 and #2.",
+      "producer": "Android Keystore / StrongBox; the bridge read workload.pem from the phone.",
+      "reference": "Google’s root key (roots.json[0]).",
+      "consumer": "check.py --crypto; the bridge compared its leaf key with the auction’s announced key.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "console_bridge-cbcb126.py",
+          "quote": "record[\"chain_pem\"] = adb(\"shell\", f\"cat {LOADER_REMOTE}/workload.pem\").stdout"
+        }
+      ],
+      "links": [
+        {
+          "label": "Decoded chain",
+          "object": "chain-a",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootHash"
+        }
+      ]
+    },
+    "/receipt/logs[0]/topics/0": {
+      "name": "Resolved event topic",
+      "authority": "neutral",
+      "authority_label": "ABI",
+      "role": "compared",
+      "meaning": "keccak256(\"Resolved(uint256,uint256,uint256)\"), with the auction id as topic 1 and winner and price as data.",
+      "producer": "The contract, during execution.",
+      "reference": "The event declaration in SealedBidAuction.sol at cbcb126.",
+      "consumer": "check.py --crypto; the later revision’s event signature is rejected.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "SealedBidAuction-cbcb126.sol",
+          "quote": "event Resolved(uint256 indexed id, uint256 winner, uint256 price);"
+        }
+      ]
+    }
+  },
+  "workload": {
+    "/sha256": {
+      "name": "SHA-256 of auction.js",
+      "authority": "application",
+      "authority_label": "auction.js",
+      "role": "compared",
+      "meaning": "The hash of the auction workload file as it is in the repository today. The loader computes the same function over the file it was handed.",
+      "producer": "Computed here by loader_decode.workload_tree. On the phone: LoaderActivity.run, MessageDigest SHA-256 over workload.js.",
+      "operation": "SHA-256(946 bytes of auction.js) → 32-byte workload id.",
+      "reference": "The auction operator’s choice of file. It equals the prefix of the recovered certificate’s attestationChallenge and the record’s workloadId (check.py --crypto).",
+      "consumer": "verify_workload.py compares SHA-256 of the verifier’s file with the challenge prefix (exercised on synthetic controls: a flipped byte or appended newline is rejected).",
+      "authority_note": "Hashing a file shows which bytes a verifier holds, not where they came from or that the phone ran them. The phone-side hash is only as good as the unmeasured loader that computed it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": "byte[] h = MessageDigest.getInstance(\"SHA-256\").digest(workload);   // workload id = sha256(JS)"
+        },
+        {
+          "source": "loader-README.md",
+          "quote": "| measurement extended into **RTMR**, in the quote | `sha256(W)` placed in the **attestation challenge**, Titan-M2-signed |"
+        }
+      ],
+      "links": [
+        {
+          "label": "Challenge in the recovered chain",
+          "object": "chain-a",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationChallenge"
+        }
+      ]
+    },
+    "/challenge": {
+      "name": "Challenge the loader requests",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "SHA-256(auction.js) followed by the nonce byte 07: the 33 bytes the loader passes to setAttestationChallenge. Derived here from the formula; equal to attestationChallenge in the recovered auction #0 certificate.",
+      "producer": "LoaderActivity.run (concat(h, nonce)); the Keystore then asks StrongBox to generate the key and certificate.",
+      "operation": "concat(SHA-256(workload), nonce) → attestationChallenge (signed by the StrongBox attestation key).",
+      "reference": "Titan M2 signs whatever challenge the app supplies. It proves the key was requested with these bytes, not that an honest loader chose them.",
+      "consumer": "verify_workload.py: kd[\"challenge\"] != h + nonce → “workload not bound”.",
+      "authority_note": "This is where the measured-loader design needs the loader itself to be measured: the hardware binds the bytes, the loader’s code decides what they mean.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": "byte[] challenge = concat(h, nonce);"
+        },
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": ".setAttestationChallenge(challenge);"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": "The challenge provided at key generation time."
+        }
+      ],
+      "links": [
+        {
+          "label": "Recovered challenge",
+          "object": "chain-a",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationChallenge"
+        }
+      ]
+    }
+  },
+  "image-a": {
+    "/verifiedBootHash": {
+      "name": "fa7ba3c6…: the kiosk image",
+      "authority": "reconstructed",
+      "authority_label": "kiosk vbmeta",
+      "role": "compared",
+      "meaning": "The boot digest of the kiosk image flashed on 2026-07-23, recorded as SHA-256 of its vbmeta partition. It is the verifiedBootHash in the recovered Run A certificate.",
+      "producer": "Bootloader (AVB) on the phone; independently, the repository’s image build.",
+      "reference": "Recomputed on 2026-07-24 from the rebuilt vbmeta.img (manifest). Not recomputed here: the image is not retained.",
+      "consumer": "The owner’s AndroidKeyAttestationVerifier allowlist; verify_workload.py --loader-hash if supplied.",
+      "authority_note": "The owner signed and allowlisted this image. It names the OS image and the apps built into it; see the next rows for which apps those are.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "repro-MANIFEST.md",
+          "quote": "  = sha256(vbmeta_a partition bytes)                        [verified: sha256sum vbmeta.img]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Run B’s image digest, for contrast",
+          "object": "vbmeta-b",
+          "path": "/calculate_vbmeta_digest"
+        }
+      ]
+    },
+    "/system_contains": {
+      "name": "The image’s one added app: com.edgetee.attest",
+      "authority": "reconstructed",
+      "authority_label": "attest only",
+      "role": "compared",
+      "meaning": "The manifest traces fa7ba3c6… through the system_a hashtree to one added privileged app, com.edgetee.attest (the kiosk). com.edgetee.loader does not appear.",
+      "producer": "repro/build_image.sh; the APK was extracted from the image with debugfs and hashed.",
+      "reference": "The manifest’s chain: vbmeta → system_a hashtree root → /system/priv-app/com.edgetee.attest/base.apk.",
+      "consumer": "A verifier who pins fa7ba3c6… admits exactly this image, and with it any app installed afterwards on it.",
+      "authority_note": "So Run A’s boot digest identifies the kiosk app, not the loader. check.py confirms the manifest does not mention com.edgetee.loader.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "repro-MANIFEST.md",
+          "quote": "        system_a contains /system/priv-app/com.edgetee.attest/base.apk"
+        }
+      ],
+      "links": [
+        {
+          "label": "Run B: an app that is in the image",
+          "object": "img-chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/package_infos/0/package_name"
+        }
+      ]
+    },
+    "/apk_sha256": {
+      "name": "Hash of the kiosk APK inside the image",
+      "authority": "reconstructed",
+      "authority_label": "APK in image",
+      "role": "compared",
+      "meaning": "SHA-256 of com.edgetee.attest/base.apk as extracted from the image, matching the app’s own self-report.",
+      "producer": "debugfs dump from the rebuilt system_a.img, then sha256sum (2026-07-24).",
+      "reference": "The pinned APK binary; the manifest notes APK-from-source reproducibility is not proven.",
+      "consumer": "None in Run A’s verifier path.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "repro-MANIFEST.md",
+          "quote": "          sha256(base.apk extracted FROM the image via debugfs)"
+        }
+      ]
+    },
+    "/avb_key": {
+      "name": "Owner AVB key (same in both runs)",
+      "authority": "application",
+      "authority_label": "owner key",
+      "role": "compared",
+      "meaning": "The owner’s AVB public key flashed to avb_custom_key. Its SHA-256 is verifiedBootKey. The same key signs Run B’s v7 image.",
+      "producer": "The owner, when building and signing the image.",
+      "reference": "8cc41c74… also equals SHA-256 of the key extracted from the v7 OTA (Run B, executed).",
+      "consumer": "Bootloader (decides what boots); verifiers read verifiedBootKey.",
+      "authority_note": "Owner authority over what may boot; separate from Google’s chain and from any image digest.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "repro-MANIFEST.md",
+          "quote": "31e9460b…, our RSA4096 AVB key) -> every byte of system_a"
+        }
+      ],
+      "links": [
+        {
+          "label": "Run B verifiedBootKey",
+          "object": "img-chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootKey"
+        }
+      ]
+    },
+    "/rebuild": {
+      "name": "Image rebuild reproduces the digest",
+      "authority": "reconstructed",
+      "authority_label": "rebuild",
+      "role": "compared",
+      "meaning": "The manifest records that the image build reproduced fa7ba3c6… in 15 of 15 runs from pinned inputs (factory OS zip, APK binary, owner key).",
+      "producer": "repro/build_image.sh.",
+      "reference": "Pinned inputs listed in the manifest.",
+      "consumer": "Anyone re-running the build with the owner’s key material; not re-run here.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "repro-MANIFEST.md",
+          "quote": "## Inputs (rebuild = `repro/build_image.sh`; 15/15 runs reproduce the hash)"
+        }
+      ]
+    }
+  },
+  "img-chain": {
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootHash": {
+      "name": "verifiedBootHash: image v7, which contains the supervisor",
+      "authority": "reconstructed",
+      "authority_label": "vbmeta digest",
+      "role": "compared",
+      "meaning": "a51e0cd9…, the VBMeta digest of owner-signed image v7. The supervisor app sits in /system/priv-app of that image, so unlike Run A the app that minted this key is inside what the digest names.",
+      "producer": "Bootloader → Titan M2, on the boot during which this key was generated (2026-09-20).",
+      "operation": "SHA-256(6208-byte vbmeta struct of vbmeta-v7.img) = avbtool calculate_vbmeta_digest = this value.",
+      "reference": "Recomputed here from vbmeta-v7.img, extracted from the retained edgetee-ota-v7.zip (its hash matches build-facts.txt).",
+      "consumer": "check.py --crypto (executed; the kiosk digest or the node key’s 485bd440… in its place is rejected).",
+      "authority_note": "Covered bytes: the vbmeta struct. The system partition the hashtree descriptor names was not extracted, so the supervisor APK inside it is not opened here, and no source rebuild was done.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "avb-README.txt",
+          "quote": "The VBMeta digest is a digest over all VBMeta structs including the root struct (e.g. in the vbmeta partition) and all VBMeta structs in chained partitions."
+        },
+        {
+          "source": "SupervisorService.java",
+          "quote": "        String v = (String) sp.getMethod(\"get\", String.class).invoke(null, \"ro.boot.vbmeta.digest\");"
+        }
+      ],
+      "links": [
+        {
+          "label": "Recomputed vbmeta digest",
+          "object": "vbmeta-b",
+          "path": "/calculate_vbmeta_digest"
+        },
+        {
+          "label": "Run A’s digest names the kiosk",
+          "object": "image-a",
+          "path": "/verifiedBootHash"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationChallenge": {
+      "name": "Challenge: the running digest, as text",
+      "authority": "neutral",
+      "authority_label": "image binding",
+      "role": "compared",
+      "meaning": "The 64 ASCII characters of a51e0cd9…. The supervisor reads ro.boot.vbmeta.digest and uses it both in the key alias and as the challenge. It carries no workload hash and no verifier nonce.",
+      "producer": "SupervisorService.imgKeyMint, from the system property the bootloader set.",
+      "operation": "challenge = UTF-8(ro.boot.vbmeta.digest); alias = \"img_\" + digest.",
+      "reference": "Must equal verifiedBootHash in the same certificate and attestation.json img.vbmeta_digest (executed).",
+      "consumer": "check.py --crypto; verify_capture.py (v7-capture-verify.txt).",
+      "authority_note": "The app supplies these bytes; rootOfTrust is what the bootloader supplies. Their equality shows the key was minted for this image, and the key’s freshness comes from the capture head below, not from this field.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "SupervisorService.java",
+          "quote": "// Burn the running digest into the challenge too, so the cert is useless"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/creationDateTime": {
+      "name": "Key created at the end of this capture",
+      "authority": "neutral",
+      "authority_label": "run timing",
+      "role": "compared",
+      "meaning": "1789936310035 ms = 2026-09-20 20:31:50.035 UTC, 106 ms after the capture transcript’s last entry. The per-image key was minted within this session, so this chain belongs to Run B.",
+      "producer": "Android Keystore (softwareEnforced).",
+      "reference": "Transcript start 1789936300869 and last entry 1789936309929 (executed: within the session + 1 s).",
+      "consumer": "check.py --crypto run-coherence check.",
+      "authority_note": "Written by Android, not by the secure hardware; it places the key in time only as far as the OS image is trusted.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "creationDateTime [701] EXPLICIT INTEGER OPTIONAL,"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/package_infos/0/package_name": {
+      "name": "Package: com.edgetee.supervisor",
+      "authority": "application",
+      "authority_label": "package name",
+      "role": "compared",
+      "meaning": "ASCII “com.edgetee.supervisor”: the app that asked for the key. It is not com.edgetee.loader, the app of Run A.",
+      "producer": "Android (softwareEnforced), from the package manager.",
+      "reference": "Expected package com.edgetee.supervisor (check.py).",
+      "consumer": "check.py --crypto; verify_capture.py.",
+      "authority_note": "Android fills this in, so it is only as trustworthy as the image named by verifiedBootHash, which here contains the app.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "A verifier can rely on the application field only because the operating system that filled it in is the one whose digest sits in the same certificate."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/signature_digests/0": {
+      "name": "Signer: the v7 one-shot key",
+      "authority": "application",
+      "authority_label": "one-shot key",
+      "role": "compared",
+      "meaning": "SHA-256 of the supervisor’s signing certificate, 764720bf…, the one-shot signer recorded in build-facts.txt with “key destroyed”. It differs from the node key’s signer d623fd46…, minted under an earlier build.",
+      "producer": "Android (softwareEnforced).",
+      "reference": "build-facts.txt signer line (executed equality).",
+      "consumer": "check.py --crypto.",
+      "authority_note": "A signer is not an exact executable. Here the exact APK is fixed by the image digest; the signer shows which build lineage the running app came from.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "attestationApplicationId [709] EXPLICIT OCTET_STRING OPTIONAL,"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootKey": {
+      "name": "verifiedBootKey: owner AVB key",
+      "authority": "application",
+      "authority_label": "owner key",
+      "role": "compared",
+      "meaning": "SHA-256 of the owner’s AVB public key, 8cc41c74…, the same key as the kiosk image in Run A.",
+      "producer": "Bootloader → Titan M2.",
+      "reference": "SHA-256(avb_pkmd.bin extracted from the v7 OTA) = SHA-256(key embedded in vbmeta-v7.img) = this value (executed).",
+      "consumer": "check.py --crypto.",
+      "authority_note": "The owner’s key decides what boots; a stolen copy could sign another image, which the digest comparison would then catch.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "verifiedBootKey OCTET_STRING,"
+        }
+      ],
+      "links": [
+        {
+          "label": "Key in the vbmeta header",
+          "object": "vbmeta-b",
+          "path": "/Public key (sha1)"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/deviceLocked": {
+      "name": "deviceLocked TRUE",
+      "authority": "manufacturer",
+      "authority_label": "Google chain",
+      "role": "compared",
+      "meaning": "The bootloader was locked, so only images signed by the owner key (yellow) boot.",
+      "producer": "Bootloader → Titan M2.",
+      "reference": "Predicate: TRUE, required by check.py --crypto (as for Run A and on the Pixel 6a page). Its authenticity rests on the chain to Google’s root, checked here.",
+      "consumer": "check.py --crypto; verify_capture.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "deviceLocked BOOLEAN,"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationSecurityLevel": {
+      "name": "StrongBox",
+      "authority": "manufacturer",
+      "authority_label": "Google chain",
+      "role": "compared",
+      "meaning": "The key and its attestation were produced in StrongBox (Titan M2).",
+      "producer": "Titan M2.",
+      "reference": "Must be StrongBox (executed); meaningful because the chain is checked to Google’s root.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "the StrongBox instance of KeyMint runs inside Titan~M2~\\cite{android-attestation,pixel6-security}"
+        }
+      ]
+    },
+    "/1/Certificate/Data/Subject": {
+      "name": "StrongBox attestation key (factory-shaped)",
+      "authority": "manufacturer",
+      "authority_label": "Google chain",
+      "role": "authenticated",
+      "meaning": "The device’s StrongBox attestation key certificate, valid 2020–2030 with no provisioning-information extension: the factory-provisioned shape, not Remote Key Provisioning.",
+      "producer": "Google’s factory provisioning.",
+      "reference": "Issuer signature by the intermediate, which chains to the pinned root (executed).",
+      "consumer": "check.py --crypto (chain check and pixel6a_check.classify).",
+      "authority_note": "Same shape and chain as the Pixel 6a page’s node key; no Google renewal service involved.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "Under batch keys Google's part ends at manufacture"
+        }
+      ]
+    },
+    "/3/Certificate/Data/Subject Public Key Info": {
+      "name": "Google Hardware Attestation Root key",
+      "authority": "manufacturer",
+      "authority_label": "Google root",
+      "role": "anchor",
+      "meaning": "The self-signed root. Its public key equals the first key in Google’s published roots.json.",
+      "producer": "Google.",
+      "reference": "roots.json[0] SPKI (executed); another published root key in its place is rejected.",
+      "consumer": "check.py --crypto. verify_workload.py, used in Run A, has no such check.",
+      "authority_note": "The root certificate’s own validity ended 2026-05-24; the key is pinned, not the certificate’s dates.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "Google publishes the root certificates as a JSON array"
+        }
+      ]
+    }
+  },
+  "vbmeta-b": {
+    "/calculate_vbmeta_digest": {
+      "name": "Recomputed VBMeta digest of v7",
+      "authority": "reconstructed",
+      "authority_label": "vbmeta digest",
+      "role": "compared",
+      "meaning": "a51e0cd9…, computed here by the unchanged AOSP avbtool from the extracted vbmeta image. It equals verifiedBootHash in the per-image certificate and the digest in build-facts.txt.",
+      "producer": "avbtool calculate_vbmeta_digest over vbmeta-v7.img (evidence/).",
+      "operation": "SHA-256(header + authentication + auxiliary blocks, 6208 bytes); no chained partitions.",
+      "reference": "Image v7 as built on 2026-09-20 and shipped in edgetee-ota-v7.zip.",
+      "consumer": "check.py --crypto; the owner’s allowlist lists the same digest (recorded, not read here).",
+      "authority_note": "Establishes which vbmeta booted. The partitions it names, including system with the supervisor, were not extracted or rebuilt.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "avb-README.txt",
+          "quote": "The VBMeta digest is a digest over all VBMeta structs including the root struct (e.g. in the vbmeta partition) and all VBMeta structs in chained partitions."
+        }
+      ],
+      "links": [
+        {
+          "label": "Attested verifiedBootHash",
+          "object": "img-chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootHash"
+        }
+      ]
+    },
+    "/Public key (sha1)": {
+      "name": "Signing key of this vbmeta",
+      "authority": "application",
+      "authority_label": "owner key",
+      "role": "compared",
+      "meaning": "The owner AVB key embedded in the vbmeta; the vbmeta signature verifies under it, and its SHA-256 is verifiedBootKey.",
+      "producer": "Owner build (avbroot re-signing).",
+      "reference": "SHA-256 of the embedded key = SHA-256(avb_pkmd.bin) = 8cc41c74… (executed).",
+      "consumer": "check.py --crypto (avbtool.verify_vbmeta_signature).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "repro-MANIFEST.md",
+          "quote": "31e9460b…, our RSA4096 AVB key) -> every byte of system_a"
+        }
+      ]
+    },
+    "/Descriptors/Hashtree descriptor#2/Root Digest": {
+      "name": "system partition hashtree root",
+      "authority": "reconstructed",
+      "authority_label": "system tree",
+      "role": "unchecked",
+      "meaning": "The dm-verity root digest of the system partition, which holds /system/priv-app/com.edgetee.supervisor. This is how the supervisor APK enters the VBMeta digest.",
+      "producer": "Owner image build.",
+      "reference": "Would be recomputed from the system partition image; not extracted from the OTA here.",
+      "consumer": "dm-verity on the phone at read time; not checked here.",
+      "authority_note": "Whether the v7 supervisor APK carries the loader’s QuickJS engine is therefore not shown here.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "exposition-pixel.tex",
+          "quote": "a root-of-trust key held in read-only memory verifies the bootloader, which verifies the kernel and the read-only system partitions"
+        }
+      ]
+    }
+  }
+}

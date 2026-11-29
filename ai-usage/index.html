@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Assistance Report</title>
+<style>
+:root { color-scheme: light; --bg: #f7f8f9; --surface: #fff; --ink: #111418; --ink-2: #4a5059; --ink-3: #7b828c; --rule: #dfe3e8; --grid: #eceff2;
+  --w: #2a78d6; --e: #eb6834; --mono: ui-monospace, Menlo, Consolas, monospace; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); padding: 32px 16px 64px; }
+main { max-width: 1000px; margin: 0 auto; display: grid; gap: 36px; }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+h1 { font-size: 30px; line-height: 1.15; } h2 { font-size: 20px; } h3 { font-size: 14px; }
+p { margin: 0; max-width: 70ch; }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+header { display: grid; gap: 10px; } header p { color: var(--ink-2); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile, .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.tile { padding: 14px 16px; display: grid; gap: 2px; }
+.tile .v { font: 500 26px/1.1 var(--mono); } .tile .k { font-size: 13px; color: var(--ink-2); } .tile .n { font-size: 12px; color: var(--ink-3); }
+section { display: grid; gap: 12px; }
+.panel { padding: 20px; display: grid; gap: 14px; min-width: 0; align-content: start; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+.chart { position: relative; } .chart svg { display: block; width: 100%; height: auto; }
+.axis text { font: 11px var(--mono); fill: var(--ink-3); }
+.tip { position: absolute; top: 8px; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 8px 10px; border-radius: 5px; min-width: 180px; }
+.tip div { display: flex; justify-content: space-between; gap: 14px; } .tip b { font: 500 12px var(--mono); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.hrow { display: grid; grid-template-columns: 120px 1fr 56px; gap: 10px; align-items: center; font-size: 13px; }
+.hrow .val { font: 12px var(--mono); text-align: right; }
+.track { height: 12px; display: flex; gap: 1px; } .track div { height: 100%; }
+.note { font-size: 13px; color: var(--ink-3); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: right; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); border-bottom: 1px solid var(--rule); padding: 8px 0 8px 12px; white-space: nowrap; }
+td { text-align: right; font-family: var(--mono); border-bottom: 1px solid var(--grid); padding: 7px 0 7px 12px; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; font-family: var(--sans); }
+.method { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.method div { display: grid; gap: 6px; align-content: start; } .method p { font-size: 14px; color: var(--ink-2); }
+code { font: 12px var(--mono); }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two { grid-template-columns: 1fr; } h1 { font-size: 26px; } .hrow { grid-template-columns: 96px 1fr 50px; } }
+</style></head><body>
+<main>
+  <header>
+    <div class="eyebrow">Supplemental material · AI assistance · transcripts through <span id="through"></span></div>
+    <h1>AI assistance used for this paper</h1>
+    <p>The paper's writing and the experiments in this repository used AI coding agents (Claude Code and Codex). This page reports how much, from the agents' own transcripts. It contains aggregates only: no prompts, transcripts, session identifiers or machine names. Cache reads are excluded from every figure, so no context is counted twice.</p>
+  </header>
+  <div class="tiles" id="tiles"></div>
+  <section>
+    <h2>Week by week</h2>
+    <div class="panel">
+      <div class="legend"><span><i style="background:var(--w)"></i>Writing the paper</span><span><i style="background:var(--e)"></i>Evidence and experiments</span></div>
+      <div class="chart" id="weekly"></div>
+      <div class="chart" id="prompts"></div>
+      <p class="note">Output tokens per ISO week (Monday start); the strip underneath counts prompts typed by the author. The last week is partial. Hover a week for its numbers.</p>
+    </div>
+  </section>
+  <section class="two">
+    <div class="panel"><h2>By task</h2><div id="task"></div>
+      <p class="note">Author prompts per task, as labelled by a language model. Output tokens here count only the main agent's reply to each prompt, not subagents it launched.</p></div>
+    <div class="panel"><h2>By model family</h2><div id="mod"></div>
+      <p class="note">Output tokens. "codex auto-review" is the safety check Codex runs before risky commands; it did no work for the paper.</p></div>
+  </section>
+  <section>
+    <h2>How the author asked</h2>
+    <div class="two">
+      <div class="panel"><h3>Tone</h3><div id="tone"></div><div id="tonemonth"></div>
+        <p class="note">Share of author prompts. <em>Shouting</em> is frustration or scolding; <em>correcting</em> is calm pushback or redirection.</p></div>
+      <div class="panel"><h3>What was asked for</h3><div id="ask"></div>
+        <p class="note"><em>Critique</em> asks for review of a draft, plan or result; <em>brainstorm</em> asks for options or ideas; <em>continue</em> is a short approval such as "go ahead".</p></div>
+    </div>
+  </section>
+  <section>
+    <h2>Tables</h2>
+    <div class="panel tablewrap" id="tables"></div>
+    <p class="note">Millions of tokens. Fresh input is uncached input plus cache writes. The same data is in <code>usage.json</code>.</p>
+  </section>
+  <section>
+    <h2>How it was counted</h2>
+    <div class="method">
+      <div><h3>Sources</h3><p>Every Claude Code transcript (including subagent and workflow runs) and Codex rollout on the author's three machines, about 55,000 turns. Claude usage is de-duplicated by message id. Codex usage is the per-turn difference of its cumulative token counter.</p></div>
+      <div><h3>Scope</h3><p>A regular expression over each transcript (paper paths, the artifact repository, chip and platform names) selected 631 candidate sessions. Language-model agents labelled each one as writing the paper, producing its evidence, adjacent or unrelated; the author then corrected edge cases. Only the first two labels are counted. Two sessions are split between them.</p></div>
+      <div><h3>Prompt labels</h3><p>Opus agents read each author prompt (up to 1,500 characters) with the first commands and files the agent touched, and labelled its task, tone and what it asked for under one written rubric. Prompts the author did not type (tool notifications, injected goal context, bare slash commands) were labelled automated and excluded; there were <span id="auto"></span>. Many prompts were dictated, so tone reflects wording, not voice.</p></div>
+      <div><h3>Not counted</h3><p>Direct API calls from drafting-experiment tooling (about 160 requests) and local-model dictation cleanup. Output tokens are the closest measure of what the models wrote.</p></div>
+    </div>
+  </section>
+</main>
+<script>
+const U = {"through": "2026-09-24", "units": "tokens; cache reads excluded; fresh = uncached input + cache writes", "sessions": {"core-writing": 62, "core-evidence": 100}, "human_prompts": 3037, "subagent_runs": 1053, "totals": {"core-writing": {"out": 9143576, "fresh": 78001471}, "core-evidence": {"out": 27762387, "fresh": 164793526}}, "cache_read": 9496460968, "by_month": {"2026-03": {"core-evidence_fresh": 585320, "core-evidence_out": 114277, "core-evidence_prompts": 16}, "2026-05": {"core-evidence_fresh": 15190714, "core-evidence_out": 3876965, "core-evidence_prompts": 419, "core-writing_fresh": 4882156, "core-writing_out": 592609, "core-writing_prompts": 39}, "2026-06": {"core-evidence_fresh": 25263565, "core-evidence_out": 4934443, "core-evidence_prompts": 541, "core-writing_fresh": 10714756, "core-writing_out": 1827307, "core-writing_prompts": 153}, "2026-07": {"core-evidence_fresh": 5036288, "core-evidence_out": 1016888, "core-evidence_prompts": 82}, "2026-08": {"core-evidence_fresh": 21409709, "core-evidence_out": 4344264, "core-evidence_prompts": 434, "core-writing_fresh": 13625706, "core-writing_out": 1841213, "core-writing_prompts": 233}, "2026-09": {"core-evidence_fresh": 97307930, "core-evidence_out": 13475550, "core-evidence_prompts": 1187, "core-writing_fresh": 48778852, "core-writing_out": 4882447, "core-writing_prompts": 632}}, "by_activity": {"delegation": {"core-evidence_fresh": 5553282, "core-evidence_out": 942468, "core-evidence_prompts": 96, "core-writing_fresh": 6603666, "core-writing_out": 812283, "core-writing_prompts": 83}, "discussion": {"core-evidence_fresh": 36786915, "core-evidence_out": 2472189, "core-evidence_prompts": 1031, "core-writing_fresh": 13282532, "core-writing_out": 802338, "core-writing_prompts": 442}, "other-tooling": {"core-evidence_fresh": 17208146, "core-evidence_out": 3045345, "core-evidence_prompts": 360, "core-writing_fresh": 10712601, "core-writing_out": 1171651, "core-writing_prompts": 164}, "prototype": {"core-evidence_fresh": 54613797, "core-evidence_out": 12898803, "core-evidence_prompts": 579, "core-writing_fresh": 5585093, "core-writing_out": 962587, "core-writing_prompts": 33}, "references": {"core-evidence_fresh": 37032291, "core-evidence_out": 5931638, "core-evidence_prompts": 368, "core-writing_fresh": 29261368, "core-writing_out": 3591743, "core-writing_prompts": 164}, "writing": {"core-evidence_fresh": 13599095, "core-evidence_out": 2471945, "core-evidence_prompts": 245, "core-writing_fresh": 12556210, "core-writing_out": 1802973, "core-writing_prompts": 170}}, "by_model_family": {"Claude Fable": {"core-evidence_fresh": 8358255, "core-evidence_out": 1640554, "core-evidence_prompts": 136, "core-writing_fresh": 8652130, "core-writing_out": 1129569, "core-writing_prompts": 234}, "Claude Haiku": {"core-evidence_fresh": 378538, "core-evidence_out": 31314, "core-evidence_prompts": 0}, "Claude Opus": {"core-evidence_fresh": 104422383, "core-evidence_out": 20340590, "core-evidence_prompts": 1890, "core-writing_fresh": 33018997, "core-writing_out": 4488144, "core-writing_prompts": 327}, "Claude Sonnet": {"core-evidence_fresh": 1516183, "core-evidence_out": 455932, "core-evidence_prompts": 95, "core-writing_fresh": 3510436, "core-writing_out": 370870, "core-writing_prompts": 0}, "GPT (Codex)": {"core-evidence_fresh": 30149788, "core-evidence_out": 5042184, "core-evidence_prompts": 282, "core-writing_fresh": 22731175, "core-writing_out": 3066223, "core-writing_prompts": 429}, "codex auto-review": {"core-evidence_fresh": 19968378, "core-evidence_out": 251814, "core-evidence_prompts": 0, "core-writing_fresh": 10072407, "core-writing_out": 88709, "core-writing_prompts": 0}}, "by_tool": {"Claude Code": {"core-evidence_fresh": 114675359, "core-evidence_out": 22468389, "core-evidence_prompts": 2382, "core-writing_fresh": 45181563, "core-writing_out": 5988583, "core-writing_prompts": 619}, "Codex": {"core-evidence_fresh": 50118167, "core-evidence_out": 5293998, "core-evidence_prompts": 297, "core-writing_fresh": 32819907, "core-writing_out": 3154993, "core-writing_prompts": 438}}, "by_week": {"2026-03-09": {"core-evidence|out": 114277}, "2026-03-16": {}, "2026-03-23": {}, "2026-03-30": {}, "2026-04-06": {}, "2026-04-13": {}, "2026-04-20": {}, "2026-04-27": {}, "2026-05-04": {"core-evidence|out": 472981}, "2026-05-11": {"core-evidence|out": 483505}, "2026-05-18": {"core-evidence|out": 906167}, "2026-05-25": {"core-evidence|out": 2014312, "core-writing|out": 592609}, "2026-06-01": {"core-evidence|out": 1795995, "core-writing|out": 1314797}, "2026-06-08": {"core-evidence|out": 1434515, "core-writing|out": 512510}, "2026-06-15": {"core-evidence|out": 1581398}, "2026-06-22": {"core-evidence|out": 122535}, "2026-06-29": {}, "2026-07-06": {"core-evidence|out": 101380}, "2026-07-13": {"core-evidence|out": 69238}, "2026-07-20": {"core-evidence|out": 846270}, "2026-07-27": {}, "2026-08-03": {}, "2026-08-10": {}, "2026-08-17": {"core-evidence|out": 1025185}, "2026-08-24": {"core-writing|out": 1402646, "core-evidence|out": 3056534}, "2026-08-31": {"core-evidence|out": 2329854, "core-writing|out": 1108404}, "2026-09-07": {"core-evidence|out": 2503807, "core-writing|out": 78089}, "2026-09-14": {"core-evidence|out": 826248, "core-writing|out": 1150085}, "2026-09-21": {"core-evidence|out": 8078187, "core-writing|out": 2984436}}, "by_week_prompts": {"2026-03-09": 16, "2026-03-16": 0, "2026-03-23": 0, "2026-03-30": 0, "2026-04-06": 0, "2026-04-13": 0, "2026-04-20": 0, "2026-04-27": 0, "2026-05-04": 59, "2026-05-11": 50, "2026-05-18": 125, "2026-05-25": 224, "2026-06-01": 292, "2026-06-08": 181, "2026-06-15": 212, "2026-06-22": 9, "2026-06-29": 0, "2026-07-06": 11, "2026-07-13": 17, "2026-07-20": 54, "2026-07-27": 0, "2026-08-03": 0, "2026-08-10": 0, "2026-08-17": 96, "2026-08-24": 495, "2026-08-31": 374, "2026-09-07": 253, "2026-09-14": 295, "2026-09-21": 973}, "automated_prompts": 695, "by_task": {"artifact-packaging": {"core-evidence_out": 345691, "core-evidence_prompts": 32, "core-writing_out": 89154, "core-writing_prompts": 11}, "buying-hardware": {"core-evidence_out": 347278, "core-evidence_prompts": 67, "core-writing_out": 26834, "core-writing_prompts": 7}, "datasheets-docs": {"core-evidence_out": 1557000, "core-evidence_prompts": 223, "core-writing_out": 307475, "core-writing_prompts": 43}, "experiment-coding": {"core-evidence_out": 6073980, "core-evidence_prompts": 508, "core-writing_out": 523993, "core-writing_prompts": 55}, "figures-tables": {"core-evidence_out": 513665, "core-evidence_prompts": 45, "core-writing_out": 864810, "core-writing_prompts": 137}, "hardware-bringup": {"core-evidence_out": 4221403, "core-evidence_prompts": 469, "core-writing_out": 32841, "core-writing_prompts": 6}, "infrastructure": {"core-evidence_out": 2400658, "core-evidence_prompts": 302, "core-writing_out": 278613, "core-writing_prompts": 35}, "literature-search": {"core-evidence_out": 834464, "core-evidence_prompts": 125, "core-writing_out": 490249, "core-writing_prompts": 89}, "paper-drafting": {"core-evidence_out": 753788, "core-evidence_prompts": 125, "core-writing_out": 2276500, "core-writing_prompts": 433}, "planning": {"core-evidence_out": 1633774, "core-evidence_prompts": 241, "core-writing_out": 397754, "core-writing_prompts": 85}}, "by_tone": {"correcting": {"core-evidence_out": 2826798, "core-evidence_prompts": 334, "core-writing_out": 1161116, "core-writing_prompts": 238}, "neutral": {"core-evidence_out": 12916029, "core-evidence_prompts": 1512, "core-writing_out": 3030216, "core-writing_prompts": 498}, "praising": {"core-evidence_out": 1974618, "core-evidence_prompts": 187, "core-writing_out": 666440, "core-writing_prompts": 91}, "shouting": {"core-evidence_out": 964256, "core-evidence_prompts": 104, "core-writing_out": 430450, "core-writing_prompts": 75}}, "by_ask": {"brainstorm": {"core-evidence_out": 723743, "core-evidence_prompts": 73, "core-writing_out": 453401, "core-writing_prompts": 107}, "continue": {"core-evidence_out": 4889489, "core-evidence_prompts": 514, "core-writing_out": 548044, "core-writing_prompts": 84}, "critique": {"core-evidence_out": 619055, "core-evidence_prompts": 84, "core-writing_out": 483939, "core-writing_prompts": 75}, "instruct": {"core-evidence_out": 8281034, "core-evidence_prompts": 728, "core-writing_out": 3067934, "core-writing_prompts": 439}, "question": {"core-evidence_out": 4168380, "core-evidence_prompts": 737, "core-writing_out": 734904, "core-writing_prompts": 197}}, "tone_by_month": {"2026-03": {"correcting": 2, "neutral": 9, "praising": 3}, "2026-05": {"correcting": 69, "neutral": 288, "praising": 36, "shouting": 25}, "2026-06": {"correcting": 113, "neutral": 395, "praising": 49, "shouting": 24}, "2026-07": {"correcting": 4, "neutral": 47, "praising": 15, "shouting": 2}, "2026-08": {"correcting": 172, "neutral": 504, "praising": 60, "shouting": 57}, "2026-09": {"correcting": 213, "neutral": 770, "praising": 116, "shouting": 71}}};
+const LABS = [['core-writing', 'Writing', 'var(--w)'], ['core-evidence', 'Evidence', 'var(--e)']];
+const fmt = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'G' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
+const M = n => ((n || 0) / 1e6).toFixed(1);
+const sum = o => LABS.reduce((a, [k]) => a + (o[k + '_out'] || 0), 0);
+const T = U.totals, S = U.sessions;
+document.getElementById('through').textContent = U.through;
+document.getElementById('auto').textContent = U.automated_prompts.toLocaleString('en-US');
+document.getElementById('tiles').innerHTML = [
+  [fmt(T['core-writing'].out + T['core-evidence'].out), 'output tokens', `${fmt(T['core-writing'].out)} writing · ${fmt(T['core-evidence'].out)} evidence`],
+  [fmt(T['core-writing'].fresh + T['core-evidence'].fresh), 'fresh input tokens', `excludes ${fmt(U.cache_read)} cache reads`],
+  [S['core-writing'] + S['core-evidence'] - 2, 'sessions', `${S['core-writing']} writing · ${S['core-evidence']} evidence (2 in both)`],
+  [U.human_prompts.toLocaleString('en-US'), 'author prompts', `${U.subagent_runs.toLocaleString('en-US')} delegated subagent runs`],
+].map(([v, k, n]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div><div class="n">${n}</div></div>`).join('');
+
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const weeks = Object.keys(U.by_week).sort(), W = 1000, H = 280, L = 64, R = 8, TOP = 10, B = 26, bw = (W - L - R) / weeks.length;
+const rows = weeks.map(w => LABS.map(([k]) => U.by_week[w][k + '|out'] || 0));
+const max = 2e6 * Math.ceil(Math.max(...rows.map(r => r[0] + r[1])) / 2e6);
+const y = v => TOP + (H - TOP - B) * (1 - v / max);
+const box = document.getElementById('weekly');
+const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Output tokens per week' }, box);
+const ax = el('g', { class: 'axis' }, svg);
+for (let v = 0; v <= max; v += 2e6) {
+  el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--grid)' }, ax);
+  el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, ax).textContent = fmt(v);
+}
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.appendChild(tip);
+weeks.forEach((w, i) => {
+  if (w.slice(8) <= '07') el('text', { x: L + i * bw + bw / 2, y: H - 8, 'text-anchor': 'middle' }, ax).textContent = new Date(w + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' });
+  let acc = 0;
+  rows[i].forEach((v, j) => { if (v) el('rect', { x: L + i * bw + 2, y: y(acc + v), width: bw - 4, height: y(acc) - y(acc + v), fill: LABS[j][2] }, svg); acc += v; });
+  const hit = el('rect', { x: L + i * bw, y: TOP, width: bw, height: H - TOP - B, fill: 'transparent' }, svg);
+  hit.addEventListener('mouseenter', () => {
+    tip.innerHTML = `<div><span>Week of ${new Date(w + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span><b>${fmt(rows[i][0] + rows[i][1])}</b></div>` +
+      LABS.map(([, n], j) => `<div><span>${n}</span><b>${fmt(rows[i][j])}</b></div>`).join('') + `<div><span>Author prompts</span><b>${U.by_week_prompts[w]}</b></div>`;
+    tip.hidden = false;
+    tip.style.left = Math.min((L + (i + 1) * bw) / W * box.clientWidth + 8, box.clientWidth - tip.offsetWidth) + 'px';
+  });
+  hit.addEventListener('mouseleave', () => { tip.hidden = true; });
+});
+const ps = el('svg', { viewBox: `0 0 ${W} 54`, role: 'img', 'aria-label': 'Author prompts per week' }, document.getElementById('prompts'));
+const pm = Math.max(...weeks.map(w => U.by_week_prompts[w])), pa = el('g', { class: 'axis' }, ps);
+el('text', { x: L - 8, y: 12, 'text-anchor': 'end' }, pa).textContent = pm;
+el('text', { x: L - 8, y: 46, 'text-anchor': 'end' }, pa).textContent = 'prompts';
+weeks.forEach((w, i) => { const h = 40 * U.by_week_prompts[w] / pm; if (h) el('rect', { x: L + i * bw + 2, y: 48 - h, width: bw - 4, height: h, fill: 'var(--ink-3)' }, ps); });
+el('line', { x1: L, x2: W - R, y1: 48, y2: 48, stroke: 'var(--rule)' }, ps);
+
+const sumK = (o, sfx) => LABS.reduce((a, [k]) => a + (o[k + sfx] || 0), 0);
+function hbars(id, d, sfx, show, order) {
+  const e = Object.entries(d).filter(([, v]) => sumK(v, sfx)).sort((a, b) => order ? order.indexOf(a[0]) - order.indexOf(b[0]) : sumK(b[1], sfx) - sumK(a[1], sfx));
+  const mx = Math.max(...e.map(([, v]) => sumK(v, sfx)));
+  document.getElementById(id).innerHTML = e.map(([k, v]) => `<div class="hrow"><span>${k.replaceAll('-', ' ')}</span><div class="track">` +
+    LABS.map(([l, , c]) => `<div style="width:${(100 * (v[l + sfx] || 0) / mx).toFixed(2)}%;background:${c}"></div>`).join('') +
+    `</div><span class="val">${show(v)}</span></div>`).join('');
+}
+const nP = v => sumK(v, '_prompts'), totP = o => Object.values(o).reduce((a, v) => a + nP(v), 0);
+const pct = (v, all) => (100 * nP(v) / all).toFixed(v && nP(v) / all < 0.1 ? 1 : 0) + '%';
+hbars('task', U.by_task, '_prompts', v => Math.round(nP(v)));
+hbars('mod', U.by_model_family, '_out', v => fmt(sumK(v, '_out')));
+const TONES = ['shouting', 'correcting', 'praising', 'neutral'], ASKS = ['instruct', 'critique', 'brainstorm', 'question', 'continue'];
+hbars('tone', U.by_tone, '_prompts', v => pct(v, totP(U.by_tone)), TONES);
+hbars('ask', U.by_ask, '_prompts', v => pct(v, totP(U.by_ask)), ASKS);
+const TC = { shouting: '#c7372f', correcting: '#eda100', praising: '#1baf7a', neutral: '#dfe3e8' };
+document.getElementById('tonemonth').innerHTML = '<div class="legend">' + TONES.map(t => `<span><i style="background:${TC[t]}"></i>${t}</span>`).join('') + '</div>' +
+  Object.entries(U.tone_by_month).sort().map(([m, c]) => { const n = TONES.reduce((a, t) => a + (c[t] || 0), 0);
+    return `<div class="hrow"><span>${new Date(m + '-01T00:00:00').toLocaleDateString('en-US', { month: 'short' })}</span><div class="track">` +
+      TONES.map(t => `<div style="width:${(100 * (c[t] || 0) / n).toFixed(2)}%;background:${TC[t]}"></div>`).join('') + `</div><span class="val">${n}</span></div>`; }).join('');
+
+const table = (title, entries) => `<table><thead><tr><th>${title}</th><th>Writing out</th><th>Evidence out</th><th>Writing fresh in</th><th>Evidence fresh in</th></tr></thead><tbody>` +
+  entries.map(([k, v]) => `<tr><td>${k}</td><td>${M(v['core-writing_out'])}</td><td>${M(v['core-evidence_out'])}</td><td>${M(v['core-writing_fresh'])}</td><td>${M(v['core-evidence_fresh'])}</td></tr>`).join('') + '</tbody></table>';
+document.getElementById('tables').innerHTML = table('Month', Object.entries(U.by_month).sort()) + table('Tool', Object.entries(U.by_tool).sort((a, b) => sumK(b[1], '_out') - sumK(a[1], '_out')));
+</script>
+</body></html>

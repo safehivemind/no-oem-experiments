@@ -1,0 +1,32 @@
+{
+  "performed": "2026-09-17",
+  "operation": "Read-only retained firmware container inspection; no execution or device access",
+  "source_host": "build host A",
+  "source_paths": [
+    "<build-dir>/u-boot/mx93a1-ahab-container.img",
+    "<build-dir>/firmware-sentinel-0.11/mx93a1-ahab-container.img"
+  ],
+  "container_bytes": 76080,
+  "container_sha256": "736d3d231cf8b52173b1f821c85a8ead30d8431686666bfd44167b31f638ad1e",
+  "source_mtime": "2026-08-26 13:26:03 -0400",
+  "u_boot_head": "9663fc1c319cf39b8e025b2857bc652381162f1b",
+  "image_descriptor_offset": 16,
+  "image_payload_offset": 8192,
+  "image_payload_size": 67888,
+  "image_flags_hex": "0x866",
+  "encrypted_bit11": true,
+  "ciphertext_sha256": "f6348d97e5d26d755ecea44c27f7ae9d3fed73dd4489889f994a7f711b3e563b",
+  "ciphertext_hash_matches_descriptor": true,
+  "iv_field_container_offset": 112,
+  "iv_field_length": 32,
+  "iv_plaintext_sha256": "7d0dd0b6d993e4df39eb69cee18b4f7eb6ac1622aaf7d144c25c00cc4908ca60",
+  "quote_sha_fw_offset": 60,
+  "matching_retained_quotes": [
+    "imx93_deadbeef",
+    "imx93_cafe1234"
+  ],
+  "plaintext_decrypted": false,
+  "vendor_signature_independently_verified": false,
+  "interpretation": "NXP SPSDK ImageArrayEntry defines IV as plaintext SHA256 for encrypted AHAB images. The retained ELE vendor container IV equals both signed quote sha_fw fields; ciphertext hash differs. This establishes exact retained ELE-image coverage, not caller app or manufacturer endorsement of recovered quote signer.",
+  "binary_redistributed": false
+}

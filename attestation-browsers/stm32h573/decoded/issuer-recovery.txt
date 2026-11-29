@@ -1,0 +1,31 @@
+{  / repository computation: ECDSA P-256 public-key recovery (recover_issuer.recover) /
+  this board: {
+    subject: CN=stm32h5xx-initial_attestation-011700000000001005c2,O=STMicroelectronics nv,C=NL,
+    SHA-256(tbsCertificate): f2b89f64bdbf52e525cb789a627bae86ce681da980606fee271207bd4bdb3c18,
+    candidates: [
+      0408643f8ca87a29398ef9b05de953630d2362e84f383dbf6709ddf00a02b5b090f4f0a78803102c34ef02afde397296f3bf29867f0193a1823334fcd5297c4ee3,
+      04e2a0eda50a72a00249d658c8c147f2d8204ec4d83ed5b304a5d71e861e2ddc961b3015abaa48096df0f2fea52af6566acb9d4355d3b0694dfe38e152bbcebae0
+    ]
+  },
+  UM3254 Rev 8 Figure 7: {
+    subject: CN=stm32h5xx-initial_attestation-01170000000000014b28,O=STMicroelectronics nv,C=NL,
+    SHA-256(tbsCertificate): 38a55d7334d6df7aa424ebf679af992b975e26f26d6e1535d5a56d2db0c437ec,
+    candidates: [
+      04b40255dedf0946889526f4463ee3bbb09db6e3f79478ea54d12ec46bd186d58532e28764f960e7396613c63558757dbb8a12ad7f1c62ff806bc9b0adc1768964,
+      04e2a0eda50a72a00249d658c8c147f2d8204ec4d83ed5b304a5d71e861e2ddc961b3015abaa48096df0f2fea52af6566acb9d4355d3b0694dfe38e152bbcebae0
+    ]
+  },
+  intersection: [
+    04e2a0eda50a72a00249d658c8c147f2d8204ec4d83ed5b304a5d71e861e2ddc961b3015abaa48096df0f2fea52af6566acb9d4355d3b0694dfe38e152bbcebae0
+  ],
+  recovered-issuer.pem (pinned trust input): 04e2a0eda50a72a00249d658c8c147f2d8204ec4d83ed5b304a5d71e861e2ddc961b3015abaa48096df0f2fea52af6566acb9d4355d3b0694dfe38e152bbcebae0,
+  positive control: DUA user leaf: {
+    subject: CN=stm32h5xx-user-011700000000000b718f,O=STMicroelectronics nv,C=NL,
+    candidates: [
+      047c564b87af81f35c3b267d4a8e74a4ac7eb55afbb9676826e8f56783f5a25661b54c43d40d704bc4bc63b1f84f87a3b46938ede298c4229a512e9b9ea17b367b,
+      048ccc92f8d5dec192fddff4b50234e1f65ce0ce4a5cd3e614bcd9f5754a7c453e7085df4b650c885a5a0d1eef46d8ee4fc1e32532830f2545a2d11d2f0b448766
+    ],
+    CN=ST CA 01 for STM32 User,O=STMicroelectronics nv,C=NL key: 048ccc92f8d5dec192fddff4b50234e1f65ce0ce4a5cd3e614bcd9f5754a7c453e7085df4b650c885a5a0d1eef46d8ee4fc1e32532830f2545a2d11d2f0b448766,
+    ST user CA key among candidates: true
+  }
+}

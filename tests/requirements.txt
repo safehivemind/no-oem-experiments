@@ -1,0 +1,6 @@
+-r ../requirements.txt
+-r ../tools/requirements-verify.txt
+-r ../tools/requirements-data.txt
+Flask==3.0.3
+Werkzeug==3.1.8
+dstack-sdk==0.5.3

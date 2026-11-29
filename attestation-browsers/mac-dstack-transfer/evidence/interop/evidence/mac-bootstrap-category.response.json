@@ -1,0 +1,22 @@
+{
+  "assertion": "omlzaWduYXR1cmVYSDBGAiEA+lwp43vJcAAJIBecREFH90ix6RjDn5FQLHc1M6Di3bECIQCY6Zh/qI8InDBpG8lHJ/mvgFKe/+h8l2Lm5KiwuTcUqHFhdXRoZW50aWNhdG9yRGF0YViZkKB9xpKTqmTCecrtic/r0/3grZK1EPdS7UW6gpFX//bAAAAAB6N1YXBwbGVfY2RfaGFzaF9oYXNoXzAxWCBjL5fXmnhBJzzKohdIlaeZRjKzQLymCb3QGUrfbCN8iHVhcHBsZV9jZF9oYXNoX3R5cGVfMDFBAngcYXBwbGVfdmFsaWRhdGlvbl9jYXRlZ29yeV8wMUQDAAAA",
+  "context": "0x07966f019dc8786672c0d4fdaaf513996ebeed852f06ab6eaac58995b2fb9d1d",
+  "groupSignature": "0x12bdd354668020ac6b0b84c8875d4c117866a2a541dedcacf0fc9227ef3e54d68e8a766c5799f6570e816ffe54f4e8fbb3c14c9e966413e06acc987b66112d6d",
+  "keyId": "lNeUiRa4QGXZ0Eap92x76r+HKDHI4TjQyAlAsoHidAs=",
+  "memberId": "0x68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8",
+  "request": {
+    "action": 2,
+    "category": "0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec",
+    "envelopeDigest": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "keyX": "0xc627539934bbc2e7eb8c9fcce4eaf7d7e998f4fce31702acabc9a8d41b4b7109",
+    "keyY": "0x440bc82cf7bc710613067bae0903a278554ee09622aca71039ebfbaf26d97d65",
+    "memberSigner": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+    "nonce": 2,
+    "owner": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+    "scope": "0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec",
+    "sessionKeyHash": "0x083ffadd9470956eb6aab8f3c3a83c7cfbf18e39092cd6b3ee67d334997052bb",
+    "validUntil": 1789591047
+  },
+  "sessionPublic": "0x046e1ee6f44b29ef85072c6cf469487289b4f3771383dfd9ba1b048da3a9e72213f581089b87148cb1b23b8e275f790c62f31c7ebd733e1fe8474f28b75959aff5",
+  "variant": "honest"
+}

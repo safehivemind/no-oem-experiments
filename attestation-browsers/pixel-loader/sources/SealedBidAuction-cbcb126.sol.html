@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SealedBidAuction-cbcb126.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="SealedBidAuction-cbcb126.sol">raw file</a></p><h1>SealedBidAuction-cbcb126.sol</h1><p>git show cbcb126:contracts/SealedBidAuction.sol (bridge-repo / interop-repo commit cbcb126b, 2026-07-24 09:10 EDT, the commit that names 0x1cdb41cd); the current file (13643c1) has a different resolve ABI; deployed bytecode not compared</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/pixel_loader/sources/SealedBidAuction-cbcb126.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> /// @notice Sealed-bid second-price auctions resolved by an attested edge</span>
+<span id="L5"><a href="#L5">    5</a> /// coprocessor. The auction LOGIC is a JavaScript payload measured as</span>
+<span id="L6"><a href="#L6">    6</a> /// workloadId = sha256(js), run in a measured WASM loader on an attested</span>
+<span id="L7"><a href="#L7">    7</a> /// device. Bids are posted ECIES-encrypted to the workload&#x27;s hardware key</span>
+<span id="L8"><a href="#L8">    8</a> /// (announced here); the resolution reveals ONLY the winner index and the</span>
+<span id="L9"><a href="#L9">    9</a> /// clearing (second) price, plus a signed transcript binding</span>
+<span id="L10"><a href="#L10">   10</a> /// (workloadId, the ciphertexts, the result) — verifiable off-chain against</span>
+<span id="L11"><a href="#L11">   11</a> /// the device&#x27;s key-attestation chain.</span>
+<span id="L12"><a href="#L12">   12</a> contract SealedBidAuction {</span>
+<span id="L13"><a href="#L13">   13</a>     struct Auction {</span>
+<span id="L14"><a href="#L14">   14</a>         bytes32 workloadId;    // sha256 of the auction JS</span>
+<span id="L15"><a href="#L15">   15</a>         bytes announceKey;     // SPKI of the workload&#x27;s attested P-256 key</span>
+<span id="L16"><a href="#L16">   16</a>         bytes[] bids;          // ECIES bundles (JSON), one per bidder</span>
+<span id="L17"><a href="#L17">   17</a>         bool resolved;</span>
+<span id="L18"><a href="#L18">   18</a>         uint256 winner;        // winning bid index</span>
+<span id="L19"><a href="#L19">   19</a>         uint256 price;         // clearing price (second-highest bid)</span>
+<span id="L20"><a href="#L20">   20</a>         bytes record;          // loader transcript record + cert chain (JSON)</span>
+<span id="L21"><a href="#L21">   21</a>     }</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a>     Auction[] private auctions;</span>
+<span id="L24"><a href="#L24">   24</a> </span>
+<span id="L25"><a href="#L25">   25</a>     event AuctionCreated(uint256 indexed id, bytes32 workloadId, bytes announceKey);</span>
+<span id="L26"><a href="#L26">   26</a>     event BidPlaced(uint256 indexed id, uint256 indexed bidIndex, bytes ciphertext);</span>
+<span id="L27"><a href="#L27">   27</a>     event Resolved(uint256 indexed id, uint256 winner, uint256 price);</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a>     function create(bytes32 workloadId, bytes calldata announceKey) external returns (uint256 id) {</span>
+<span id="L30"><a href="#L30">   30</a>         id = auctions.length;</span>
+<span id="L31"><a href="#L31">   31</a>         Auction storage a = auctions.push();</span>
+<span id="L32"><a href="#L32">   32</a>         a.workloadId = workloadId;</span>
+<span id="L33"><a href="#L33">   33</a>         a.announceKey = announceKey;</span>
+<span id="L34"><a href="#L34">   34</a>         emit AuctionCreated(id, workloadId, announceKey);</span>
+<span id="L35"><a href="#L35">   35</a>     }</span>
+<span id="L36"><a href="#L36">   36</a> </span>
+<span id="L37"><a href="#L37">   37</a>     function bid(uint256 id, bytes calldata ciphertext) external returns (uint256 bidIndex) {</span>
+<span id="L38"><a href="#L38">   38</a>         Auction storage a = auctions[id];</span>
+<span id="L39"><a href="#L39">   39</a>         require(!a.resolved, &quot;resolved&quot;);</span>
+<span id="L40"><a href="#L40">   40</a>         bidIndex = a.bids.length;</span>
+<span id="L41"><a href="#L41">   41</a>         a.bids.push(ciphertext);</span>
+<span id="L42"><a href="#L42">   42</a>         emit BidPlaced(id, bidIndex, ciphertext);</span>
+<span id="L43"><a href="#L43">   43</a>     }</span>
+<span id="L44"><a href="#L44">   44</a> </span>
+<span id="L45"><a href="#L45">   45</a>     function resolve(uint256 id, uint256 winner, uint256 price, bytes calldata record) external {</span>
+<span id="L46"><a href="#L46">   46</a>         Auction storage a = auctions[id];</span>
+<span id="L47"><a href="#L47">   47</a>         require(!a.resolved, &quot;resolved&quot;);</span>
+<span id="L48"><a href="#L48">   48</a>         require(winner &lt; a.bids.length, &quot;bad winner&quot;);</span>
+<span id="L49"><a href="#L49">   49</a>         a.resolved = true;</span>
+<span id="L50"><a href="#L50">   50</a>         a.winner = winner;</span>
+<span id="L51"><a href="#L51">   51</a>         a.price = price;</span>
+<span id="L52"><a href="#L52">   52</a>         a.record = record;</span>
+<span id="L53"><a href="#L53">   53</a>         emit Resolved(id, winner, price);</span>
+<span id="L54"><a href="#L54">   54</a>     }</span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a>     function get(uint256 id) external view returns (</span>
+<span id="L57"><a href="#L57">   57</a>             bytes32 workloadId, bytes memory announceKey, uint256 nBids,</span>
+<span id="L58"><a href="#L58">   58</a>             bool resolved, uint256 winner, uint256 price) {</span>
+<span id="L59"><a href="#L59">   59</a>         Auction storage a = auctions[id];</span>
+<span id="L60"><a href="#L60">   60</a>         return (a.workloadId, a.announceKey, a.bids.length, a.resolved, a.winner, a.price);</span>
+<span id="L61"><a href="#L61">   61</a>     }</span>
+<span id="L62"><a href="#L62">   62</a> </span>
+<span id="L63"><a href="#L63">   63</a>     function getBid(uint256 id, uint256 i) external view returns (bytes memory) {</span>
+<span id="L64"><a href="#L64">   64</a>         return auctions[id].bids[i];</span>
+<span id="L65"><a href="#L65">   65</a>     }</span>
+<span id="L66"><a href="#L66">   66</a> </span>
+<span id="L67"><a href="#L67">   67</a>     function getRecord(uint256 id) external view returns (bytes memory) {</span>
+<span id="L68"><a href="#L68">   68</a>         return auctions[id].record;</span>
+<span id="L69"><a href="#L69">   69</a>     }</span>
+<span id="L70"><a href="#L70">   70</a> </span>
+<span id="L71"><a href="#L71">   71</a>     function count() external view returns (uint256) {</span>
+<span id="L72"><a href="#L72">   72</a>         return auctions.length;</span>
+<span id="L73"><a href="#L73">   73</a>     }</span>
+<span id="L74"><a href="#L74">   74</a> }</span></pre>

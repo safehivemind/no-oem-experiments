@@ -1,0 +1,29 @@
+{
+  "assertion": "omlzaWduYXR1cmVYRjBEAiApSQfjKv9Cn9Bti1PnesPZ+XsG44dC+MOFG2Ws+tcpKQIgKEd9TxKRs5tH2jwufMauBAyzVilExRoocCgaApT/rwlxYXV0aGVudGljYXRvckRhdGFYmZCgfcaSk6pkwnnK7YnP69P94K2StRD3Uu1FuoKRV//2wAAAAAejdWFwcGxlX2NkX2hhc2hfaGFzaF8wMVggYy+X15p4QSc8yqIXSJWnmUYys0C8pgm90BlK32wjfIh1YXBwbGVfY2RfaGFzaF90eXBlXzAxQQJ4HGFwcGxlX3ZhbGlkYXRpb25fY2F0ZWdvcnlfMDFEAwAAAA==",
+  "context": "0x95099ab9683b0ca67e5aa44c5457bb4f9ab186c04219a95aefe923afe515fa90",
+  "groupSignature": "0x0cecc468dc909cf106943687ea729bad42781e1996d1b07cda2cf1c39ff175c0ed13a0e4dc9d7766f554b3714ba458581dab72eb23a524f220b62a4690596c8f",
+  "keyId": "hRN1ZeN3y+ufvCLYCQFdrWuQ8/lpThz40ROs5nqpLx8=",
+  "memberId": "0x6ffbb263ad817c9ae3954c5195db2bc5329cfc129a89a73021e709972e7ec41f",
+  "parcelHeader": {
+    "senderSessionPublic": "0x04be78e9d9dd411ea69a422ca7137253d7908fc067ca571495a58e219615d2951b5ea45858e239324ab438308ac3814c4ecf81adbd902ad7eb86085540f88735f9",
+    "recipientSessionPublic": "0x04806fe3704b2d913a282e8891238f53d0a319a53b4049e22aa25420fa07721760135afa6990001f15c95c7daa9ae23a4405c612dacdffb332d880270958565dd0",
+    "recipientMember": "0x840424a910b7492f5f76218008cd12737de250e90e229c9b6dc5b258ddd6fb22",
+    "scope": "0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec",
+    "sealedGroupKey": "omitted (60 bytes)"
+  },
+  "request": {
+    "action": 3,
+    "category": "0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec",
+    "envelopeDigest": "0x4dd8daec0c708a2695bc9c0757e4e95725d9dc509f6fed4697c8afbd79680479",
+    "keyX": "0xc627539934bbc2e7eb8c9fcce4eaf7d7e998f4fce31702acabc9a8d41b4b7109",
+    "keyY": "0x440bc82cf7bc710613067bae0903a278554ee09622aca71039ebfbaf26d97d65",
+    "memberSigner": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+    "nonce": 29,
+    "owner": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+    "scope": "0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec",
+    "sessionKeyHash": "0x98306cf109ceee32932638744cfc6845425583bd3121953cfdd959b09ac71c38",
+    "validUntil": 1789596552
+  },
+  "sessionPublic": "0x04be78e9d9dd411ea69a422ca7137253d7908fc067ca571495a58e219615d2951b5ea45858e239324ab438308ac3814c4ecf81adbd902ad7eb86085540f88735f9",
+  "variant": "honest"
+}

@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "experiment": "three-tee-sepolia",
+  "status": "selected_run_recorded",
+  "chain_id": 11155111,
+  "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+  "cohort": {
+    "dstack": {
+      "status": "selected_run_recorded",
+      "measurement": null,
+      "build_sha256": null,
+      "evidence": ["data/run/dstack-measured-admission-v4.json"]
+    },
+    "silabs": {
+      "status": "selected_run_recorded",
+      "measurement": null,
+      "build_sha256": null,
+      "evidence": ["data/run/silabs-measured-admission-v4.json"]
+    },
+    "pixel": {
+      "status": "selected_run_recorded",
+      "measurement": null,
+      "build_sha256": null,
+      "evidence": ["data/run/pixel-measured-admission-v4.json"]
+    }
+  },
+  "planned_categories": {
+    "dstack": {
+      "status": "enabled_in_selected_run",
+      "family_label": "NO_OEM_DSTACK_KMS_FAMILY_V1",
+      "family": "0xa9372b482a593d12e2e8f2b5b78641238e2a0f64f863a0b9273e843e8b59cad6",
+      "policy_label": "NO_OEM_DSTACK_KMS_MEASURED_LOCKED_V3",
+      "policy": "0x355479e59b847dd52b6118b3ceba3655496311c5e6b8548d9feb1e93cc2ae75c",
+      "category": "0x05cc86f61a146fa97d00b1bd881b8577de6ea079a6e8d9709afa7f4079319c69"
+    },
+    "pixel": {
+      "status": "enabled_finalized_installed_locked",
+      "family_label": "NO_OEM_PIXEL_STRONGBOX_FAMILY_V1",
+      "family": "0x4e3a291050157be3b37a3cdd1a0e0257955a39db200c140132df1f8abd9be69b",
+      "policy_label": "NO_OEM_PIXEL_STRONGBOX_LOCKED_V4",
+      "policy": "0x1f7292372c51bfb41dcf4dc58af4ca976857366f18b903370cc494927bd92a50",
+      "category": "0xac1caae3735b72f907f96a398ff72e8da701feba4e1a948ee812a2d9d1f94d8d"
+    },
+    "silabs": {
+      "status": "enabled_in_selected_run",
+      "family_label": "NO_OEM_SILABS_SE_FAMILY_V1",
+      "family": "0xfbad068e06e4c5be7096a10bde1b56673f8036148c4217d8cce96769dde10128",
+      "policy_label": "NO_OEM_SILABS_SE_MEASURED_V2",
+      "policy": "0x56ca66d362afd9a32790a63b3f45b79785154ebd16200075a5051af289ceaa8c",
+      "category": "0x882c0c9ef17a6cfbbc7feaa449da7f92d32d13e64875614de503a9af5febfb89"
+    }
+  },
+  "contracts": {
+    "registry": {
+      "status": "deployed",
+      "address": "0x8627818C94A6a5E792dAF9142F7fF36fA858459e",
+      "runtime_keccak": "0x39649b825c764bce2ef8f9debd9ce757db9dfaf7bdad4be038c961bafb697af3",
+      "source_commit": "26f37e9f3958e1cc2c16ec8f1a2b24fa27372499",
+      "transaction_hash": "0x28f3e770587e1b5edd603218258235824e0c8216fcc3a4df7b93e2ae891f0de8",
+      "evidence": [
+        "config/deployments/registry.json"
+      ],
+      "role": "archival registry; not fresh admission authority"
+    },
+    "app_policy": {
+      "status": "deployed",
+      "address": "0xe16d3ae695D23E4B06C76B075a70dF6d0aAa2F39",
+      "runtime_keccak": "0x17f28457a93369f335138ffbf1e3ef4bccc06dfcb768c264522fd31666450e30",
+      "source_commit": "26f37e9f3958e1cc2c16ec8f1a2b24fa27372499",
+      "transaction_hash": "0xbfc009a7498d5dc09983890405c8e1918966b39490f8bdf25b1768e7677878ae",
+      "evidence": [
+        "config/deployments/app_policy.json"
+      ],
+      "role": "separate workload policy"
+    },
+    "application": {
+      "status": "deployed",
+      "address": "0x6aA1136a52EC5f556834e35Bf8B558a53a0581a4",
+      "runtime_keccak": "0xb0deacb6625f229f1a1ec6fc8205fcb670459c2069b18c21c37ea5a20d3ff5c2",
+      "source_commit": "a364e6270aefd5614eac49795f3766a149578ca5",
+      "transaction_hash": "0x7a584197a5ff9313b698dfb07df2092486fead9b0ce657649dacdc1a332a4474",
+      "role": "sole fresh admission authority; unpaused with selected V4 categories enabled",
+      "epoch": 1,
+      "member_key_hash_slot": 11,
+      "claim_assets": {
+        "token": {
+          "address": "0xcA116675E4C7fDB3360b94Fd172dDE8116e6D0d1",
+          "runtime_keccak": "0x0c6823a1ee79c2aa78c42c4498f27537846f8a32c77b4c109446638545e85199"
+        },
+        "receipt": {
+          "address": "0xAf297b90901008561878804FeDa63C919D0c95D6",
+          "runtime_keccak": "0xad164a42d09725bd237bfa6829d9cec7561e59e8b4bfff58b623ab3900f0a030"
+        }
+      },
+      "evidence": [
+        "config/deployments/application.json"
+      ]
+    },
+    "dstack_adapter": {
+      "status": "deployed",
+      "address": "0x61219944e521f814174Ce65e1b839EF47F7eA678",
+      "runtime_keccak": "0x0d96e560fe89b27860ff27cb9df1e6cc4825e46c8c35c720cf0b188e3eddf08e",
+      "source_commit": "5120dc7ee6de90781e839cdcdf12c40d6819f0ea",
+      "transaction_hash": "0x25f6c2b16e1b52a57c2abb0939446266c48bd23fd51197e6d6243545509943f4",
+      "category": "0x05cc86f61a146fa97d00b1bd881b8577de6ea079a6e8d9709afa7f4079319c69",
+      "category_transaction_hash": "0x743a8f41b0c6f866b7a80f4eaba21ac0c809d1f4895d834eefbd9f32c6eb068a",
+      "category_status": "enabled_at_finalized_block_11772294",
+      "enable_transaction_hash": "0x5469924e52e3d3831087a922a80584ea5f86fe79d7f9d6e8e8ccd817990edf2d",
+      "enable_finality": "finalized",
+      "evidence": [
+        "config/deployments/dstack_adapter_v3_reviewer.json"
+      ]
+    },
+    "silabs_adapter": {
+      "status": "deployed",
+      "address": "0x2AdF57BAE6728000716783328DA378d92E13d2f2",
+      "runtime_keccak": "0xcc3026d4452cc78eea3d7d59e4e3a045b376a22ae65d318a484de2d1ab38418f",
+      "source_commit": "abea28d",
+      "transaction_hash": "0xc2481c069d16d9368f23dd4b8358cf59e29639cbb25d9f9023ad993b1cb78b2d",
+      "category": "0x882c0c9ef17a6cfbbc7feaa449da7f92d32d13e64875614de503a9af5febfb89",
+      "category_transaction_hash": "0xe35aa4576cdfabede2d92029d9c2b517b26a975245ff91f981d5c565759ac43c",
+      "category_status": "enabled_at_finalized_block_11768331",
+      "enable_transaction_hash": "0xfc1e569b213eeb5fe316d5ae859432a490637c347ef799fa13852db3d0385de7",
+      "enable_finality": "finalized",
+      "historical_v1_category_status": "disabled_at_finalized_block_11768459",
+      "historical_v1_retirement_transaction_hash": "0x560924fd9c456f7c81eac5032f067b336264bb61ecfb7e1bb84363c1c110edaf",
+      "evidence": [
+        "config/deployments/silabs_adapter_v2.json"
+      ]
+    },
+    "pixel_adapter": {
+      "status": "deployed",
+      "address": "0x7d55E98058CaCF7579606eE4a5Ed865B81c5e8E8",
+      "runtime_keccak": "0xd5f28763d73ec74ac6a10ea2fbf1e22957c8979c507054144d8543629a0d94f2",
+      "source_commit": "c5d4e387b236c371a8b5612505e50b5b771721a0",
+      "transaction_hash": "0x56e718f0f7be86056a65d0271d918ec66277c082bee5488047a07c635392f42e",
+      "category": "0xac1caae3735b72f907f96a398ff72e8da701feba4e1a948ee812a2d9d1f94d8d",
+      "category_transaction_hash": "0xe10f5235013cf9303b588230209c357559cf7b783fe87d76a8fb7bf05867acf9",
+      "category_status": "enabled_at_finalized_block_11774403",
+      "enable_transaction_hash": "0xf4fa66a3eedab7ec1d365863b2197e3f4d6aed2aa4c85d94d5ac95bc9fe4cfad",
+      "enable_finality": "finalized",
+      "evidence": [
+        "config/deployments/pixel_adapter_v4.json"
+      ]
+    },
+    "dstack_adapter_v1": {
+      "status": "retired_finalized",
+      "address": "0x83c21B80C9BBF422a1256dF8789CDB5200c0fF2F",
+      "runtime_keccak": "0x23e29b9f7f04de3caedf250b0e7b41b0e47b03103a4e29d3a4d57beedcebca16",
+      "source_commit": "5120dc7ee6de90781e839cdcdf12c40d6819f0ea",
+      "transaction_hash": "0x01c0d3581095006a24124631adb3bf4b778dd9d9c91c734e48bcc68a3ed9ef50",
+      "category": "0x5aac531bc1c3cb7e9a144ac29240fa3bdc0c0be2d4c8b732acce0c81b452c634",
+      "category_transaction_hash": "0x8c04841f8639b45cd2cd4a222841e6b9e5c1eadd3deb53c88a6c055160547a9c",
+      "category_status": "enabled_at_finalized_block_11766925",
+      "enable_transaction_hash": "0xa5597e475740d31f29be9058b015605dee8d0395342be9d08264a10c6fa5185c",
+      "enable_finality": "finalized",
+      "evidence": [
+        "config/deployments/dstack_adapter.json"
+      ],
+      "retire_transaction_hash": "0x78746d5eacf07fd206c3fd9600fc7e5c82977f5562590be4f4104515864c2ea3",
+      "retire_finalized_block": 11772294
+    }
+  },
+  "trust": {
+    "baseline": "TLS-authenticated RPC",
+    "consensus": "separate Fulu-only chip prototype; not policy authorization"
+  },
+  "source_commit": null,
+  "claims": {
+    "mutual_attestation": {
+      "status": "selected_run_recorded_strict_gate_incomplete",
+      "evidence": ["data/run/live-v4-20260924.json"]
+    },
+    "silabs_finality": {
+      "status": "pending-fresh-capture",
+      "evidence": []
+    }
+  },
+  "files": [],
+  "run_id": "0xb009f60120b41e2acd38109c92ffc4a62b2e7b82eb297649be4bd17a73631240",
+  "bootstrap_order": {
+    "category": [
+      "dstack",
+      "pixel",
+      "silabs"
+    ],
+    "overall_first_holder": "dstack",
+    "overall_recipients": [
+      "pixel",
+      "silabs"
+    ]
+  },
+  "dstack_measurement": "config/dstack_measurement_v3.json",
+  "dstack_base_history": {
+    "pins": "data/dstack/base-history-v3-pins-20260924.json",
+    "archive": "data/dstack/base-history-v3-archive-20260924.json"
+  },
+  "run_evidence": "data/run/live-v4-20260924.json",
+  "measured_peer_evidence": {
+    "dstack": {
+      "pins": "data/run/dstack-measured-pins-v4.json",
+      "pins_sha256": "0fa39bc5a4e9833c359cfb3937816fead722f4b4667e4d6266b7579cd0c55492",
+      "admission": "data/run/dstack-measured-admission-v4.json",
+      "admission_sha256": "b2f6edcffc994d6ee4176cbdcd947c0024f6d3127a0ebf0b2757ca0a79fee5d6"
+    },
+    "pixel": {
+      "pins": "data/run/pixel-measured-pins-v4.json",
+      "pins_sha256": "a666d47842f97410b91655f527cd0e202c2a9f7d9c75f11af84e24fed9e49526",
+      "admission": "data/run/pixel-measured-admission-v4.json",
+      "admission_sha256": "d910db247ac862f2bdfc6b2cef656e3e79d5898b739bb0d85add74ac8f8b155b"
+    },
+    "silabs": {
+      "pins": "data/run/silabs-measured-pins-v4.json",
+      "pins_sha256": "3ca60e649c221f02b5a000faf5c1f8d1a151020c4b7b6d2a6f5d64aaf342e3a9",
+      "admission": "data/run/silabs-measured-admission-v4.json",
+      "admission_sha256": "c1a372b7e9003635a33e77d7cab9a62e52db18aa1646535d9712857980fdd406"
+    }
+  },
+  "run_chain_archive": {
+    "path": "data/run/live-v4-chain-archive-silabs-renewal-20260924.json",
+    "sha256": "b98f8a92d5d628877bbfa8c8f2e1fa31b9ca7ed256840bc2847101aa3e254051"
+  },
+  "independent_claimant": {
+    "path": "data/run/pixel-independent-claimant-v4.json",
+    "sha256": "459a558675028489cd8766ce4a233a6595ad94571057467a1cfd693bc137fc62"
+  },
+  "nft_display": {
+    "path": "data/run/nft-display-pixel-v4-observation.json",
+    "sha256": "b855ab667690345aea96a6de3833fb5da501e3ae3c2125e83aab2b8b88290ecf"
+  }
+}

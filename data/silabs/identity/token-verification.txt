@@ -1,0 +1,25 @@
+# Live token verification — SiMG301M104LIL (BRD2719A), secure boot OFF, 2026-06-12T02:55Z
+# Pulled via se_manager_attestation fw (SDK 2025.6.3, GCC 12.2); sig verified independently w/ pycose vs se.pem device key
+
+========== PSA IAT TOKEN ==========
+COSE_Sign1 ES256 signature valid against se.pem device key: True
+
+8 claims:
+  -75006: [{1: 'PRoT', 4: '30030302', 2: b'\x83\x03\x85\xb8S\xd3\x84\xf7\x13\xdf\x1b\xcb\xf1\xc5\xec}\xaa\xfc\xe7\xd4\xfax;r A\x0e6\x06\xc4/\xe6'}]  <-- SOFTWARE COMPONENTS
+  -75009: 011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22
+  -75008: 2e3e3885fa2bcb98f28fcd43927df604c288406d23304ea957649ebad35b9ea43ce3b5caf45a8103d98628a58cea3ef7d323818e8df305527e5730b188634dd1
+  -75004: f86190dfd788c3f212418c9791d838c6b816914bbd74e5457226371ea925161f
+  -75003: 3000020000000000010000004d47333000000000000000000000000000000000
+  -75002: 16385
+  -75001: 1
+  -75000: PSA_IOT_PROFILE_1
+
+========== CONFIG TOKEN ==========
+COSE_Sign1 ES256 signature valid against se.pem device key: True
+
+5 claims:
+  -76004: 00440444040004040444400100400400
+  -76000: 000000010000000000000000ffffffff0000002030030302ffffffff00000002ffffffff00000305
+  -75009: 011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22
+  -75008: ea4223e7fd281daa47233dafec34de8fcb1cef2835ce218973163f5eb6dee288
+  -75000: SILABS_1

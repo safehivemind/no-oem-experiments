@@ -1,0 +1,138 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>sigstore_rekor.proto</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="sigstore_rekor.proto">raw file</a></p><h1>sigstore_rekor.proto</h1><p>sigstore/protobuf-specs v0.5.0, Go module cache copy (~/go/pkg/mod/github.com/sigstore/protobuf-specs@v0.5.0), 2026-09-23</p><p><a href="https://github.com/sigstore/protobuf-specs/blob/v0.5.0/protos/sigstore_rekor.proto">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> // Copyright 2022 The Sigstore Authors.</span>
+<span id="L2"><a href="#L2">    2</a> //</span>
+<span id="L3"><a href="#L3">    3</a> // Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span>
+<span id="L4"><a href="#L4">    4</a> // you may not use this file except in compliance with the License.</span>
+<span id="L5"><a href="#L5">    5</a> // You may obtain a copy of the License at</span>
+<span id="L6"><a href="#L6">    6</a> //</span>
+<span id="L7"><a href="#L7">    7</a> //     http://www.apache.org/licenses/LICENSE-2.0</span>
+<span id="L8"><a href="#L8">    8</a> //</span>
+<span id="L9"><a href="#L9">    9</a> // Unless required by applicable law or agreed to in writing, software</span>
+<span id="L10"><a href="#L10">   10</a> // distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span>
+<span id="L11"><a href="#L11">   11</a> // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span id="L12"><a href="#L12">   12</a> // See the License for the specific language governing permissions and</span>
+<span id="L13"><a href="#L13">   13</a> // limitations under the License.</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> syntax = &quot;proto3&quot;;</span>
+<span id="L16"><a href="#L16">   16</a> package dev.sigstore.rekor.v1;</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> import &quot;google/api/field_behavior.proto&quot;;</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> import &quot;sigstore_common.proto&quot;;</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a> option go_package = &quot;github.com/sigstore/protobuf-specs/gen/pb-go/rekor/v1&quot;;</span>
+<span id="L23"><a href="#L23">   23</a> option java_package = &quot;dev.sigstore.proto.rekor.v1&quot;;</span>
+<span id="L24"><a href="#L24">   24</a> option java_multiple_files = true;</span>
+<span id="L25"><a href="#L25">   25</a> option java_outer_classname = &quot;RekorProto&quot;;</span>
+<span id="L26"><a href="#L26">   26</a> option ruby_package = &quot;Sigstore::Rekor::V1&quot;;</span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a> // KindVersion contains the entry&#x27;s kind and api version.</span>
+<span id="L29"><a href="#L29">   29</a> message KindVersion {</span>
+<span id="L30"><a href="#L30">   30</a>         // Kind is the type of entry being stored in the log.</span>
+<span id="L31"><a href="#L31">   31</a>         // See here for a list: https://github.com/sigstore/rekor/tree/main/pkg/types</span>
+<span id="L32"><a href="#L32">   32</a>         string kind = 1 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L33"><a href="#L33">   33</a>         // The specific api version of the type.</span>
+<span id="L34"><a href="#L34">   34</a>         string version = 2 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L35"><a href="#L35">   35</a> }</span>
+<span id="L36"><a href="#L36">   36</a> </span>
+<span id="L37"><a href="#L37">   37</a> // The checkpoint MUST contain an origin string as a unique log identifier,</span>
+<span id="L38"><a href="#L38">   38</a> // the tree size, and the root hash. It MAY also be followed by optional data,</span>
+<span id="L39"><a href="#L39">   39</a> // and clients MUST NOT assume optional data. The checkpoint MUST also contain</span>
+<span id="L40"><a href="#L40">   40</a> // a signature over the root hash (tree head). The checkpoint MAY contain additional</span>
+<span id="L41"><a href="#L41">   41</a> // signatures, but the first SHOULD be the signature from the log. Checkpoint contents</span>
+<span id="L42"><a href="#L42">   42</a> // are concatenated with newlines into a single string.</span>
+<span id="L43"><a href="#L43">   43</a> // The checkpoint format is described in</span>
+<span id="L44"><a href="#L44">   44</a> // https://github.com/transparency-dev/formats/blob/main/log/README.md</span>
+<span id="L45"><a href="#L45">   45</a> // and https://github.com/C2SP/C2SP/blob/main/tlog-checkpoint.md.</span>
+<span id="L46"><a href="#L46">   46</a> // An example implementation can be found in https://github.com/sigstore/rekor/blob/main/pkg/util/signed_note.go</span>
+<span id="L47"><a href="#L47">   47</a> message Checkpoint {</span>
+<span id="L48"><a href="#L48">   48</a>         string envelope = 1 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L49"><a href="#L49">   49</a> }</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a> // InclusionProof is the proof returned from the transparency log. Can</span>
+<span id="L52"><a href="#L52">   52</a> // be used for offline or online verification against the log.</span>
+<span id="L53"><a href="#L53">   53</a> message InclusionProof {</span>
+<span id="L54"><a href="#L54">   54</a>         // The index of the entry in the tree it was written to.</span>
+<span id="L55"><a href="#L55">   55</a>         int64 log_index = 1 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L56"><a href="#L56">   56</a>         // The hash digest stored at the root of the merkle tree at the time</span>
+<span id="L57"><a href="#L57">   57</a>         // the proof was generated.</span>
+<span id="L58"><a href="#L58">   58</a>         bytes root_hash = 2 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L59"><a href="#L59">   59</a>         // The size of the merkle tree at the time the proof was generated.</span>
+<span id="L60"><a href="#L60">   60</a>         int64 tree_size = 3 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L61"><a href="#L61">   61</a>         // A list of hashes required to compute the inclusion proof, sorted</span>
+<span id="L62"><a href="#L62">   62</a>         // in order from leaf to root.</span>
+<span id="L63"><a href="#L63">   63</a>         // Note that leaf and root hashes are not included.</span>
+<span id="L64"><a href="#L64">   64</a>         // The root hash is available separately in this message, and the</span>
+<span id="L65"><a href="#L65">   65</a>         // leaf hash should be calculated by the client.</span>
+<span id="L66"><a href="#L66">   66</a>         repeated bytes hashes = 4 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L67"><a href="#L67">   67</a>         // Signature of the tree head, as of the time of this proof was</span>
+<span id="L68"><a href="#L68">   68</a>         // generated. See above info on &#x27;Checkpoint&#x27; for more details.</span>
+<span id="L69"><a href="#L69">   69</a>         Checkpoint checkpoint = 5 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L70"><a href="#L70">   70</a> }</span>
+<span id="L71"><a href="#L71">   71</a> </span>
+<span id="L72"><a href="#L72">   72</a> // The inclusion promise is calculated by Rekor. It&#x27;s calculated as a</span>
+<span id="L73"><a href="#L73">   73</a> // signature over a canonical JSON serialization of the persisted entry, the</span>
+<span id="L74"><a href="#L74">   74</a> // log ID, log index and the integration timestamp.</span>
+<span id="L75"><a href="#L75">   75</a> // See https://github.com/sigstore/rekor/blob/a6e58f72b6b18cc06cefe61808efd562b9726330/pkg/api/entries.go#L54</span>
+<span id="L76"><a href="#L76">   76</a> // The format of the signature depends on the transparency log&#x27;s public key.</span>
+<span id="L77"><a href="#L77">   77</a> // If the signature algorithm requires a hash function and/or a signature</span>
+<span id="L78"><a href="#L78">   78</a> // scheme (e.g. RSA) those has to be retrieved out-of-band from the log&#x27;s</span>
+<span id="L79"><a href="#L79">   79</a> // operators, together with the public key.</span>
+<span id="L80"><a href="#L80">   80</a> // This is used to verify the integration timestamp&#x27;s value and that the log</span>
+<span id="L81"><a href="#L81">   81</a> // has promised to include the entry.</span>
+<span id="L82"><a href="#L82">   82</a> message InclusionPromise {</span>
+<span id="L83"><a href="#L83">   83</a>         bytes signed_entry_timestamp = 1 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L84"><a href="#L84">   84</a> }</span>
+<span id="L85"><a href="#L85">   85</a> </span>
+<span id="L86"><a href="#L86">   86</a> // TransparencyLogEntry captures all the details required from Rekor to</span>
+<span id="L87"><a href="#L87">   87</a> // reconstruct an entry, given that the payload is provided via other means.</span>
+<span id="L88"><a href="#L88">   88</a> // This type can easily be created from the existing response from Rekor.</span>
+<span id="L89"><a href="#L89">   89</a> // Future iterations could rely on Rekor returning the minimal set of</span>
+<span id="L90"><a href="#L90">   90</a> // attributes (excluding the payload) that are required for verifying the</span>
+<span id="L91"><a href="#L91">   91</a> // inclusion promise. The inclusion promise (called SignedEntryTimestamp in</span>
+<span id="L92"><a href="#L92">   92</a> // the response from Rekor) is similar to a Signed Certificate Timestamp</span>
+<span id="L93"><a href="#L93">   93</a> // as described here https://www.rfc-editor.org/rfc/rfc6962.html#section-3.2.</span>
+<span id="L94"><a href="#L94">   94</a> message TransparencyLogEntry {</span>
+<span id="L95"><a href="#L95">   95</a>         // The global index of the entry, used when querying the log by index.</span>
+<span id="L96"><a href="#L96">   96</a>         int64 log_index = 1 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L97"><a href="#L97">   97</a>         // The unique identifier of the log.</span>
+<span id="L98"><a href="#L98">   98</a>         dev.sigstore.common.v1.LogId log_id = 2 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L99"><a href="#L99">   99</a>         // The kind (type) and version of the object associated with this</span>
+<span id="L100"><a href="#L100">  100</a>         // entry. These values are required to construct the entry during</span>
+<span id="L101"><a href="#L101">  101</a>         // verification.</span>
+<span id="L102"><a href="#L102">  102</a>         KindVersion kind_version = 3 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L103"><a href="#L103">  103</a>         // The UNIX timestamp from the log when the entry was persisted.</span>
+<span id="L104"><a href="#L104">  104</a>         // The integration time MUST NOT be trusted if inclusion_promise</span>
+<span id="L105"><a href="#L105">  105</a>         // is omitted.</span>
+<span id="L106"><a href="#L106">  106</a>         int64 integrated_time = 4 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L107"><a href="#L107">  107</a>         // The inclusion promise/signed entry timestamp from the log.</span>
+<span id="L108"><a href="#L108">  108</a>         // Required for v0.1 bundles, and MUST be verified.</span>
+<span id="L109"><a href="#L109">  109</a>         // Optional for &gt;= v0.2 bundles if another suitable source of</span>
+<span id="L110"><a href="#L110">  110</a>         // time is present (such as another source of signed time,</span>
+<span id="L111"><a href="#L111">  111</a>         // or the current system time for long-lived certificates).</span>
+<span id="L112"><a href="#L112">  112</a>         // MUST be verified if no other suitable source of time is present,</span>
+<span id="L113"><a href="#L113">  113</a>         // and SHOULD be verified otherwise.</span>
+<span id="L114"><a href="#L114">  114</a>         InclusionPromise inclusion_promise = 5;</span>
+<span id="L115"><a href="#L115">  115</a>         // The inclusion proof can be used for offline or online verification</span>
+<span id="L116"><a href="#L116">  116</a>         // that the entry was appended to the log, and that the log has not been</span>
+<span id="L117"><a href="#L117">  117</a>         // altered.</span>
+<span id="L118"><a href="#L118">  118</a>         InclusionProof inclusion_proof = 6 [(google.api.field_behavior) = REQUIRED];</span>
+<span id="L119"><a href="#L119">  119</a>         // Optional. The canonicalized transparency log entry, used to</span>
+<span id="L120"><a href="#L120">  120</a>         // reconstruct the Signed Entry Timestamp (SET) during verification.</span>
+<span id="L121"><a href="#L121">  121</a>         // The contents of this field are the same as the `body` field in</span>
+<span id="L122"><a href="#L122">  122</a>         // a Rekor response, meaning that it does **not** include the &quot;full&quot;</span>
+<span id="L123"><a href="#L123">  123</a>         // canonicalized form (of log index, ID, etc.) which are</span>
+<span id="L124"><a href="#L124">  124</a>         // exposed as separate fields. The verifier is responsible for</span>
+<span id="L125"><a href="#L125">  125</a>         // combining the `canonicalized_body`, `log_index`, `log_id`,</span>
+<span id="L126"><a href="#L126">  126</a>         // and `integrated_time` into the payload that the SET&#x27;s signature</span>
+<span id="L127"><a href="#L127">  127</a>         // is generated over.</span>
+<span id="L128"><a href="#L128">  128</a>         // This field is intended to be used in cases where the SET cannot be</span>
+<span id="L129"><a href="#L129">  129</a>         // produced determinisitically (e.g. inconsistent JSON field ordering,</span>
+<span id="L130"><a href="#L130">  130</a>         // differing whitespace, etc).</span>
+<span id="L131"><a href="#L131">  131</a>         //</span>
+<span id="L132"><a href="#L132">  132</a>         // If set, clients MUST verify that the signature referenced in the</span>
+<span id="L133"><a href="#L133">  133</a>         // `canonicalized_body` matches the signature provided in the</span>
+<span id="L134"><a href="#L134">  134</a>         // `Bundle.content`.</span>
+<span id="L135"><a href="#L135">  135</a>         // If not set, clients are responsible for constructing an equivalent</span>
+<span id="L136"><a href="#L136">  136</a>         // payload from other sources to verify the signature.</span>
+<span id="L137"><a href="#L137">  137</a>         bytes canonicalized_body = 7;</span>
+<span id="L138"><a href="#L138">  138</a> }</span></pre>

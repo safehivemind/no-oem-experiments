@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="com.edgetee.supervisor">
+        <!-- signature|privileged, so the privapp allowlist is enough; no platform key.
+             Gives the baked supervisor real foreground attribution instead of the
+             adb-granted appop the sideloaded build depends on. -->
+        <permission name="android.permission.PACKAGE_USAGE_STATS"/>
+    </privapp-permissions>
+</permissions>

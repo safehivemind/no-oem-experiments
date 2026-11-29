@@ -1,0 +1,110 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>loader-README.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="loader-README.md">raw file</a></p><h1>loader-README.md</h1><p>working file, untracked in git; sha256 pinned at build; repository name replaced by &quot;bridge-repo&quot; for anonymous review; the pin is of the edited text</p><p>No public URL. Origin: pixel-workspace/loader/README.md</p><pre><span id="L1"><a href="#L1">    1</a> # Measured WASM loader — dstack base/workload split, on a phone</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> Run **dynamic workloads on the attested Pixel without reflashing the APK.**</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> The Pixel appliance proves *which code runs* by measuring the whole system</span>
+<span id="L6"><a href="#L6">    6</a> partition into `verifiedBootHash` (see `../`). That&#x27;s static — changing behavior</span>
+<span id="L7"><a href="#L7">    7</a> means reflashing. This splits it the way dstack splits a TDX node:</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> | dstack (TDX) | this loader |</span>
+<span id="L10"><a href="#L10">   10</a> |---|---|</span>
+<span id="L11"><a href="#L11">   11</a> | `dstack-os` base image → **MRTD** | loader APK + `engine.wasm` → **`verifiedBootHash`** (fixed, allow-listed) |</span>
+<span id="L12"><a href="#L12">   12</a> | compose workload → **app-id** | `.js` workload → **`sha256(W)`** |</span>
+<span id="L13"><a href="#L13">   13</a> | measurement extended into **RTMR**, in the quote | `sha256(W)` placed in the **attestation challenge**, Titan-M2-signed |</span>
+<span id="L14"><a href="#L14">   14</a> | KMS derives app-keys from app-id | loader derives per-workload key = **HMAC(kdfRoot, sha256(W))** |</span>
+<span id="L15"><a href="#L15">   15</a> | swap compose, same base | swap `.js`, same APK — **no reflash** |</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> ## Shape</span>
+<span id="L18"><a href="#L18">   18</a> </span>
+<span id="L19"><a href="#L19">   19</a> Two interpreters stack so the workload is always *data*, never OS-executed code:</span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a> ```</span>
+<span id="L22"><a href="#L22">   22</a> Chicory (pure-JVM wasm interpreter)   &lt;- the only thing that &quot;runs&quot;; in the APK</span>
+<span id="L23"><a href="#L23">   23</a>   └─ engine.wasm (QuickJS, wasm32-wasi, NO SIMD)   &lt;- fixed engine, measured TCB</span>
+<span id="L24"><a href="#L24">   24</a>        └─ workload.js (raw JavaScript)             &lt;- dynamic, pushed at runtime</span>
+<span id="L25"><a href="#L25">   25</a> ```</span>
+<span id="L26"><a href="#L26">   26</a> </span>
+<span id="L27"><a href="#L27">   27</a> - **The loader is the entire TCB** — `LoaderActivity` + `WasmRuntime` + Chicory +</span>
+<span id="L28"><a href="#L28">   28</a>   `engine.wasm`. Audit it once; workloads are then just `.js` text.</span>
+<span id="L29"><a href="#L29">   29</a> - **No native code is exec&#x27;d from writable memory and nothing is JIT&#x27;d**, so this</span>
+<span id="L30"><a href="#L30">   30</a>   runs on a locked GrapheneOS device — the constraint that rules out Deno&#x27;s V8</span>
+<span id="L31"><a href="#L31">   31</a>   and Docker&#x27;s runc. (Both Chicory and the later perf runtime wasm3 are *non-SIMD*</span>
+<span id="L32"><a href="#L32">   32</a>   interpreters, which is why `engine.wasm` is built without `-msimd128`; Javy&#x27;s</span>
+<span id="L33"><a href="#L33">   33</a>   stock QuickJS plugin is SIMD-compiled and will not run on either.)</span>
+<span id="L34"><a href="#L34">   34</a> - **Workload id = `sha256(W)` where W is the JS source itself** — not a toolchain</span>
+<span id="L35"><a href="#L35">   35</a>   artifact. Anyone pushes a `.js`; its hash is the identity.</span>
+<span id="L36"><a href="#L36">   36</a> - **Capability surface = two host calls**, the workload&#x27;s whole outside-world ABI:</span>
+<span id="L37"><a href="#L37">   37</a>   `readInput()` (host input on stdin) and `print(...)` (output on stdout). No</span>
+<span id="L38"><a href="#L38">   38</a>   ambient filesystem, sockets, clock, or env reach the JS. `HostBroker`</span>
+<span id="L39"><a href="#L39">   39</a>   (`sign`/`seal`/`fetch`, gated) attaches as additional engine imports when a</span>
+<span id="L40"><a href="#L40">   40</a>   workload needs them.</span>
+<span id="L41"><a href="#L41">   41</a> - **Hardware-rooted:** the attested key&#x27;s `challenge = sha256(W) || nonce` is</span>
+<span id="L42"><a href="#L42">   42</a>   signed by Titan M2 at keygen (the RTMR analog), and the loader signs a</span>
+<span id="L43"><a href="#L43">   43</a>   transcript `ECDSA(sha256(W) || input || output)` with that same key — so a</span>
+<span id="L44"><a href="#L44">   44</a>   verifier learns both *which JS ran* and *what it produced*.</span>
+<span id="L45"><a href="#L45">   45</a> </span>
+<span id="L46"><a href="#L46">   46</a> ## Layout</span>
+<span id="L47"><a href="#L47">   47</a> </span>
+<span id="L48"><a href="#L48">   48</a> ```</span>
+<span id="L49"><a href="#L49">   49</a> tools/      build_engine.sh + wasi-sdk + quickjs-ng  -&gt; the fixed engine</span>
+<span id="L50"><a href="#L50">   50</a> runtime/    engine.wasm (QuickJS, no-SIMD) — bundled into the APK as an asset</span>
+<span id="L51"><a href="#L51">   51</a> app/        the loader APK (LoaderActivity, WasmRuntime, HostBroker, Keys)</span>
+<span id="L52"><a href="#L52">   52</a> libs/       Chicory jars (pure-JVM wasm: runtime + wasm + wasi + log, 1.7.5)</span>
+<span id="L53"><a href="#L53">   53</a> harness/    runjs — userspace dev loop, same WasmRuntime the APK uses (no device)</span>
+<span id="L54"><a href="#L54">   54</a> workloads/  sum/sum.js, policy/policy.js — raw-JS examples</span>
+<span id="L55"><a href="#L55">   55</a> verifier/   verify_workload.py — off-chain check (loader digest, workload id, transcript sig)</span>
+<span id="L56"><a href="#L56">   56</a> host/       run_workload.sh — build -&gt; install -&gt; push -&gt; run -&gt; pull -&gt; verify</span>
+<span id="L57"><a href="#L57">   57</a> ```</span>
+<span id="L58"><a href="#L58">   58</a> </span>
+<span id="L59"><a href="#L59">   59</a> ## Dev loop (no device)</span>
+<span id="L60"><a href="#L60">   60</a> </span>
+<span id="L61"><a href="#L61">   61</a> The runner and workloads are developed/tested entirely in userspace — the engine</span>
+<span id="L62"><a href="#L62">   62</a> is the same wasm the APK runs:</span>
+<span id="L63"><a href="#L63">   63</a> </span>
+<span id="L64"><a href="#L64">   64</a> ```bash</span>
+<span id="L65"><a href="#L65">   65</a> cd loader</span>
+<span id="L66"><a href="#L66">   66</a> tools/build_engine.sh                              # once: -&gt; runtime/engine.wasm</span>
+<span id="L67"><a href="#L67">   67</a> harness/runjs workloads/sum/sum.js &#x27;{&quot;nums&quot;:[1,2,3,4]}&#x27;      # -&gt; {&quot;sum&quot;:10,&quot;count&quot;:4}</span>
+<span id="L68"><a href="#L68">   68</a> harness/runjs workloads/policy/policy.js &#x27;{&quot;role&quot;:&quot;user&quot;,&quot;amount&quot;:500,&quot;hour&quot;:12}&#x27;</span>
+<span id="L69"><a href="#L69">   69</a> ```</span>
+<span id="L70"><a href="#L70">   70</a> </span>
+<span id="L71"><a href="#L71">   71</a> `runjs` prints `sha256(W)` — the workload id the device will bind into the</span>
+<span id="L72"><a href="#L72">   72</a> attestation. Iterate here; flash only for the security integration.</span>
+<span id="L73"><a href="#L73">   73</a> </span>
+<span id="L74"><a href="#L74">   74</a> ## On-device end-to-end</span>
+<span id="L75"><a href="#L75">   75</a> </span>
+<span id="L76"><a href="#L76">   76</a> ```bash</span>
+<span id="L77"><a href="#L77">   77</a> bash host/run_workload.sh                                    # default: sum.js</span>
+<span id="L78"><a href="#L78">   78</a> bash host/run_workload.sh workloads/policy/policy.js &#x27;{&quot;role&quot;:&quot;admin&quot;}&#x27;</span>
+<span id="L79"><a href="#L79">   79</a> LOADER_HASH=a6f60a72...95a74 bash host/run_workload.sh       # also pin the loader</span>
+<span id="L80"><a href="#L80">   80</a> ```</span>
+<span id="L81"><a href="#L81">   81</a> </span>
+<span id="L82"><a href="#L82">   82</a> Builds + installs the loader, pushes the `.js`, runs it, and verifies the pulled</span>
+<span id="L83"><a href="#L83">   83</a> cert chain: Google-rooted, `deviceLocked`, `verifiedBootHash` = the loader,</span>
+<span id="L84"><a href="#L84">   84</a> `challenge == sha256(W) || nonce`, and the transcript signature over</span>
+<span id="L85"><a href="#L85">   85</a> `sha256(W) || input || output`. Swap in a different `.js` → a different workload</span>
+<span id="L86"><a href="#L86">   86</a> id, **same loader digest, no reflash.**</span>
+<span id="L87"><a href="#L87">   87</a> </span>
+<span id="L88"><a href="#L88">   88</a> ## On-chain (next)</span>
+<span id="L89"><a href="#L89">   89</a> </span>
+<span id="L90"><a href="#L90">   90</a> `verifyAllowlisted` already returns `userData = challenge`, so the workload id is</span>
+<span id="L91"><a href="#L91">   91</a> present in the verified output. A thin `verifyWorkload(proof, loaderHash,</span>
+<span id="L92"><a href="#L92">   92</a> workloadId)` over it asserts both the loader digest and the workload id; see</span>
+<span id="L93"><a href="#L93">   93</a> `../../bridge-repo` verifier.</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a> ## Caveats</span>
+<span id="L96"><a href="#L96">   96</a> </span>
+<span id="L97"><a href="#L97">   97</a> - **TCB = loader + Chicory + engine.wasm.** A workload reaches only `readInput`/</span>
+<span id="L98"><a href="#L98">   98</a>   `print` (plus whatever `HostBroker` later grants).</span>
+<span id="L99"><a href="#L99">   99</a> - **Confidentiality is edge-grade:** the workload runs in normal-world LPDDR5.</span>
+<span id="L100"><a href="#L100">  100</a>   Integrity/identity of `W` is hardware-rooted; secrecy of its data sits at the</span>
+<span id="L101"><a href="#L101">  101</a>   PoP-packaging ceiling (no transparent memory encryption on Tensor G1) — the</span>
+<span id="L102"><a href="#L102">  102</a>   software MEE (`mee/`) is the response to that.</span>
+<span id="L103"><a href="#L103">  103</a> - **Determinism:** `Date` and `Math.random` are reachable (QuickJS builtins). The</span>
+<span id="L104"><a href="#L104">  104</a>   attestation binds the exact `input → output`, so this doesn&#x27;t weaken *what ran*;</span>
+<span id="L105"><a href="#L105">  105</a>   but to make a workload **re-executable by a verifier**, freeze the clock and</span>
+<span id="L106"><a href="#L106">  106</a>   seed the RNG in the engine (a build knob, like Javy&#x27;s `-C deterministic`).</span>
+<span id="L107"><a href="#L107">  107</a> - **Perf:** double interpretation (Chicory→QuickJS→JS) ≈ 1.8 s cold for a 1.4 MB</span>
+<span id="L108"><a href="#L108">  108</a>   engine. Fine for a decision/transform; for hot paths the plan is wasm3 (native</span>
+<span id="L109"><a href="#L109">  109</a>   interpreter, no JIT) + a cached parsed engine instance.</span>
+<span id="L110"><a href="#L110">  110</a> - Chicory targets Java 11; `d8 --min-api 28` desugars it.</span></pre>

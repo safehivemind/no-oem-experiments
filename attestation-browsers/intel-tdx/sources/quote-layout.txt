@@ -1,0 +1,111 @@
+A.3. Version 4 Quote Format (TDX-ECDSA, SGX-ECDSA, and SGX-EPID)
+
+This section describes the format of Quotes in version 4. This format is used for TD Quotes, but also applies
+to SGX Quotes.
+Endianess: Little Endian (applies to all integer fields).
+
+
+ Name                   Size (bytes)     Type                Description
+ Quote Header           48               TD Quote            Header of Quote data structure.
+                                         Header
+                                                             This field is transparent, i.e., the user knows its
+                                                             internal structure.
+                                                             Rest of the Quote data structure can be treated
+                                                             as opaque, i.e., hidden from the user.
+ TD Quote Body          584              TD Quote            Report of the attested TD.
+                                         Body
+                                                             The REPORTDATA contained in this field is
+                                                             defined by the TD developer. See the description
+                                                             of the field for example usages.
+ Quote Signature 4                       Integer             Size of the Quote Signature Data structure
+ Data Len
+ Quote      Signature Variable           Signature           Variable-length data containing the signature and
+ Data                                    Dependent           supporting data. For instance, an ECDSA P-256
+                                                             Signature
+
+
+A.3.1. TD Quote Header
+
+
+ Name                   Size (bytes) Type                   Description
+ Version                2               Integer             Version of the Quote data structure.
+                                                            • Value: 4
+
+ Attestation      Key 2                 Integer             Type of the Attestation Key used by the Quoting
+ Type                                                       Enclave.
+                                                            • Supported values:
+
+                                                                   2 (ECDSA-256-with-P-256 curve)
+                                                                   3 (ECDSA-384-with-P-384 curve) (Note:
+                                                                   currently not supported)
+                                                            (Note: 0 and 1 are reserved, for when EPID is
+                                                            moved to version 4 quotes.)
+ TEE Type               4               Integer             TEE for this Attestation
+                                                                0x00000000: SGX
+
+               Intel® Trust Domain Extensions Data Center Attestation Primitives (Intel® TDX
+                  DCAP): Quote Generation Library and Quote Verification Library
+                                                     - 37 -
+                                                           0x00000081: TDX
+ RESERVED            2               Byte Array       Zero
+ RESERVED            2               Byte Array       Zero
+ QE Vendor ID        16              UUID             Unique identifier of the QE Vendor.
+                                                             Value:
+                                                             939A7233F79C4CA9940A0DB3957F0607
+                                                             (Intel® SGX QE Vendor)
+                                                      Note: Each vendor that decides to provide a
+                                                      customized Quote data structure should have
+                                                      unique ID.
+ User Data           20              Byte Array       Custom user-defined data. For the Intel® SGX and
+                                                      TDX DCAP Quote Generation Libraries, the first 16
+                                                      bytes contain a Platform Identifier that is used to
+                                                      link a PCK Certificate to an Enc(PPID). This
+                                                      identifier is consistent for every quote generated
+                                                      with this QE on this platform.
+
+
+
+A.3.2. TD Quote Body
+
+ Name                 Size (bytes)      Type               Description
+ TEE_TCB_SVN          16                Byte Array         Describes the TCB of TDX.
+ MRSEAM               48                SHA384             Measurement of the TDX Module.
+ MRSIGNERSEAM         48                SHA384             Zero for the Intel® TDX Module.
+ SEAMATTRIBUTES       8                 Byte Array         Must be zero for TDX 1.0
+
+ TDATTRIBUTES         8                 Byte Array         TD Attributes
+ XFAM                 8                 Byte Array         XFAM (eXtended Features Available Mask) is
+                                                           defined as a 64b bitmap, which has the same
+                                                           format as XCR0 or IA32_XSS MSR.
+ MRTD                 48                SHA384             Measurement of the initial contents of the TD.
+                                                           See TDX Module definitions here: TDX Module
+                                                           documentation
+ MRCONFIGID           48                Byte Array         Software-defined ID for non-owner-defined
+                                                           configuration of the TD, e.g., runtime or OS
+                                                           configuration.
+ MROWNER              48                Byte Array         Software-defined ID for the TD’s owner
+ MROWNERCONFIG        48                Byte Array         Software-defined ID for owner-defined
+                                                           configuration of the TD, e.g., specific to the
+                                                           workload rather than the runtime or OS.
+             Intel® Trust Domain Extensions Data Center Attestation Primitives (Intel® TDX
+                DCAP): Quote Generation Library and Quote Verification Library
+                                                  - 38 -
+RTMR0                48            SHA384            Runtime extendable measurement register
+RTMR1                48            SHA384            Runtime extendable measurement register
+RTMR2                48            SHA384            Runtime extendable measurement register
+RTMR3                48            SHA384
+                                                     Runtime extendable measurement register
+                                                     Each TD Quote is based on a TD Report. The
+REPORTDATA           64            Byte Array
+                                                     TD is free to provide 64 bytes of custom data
+                                                     to a TD Report. For instance, this space can be
+                                                     used to hold a nonce, a public key, or a hash
+                                                     of a larger block of data.
+
+                                                     Note that the signature of a TD Quote covers
+                                                     the REPORTDATA field. As a result, the
+                                                     integrity is protected with a key rooted in an
+                                                     Intel CA.
+
+
+

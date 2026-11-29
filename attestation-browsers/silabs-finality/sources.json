@@ -1,0 +1,68 @@
+{
+  "light-client-README.md": {
+    "origin": "silabs-secure-vault/light-client/README.md",
+    "sha256": "f97a7c687c6f2c789e52d6def6d15d3acd0dd869972882955e0b4afac62773ef",
+    "url": null,
+    "revision": "Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run"
+  },
+  "app_process.c": {
+    "origin": "silabs-secure-vault/light-client/fw/app_process.c",
+    "sha256": "d7c2945d3a3005e3061ff48d7100441cb5d5761b3f682f01f5e2e9812b879f6c",
+    "url": null,
+    "revision": "Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run"
+  },
+  "consensus.c": {
+    "origin": "silabs-secure-vault/light-client/fw/consensus.c",
+    "sha256": "a4a5e70375f71b446dd053ec92fe9b27c4dc460d532231119be25e66196be582",
+    "url": null,
+    "revision": "Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run"
+  },
+  "pack.py": {
+    "origin": "silabs-secure-vault/light-client/host/pack.py",
+    "sha256": "3c170f53e5622e4ce20381f422ce4b92b323eba1aac6b9a6e8199a8fc9d46c17",
+    "url": null,
+    "revision": "Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run"
+  },
+  "follow.py": {
+    "origin": "silabs-secure-vault/light-client/host/follow.py",
+    "sha256": "b4dbdb6778afdf2bc358918823c41dad87748f239a37679fc71fbb5a0e44eefc",
+    "url": null,
+    "revision": "Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run"
+  },
+  "verify_receipt.py": {
+    "origin": "silabs-secure-vault/light-client/host/verify_receipt.py",
+    "sha256": "00a739676d786c6ec510bfe8ac588e13a809c77b4218d611f300837bf507b69e",
+    "url": null,
+    "revision": "Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run"
+  },
+  "test_receipt.py": {
+    "origin": "silabs-secure-vault/light-client/tests/test_receipt.py",
+    "sha256": "b7909f930aaa89d72a53d5696308e56384a2dabf828f4535a5e160e0632cd00f",
+    "url": null,
+    "revision": "Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run"
+  },
+  "TEEBridge.sol": {
+    "origin": "silabs-secure-vault/light-client/sepolia/contracts/TEEBridge.sol",
+    "sha256": "11f7abcff44c0d41923210b75f023772f66e92f26ef33604bd53c8aba6387416",
+    "url": null,
+    "revision": "Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run"
+  },
+  "sepolia-README.md": {
+    "origin": "silabs-secure-vault/light-client/sepolia/README.md",
+    "sha256": "b9f846caff41236be6808fa81ce81b190f70e0a94a05801f8edc676502a5f28c",
+    "url": null,
+    "revision": "Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run"
+  },
+  "exposition-silabs.tex": {
+    "origin": "paper/reference-scaffold-2026-09-22/exposition-silabs.tex",
+    "sha256": "7cf2f1cfa51f051a89032e0af533c7502cb99b590a0682d8e499d18ccc69c6b5",
+    "url": null,
+    "revision": "Active manuscript source (manuscript input), working tree 2026-09-23; hash-pinned"
+  },
+  "discussion.tex": {
+    "origin": "paper/reference-scaffold-2026-09-22/discussion.tex",
+    "sha256": "74e9eef60dc090822e809d84ad736299bd08471a5f449328e1db40ec49e5f526",
+    "url": null,
+    "revision": "Active manuscript source (manuscript input), working tree 2026-09-23; hash-pinned; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  }
+}

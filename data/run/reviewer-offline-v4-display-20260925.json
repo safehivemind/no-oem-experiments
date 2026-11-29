@@ -1,0 +1,843 @@
+{
+  "schema": 1,
+  "checked_at": "2026-09-25T00:28:46.348865+00:00",
+  "mode": "offline-archive",
+  "checks": [
+    {
+      "check": "contracts.registry.archive",
+      "status": "PASS",
+      "detail": "Supplied source hashes, bytecode hashes and deployment record agree; compiling source and chain inclusion are not checked offline"
+    },
+    {
+      "check": "contracts.app_policy.archive",
+      "status": "PASS",
+      "detail": "Supplied source hashes, bytecode hashes and deployment record agree; compiling source and chain inclusion are not checked offline"
+    },
+    {
+      "check": "contracts.application.archive",
+      "status": "PASS",
+      "detail": "Supplied source hashes, bytecode hashes and deployment record agree; compiling source and chain inclusion are not checked offline"
+    },
+    {
+      "check": "contracts.dstack_adapter.archive",
+      "status": "PASS",
+      "detail": "Supplied source hashes, compiler artifact, ABI constructor, immutable runtime and recorded receipts agree; no source compilation or chain inclusion checked offline"
+    },
+    {
+      "check": "participants.dstack.quote",
+      "status": "PASS",
+      "detail": "Historical Intel TDX quote, TCB collateral, boot baseline, event log and quote-bound compose hash match selected pins and supplied adapter constructor; compose text -> compose hash is not re-runnable (text withheld for anonymous review); on-chain adapter, live application and member acceptance are separate checks"
+    },
+    {
+      "check": "participants.dstack.base_history.archive",
+      "status": "PASS",
+      "detail": "Supplied raw Base logs, transactions, receipts, creation calldata and implementation runtime replay consistently against selected pins; completeness is not established offline"
+    },
+    {
+      "check": "participants.dstack.base_history.live",
+      "status": "MISSING",
+      "detail": "Supply --base-rpc for canonical complete-history and historical-state comparison"
+    },
+    {
+      "check": "run.measured_evidence_selection",
+      "status": "PASS",
+      "detail": "Exact public pin/admission files selected by manifest SHA-256; proof replay is separate"
+    },
+    {
+      "check": "run.archive.run_identity",
+      "status": "PASS",
+      "detail": "three distinct selected members and one Sepolia run; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[0]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[0]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[0]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[0]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[0]_local_decision",
+      "status": "MISSING",
+      "detail": "pixel selected measured source/build profile absent; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[1]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[1]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[1]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[1]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[1]_local_decision",
+      "status": "MISSING",
+      "detail": "silabs selected measured source/build profile absent; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[2]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[2]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[2]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[2]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[2]_local_decision",
+      "status": "MISSING",
+      "detail": "dstack selected measured source/build profile absent; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[3]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[3]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[3]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[3]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[3]_local_decision",
+      "status": "MISSING",
+      "detail": "silabs selected measured source/build profile absent; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[4]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[4]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[4]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[4]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[4]_local_decision",
+      "status": "MISSING",
+      "detail": "dstack selected measured source/build profile absent; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[5]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[5]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[5]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[5]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.peer[5]_local_decision",
+      "status": "MISSING",
+      "detail": "pixel selected measured source/build profile absent; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.six_directed_transcripts",
+      "status": "PASS",
+      "detail": "all ordered pairs present; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti[0]_category_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti[0]_overall_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti[0]_signatures",
+      "status": "PASS",
+      "detail": "same prefixed raw verified under both scopes; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti[1]_category_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti[1]_overall_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti[1]_signatures",
+      "status": "PASS",
+      "detail": "same prefixed raw verified under both scopes; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti[2]_category_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti[2]_overall_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti[2]_signatures",
+      "status": "PASS",
+      "detail": "same prefixed raw verified under both scopes; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.graffiti_outputs",
+      "status": "PASS",
+      "detail": "one dual-scope result per participant; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.claim[dstack]",
+      "status": "PASS",
+      "detail": "claim checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.claim[pixel]",
+      "status": "PASS",
+      "detail": "claim checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.claim[silabs]",
+      "status": "PASS",
+      "detail": "claim checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.scope_action[0]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.scope_action[1]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.scope_action[2]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.scope_action[3]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.scope_action[4]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.scope_action[4]_donor_transfer",
+      "status": "MISSING",
+      "detail": "dstack selected measured source/build profile absent; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.scope_action[5]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.scope_action[5]_donor_transfer",
+      "status": "MISSING",
+      "detail": "dstack selected measured source/build profile absent; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.scope_actions",
+      "status": "PASS",
+      "detail": "required scope-action references present; supplied archive only, not independent canonical observation"
+    },
+    {
+      "check": "run.archive.nft_metadata",
+      "status": "PASS",
+      "detail": "Three claim-block metadata values agree within supplied archive only"
+    },
+    {
+      "check": "run.archive.independent_claimant",
+      "status": "PASS",
+      "detail": "Action-1 Claim 0x0dc546f0b0a3ca86446b61a37beea8b5f7329e63d9b18c69a282f4a9a2de1f3b sent by selected wallet 0x694f0ec048a40df1e377ef828e04fa9b8ddaddb3 under replayed measured admission; distinct from governance/deployer 0x97883cb4b2f21530277f86490d8881654e36e6aa; supplied archive consistency only; canonical inclusion unproven; separate human/controller unproven"
+    },
+    {
+      "check": "run.archive_consistency",
+      "status": "PASS",
+      "detail": "Selected raw RPC calls replayed exactly against run chain bindings; archive provenance and canonical truth are unproven"
+    },
+    {
+      "check": "run.run_identity",
+      "status": "PASS",
+      "detail": "three distinct selected members and one Sepolia run; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[0]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[0]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[0]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[0]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[0]_local_decision",
+      "status": "MISSING",
+      "detail": "pixel selected measured source/build profile absent; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[1]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[1]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[1]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[1]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[1]_local_decision",
+      "status": "MISSING",
+      "detail": "silabs selected measured source/build profile absent; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[2]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[2]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[2]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[2]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[2]_local_decision",
+      "status": "MISSING",
+      "detail": "dstack selected measured source/build profile absent; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[3]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[3]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[3]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[3]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[3]_local_decision",
+      "status": "MISSING",
+      "detail": "silabs selected measured source/build profile absent; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[4]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[4]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[4]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[4]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[4]_local_decision",
+      "status": "MISSING",
+      "detail": "dstack selected measured source/build profile absent; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[5]_signature",
+      "status": "PASS",
+      "detail": "canonical transcript and ECDSA math verified; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[5]_authority",
+      "status": "PASS",
+      "detail": "member/key hash and policy checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[5]_acceptance_math",
+      "status": "PASS",
+      "detail": "receipt binds peer signature and recipient; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[5]_acceptance_authority",
+      "status": "PASS",
+      "detail": "recipient key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.peer[5]_local_decision",
+      "status": "MISSING",
+      "detail": "pixel selected measured source/build profile absent; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.six_directed_transcripts",
+      "status": "PASS",
+      "detail": "all ordered pairs present; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti[0]_category_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti[0]_overall_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti[0]_signatures",
+      "status": "PASS",
+      "detail": "same prefixed raw verified under both scopes; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti[1]_category_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti[1]_overall_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti[1]_signatures",
+      "status": "PASS",
+      "detail": "same prefixed raw verified under both scopes; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti[2]_category_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti[2]_overall_commitment",
+      "status": "PASS",
+      "detail": "application key checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti[2]_signatures",
+      "status": "PASS",
+      "detail": "same prefixed raw verified under both scopes; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.graffiti_outputs",
+      "status": "PASS",
+      "detail": "one dual-scope result per participant; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.claim[dstack]",
+      "status": "PASS",
+      "detail": "claim checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.claim[pixel]",
+      "status": "PASS",
+      "detail": "claim checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.claim[silabs]",
+      "status": "PASS",
+      "detail": "claim checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.scope_action[0]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.scope_action[1]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.scope_action[2]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.scope_action[3]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.scope_action[4]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.scope_action[4]_donor_transfer",
+      "status": "MISSING",
+      "detail": "dstack selected measured source/build profile absent; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.scope_action[5]",
+      "status": "PASS",
+      "detail": "scope action checked by chain view; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.scope_action[5]_donor_transfer",
+      "status": "MISSING",
+      "detail": "dstack selected measured source/build profile absent; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.scope_actions",
+      "status": "PASS",
+      "detail": "required scope-action references present; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.evidence",
+      "status": "MISSING",
+      "detail": "Run index checked; at least one named chain, device-decision or transfer gate is missing; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "participants.dstack.admission",
+      "status": "PASS",
+      "detail": "Raw platform proof, independently selected measurement/member pins and exact recorded execute Request/context/proof bytes matched; supplied archive checkpoint and platform root/cache provenance remain stated trust inputs; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "participants.pixel.admission",
+      "status": "PASS",
+      "detail": "Raw platform proof, independently selected measurement/member pins and exact recorded execute Request/context/proof bytes matched; supplied archive checkpoint and platform root/cache provenance remain stated trust inputs; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "participants.silabs.admission",
+      "status": "PASS",
+      "detail": "Raw platform proof, independently selected measurement/member pins and exact recorded execute Request/context/proof bytes matched; supplied archive checkpoint and platform root/cache provenance remain stated trust inputs; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.nft_metadata",
+      "status": "PASS",
+      "detail": "All three categoryOf and exact inert tokenURI values replayed at selected Claim blocks; supplied archive only, canonical inclusion unproven"
+    },
+    {
+      "check": "run.measured_profile.dstack",
+      "status": "MISSING",
+      "detail": "Raw platform admission/measurement and selected source/build profile not yet replayed"
+    },
+    {
+      "check": "run.measured_profile.pixel",
+      "status": "MISSING",
+      "detail": "Raw platform admission/measurement and selected source/build profile not yet replayed"
+    },
+    {
+      "check": "run.measured_profile.silabs",
+      "status": "MISSING",
+      "detail": "Raw platform admission/measurement and selected source/build profile not yet replayed"
+    },
+    {
+      "check": "run.tls_historical_peer_state",
+      "status": "MISSING",
+      "detail": "Historical peer state not fully checked through block-hash-bound HTTPS RPC"
+    },
+    {
+      "check": "run.tls_historical_claims",
+      "status": "MISSING",
+      "detail": "Three historical claims not fully checked through trusted HTTPS RPC and pinned child assets"
+    },
+    {
+      "check": "run.tls_historical_scope_actions",
+      "status": "MISSING",
+      "detail": "Six historical scope actions not fully checked through trusted HTTPS RPC"
+    },
+    {
+      "check": "run.tls_canonical_observation",
+      "status": "MISSING",
+      "detail": "No complete independent HTTPS RPC historical run observation selected"
+    },
+    {
+      "check": "run.pixel_consensus",
+      "status": "MISSING",
+      "detail": "no SHA-256-selected Pixel consensus index"
+    },
+    {
+      "check": "run.independent_claimant",
+      "status": "PASS",
+      "detail": "Action-1 Claim 0x0dc546f0b0a3ca86446b61a37beea8b5f7329e63d9b18c69a282f4a9a2de1f3b sent by selected wallet 0x694f0ec048a40df1e377ef828e04fa9b8ddaddb3 under replayed measured admission; distinct from governance/deployer 0x97883cb4b2f21530277f86490d8881654e36e6aa; supplied archive consistency only; canonical inclusion unproven; separate human/controller unproven"
+    },
+    {
+      "check": "run.negative_controls",
+      "status": "MISSING",
+      "detail": "No independently replayed baseline-linked rejection controls are selected"
+    },
+    {
+      "check": "builds.measured_binary_reconciliation",
+      "status": "MISSING",
+      "detail": "Measured source/build profile replay incomplete for: dstack, pixel, silabs"
+    },
+    {
+      "check": "run.canary_controls",
+      "status": "PASS",
+      "detail": "Fresh local Forge execution checked the selected DemoV1 detector fixture, exact event, duplicate, invalid-signature and prefixed-message controls; no live device compromise or Sepolia inclusion"
+    },
+    {
+      "check": "run.nft_display",
+      "status": "PASS",
+      "detail": "Host-observed Blockscout ERC-721 display screenshot and API response are SHA-256 pinned and match the selected Pixel receipt, owner, member, and category; screenshot pixels are not independently authenticated: https://eth-sepolia.blockscout.com/token/0xAf297b90901008561878804FeDa63C919D0c95D6/instance/104323749068250822663532368378222177318129126150072566245066091304210770793097"
+    },
+    {
+      "check": "run.recovery",
+      "status": "MISSING",
+      "detail": "No eligible-holder restart recovery and stale-parcel rejection replay"
+    },
+    {
+      "check": "participants.dstack",
+      "status": "MISSING",
+      "detail": "Required checks not PASS: run.evidence"
+    },
+    {
+      "check": "participants.pixel",
+      "status": "MISSING",
+      "detail": "Required checks not PASS: run.evidence, run.pixel_consensus"
+    },
+    {
+      "check": "participants.silabs",
+      "status": "MISSING",
+      "detail": "Required checks not PASS: run.evidence"
+    },
+    {
+      "check": "experiment.mutual_attestation",
+      "status": "MISSING",
+      "detail": "Required checks not PASS: run.evidence, run.negative_controls, participants.dstack, participants.pixel, participants.silabs"
+    },
+    {
+      "check": "experiment.completion",
+      "status": "MISSING",
+      "detail": "Required checks not PASS: experiment.mutual_attestation, run.recovery, builds.measured_binary_reconciliation"
+    }
+  ],
+  "trust": "Archived records are supplied evidence: offline PASS means replay consistency under selected public roots, measurements and author-build assumptions, not canonical chain inclusion. Live deployment, historical peer state, claim and scope-action observations separately trust the selected Sepolia HTTPS RPC; Base history observation trusts the separately selected Base HTTPS RPC. RPC receipts are not independent transaction/log inclusion proofs, Pixel consensus proof or measured device acceptance.",
+  "run_chain_source": "archive",
+  "canary_fixture": {
+    "schema": "no-oem-canary-fixture-controls-v1",
+    "origin": "synthetic_fixture_key_local_evm",
+    "claim": "DemoV1 detector control behavior only; no live device compromise or Sepolia inclusion",
+    "command": "forge test --match-path tests/application/DemoV1.t.sol --match-test test_CanaryValidUnprefixedHighSAndDeduplicated --json",
+    "forge_version": "forge Version: 1.6.0-nightly\nCommit SHA: 185341cc30421b2e2e0cf24af7e8a1a1fd0041e7\nBuild Timestamp: 2026-03-01T06:10:44.551844176Z (1772345444)\nBuild Profile: dist",
+    "compiler": "0.8.21+commit.d9974bed",
+    "test": {
+      "contract": "tests/application/DemoV1.t.sol:DemoV1Test",
+      "name": "test_CanaryValidUnprefixedHighSAndDeduplicated()",
+      "status": "Success",
+      "gas": 3571019
+    },
+    "assertions": [
+      "valid unprefixed P-256 signature emits exact Canary event",
+      "duplicate raw hash reverts InvalidRequest",
+      "valid prefixed message reverts InvalidRequest without report",
+      "invalid P-256 signature reverts InvalidProof without report"
+    ],
+    "artifacts_sha256": {
+      "out/DemoV1.sol/DemoV1.json": "0x551fbd48f33761e7e6681ec1a3754fd4d59e1ce12e080407c214579e03b4dd2b",
+      "out/DemoV1.t.sol/DemoV1Test.json": "0xb5cb125eae9382304c5ada3694690e448515ccb35e027e14dc3976ef7489e8b2"
+    },
+    "deployed_runtime": {
+      "address": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+      "keccak256": "0x999584204ed7f751c7bdd1976645ee8e7b960ea32fa379a6fa31aabeb47307c1",
+      "compiler_template_keccak256": "0x04225ff7c4c7763b8436b15fa8de84fac321302c6c5de4a1c9d1a0e66da2566a",
+      "immutable_references": {
+        "5983": [
+          {
+            "start": 3636,
+            "length": 32
+          },
+          {
+            "start": 4395,
+            "length": 32
+          },
+          {
+            "start": 4733,
+            "length": 32
+          },
+          {
+            "start": 5364,
+            "length": 32
+          },
+          {
+            "start": 6021,
+            "length": 32
+          }
+        ],
+        "5986": [
+          {
+            "start": 1593,
+            "length": 32
+          },
+          {
+            "start": 3362,
+            "length": 32
+          }
+        ],
+        "5989": [
+          {
+            "start": 1402,
+            "length": 32
+          },
+          {
+            "start": 3544,
+            "length": 32
+          }
+        ]
+      },
+      "relation": "Forge CREATE output matches compiler runtime outside declared immutable slots"
+    },
+    "source_sha256": {
+      "contracts/application/DemoAssetsV1.sol": "0xd1b938408301d4a32a9e06890b8ea066e03bfd6631244ca21c753a94485e3d38",
+      "contracts/application/DemoV1.sol": "0x47d3f72c784171b3b92810f70f3ca7ceac90226c3f1d0ad714b561bbc67e11a5",
+      "contracts/application/IAdmissionV1.sol": "0x7095429dd5ca5de2ff2db66c35b8c15c622c21e0298489dc91979650ab57aa72",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/security/ReentrancyGuard.sol": "0xfa97ea556c990ee44f2ef4c80d4ef7d0af3f5f9b33a02142911140688106f5a9",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC20/ERC20.sol": "0xd20d52b4be98738b8aa52b5bb0f88943f62128969b33d654fbca731539a7fe0a",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC20/IERC20.sol": "0x7ebde70853ccafcf1876900dad458f46eb9444d591d39bfc58e952e2582f5587",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC20/extensions/IERC20Metadata.sol": "0xaf5c8a77965cc82c33b7ff844deb9826166689e55dc037a7f2f790d057811990",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC721/ERC721.sol": "0x7af3ff063370acb5e1f1a2aab125ceca457cd1fa60ff8afa37aabc366349d286",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC721/IERC721.sol": "0xc8d867eda0fd764890040a3644f5ccf5db92f852779879f321ab3ad8b799bf97",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC721/IERC721Receiver.sol": "0x77f0f7340c2da6bb9edbc90ab6e7d3eb8e2ae18194791b827a3e8c0b11a09b43",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC721/extensions/IERC721Metadata.sol": "0xf16b861aa1f623ccc5e173f1a82d8cf45b678a7fb81e05478fd17eb2ccb7b37e",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/utils/Address.sol": "0x8b85a2463eda119c2f42c34fa3d942b61aee65df381f48ed436fe8edb3a7d602",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/utils/Context.sol": "0xb2cfee351bcafd0f8f27c72d76c054df9b571b62cfac4781ed12c86354e2a56c",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/utils/Strings.sol": "0xcb2df477077a5963ab50a52768cb74ec6f32177177a78611ddbbe2c07e2d36de",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/utils/cryptography/ECDSA.sol": "0x445963619903cee339e49aa2d7a0b07cfad90959529fff136394429c4a92d554",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/utils/introspection/ERC165.sol": "0x8806a632d7b656cadb8133ff8f2acae4405b3a64d8709d93b0fa6a216a8a6154",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/utils/introspection/IERC165.sol": "0x701e025d13ec6be09ae892eb029cd83b3064325801d73654847a5fb11c58b1e5",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/utils/math/Math.sol": "0x85a2caf3bd06579fb55236398c1321e15fd524a8fe140dff748c0f73d7a52345",
+      "contracts/application/vendor/openzeppelin-contracts-4.9.6/contracts/utils/math/SignedMath.sol": "0x420a5a5d8d94611a04b39d6cf5f02492552ed4257ea82aba3c765b1ad52f77f6",
+      "foundry.toml": "0xb6389e2cee8d8c7dd8055ee9c8cd7108739a7771a9e5835c23766d57433dfbbe",
+      "lib/forge-std/src/Base.sol": "0x76b05dda37981797d3d403f29fc6cad79b46e2fc11da47d649ff13acb69158b2",
+      "lib/forge-std/src/StdAssertions.sol": "0x9d5f9c6ac7ccf52a3979ed1c25ff3ce4e4c89da9fe0b7634bad00f3e96e94a78",
+      "lib/forge-std/src/StdChains.sol": "0xaddc8680699ac8815f54f91e731be3b0a1768da5daba822c27e3492807e0a92c",
+      "lib/forge-std/src/StdCheats.sol": "0x8ffbcd456929e69a8b9911f39b9a8dca436da1af74527901526d13e57121dc83",
+      "lib/forge-std/src/StdConstants.sol": "0x17dfd996881264de1e6af6697a3dc7a56ae8ff0717e4cb4f1685bd7fb3a45147",
+      "lib/forge-std/src/StdError.sol": "0x26101226d3cfd90ef839531ba9e19534c6321f8f416e08f99880906f27eefecb",
+      "lib/forge-std/src/StdInvariant.sol": "0x1987e5cfa4026fcf1d7f0a33ecba2d1f1c7b72129b22fac6799f6497ee924fc1",
+      "lib/forge-std/src/StdJson.sol": "0x95c69f1c24a366a2d90e7c301ed61d165ccc42f9ccd6c468e5ede2950712c9fb",
+      "lib/forge-std/src/StdMath.sol": "0xfcbc863654bf85df25a3af051491c7bb40fcda83dea1bca58a69e5fe3dd772fa",
+      "lib/forge-std/src/StdStorage.sol": "0xc09178fd432f7582d7e9154bf5bafc56404e1aa53c29563e6494cd076f90e15f",
+      "lib/forge-std/src/StdStyle.sol": "0x3803f5f2ef9a9a7f07342ee3a0522a615834d13130aeeeb9c1ef0444520fbc17",
+      "lib/forge-std/src/StdToml.sol": "0xd3fc05f5edc6abc22084e84eda605f8de2e2a1bd4908df992b431e73f0690cdd",
+      "lib/forge-std/src/StdUtils.sol": "0x5e40cd3d1bac6bb3268a28e9375a4c385a3b92aca109191173af0be9ec6c4de9",
+      "lib/forge-std/src/Test.sol": "0x2e69383110d088b4c413edf79bb71f9d05e4791625fb7fa53429d34440ea50dd",
+      "lib/forge-std/src/Vm.sol": "0x027e1c5a01c29d296719b07186c93c1636d35c23aa8c8cc3b3d2d0c8ea9f08c9",
+      "lib/forge-std/src/console.sol": "0x576b1781bbbf2ab8ca366622689ca989d075286936ca0d7341ce1dee3bb9f389",
+      "lib/forge-std/src/console2.sol": "0x62d8ccbd118fec4f99c5e847322d6ca0d7fbe6a0a16e5a26b0590869fcd69357",
+      "lib/forge-std/src/interfaces/IMulticall3.sol": "0x890a5b361034daa6006b3ba2275e743cd6197c4d81e3df5732cdce731d3c0868",
+      "lib/forge-std/src/safeconsole.sol": "0xfd74d8ed377e1470217cd6dce7699dcbc4e79b3893f17ae2a298c0e7e4418181",
+      "tests/application/DemoV1.t.sol": "0x5a16b87c3f01054fb67f43d65c7915dac51c7562e496d2cde1c881a8d60289c0",
+      "tests/application/P256Verifier.sol": "0xc41fdba04fd32da215386b980456ab17d570226f9d63160e701e1027db9f8040",
+      "tools/capture_canary_controls.py": "0x672e53619738c8305eb27315164c61830c358cf0b4d33d5bfc8ad2cf66003949"
+    }
+  },
+  "result": "INCOMPLETE"
+}

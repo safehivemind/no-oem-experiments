@@ -1,0 +1,426 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>P384.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="P384.sol">raw file</a></p><h1>P384.sol</h1><p>interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/apple/P384.sol</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/P384.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> /// @notice NIST P-384 / secp384r1 ECDSA signature verification.</span>
+<span id="L5"><a href="#L5">    5</a> ///</span>
+<span id="L6"><a href="#L6">    6</a> /// Ported 2026-05-20 from LogvinovLeon/estid-sig (GPL/MIT, 0.4.24) — the</span>
+<span id="L7"><a href="#L7">    7</a> /// Estonian e-ID verifier. Originally three contracts (LibMath / FieldP384 /</span>
+<span id="L8"><a href="#L8">    8</a> /// FieldO384 / Curve384) flattened into one library, with hi/lo 128+256-bit</span>
+<span id="L9"><a href="#L9">    9</a> /// representations preserved. Scalar multiplication uses Jacobian coordinates</span>
+<span id="L10"><a href="#L10">   10</a> /// with joint multiplication for the fixed Apple CA key and generator.</span>
+<span id="L11"><a href="#L11">   11</a> /// Formulas: https://www.hyperelliptic.org/EFD/g1p/auto-shortw-jacobian-3.html</span>
+<span id="L12"><a href="#L12">   12</a> /// Enrollment must be gas-tested using current chain precompile pricing.</span>
+<span id="L13"><a href="#L13">   13</a> ///</span>
+<span id="L14"><a href="#L14">   14</a> /// All field/curve constants:</span>
+<span id="L15"><a href="#L15">   15</a> ///   p (prime field):    0xff..ff 0000..00 ff..ff   ← 384 bits as (phi||plo)</span>
+<span id="L16"><a href="#L16">   16</a> ///   n (generator order): NIST recommended</span>
+<span id="L17"><a href="#L17">   17</a> library P384 {</span>
+<span id="L18"><a href="#L18">   18</a>     // ---- Field modulo p (the prime) ----</span>
+<span id="L19"><a href="#L19">   19</a>     uint256 constant phi = 0xffffffffffffffffffffffffffffffff;</span>
+<span id="L20"><a href="#L20">   20</a>     uint256 constant plo =</span>
+<span id="L21"><a href="#L21">   21</a>         0xfffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff;</span>
+<span id="L22"><a href="#L22">   22</a>     // Carmichael (p - 2 for inversion via Fermat)</span>
+<span id="L23"><a href="#L23">   23</a>     uint256 constant chi = 0xffffffffffffffffffffffffffffffff;</span>
+<span id="L24"><a href="#L24">   24</a>     uint256 constant clo =</span>
+<span id="L25"><a href="#L25">   25</a>         0xfffffffffffffffffffffffffffffffeffffffff0000000000000000fffffffd;</span>
+<span id="L26"><a href="#L26">   26</a> </span>
+<span id="L27"><a href="#L27">   27</a>     // ---- Field modulo n (generator order) ----</span>
+<span id="L28"><a href="#L28">   28</a>     uint256 constant ohi = 0xffffffffffffffffffffffffffffffff;</span>
+<span id="L29"><a href="#L29">   29</a>     uint256 constant olo =</span>
+<span id="L30"><a href="#L30">   30</a>         0xffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973;</span>
+<span id="L31"><a href="#L31">   31</a>     // n - 2 for inversion</span>
+<span id="L32"><a href="#L32">   32</a>     uint256 constant ochi = 0xffffffffffffffffffffffffffffffff;</span>
+<span id="L33"><a href="#L33">   33</a>     uint256 constant oclo =</span>
+<span id="L34"><a href="#L34">   34</a>         0xffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52971;</span>
+<span id="L35"><a href="#L35">   35</a> </span>
+<span id="L36"><a href="#L36">   36</a>     // ---- Curve coefficient a (a = -3 mod p) ----</span>
+<span id="L37"><a href="#L37">   37</a>     uint256 constant cahi = 0xffffffffffffffffffffffffffffffff;</span>
+<span id="L38"><a href="#L38">   38</a>     uint256 constant calo =</span>
+<span id="L39"><a href="#L39">   39</a>         0xfffffffffffffffffffffffffffffffeffffffff0000000000000000fffffffc;</span>
+<span id="L40"><a href="#L40">   40</a> </span>
+<span id="L41"><a href="#L41">   41</a>     // ---- Generator G ----</span>
+<span id="L42"><a href="#L42">   42</a>     uint256 constant gxhi = 0xaa87ca22be8b05378eb1c71ef320ad74;</span>
+<span id="L43"><a href="#L43">   43</a>     uint256 constant gxlo =</span>
+<span id="L44"><a href="#L44">   44</a>         0x6e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab7;</span>
+<span id="L45"><a href="#L45">   45</a>     uint256 constant gyhi = 0x3617de4a96262c6f5d9e98bf9292dc29;</span>
+<span id="L46"><a href="#L46">   46</a>     uint256 constant gylo =</span>
+<span id="L47"><a href="#L47">   47</a>         0xf8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f;</span>
+<span id="L48"><a href="#L48">   48</a> </span>
+<span id="L49"><a href="#L49">   49</a>     struct C384Elm {</span>
+<span id="L50"><a href="#L50">   50</a>         uint256 xhi;</span>
+<span id="L51"><a href="#L51">   51</a>         uint256 xlo;</span>
+<span id="L52"><a href="#L52">   52</a>         uint256 yhi;</span>
+<span id="L53"><a href="#L53">   53</a>         uint256 ylo;</span>
+<span id="L54"><a href="#L54">   54</a>     }</span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a>     // =================== Low-level multi-precision math ===================</span>
+<span id="L57"><a href="#L57">   57</a> </span>
+<span id="L58"><a href="#L58">   58</a>     function mul512(uint256 a, uint256 b) internal pure returns (uint256 hi, uint256 lo) {</span>
+<span id="L59"><a href="#L59">   59</a>         assembly {</span>
+<span id="L60"><a href="#L60">   60</a>             let mm := mulmod(a, b, not(0))</span>
+<span id="L61"><a href="#L61">   61</a>             lo := mul(a, b)</span>
+<span id="L62"><a href="#L62">   62</a>             hi := sub(sub(mm, lo), lt(mm, lo))</span>
+<span id="L63"><a href="#L63">   63</a>         }</span>
+<span id="L64"><a href="#L64">   64</a>     }</span>
+<span id="L65"><a href="#L65">   65</a> </span>
+<span id="L66"><a href="#L66">   66</a>     function mod768x384(uint256 a2, uint256 a1, uint256 a0, uint256 mhi, uint256 mlo)</span>
+<span id="L67"><a href="#L67">   67</a>         internal</span>
+<span id="L68"><a href="#L68">   68</a>         view</span>
+<span id="L69"><a href="#L69">   69</a>         returns (uint256 hi, uint256 lo)</span>
+<span id="L70"><a href="#L70">   70</a>     {</span>
+<span id="L71"><a href="#L71">   71</a>         assembly {</span>
+<span id="L72"><a href="#L72">   72</a>             let o := mload(0x40)</span>
+<span id="L73"><a href="#L73">   73</a>             mstore(add(o, 0x000), 0x60)</span>
+<span id="L74"><a href="#L74">   74</a>             mstore(add(o, 0x020), 0x01)</span>
+<span id="L75"><a href="#L75">   75</a>             mstore(add(o, 0x040), 0x30)</span>
+<span id="L76"><a href="#L76">   76</a>             mstore(add(o, 0x060), a2)</span>
+<span id="L77"><a href="#L77">   77</a>             mstore(add(o, 0x080), a1)</span>
+<span id="L78"><a href="#L78">   78</a>             mstore(add(o, 0x0A0), a0)</span>
+<span id="L79"><a href="#L79">   79</a>             mstore8(add(o, 0x0C0), 1)</span>
+<span id="L80"><a href="#L80">   80</a>             mstore(add(o, 0x0C1), mul(mhi, 0x100000000000000000000000000000000))</span>
+<span id="L81"><a href="#L81">   81</a>             mstore(add(o, 0x0D1), mlo)</span>
+<span id="L82"><a href="#L82">   82</a>             if iszero(staticcall(gas(), 0x5, o, 0xF1, o, 0x30)) { revert(0, 0) }</span>
+<span id="L83"><a href="#L83">   83</a>             hi := mload(sub(o, 0x010))</span>
+<span id="L84"><a href="#L84">   84</a>             hi := and(hi, 0xffffffffffffffffffffffffffffffff)</span>
+<span id="L85"><a href="#L85">   85</a>             lo := mload(add(o, 0x010))</span>
+<span id="L86"><a href="#L86">   86</a>         }</span>
+<span id="L87"><a href="#L87">   87</a>     }</span>
+<span id="L88"><a href="#L88">   88</a> </span>
+<span id="L89"><a href="#L89">   89</a>     function sqrmod384(uint256 bhi, uint256 blo, uint256 mhi, uint256 mlo)</span>
+<span id="L90"><a href="#L90">   90</a>         internal</span>
+<span id="L91"><a href="#L91">   91</a>         view</span>
+<span id="L92"><a href="#L92">   92</a>         returns (uint256 hi, uint256 lo)</span>
+<span id="L93"><a href="#L93">   93</a>     {</span>
+<span id="L94"><a href="#L94">   94</a>         assembly {</span>
+<span id="L95"><a href="#L95">   95</a>             let o := mload(0x40)</span>
+<span id="L96"><a href="#L96">   96</a>             mstore(add(o, 0x000), 0x30)</span>
+<span id="L97"><a href="#L97">   97</a>             mstore(add(o, 0x020), 0x01)</span>
+<span id="L98"><a href="#L98">   98</a>             mstore(add(o, 0x040), 0x30)</span>
+<span id="L99"><a href="#L99">   99</a>             mstore(add(o, 0x060), mul(bhi, 0x100000000000000000000000000000000))</span>
+<span id="L100"><a href="#L100">  100</a>             mstore(add(o, 0x070), blo)</span>
+<span id="L101"><a href="#L101">  101</a>             mstore8(add(o, 0x090), 2)</span>
+<span id="L102"><a href="#L102">  102</a>             mstore(add(o, 0x091), mul(mhi, 0x100000000000000000000000000000000))</span>
+<span id="L103"><a href="#L103">  103</a>             mstore(add(o, 0x0A1), mlo)</span>
+<span id="L104"><a href="#L104">  104</a>             if iszero(staticcall(gas(), 0x5, o, 0x0C1, o, 0x30)) { revert(0, 0) }</span>
+<span id="L105"><a href="#L105">  105</a>             hi := mload(sub(o, 0x010))</span>
+<span id="L106"><a href="#L106">  106</a>             hi := and(hi, 0xffffffffffffffffffffffffffffffff)</span>
+<span id="L107"><a href="#L107">  107</a>             lo := mload(add(o, 0x010))</span>
+<span id="L108"><a href="#L108">  108</a>         }</span>
+<span id="L109"><a href="#L109">  109</a>     }</span>
+<span id="L110"><a href="#L110">  110</a> </span>
+<span id="L111"><a href="#L111">  111</a>     function powmod384(</span>
+<span id="L112"><a href="#L112">  112</a>         uint256 bhi,</span>
+<span id="L113"><a href="#L113">  113</a>         uint256 blo,</span>
+<span id="L114"><a href="#L114">  114</a>         uint256 ehi,</span>
+<span id="L115"><a href="#L115">  115</a>         uint256 elo,</span>
+<span id="L116"><a href="#L116">  116</a>         uint256 mhi,</span>
+<span id="L117"><a href="#L117">  117</a>         uint256 mlo</span>
+<span id="L118"><a href="#L118">  118</a>     ) internal view returns (uint256 hi, uint256 lo) {</span>
+<span id="L119"><a href="#L119">  119</a>         assembly {</span>
+<span id="L120"><a href="#L120">  120</a>             let o := mload(0x40)</span>
+<span id="L121"><a href="#L121">  121</a>             mstore(add(o, 0x000), 0x30)</span>
+<span id="L122"><a href="#L122">  122</a>             mstore(add(o, 0x020), 0x30)</span>
+<span id="L123"><a href="#L123">  123</a>             mstore(add(o, 0x040), 0x30)</span>
+<span id="L124"><a href="#L124">  124</a>             mstore(add(o, 0x060), mul(bhi, 0x100000000000000000000000000000000))</span>
+<span id="L125"><a href="#L125">  125</a>             mstore(add(o, 0x070), blo)</span>
+<span id="L126"><a href="#L126">  126</a>             mstore(add(o, 0x090), mul(ehi, 0x100000000000000000000000000000000))</span>
+<span id="L127"><a href="#L127">  127</a>             mstore(add(o, 0x0A0), elo)</span>
+<span id="L128"><a href="#L128">  128</a>             mstore(add(o, 0x0C0), mul(mhi, 0x100000000000000000000000000000000))</span>
+<span id="L129"><a href="#L129">  129</a>             mstore(add(o, 0x0D0), mlo)</span>
+<span id="L130"><a href="#L130">  130</a>             if iszero(staticcall(gas(), 0x5, o, 0x0F0, o, 0x30)) { revert(0, 0) }</span>
+<span id="L131"><a href="#L131">  131</a>             hi := mload(sub(o, 0x010))</span>
+<span id="L132"><a href="#L132">  132</a>             hi := and(hi, 0xffffffffffffffffffffffffffffffff)</span>
+<span id="L133"><a href="#L133">  133</a>             lo := mload(add(o, 0x010))</span>
+<span id="L134"><a href="#L134">  134</a>         }</span>
+<span id="L135"><a href="#L135">  135</a>     }</span>
+<span id="L136"><a href="#L136">  136</a> </span>
+<span id="L137"><a href="#L137">  137</a>     // =================== Field arithmetic mod p ===================</span>
+<span id="L138"><a href="#L138">  138</a> </span>
+<span id="L139"><a href="#L139">  139</a>     function fadd(uint256 ahi, uint256 alo, uint256 bhi, uint256 blo)</span>
+<span id="L140"><a href="#L140">  140</a>         internal</span>
+<span id="L141"><a href="#L141">  141</a>         pure</span>
+<span id="L142"><a href="#L142">  142</a>         returns (uint256 hi, uint256 lo)</span>
+<span id="L143"><a href="#L143">  143</a>     {</span>
+<span id="L144"><a href="#L144">  144</a>         assembly {</span>
+<span id="L145"><a href="#L145">  145</a>             hi := add(ahi, bhi)</span>
+<span id="L146"><a href="#L146">  146</a>             lo := add(alo, blo)</span>
+<span id="L147"><a href="#L147">  147</a>             hi := add(hi, lt(lo, alo))</span>
+<span id="L148"><a href="#L148">  148</a>         }</span>
+<span id="L149"><a href="#L149">  149</a>         if (hi &gt; phi || (hi == phi &amp;&amp; lo &gt;= plo)) {</span>
+<span id="L150"><a href="#L150">  150</a>             assembly {</span>
+<span id="L151"><a href="#L151">  151</a>                 hi := sub(hi, gt(0xfffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff, lo))</span>
+<span id="L152"><a href="#L152">  152</a>                 hi := sub(hi, 0xffffffffffffffffffffffffffffffff)</span>
+<span id="L153"><a href="#L153">  153</a>                 lo := sub(lo, 0xfffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff)</span>
+<span id="L154"><a href="#L154">  154</a>             }</span>
+<span id="L155"><a href="#L155">  155</a>         }</span>
+<span id="L156"><a href="#L156">  156</a>     }</span>
+<span id="L157"><a href="#L157">  157</a> </span>
+<span id="L158"><a href="#L158">  158</a>     function fsub(uint256 ahi, uint256 alo, uint256 bhi, uint256 blo)</span>
+<span id="L159"><a href="#L159">  159</a>         internal</span>
+<span id="L160"><a href="#L160">  160</a>         pure</span>
+<span id="L161"><a href="#L161">  161</a>         returns (uint256 hi, uint256 lo)</span>
+<span id="L162"><a href="#L162">  162</a>     {</span>
+<span id="L163"><a href="#L163">  163</a>         assembly {</span>
+<span id="L164"><a href="#L164">  164</a>             hi := sub(ahi, bhi)</span>
+<span id="L165"><a href="#L165">  165</a>             lo := sub(alo, blo)</span>
+<span id="L166"><a href="#L166">  166</a>             hi := sub(hi, gt(lo, alo))</span>
+<span id="L167"><a href="#L167">  167</a>         }</span>
+<span id="L168"><a href="#L168">  168</a>         if (hi &gt; 2 ** 255) {</span>
+<span id="L169"><a href="#L169">  169</a>             assembly {</span>
+<span id="L170"><a href="#L170">  170</a>                 hi := add(hi, 0xffffffffffffffffffffffffffffffff)</span>
+<span id="L171"><a href="#L171">  171</a>                 lo := add(lo, 0xfffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff)</span>
+<span id="L172"><a href="#L172">  172</a>                 hi := add(hi, lt(lo, 0xfffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff))</span>
+<span id="L173"><a href="#L173">  173</a>             }</span>
+<span id="L174"><a href="#L174">  174</a>         }</span>
+<span id="L175"><a href="#L175">  175</a>     }</span>
+<span id="L176"><a href="#L176">  176</a> </span>
+<span id="L177"><a href="#L177">  177</a>     function fsqr(uint256 ahi, uint256 alo) internal view returns (uint256 hi, uint256 lo) {</span>
+<span id="L178"><a href="#L178">  178</a>         return sqrmod384(ahi, alo, phi, plo);</span>
+<span id="L179"><a href="#L179">  179</a>     }</span>
+<span id="L180"><a href="#L180">  180</a> </span>
+<span id="L181"><a href="#L181">  181</a>     function fmul(uint256 ahi, uint256 alo, uint256 bhi, uint256 blo)</span>
+<span id="L182"><a href="#L182">  182</a>         internal</span>
+<span id="L183"><a href="#L183">  183</a>         view</span>
+<span id="L184"><a href="#L184">  184</a>         returns (uint256 hi, uint256 lo)</span>
+<span id="L185"><a href="#L185">  185</a>     {</span>
+<span id="L186"><a href="#L186">  186</a>         uint256 r0;</span>
+<span id="L187"><a href="#L187">  187</a>         uint256 r1;</span>
+<span id="L188"><a href="#L188">  188</a>         uint256 r2;</span>
+<span id="L189"><a href="#L189">  189</a>         (r1, r0) = mul512(alo, blo);</span>
+<span id="L190"><a href="#L190">  190</a>         r2 = ahi * bhi;</span>
+<span id="L191"><a href="#L191">  191</a> </span>
+<span id="L192"><a href="#L192">  192</a>         uint256 t1;</span>
+<span id="L193"><a href="#L193">  193</a>         uint256 t2;</span>
+<span id="L194"><a href="#L194">  194</a>         (t2, t1) = mul512(alo, bhi);</span>
+<span id="L195"><a href="#L195">  195</a>         assembly {</span>
+<span id="L196"><a href="#L196">  196</a>             r1 := add(r1, t1)</span>
+<span id="L197"><a href="#L197">  197</a>             r2 := add(r2, t2)</span>
+<span id="L198"><a href="#L198">  198</a>             r2 := add(r2, lt(r1, t1))</span>
+<span id="L199"><a href="#L199">  199</a>         }</span>
+<span id="L200"><a href="#L200">  200</a>         (t2, t1) = mul512(ahi, blo);</span>
+<span id="L201"><a href="#L201">  201</a>         assembly {</span>
+<span id="L202"><a href="#L202">  202</a>             r1 := add(r1, t1)</span>
+<span id="L203"><a href="#L203">  203</a>             r2 := add(r2, t2)</span>
+<span id="L204"><a href="#L204">  204</a>             r2 := add(r2, lt(r1, t1))</span>
+<span id="L205"><a href="#L205">  205</a>         }</span>
+<span id="L206"><a href="#L206">  206</a>         (hi, lo) = mod768x384(r2, r1, r0, phi, plo);</span>
+<span id="L207"><a href="#L207">  207</a>     }</span>
+<span id="L208"><a href="#L208">  208</a> </span>
+<span id="L209"><a href="#L209">  209</a>     function finv(uint256 ahi, uint256 alo) internal view returns (uint256 hi, uint256 lo) {</span>
+<span id="L210"><a href="#L210">  210</a>         return powmod384(ahi, alo, chi, clo, phi, plo);</span>
+<span id="L211"><a href="#L211">  211</a>     }</span>
+<span id="L212"><a href="#L212">  212</a> </span>
+<span id="L213"><a href="#L213">  213</a>     // =================== Field arithmetic mod n (order) ===================</span>
+<span id="L214"><a href="#L214">  214</a> </span>
+<span id="L215"><a href="#L215">  215</a>     function omul(uint256 ahi, uint256 alo, uint256 bhi, uint256 blo)</span>
+<span id="L216"><a href="#L216">  216</a>         internal</span>
+<span id="L217"><a href="#L217">  217</a>         view</span>
+<span id="L218"><a href="#L218">  218</a>         returns (uint256 hi, uint256 lo)</span>
+<span id="L219"><a href="#L219">  219</a>     {</span>
+<span id="L220"><a href="#L220">  220</a>         uint256 r0;</span>
+<span id="L221"><a href="#L221">  221</a>         uint256 r1;</span>
+<span id="L222"><a href="#L222">  222</a>         uint256 r2;</span>
+<span id="L223"><a href="#L223">  223</a>         (r1, r0) = mul512(alo, blo);</span>
+<span id="L224"><a href="#L224">  224</a>         r2 = ahi * bhi;</span>
+<span id="L225"><a href="#L225">  225</a> </span>
+<span id="L226"><a href="#L226">  226</a>         uint256 t1;</span>
+<span id="L227"><a href="#L227">  227</a>         uint256 t2;</span>
+<span id="L228"><a href="#L228">  228</a>         (t2, t1) = mul512(alo, bhi);</span>
+<span id="L229"><a href="#L229">  229</a>         assembly {</span>
+<span id="L230"><a href="#L230">  230</a>             r1 := add(r1, t1)</span>
+<span id="L231"><a href="#L231">  231</a>             r2 := add(r2, t2)</span>
+<span id="L232"><a href="#L232">  232</a>             r2 := add(r2, lt(r1, t1))</span>
+<span id="L233"><a href="#L233">  233</a>         }</span>
+<span id="L234"><a href="#L234">  234</a>         (t2, t1) = mul512(ahi, blo);</span>
+<span id="L235"><a href="#L235">  235</a>         assembly {</span>
+<span id="L236"><a href="#L236">  236</a>             r1 := add(r1, t1)</span>
+<span id="L237"><a href="#L237">  237</a>             r2 := add(r2, t2)</span>
+<span id="L238"><a href="#L238">  238</a>             r2 := add(r2, lt(r1, t1))</span>
+<span id="L239"><a href="#L239">  239</a>         }</span>
+<span id="L240"><a href="#L240">  240</a>         (hi, lo) = mod768x384(r2, r1, r0, ohi, olo);</span>
+<span id="L241"><a href="#L241">  241</a>     }</span>
+<span id="L242"><a href="#L242">  242</a> </span>
+<span id="L243"><a href="#L243">  243</a>     function oinv(uint256 ahi, uint256 alo) internal view returns (uint256 hi, uint256 lo) {</span>
+<span id="L244"><a href="#L244">  244</a>         return powmod384(ahi, alo, ochi, oclo, ohi, olo);</span>
+<span id="L245"><a href="#L245">  245</a>     }</span>
+<span id="L246"><a href="#L246">  246</a> </span>
+<span id="L247"><a href="#L247">  247</a>     // =================== Curve operations ===================</span>
+<span id="L248"><a href="#L248">  248</a> </span>
+<span id="L249"><a href="#L249">  249</a>     function cset(C384Elm memory a, C384Elm memory b) internal pure {</span>
+<span id="L250"><a href="#L250">  250</a>         a.xhi = b.xhi;</span>
+<span id="L251"><a href="#L251">  251</a>         a.xlo = b.xlo;</span>
+<span id="L252"><a href="#L252">  252</a>         a.yhi = b.yhi;</span>
+<span id="L253"><a href="#L253">  253</a>         a.ylo = b.ylo;</span>
+<span id="L254"><a href="#L254">  254</a>     }</span>
+<span id="L255"><a href="#L255">  255</a> </span>
+<span id="L256"><a href="#L256">  256</a>     function cadd(C384Elm memory a, C384Elm memory b) internal view {</span>
+<span id="L257"><a href="#L257">  257</a>         uint256 lhi;</span>
+<span id="L258"><a href="#L258">  258</a>         uint256 llo;</span>
+<span id="L259"><a href="#L259">  259</a>         uint256 thi;</span>
+<span id="L260"><a href="#L260">  260</a>         uint256 tlo;</span>
+<span id="L261"><a href="#L261">  261</a> </span>
+<span id="L262"><a href="#L262">  262</a>         (lhi, llo) = fsub(a.yhi, a.ylo, b.yhi, b.ylo);</span>
+<span id="L263"><a href="#L263">  263</a>         (thi, tlo) = fsub(a.xhi, a.xlo, b.xhi, b.xlo);</span>
+<span id="L264"><a href="#L264">  264</a>         (thi, tlo) = finv(thi, tlo);</span>
+<span id="L265"><a href="#L265">  265</a>         (lhi, llo) = fmul(lhi, llo, thi, tlo);</span>
+<span id="L266"><a href="#L266">  266</a> </span>
+<span id="L267"><a href="#L267">  267</a>         (thi, tlo) = fsqr(lhi, llo);</span>
+<span id="L268"><a href="#L268">  268</a>         (thi, tlo) = fsub(thi, tlo, a.xhi, a.xlo);</span>
+<span id="L269"><a href="#L269">  269</a>         (thi, tlo) = fsub(thi, tlo, b.xhi, b.xlo);</span>
+<span id="L270"><a href="#L270">  270</a>         a.xhi = thi;</span>
+<span id="L271"><a href="#L271">  271</a>         a.xlo = tlo;</span>
+<span id="L272"><a href="#L272">  272</a> </span>
+<span id="L273"><a href="#L273">  273</a>         (thi, tlo) = fsub(b.xhi, b.xlo, a.xhi, a.xlo);</span>
+<span id="L274"><a href="#L274">  274</a>         (thi, tlo) = fmul(thi, tlo, lhi, llo);</span>
+<span id="L275"><a href="#L275">  275</a>         (thi, tlo) = fsub(thi, tlo, b.yhi, b.ylo);</span>
+<span id="L276"><a href="#L276">  276</a>         a.yhi = thi;</span>
+<span id="L277"><a href="#L277">  277</a>         a.ylo = tlo;</span>
+<span id="L278"><a href="#L278">  278</a>     }</span>
+<span id="L279"><a href="#L279">  279</a> </span>
+<span id="L280"><a href="#L280">  280</a>     function cdbl(C384Elm memory a) internal view {</span>
+<span id="L281"><a href="#L281">  281</a>         uint256 lhi;</span>
+<span id="L282"><a href="#L282">  282</a>         uint256 llo;</span>
+<span id="L283"><a href="#L283">  283</a>         uint256 thi;</span>
+<span id="L284"><a href="#L284">  284</a>         uint256 tlo;</span>
+<span id="L285"><a href="#L285">  285</a>         uint256 xhi;</span>
+<span id="L286"><a href="#L286">  286</a>         uint256 xlo;</span>
+<span id="L287"><a href="#L287">  287</a> </span>
+<span id="L288"><a href="#L288">  288</a>         (lhi, llo) = fmul(0, 3, a.xhi, a.xlo);</span>
+<span id="L289"><a href="#L289">  289</a>         (lhi, llo) = fmul(lhi, llo, a.xhi, a.xlo);</span>
+<span id="L290"><a href="#L290">  290</a>         (lhi, llo) = fadd(lhi, llo, cahi, calo);</span>
+<span id="L291"><a href="#L291">  291</a> </span>
+<span id="L292"><a href="#L292">  292</a>         (thi, tlo) = fadd(a.yhi, a.ylo, a.yhi, a.ylo);</span>
+<span id="L293"><a href="#L293">  293</a>         (thi, tlo) = finv(thi, tlo);</span>
+<span id="L294"><a href="#L294">  294</a>         (lhi, llo) = fmul(lhi, llo, thi, tlo);</span>
+<span id="L295"><a href="#L295">  295</a> </span>
+<span id="L296"><a href="#L296">  296</a>         (thi, tlo) = fsqr(lhi, llo);</span>
+<span id="L297"><a href="#L297">  297</a>         (thi, tlo) = fsub(thi, tlo, a.xhi, a.xlo);</span>
+<span id="L298"><a href="#L298">  298</a>         (thi, tlo) = fsub(thi, tlo, a.xhi, a.xlo);</span>
+<span id="L299"><a href="#L299">  299</a>         xhi = thi;</span>
+<span id="L300"><a href="#L300">  300</a>         xlo = tlo;</span>
+<span id="L301"><a href="#L301">  301</a> </span>
+<span id="L302"><a href="#L302">  302</a>         (thi, tlo) = fsub(a.xhi, a.xlo, xhi, xlo);</span>
+<span id="L303"><a href="#L303">  303</a>         (thi, tlo) = fmul(thi, tlo, lhi, llo);</span>
+<span id="L304"><a href="#L304">  304</a>         (thi, tlo) = fsub(thi, tlo, a.yhi, a.ylo);</span>
+<span id="L305"><a href="#L305">  305</a>         a.xhi = xhi;</span>
+<span id="L306"><a href="#L306">  306</a>         a.xlo = xlo;</span>
+<span id="L307"><a href="#L307">  307</a>         a.yhi = thi;</span>
+<span id="L308"><a href="#L308">  308</a>         a.ylo = tlo;</span>
+<span id="L309"><a href="#L309">  309</a>     }</span>
+<span id="L310"><a href="#L310">  310</a> </span>
+<span id="L311"><a href="#L311">  311</a>     function cmul(C384Elm memory a, uint256 rhi, uint256 rlo) internal view {</span>
+<span id="L312"><a href="#L312">  312</a>         bool running = false;</span>
+<span id="L313"><a href="#L313">  313</a>         C384Elm memory r;</span>
+<span id="L314"><a href="#L314">  314</a>         while (rhi != 0 || rlo != 0) {</span>
+<span id="L315"><a href="#L315">  315</a>             if (rlo &amp; 1 == 1) {</span>
+<span id="L316"><a href="#L316">  316</a>                 if (running) {</span>
+<span id="L317"><a href="#L317">  317</a>                     cadd(r, a);</span>
+<span id="L318"><a href="#L318">  318</a>                 } else {</span>
+<span id="L319"><a href="#L319">  319</a>                     cset(r, a);</span>
+<span id="L320"><a href="#L320">  320</a>                     running = true;</span>
+<span id="L321"><a href="#L321">  321</a>                 }</span>
+<span id="L322"><a href="#L322">  322</a>             }</span>
+<span id="L323"><a href="#L323">  323</a>             cdbl(a);</span>
+<span id="L324"><a href="#L324">  324</a>             assembly {</span>
+<span id="L325"><a href="#L325">  325</a>                 rlo := div(rlo, 2)</span>
+<span id="L326"><a href="#L326">  326</a>                 rlo := or(rlo, mul(rhi, 0x8000000000000000000000000000000000000000000000000000000000000000))</span>
+<span id="L327"><a href="#L327">  327</a>                 rhi := div(rhi, 2)</span>
+<span id="L328"><a href="#L328">  328</a>             }</span>
+<span id="L329"><a href="#L329">  329</a>         }</span>
+<span id="L330"><a href="#L330">  330</a>         cset(a, r);</span>
+<span id="L331"><a href="#L331">  331</a>     }</span>
+<span id="L332"><a href="#L332">  332</a> </span>
+<span id="L333"><a href="#L333">  333</a>     // Jacobian coordinates keep scalar multiplication free of field inversions.</span>
+<span id="L334"><a href="#L334">  334</a>     // dbl-2001-b and madd-2007-bl, EFD short Weierstrass a=-3 formulas.</span>
+<span id="L335"><a href="#L335">  335</a>     struct F { uint256 hi; uint256 lo; }</span>
+<span id="L336"><a href="#L336">  336</a>     struct J { F x; F y; F z; }</span>
+<span id="L337"><a href="#L337">  337</a>     function add(F memory a,F memory b) internal pure returns(F memory r){(r.hi,r.lo)=fadd(a.hi,a.lo,b.hi,b.lo);}</span>
+<span id="L338"><a href="#L338">  338</a>     function sub(F memory a,F memory b) internal pure returns(F memory r){(r.hi,r.lo)=fsub(a.hi,a.lo,b.hi,b.lo);}</span>
+<span id="L339"><a href="#L339">  339</a>     function mul(F memory a,F memory b) internal view returns(F memory r){(r.hi,r.lo)=fmul(a.hi,a.lo,b.hi,b.lo);}</span>
+<span id="L340"><a href="#L340">  340</a>     function sqr(F memory a) internal view returns(F memory r){(r.hi,r.lo)=fsqr(a.hi,a.lo);}</span>
+<span id="L341"><a href="#L341">  341</a>     function zero(F memory a) internal pure returns(bool){return a.hi==0&amp;&amp;a.lo==0;}</span>
+<span id="L342"><a href="#L342">  342</a>     function twice(F memory a) internal pure returns(F memory){return add(a,a);}</span>
+<span id="L343"><a href="#L343">  343</a>     function jdbl(J memory p) internal view returns(J memory r){</span>
+<span id="L344"><a href="#L344">  344</a>         if(zero(p.z)||zero(p.y))return r;</span>
+<span id="L345"><a href="#L345">  345</a>         F memory delta=sqr(p.z);F memory gamma=sqr(p.y);F memory beta=mul(p.x,gamma);</span>
+<span id="L346"><a href="#L346">  346</a>         F memory alpha=mul(sub(p.x,delta),add(p.x,delta));alpha=add(twice(alpha),alpha);</span>
+<span id="L347"><a href="#L347">  347</a>         r.x=sub(sqr(alpha),twice(twice(twice(beta))));</span>
+<span id="L348"><a href="#L348">  348</a>         r.z=sub(sub(sqr(add(p.y,p.z)),gamma),delta);</span>
+<span id="L349"><a href="#L349">  349</a>         r.y=sub(mul(alpha,sub(twice(twice(beta)),r.x)),twice(twice(twice(sqr(gamma)))));</span>
+<span id="L350"><a href="#L350">  350</a>     }</span>
+<span id="L351"><a href="#L351">  351</a>     function jadd(J memory p,C384Elm memory q) internal view returns(J memory r){</span>
+<span id="L352"><a href="#L352">  352</a>         F memory qx=F(q.xhi,q.xlo);F memory qy=F(q.yhi,q.ylo);</span>
+<span id="L353"><a href="#L353">  353</a>         if(zero(p.z))return J(qx,qy,F(0,1));</span>
+<span id="L354"><a href="#L354">  354</a>         F memory zz=sqr(p.z);F memory u=mul(qx,zz);F memory s=mul(qy,mul(p.z,zz));</span>
+<span id="L355"><a href="#L355">  355</a>         F memory h=sub(u,p.x);F memory rr=twice(sub(s,p.y));</span>
+<span id="L356"><a href="#L356">  356</a>         if(zero(h)){if(zero(rr))return jdbl(p);return r;}</span>
+<span id="L357"><a href="#L357">  357</a>         F memory hh=sqr(h);F memory i=twice(twice(hh));F memory j=mul(h,i);F memory v=mul(p.x,i);</span>
+<span id="L358"><a href="#L358">  358</a>         r.x=sub(sub(sqr(rr),j),twice(v));</span>
+<span id="L359"><a href="#L359">  359</a>         r.y=sub(mul(rr,sub(v,r.x)),twice(mul(p.y,j)));</span>
+<span id="L360"><a href="#L360">  360</a>         r.z=sub(sub(sqr(add(p.z,h)),zz),hh);</span>
+<span id="L361"><a href="#L361">  361</a>     }</span>
+<span id="L362"><a href="#L362">  362</a>     function joint(C384Elm memory g,C384Elm memory q,uint256 uh,uint256 ul,uint256 vh,uint256 vl) internal view returns(C384Elm memory out){</span>
+<span id="L363"><a href="#L363">  363</a>         // Both points are fixed, distinct nonzero trusted public constants.</span>
+<span id="L364"><a href="#L364">  364</a>         C384Elm memory sum=C384Elm(g.xhi,g.xlo,g.yhi,g.ylo);cadd(sum,q);</span>
+<span id="L365"><a href="#L365">  365</a>         J memory acc;</span>
+<span id="L366"><a href="#L366">  366</a>         for(uint256 i=384;i&gt;0;){unchecked{--i;}</span>
+<span id="L367"><a href="#L367">  367</a>             uint256 scratch;assembly { scratch := mload(0x40) }</span>
+<span id="L368"><a href="#L368">  368</a>             J memory next=jdbl(acc);</span>
+<span id="L369"><a href="#L369">  369</a>             uint256 b=i&gt;=256?((uh&gt;&gt;(i-256))&amp;1):((ul&gt;&gt;i)&amp;1);</span>
+<span id="L370"><a href="#L370">  370</a>             uint256 c=i&gt;=256?((vh&gt;&gt;(i-256))&amp;1):((vl&gt;&gt;i)&amp;1);</span>
+<span id="L371"><a href="#L371">  371</a>             if(b!=0||c!=0)next=jadd(next,b!=0?(c!=0?sum:g):q);</span>
+<span id="L372"><a href="#L372">  372</a>             acc.x.hi=next.x.hi;acc.x.lo=next.x.lo;</span>
+<span id="L373"><a href="#L373">  373</a>             acc.y.hi=next.y.hi;acc.y.lo=next.y.lo;</span>
+<span id="L374"><a href="#L374">  374</a>             acc.z.hi=next.z.hi;acc.z.lo=next.z.lo;</span>
+<span id="L375"><a href="#L375">  375</a>             // All temporaries are dead; retain only the six copied limbs.</span>
+<span id="L376"><a href="#L376">  376</a>             assembly { mstore(0x40,scratch) }</span>
+<span id="L377"><a href="#L377">  377</a>         }</span>
+<span id="L378"><a href="#L378">  378</a>         if(zero(acc.z))return out;</span>
+<span id="L379"><a href="#L379">  379</a>         F memory zi;(zi.hi,zi.lo)=finv(acc.z.hi,acc.z.lo);</span>
+<span id="L380"><a href="#L380">  380</a>         F memory zz=sqr(zi);F memory x=mul(acc.x,zz);F memory y=mul(acc.y,mul(zz,zi));</span>
+<span id="L381"><a href="#L381">  381</a>         out=C384Elm(x.hi,x.lo,y.hi,y.lo);</span>
+<span id="L382"><a href="#L382">  382</a>     }</span>
+<span id="L383"><a href="#L383">  383</a> </span>
+<span id="L384"><a href="#L384">  384</a>     // =================== ECDSA verify ===================</span>
+<span id="L385"><a href="#L385">  385</a> </span>
+<span id="L386"><a href="#L386">  386</a>     /// @notice Verify an ECDSA P-384 signature.</span>
+<span id="L387"><a href="#L387">  387</a>     /// @param pubXhi  pubkey X high 128 bits</span>
+<span id="L388"><a href="#L388">  388</a>     /// @param pubXlo  pubkey X low 256 bits</span>
+<span id="L389"><a href="#L389">  389</a>     /// @param pubYhi  pubkey Y high 128 bits</span>
+<span id="L390"><a href="#L390">  390</a>     /// @param pubYlo  pubkey Y low 256 bits</span>
+<span id="L391"><a href="#L391">  391</a>     /// @param msgHash hashed message as uint256 (caller pre-hashes to fit). For</span>
+<span id="L392"><a href="#L392">  392</a>     ///                ecdsa-with-SHA256, that&#x27;s the SHA-256 digest in the</span>
+<span id="L393"><a href="#L393">  393</a>     ///                low 256 bits.</span>
+<span id="L394"><a href="#L394">  394</a>     /// @param rhi     signature r high 128 bits</span>
+<span id="L395"><a href="#L395">  395</a>     /// @param rlo     signature r low 256 bits</span>
+<span id="L396"><a href="#L396">  396</a>     /// @param shi     signature s high 128 bits</span>
+<span id="L397"><a href="#L397">  397</a>     /// @param slo     signature s low 256 bits</span>
+<span id="L398"><a href="#L398">  398</a>     function verify(</span>
+<span id="L399"><a href="#L399">  399</a>         uint256 pubXhi,</span>
+<span id="L400"><a href="#L400">  400</a>         uint256 pubXlo,</span>
+<span id="L401"><a href="#L401">  401</a>         uint256 pubYhi,</span>
+<span id="L402"><a href="#L402">  402</a>         uint256 pubYlo,</span>
+<span id="L403"><a href="#L403">  403</a>         uint256 msgHash,</span>
+<span id="L404"><a href="#L404">  404</a>         uint256 rhi,</span>
+<span id="L405"><a href="#L405">  405</a>         uint256 rlo,</span>
+<span id="L406"><a href="#L406">  406</a>         uint256 shi,</span>
+<span id="L407"><a href="#L407">  407</a>         uint256 slo</span>
+<span id="L408"><a href="#L408">  408</a>     ) internal view returns (bool) {</span>
+<span id="L409"><a href="#L409">  409</a>         C384Elm memory pub = C384Elm({xhi: pubXhi, xlo: pubXlo, yhi: pubYhi, ylo: pubYlo});</span>
+<span id="L410"><a href="#L410">  410</a>         C384Elm memory g = C384Elm({xhi: gxhi, xlo: gxlo, yhi: gyhi, ylo: gylo});</span>
+<span id="L411"><a href="#L411">  411</a>         (shi, slo) = oinv(shi, slo);</span>
+<span id="L412"><a href="#L412">  412</a>         uint256 uhi;</span>
+<span id="L413"><a href="#L413">  413</a>         uint256 ulo;</span>
+<span id="L414"><a href="#L414">  414</a>         uint256 vhi;</span>
+<span id="L415"><a href="#L415">  415</a>         uint256 vlo;</span>
+<span id="L416"><a href="#L416">  416</a>         (uhi, ulo) = omul(0, msgHash, shi, slo);</span>
+<span id="L417"><a href="#L417">  417</a>         (vhi, vlo) = omul(rhi, rlo, shi, slo);</span>
+<span id="L418"><a href="#L418">  418</a>         g = joint(g, pub, uhi, ulo, vhi, vlo);</span>
+<span id="L419"><a href="#L419">  419</a>         // ECDSA compares x mod n (p &lt; 2n).</span>
+<span id="L420"><a href="#L420">  420</a>         if (g.xhi &gt; ohi || (g.xhi == ohi &amp;&amp; g.xlo &gt;= olo)) {</span>
+<span id="L421"><a href="#L421">  421</a>             uint256 old = g.xlo;</span>
+<span id="L422"><a href="#L422">  422</a>             unchecked { g.xlo -= olo; g.xhi = g.xhi - ohi - (old &lt; olo ? 1 : 0); }</span>
+<span id="L423"><a href="#L423">  423</a>         }</span>
+<span id="L424"><a href="#L424">  424</a>         return g.xhi == rhi &amp;&amp; g.xlo == rlo;</span>
+<span id="L425"><a href="#L425">  425</a>     }</span>
+<span id="L426"><a href="#L426">  426</a> }</span></pre>

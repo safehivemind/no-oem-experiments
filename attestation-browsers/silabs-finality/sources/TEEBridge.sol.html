@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TEEBridge.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="TEEBridge.sol">raw file</a></p><h1>TEEBridge.sol</h1><p>Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run</p><p>No public URL. Origin: silabs-secure-vault/light-client/sepolia/contracts/TEEBridge.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> import {IVerifier} from &quot;./IVerifier.sol&quot;;</span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> /// @title TEEBridge</span>
+<span id="L7"><a href="#L7">    7</a> /// @notice Multi-verifier TEE membership registry. Platform-agnostic — verifiers implement IVerifier.</span>
+<span id="L8"><a href="#L8">    8</a> contract TEEBridge {</span>
+<span id="L9"><a href="#L9">    9</a>     address public owner;</span>
+<span id="L10"><a href="#L10">   10</a>     mapping(address =&gt; bool) public allowedVerifiers;</span>
+<span id="L11"><a href="#L11">   11</a>     mapping(bytes32 =&gt; bool) public allowedCode;</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a>     struct Member {</span>
+<span id="L14"><a href="#L14">   14</a>         bytes32 codeId;</span>
+<span id="L15"><a href="#L15">   15</a>         address verifier;</span>
+<span id="L16"><a href="#L16">   16</a>         bytes pubkey;</span>
+<span id="L17"><a href="#L17">   17</a>         bytes userData;</span>
+<span id="L18"><a href="#L18">   18</a>         uint256 registeredAt;</span>
+<span id="L19"><a href="#L19">   19</a>     }</span>
+<span id="L20"><a href="#L20">   20</a>     mapping(bytes32 =&gt; Member) internal _members;</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a>     struct OnboardMsg {</span>
+<span id="L23"><a href="#L23">   23</a>         bytes32 fromMember;</span>
+<span id="L24"><a href="#L24">   24</a>         bytes encryptedPayload;</span>
+<span id="L25"><a href="#L25">   25</a>     }</span>
+<span id="L26"><a href="#L26">   26</a>     mapping(bytes32 =&gt; OnboardMsg[]) internal _onboarding;</span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a>     event MemberRegistered(bytes32 indexed memberId, bytes32 indexed codeId, address indexed verifier, bytes pubkey, bytes userData);</span>
+<span id="L29"><a href="#L29">   29</a>     event OnboardingPosted(bytes32 indexed toMember, bytes32 indexed fromMember);</span>
+<span id="L30"><a href="#L30">   30</a>     event AllowedCodeAdded(bytes32 indexed codeId);</span>
+<span id="L31"><a href="#L31">   31</a>     event AllowedCodeRemoved(bytes32 indexed codeId);</span>
+<span id="L32"><a href="#L32">   32</a>     event VerifierAdded(address indexed verifier);</span>
+<span id="L33"><a href="#L33">   33</a>     event VerifierRemoved(address indexed verifier);</span>
+<span id="L34"><a href="#L34">   34</a> </span>
+<span id="L35"><a href="#L35">   35</a>     error NotOwner();</span>
+<span id="L36"><a href="#L36">   36</a>     error VerifierNotAllowed();</span>
+<span id="L37"><a href="#L37">   37</a>     error CodeNotAllowed();</span>
+<span id="L38"><a href="#L38">   38</a>     error AlreadyRegistered();</span>
+<span id="L39"><a href="#L39">   39</a>     error MemberNotFound();</span>
+<span id="L40"><a href="#L40">   40</a> </span>
+<span id="L41"><a href="#L41">   41</a>     modifier onlyOwner() {</span>
+<span id="L42"><a href="#L42">   42</a>         if (msg.sender != owner) revert NotOwner();</span>
+<span id="L43"><a href="#L43">   43</a>         _;</span>
+<span id="L44"><a href="#L44">   44</a>     }</span>
+<span id="L45"><a href="#L45">   45</a> </span>
+<span id="L46"><a href="#L46">   46</a>     constructor() {</span>
+<span id="L47"><a href="#L47">   47</a>         owner = msg.sender;</span>
+<span id="L48"><a href="#L48">   48</a>     }</span>
+<span id="L49"><a href="#L49">   49</a> </span>
+<span id="L50"><a href="#L50">   50</a>     // --- Admin ---</span>
+<span id="L51"><a href="#L51">   51</a> </span>
+<span id="L52"><a href="#L52">   52</a>     function addVerifier(address verifier) external onlyOwner {</span>
+<span id="L53"><a href="#L53">   53</a>         allowedVerifiers[verifier] = true;</span>
+<span id="L54"><a href="#L54">   54</a>         emit VerifierAdded(verifier);</span>
+<span id="L55"><a href="#L55">   55</a>     }</span>
+<span id="L56"><a href="#L56">   56</a> </span>
+<span id="L57"><a href="#L57">   57</a>     function removeVerifier(address verifier) external onlyOwner {</span>
+<span id="L58"><a href="#L58">   58</a>         allowedVerifiers[verifier] = false;</span>
+<span id="L59"><a href="#L59">   59</a>         emit VerifierRemoved(verifier);</span>
+<span id="L60"><a href="#L60">   60</a>     }</span>
+<span id="L61"><a href="#L61">   61</a> </span>
+<span id="L62"><a href="#L62">   62</a>     function addAllowedCode(bytes32 codeId) external onlyOwner {</span>
+<span id="L63"><a href="#L63">   63</a>         allowedCode[codeId] = true;</span>
+<span id="L64"><a href="#L64">   64</a>         emit AllowedCodeAdded(codeId);</span>
+<span id="L65"><a href="#L65">   65</a>     }</span>
+<span id="L66"><a href="#L66">   66</a> </span>
+<span id="L67"><a href="#L67">   67</a>     function removeAllowedCode(bytes32 codeId) external onlyOwner {</span>
+<span id="L68"><a href="#L68">   68</a>         allowedCode[codeId] = false;</span>
+<span id="L69"><a href="#L69">   69</a>         emit AllowedCodeRemoved(codeId);</span>
+<span id="L70"><a href="#L70">   70</a>     }</span>
+<span id="L71"><a href="#L71">   71</a> </span>
+<span id="L72"><a href="#L72">   72</a>     // --- Registration ---</span>
+<span id="L73"><a href="#L73">   73</a> </span>
+<span id="L74"><a href="#L74">   74</a>     function register(address verifier, bytes calldata proof) external returns (bytes32) {</span>
+<span id="L75"><a href="#L75">   75</a>         if (!allowedVerifiers[verifier]) revert VerifierNotAllowed();</span>
+<span id="L76"><a href="#L76">   76</a>         (bytes32 codeId, bytes memory pubkey, bytes memory userData) = IVerifier(verifier).verifyAndCache(proof);</span>
+<span id="L77"><a href="#L77">   77</a>         if (!allowedCode[codeId]) revert CodeNotAllowed();</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a>         bytes32 memberId = keccak256(pubkey);</span>
+<span id="L80"><a href="#L80">   80</a>         if (_members[memberId].registeredAt != 0) revert AlreadyRegistered();</span>
+<span id="L81"><a href="#L81">   81</a>         _members[memberId] = Member({codeId: codeId, verifier: verifier, pubkey: pubkey, userData: userData, registeredAt: block.timestamp});</span>
+<span id="L82"><a href="#L82">   82</a>         emit MemberRegistered(memberId, codeId, verifier, pubkey, userData);</span>
+<span id="L83"><a href="#L83">   83</a>         return memberId;</span>
+<span id="L84"><a href="#L84">   84</a>     }</span>
+<span id="L85"><a href="#L85">   85</a> </span>
+<span id="L86"><a href="#L86">   86</a>     // --- Onboarding ---</span>
+<span id="L87"><a href="#L87">   87</a> </span>
+<span id="L88"><a href="#L88">   88</a>     function onboard(bytes32 fromMemberId, bytes32 toMemberId, bytes calldata encryptedPayload) external {</span>
+<span id="L89"><a href="#L89">   89</a>         if (_members[fromMemberId].registeredAt == 0) revert MemberNotFound();</span>
+<span id="L90"><a href="#L90">   90</a>         if (_members[toMemberId].registeredAt == 0) revert MemberNotFound();</span>
+<span id="L91"><a href="#L91">   91</a>         _onboarding[toMemberId].push(OnboardMsg({fromMember: fromMemberId, encryptedPayload: encryptedPayload}));</span>
+<span id="L92"><a href="#L92">   92</a>         emit OnboardingPosted(toMemberId, fromMemberId);</span>
+<span id="L93"><a href="#L93">   93</a>     }</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a>     // --- Views ---</span>
+<span id="L96"><a href="#L96">   96</a> </span>
+<span id="L97"><a href="#L97">   97</a>     function getMember(bytes32 memberId) external view returns (bytes32 codeId, address verifier, bytes memory pubkey, bytes memory userData, uint256 registeredAt) {</span>
+<span id="L98"><a href="#L98">   98</a>         Member storage m = _members[memberId];</span>
+<span id="L99"><a href="#L99">   99</a>         return (m.codeId, m.verifier, m.pubkey, m.userData, m.registeredAt);</span>
+<span id="L100"><a href="#L100">  100</a>     }</span>
+<span id="L101"><a href="#L101">  101</a> </span>
+<span id="L102"><a href="#L102">  102</a>     function isMember(bytes32 memberId) external view returns (bool) {</span>
+<span id="L103"><a href="#L103">  103</a>         return _members[memberId].registeredAt != 0;</span>
+<span id="L104"><a href="#L104">  104</a>     }</span>
+<span id="L105"><a href="#L105">  105</a> </span>
+<span id="L106"><a href="#L106">  106</a>     function getOnboarding(bytes32 memberId) external view returns (OnboardMsg[] memory) {</span>
+<span id="L107"><a href="#L107">  107</a>         return _onboarding[memberId];</span>
+<span id="L108"><a href="#L108">  108</a>     }</span>
+<span id="L109"><a href="#L109">  109</a> }</span></pre>

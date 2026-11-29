@@ -1,0 +1,49 @@
+{
+  "pins": {
+    "adapter": "0x7d55E98058CaCF7579606eE4a5Ed865B81c5e8E8",
+    "application": "0x6aa1136a52ec5f556834e35bf8b558a53a0581a4",
+    "boot_hash": "0xd22a2cf7f9ee7605856a8bdc6535b7343537a2bd5a6e1056bfcf949c0b4d0d5e",
+    "category": "0xac1caae3735b72f907f96a398ff72e8da701feba4e1a948ee812a2d9d1f94d8d",
+    "member_id": "0xe6a526451138aba5aa31fbf6ad064a3d0e2a65bbed4b2a8bd5e6242216659289",
+    "new_root_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "old_root_hash": "0xeb1790842e5b2793a33c103e57d1e58fdadf2c393bc5f74606292525234ddc7a",
+    "pixel_chain": {
+      "adapter": {
+        "address": "0x7d55E98058CaCF7579606eE4a5Ed865B81c5e8E8",
+        "runtime": {
+          "path": "data/pixel/runtime-v4/adapter.bin",
+          "sha256": "0xd3438b30c800bd6f1d9b4705781720e8ede121ac2b031b279610fe0d39864f29"
+        }
+      },
+      "cache": {
+        "address": "0xF9D92a91f838d981d887577bc24B9A3b00d57ece",
+        "runtime": {
+          "path": "data/pixel/runtime-v4/cache.bin",
+          "sha256": "0x343a937a0aee472cb8bafa84e05d05a662e1e64524f6521fe5f92c65ece92904"
+        }
+      },
+      "old_root_der": {
+        "path": "data/pixel/runtime-v4/factory-root.der",
+        "sha256": "0xc1984a3ef45c1e2a918551de10603c86f7051b2249c4891cae3230eabd0c97d5"
+      },
+      "revocation_snapshot": {
+        "max_age_seconds": 86400,
+        "observed_at_unix": 1790209352,
+        "path": "data/pixel/runtime-v4/google-status-20260923.json",
+        "sha256": "0x78a5bfe0e67008d78e5196f75c185963d1971ba5ff444810f930cbcdfcd822e7",
+        "source": "official Google status JSON fetched 2026-09-24 00:22:32 UTC per PIXEL-STATIC-DEPLOY-PREFLIGHT-20260923.md; 24h reviewer freshness bound is an explicit assumption"
+      },
+      "verifier": {
+        "address": "0x3d309Bdf1ccFA4B7ccBaFc7034913D056086313e",
+        "runtime": {
+          "path": "data/pixel/runtime-v4/verifier.bin",
+          "sha256": "0x0c4648cf74d37bb9de1746425eb34bcc962168d5e81f0d77ccd35cf6174d9348"
+        }
+      }
+    },
+    "policy_digest": "0x1f7292372c51bfb41dcf4dc58af4ca976857366f18b903370cc494927bd92a50",
+    "signing_cert_digest": "0xf7335cabd6d955ac113b62a514a9fd3737fd0440489d31109a0d181a0ceb3592"
+  },
+  "role": "pixel",
+  "schema": "no-oem-measured-peer-pins-v1"
+}

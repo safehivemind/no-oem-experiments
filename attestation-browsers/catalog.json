@@ -1,0 +1,425 @@
+{
+  "about": "Catalog of the attestation-browser pages in this directory. Each page directory is named by its id and holds index.html, check.py and README.md. index.html at this level is generated from this file by common/build_index.py. This is an index of pages, not an attestation schema.",
+  "commands": {
+    "baseline": "python3 check.py",
+    "crypto": "python3 check.py --crypto"
+  },
+  "run_from": "the page directory, with the pinned packages installed in the interpreter that runs it",
+  "tested_with": "Python 3.10.12, OpenSSL 3.0.2 (openssl verify -no-CAstore needs OpenSSL 3.x)",
+  "scope_terms": {
+    "executed": "run by check.py --crypto on the files in the page directory",
+    "build_time": "run when the page was first built, against inputs not included here; recorded in the page README",
+    "source_level": "read from code or documents, not run"
+  },
+  "pages": [
+    {
+      "id": "intel-tdx",
+      "kind": "native",
+      "group": "Intel SGX and TDX",
+      "title": "TDX quote · annotated decode",
+      "summary": "The quote, its certificates, and the RTMR3 event replay. Intel collateral authenticates the platform; the expected launch values and the KMS authorization policy come from separate places. Sample: a short-lived Phala Cloud CVM running an official busybox image, Phala KMS.",
+      "paper": "Table row 23 (TDX DCAP); Intel attestation-paths figure, TDX-DCAP panel",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3"
+        ],
+        "baseline_stdlib_only": true,
+        "tools": {
+          "baseline": [],
+          "crypto": []
+        }
+      },
+      "check_scope": {
+        "executed": "manifest and figure hashes, dcap-qvl-cli 0.6.3 decode consistency, selected RTMR3 events; --crypto: certificate fields vs the bounded quote parser, unchanged tdx/verify.py (RTMR0-2 replay, quote signature under its embedded key, changed-input controls)",
+        "build_time": "none recorded",
+        "source_level": "DCAP QVL collateral check (TCB info, QE identity, CRLs) and the KMS auth-API call (Phala KMS; its policy is not captured); no Intel collateral bytes are packaged"
+      }
+    },
+    {
+      "id": "silabs-simg301",
+      "kind": "native",
+      "group": "Silicon Labs SiMG301",
+      "title": "SiMG301 attestation token",
+      "summary": "Silicon Labs endorses the device key. The owner key authorizes what may boot. The reported ARoT hash equals the hash of the signed image we kept. The board is still debug-unlocked.",
+      "paper": "Table row 30; microcontroller figure, top-left panel",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "cbor2==5.6.5",
+          "pycose==1.1.0"
+        ],
+        "baseline_stdlib_only": false,
+        "tools": {
+          "baseline": [],
+          "crypto": []
+        }
+      },
+      "check_scope": {
+        "executed": "chain to pinned root, 3 token signatures, UEID, ARoT = signed-image hash, owner signature, OTP key/flags, unchanged verify_token.py, negative controls",
+        "build_time": "none recorded",
+        "source_level": "SilabsVerifier/SilabsAdmissionV1 contract behavior; not checked: CRL, freshness, image rebuild"
+      }
+    },
+    {
+      "id": "silabs-finality",
+      "kind": "companion",
+      "group": "Silicon Labs SiMG301",
+      "title": "SiMG301 finality receipt",
+      "summary": "The Secure Engine signed a hash of the state that a light client accepted. This is a component result: no registry proof or onboarding step consumes it.",
+      "paper": "exposition-silabs.tex; discussion.tex",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "cbor2==5.6.5"
+        ],
+        "baseline_stdlib_only": false,
+        "tools": {
+          "baseline": [],
+          "crypto": []
+        }
+      },
+      "check_scope": {
+        "executed": "unchanged verify_receipt.py and test_receipt.py, device-key binding to the SiMG301 page, ARoT and checkpoint vs image, SSZ proof replay, Helios cross-check, negative controls",
+        "build_time": "none recorded",
+        "source_level": "BLS committee signatures (Helios output archived); checkpoint authenticity; no registry/onboard code exists"
+      }
+    },
+    {
+      "id": "stm32u385",
+      "kind": "native",
+      "group": "STMicroelectronics",
+      "title": "STM32U385 DUA-signed token",
+      "summary": "ST's public CA authenticates the device key. The software hash inside the token was computed by the application that asked for the signature, so it is a self-report.",
+      "paper": "Table row 31; microcontroller figure, top-right panel",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "cbor2==5.6.5"
+        ],
+        "baseline_stdlib_only": false,
+        "tools": {
+          "baseline": [
+            "openssl"
+          ],
+          "crypto": [
+            "openssl"
+          ]
+        }
+      },
+      "check_scope": {
+        "executed": "PACK2 leaf reconstruction, chain to pinned ST root, EAT signature, nonce, measurement vs retained image, unchanged verify_eat.py/verify.py, Python emulation of Stm32DuaVerifier, negative controls",
+        "build_time": "none recorded",
+        "source_level": "Stm32DuaVerifier/TEEBridge Solidity (emulated, not executed); not checked: which code ran, image rebuild"
+      }
+    },
+    {
+      "id": "stm32h573",
+      "kind": "native",
+      "group": "STMicroelectronics",
+      "title": "STM32H573 Secure Manager token",
+      "summary": "Secure Manager measures the application itself, and the hash matches the installed image. The issuer key was recovered from signatures, because ST delivers its CA certificate only under license.",
+      "paper": "Table row 32; microcontroller figure, bottom-left panel",
+      "label": "native sample (recovered issuer key)",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "cbor2==5.6.5"
+        ],
+        "baseline_stdlib_only": false,
+        "tools": {
+          "baseline": [],
+          "crypto": []
+        }
+      },
+      "check_scope": {
+        "executed": "token signatures, leaf under recovered issuer key, issuer recovery with positive control, pack binding, NSPE measurement = image TLV, recorded ST IAT_Verifier output, negative controls",
+        "build_time": "plaintext NSPE measurement (plaintext embeds ST test private keys), licensed-package comparisons, ST IAT_Verifier run",
+        "source_level": "official ST CA certificate (licensed, not held); Stm32SecureManagerVerifier contract"
+      }
+    },
+    {
+      "id": "nxp-ele",
+      "kind": "native",
+      "group": "NXP EdgeLock Secure Enclave",
+      "title": "NXP ELE device attestation",
+      "summary": "Reports from three chips verify only under keys recovered from their own signatures. We hold nothing showing that NXP vouches for those keys. sha_fw measures ELE firmware, not the application.",
+      "paper": "Outside the scored table; microcontroller figure, bottom-right panel",
+      "label": "trust chain incomplete (by design)",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "ecdsa==0.19.0"
+        ],
+        "baseline_stdlib_only": true,
+        "tools": {
+          "baseline": [
+            "openssl"
+          ],
+          "crypto": [
+            "openssl"
+          ]
+        }
+      },
+      "check_scope": {
+        "executed": "signer recovery with unchanged nxp.py/recover_verify.py, 6 P-384 signatures, key separation, Table 10 comparison, negative controls, self-generated-key demonstration",
+        "build_time": "i.MX 93 firmware-container comparison (container not packaged)",
+        "source_level": "no NXP binding between UID and signer key exists to check"
+      }
+    },
+    {
+      "id": "pixel6a",
+      "kind": "native",
+      "group": "Google Pixel 6a",
+      "title": "Pixel 6a key attestation",
+      "summary": "verifiedBootHash names the owner-built OS image, which can be recomputed from its vbmeta. Google endorses the StrongBox key. The application is named only by package and signer.",
+      "paper": "Table row 25; Pixel attestation-paths figure, left panel",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "pyasn1==0.6.3"
+        ],
+        "baseline_stdlib_only": true,
+        "tools": {
+          "baseline": [],
+          "crypto": [
+            "openssl"
+          ]
+        }
+      },
+      "check_scope": {
+        "executed": "chain to Google root, KeyDescription, unchanged verify.py, packaged avbtool vbmeta signature and digest, 6 of 23 transcript links, negative controls",
+        "build_time": "17 transcript frame links (PNG frames withheld)",
+        "source_level": "on-chain allowlist contract (recorded read-back only); not checked: revocation list, OS/APK rebuild"
+      }
+    },
+    {
+      "id": "pixel-loader",
+      "kind": "companion",
+      "group": "Google Pixel 6a",
+      "title": "Pixel measured loader · two runs",
+      "summary": "Run A (recovered from Base Sepolia calldata): the challenge carries the workload hash with a fixed nonce, and the boot digest names the kiosk image, not the loader. Run B is a separate run with no workload.",
+      "paper": "workarounds.tex (sideloaded loader)",
+      "label": "companion (separate runs)",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "pycryptodome==3.23.0"
+        ],
+        "baseline_stdlib_only": true,
+        "tools": {
+          "baseline": [],
+          "crypto": [
+            "openssl"
+          ]
+        }
+      },
+      "check_scope": {
+        "executed": "run A transaction hash from fields, chain to Google root, challenge = sha256(auction.js)||07, unchanged verify_workload.py; run B chains, vbmeta digest, owner key, capture head, transcript; negative controls",
+        "build_time": "none recorded",
+        "source_level": "block inclusion rests on two RPC operators' responses (no trie or L1 proof); deployed bytecode not fetched"
+      }
+    },
+    {
+      "id": "macos-app-attest",
+      "kind": "native",
+      "group": "Apple App Attest",
+      "title": "macOS App Attest: enrollment, assertions, CDHash",
+      "summary": "Apple authenticates the key and the enrollment. The verifier chooses the app identity. The expected CDHash is taken from the executable we kept, and modified code under the same key fails only the approved-code predicate.",
+      "paper": "Table row 29; iPhone App Attest figure as context only",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "cbor2==5.6.5"
+        ],
+        "baseline_stdlib_only": false,
+        "tools": {
+          "baseline": [],
+          "crypto": [
+            "openssl"
+          ]
+        }
+      },
+      "check_scope": {
+        "executed": "unchanged check_evidence.py and replay_matrix.py at the historical time, independent chain/nonce/key/CDHash/assertion checks, pair predicates, negative controls; at current time the chain is rejected (expected)",
+        "build_time": "none recorded",
+        "source_level": "Apple receipt and fraud-metric service; not checked: revocation, strict codesign verification, iOS behaviour"
+      }
+    },
+    {
+      "id": "macos-custody",
+      "kind": "companion",
+      "group": "Apple App Attest",
+      "title": "Mac custody: a fresh code check before each release",
+      "summary": "A single unattested coordinator checks Apple-rooted CDHash evidence before it encrypts a secret to the receiver key. A secret already stored in the Keychain is not covered by that check.",
+      "paper": "workarounds.tex (Mac custody)",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "cbor2==5.6.5"
+        ],
+        "baseline_stdlib_only": false,
+        "tools": {
+          "baseline": [
+            "openssl"
+          ],
+          "crypto": [
+            "openssl"
+          ]
+        }
+      },
+      "check_scope": {
+        "executed": "unchanged verifier core on five check-ins at the historical time, parcel authority, admissions, receiver and category keys, negative controls",
+        "build_time": "verify_evidence.py on the run directory, probe CDHashes, 3 controls (probes and ciphertexts withheld)",
+        "source_level": "restart and denied release are recorded lab observations"
+      }
+    },
+    {
+      "id": "mac-dstack-transfer",
+      "kind": "companion",
+      "group": "Apple App Attest",
+      "title": "Mac–dstack key transfer and recovery",
+      "summary": "A 16 September 2026 run on Base Sepolia. A Mac process and a dstack workload share a group key, and after the Mac process is killed it recovers from the dstack holder. Recipient checks ran in the holders' code, not in the registry.",
+      "paper": "workarounds.tex (Mac–dstack transfer and recovery); faucet figure, not in the current draft",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "cbor2==5.6.5",
+          "eth-abi==6.0.0b1",
+          "eth-utils==5.3.1",
+          "eth-keys==0.7.0"
+        ],
+        "baseline_stdlib_only": false,
+        "tools": {
+          "baseline": [],
+          "crypto": [
+            "openssl"
+          ]
+        }
+      },
+      "check_scope": {
+        "executed": "run coherence (30 response/receipt pairs), unchanged replay.py and replay_dstack.py, Apple chain/CDHash decisions, compose/RTMR3 replay, negative controls",
+        "build_time": "parcel keccak vs envelopeDigest, signed-app CDHash, workspace dstack copies",
+        "source_level": "the dstack quote is shown as Intel (unchecked)"
+      }
+    },
+    {
+      "id": "github-actions",
+      "kind": "companion",
+      "group": "GitHub Actions / Sigstore",
+      "title": "GitHub Actions provenance: artifact substitution",
+      "summary": "Every signature and log entry verifies. GitHub vouches for the repository, workflow and commit. The runner supplied the subject digest, and a runner on our own image signed sha256(\"5\\n\") for a file that contains \"4\\n\".",
+      "paper": "workarounds.tex (GitHub Actions substitution); other-interfaces figure",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "sigstore==4.2.0"
+        ],
+        "baseline_stdlib_only": false,
+        "tools": {
+          "baseline": [
+            "openssl"
+          ],
+          "crypto": [
+            "openssl"
+          ]
+        }
+      },
+      "check_scope": {
+        "executed": "sigstore-python 4.2.0 Verifier.verify_dsse on all five bundles against the packaged trusted root, unchanged verify.py, substitution predicates, negative controls",
+        "build_time": "none recorded",
+        "source_level": "gh attestation verify (retained log only); TUF metadata signatures, OIDC token, hello rebuild not checked"
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "group": "Intel SGX and TDX",
+      "title": "SGX historical EPID",
+      "missing": "The IAS signing leaf certificate (the X-IASReport-Signing-Certificate header was not saved) and the raw EPID quote with its signature. IAS was retired on 2025-04-02, so neither can be fetched again.",
+      "held": "Our 2023-11-08 IAS report body and its signature exist in a sibling repository. Without the leaf, the report signature cannot be chained offline.",
+      "status": "exact missing input"
+    },
+    {
+      "group": "Intel SGX and TDX",
+      "title": "SGX server DCAP",
+      "missing": "A signed QE identity, the PCK and root CRLs, and TCB info from around the quote date (2023-11). Intel keeps no archive of collateral.",
+      "held": "Our 2023 DCAP v3 quote with its PCK chain exists in a sibling repository. The only complete quote-plus-collateral pair found is third-party.",
+      "status": "exact missing input"
+    },
+    {
+      "group": "Intel SGX and TDX",
+      "title": "Intel POE / Proof of Cloud",
+      "status": "documentary-only",
+      "missing": "No retained object and no task.",
+      "held": "Sources only (the cloud-owner lower path of the Intel attestation-paths figure)."
+    },
+    {
+      "group": "Google Pixel 6a",
+      "title": "Play Integrity, standard",
+      "missing": "An opaque token and the verdict decoded from the same request. This needs an app linked to a Cloud project in Play Console.",
+      "held": "Only Google's example payload schema is held. Standard tokens are decoded and appraised by Google's server.",
+      "status": "documentary-only"
+    },
+    {
+      "group": "Google Pixel 6a",
+      "title": "Play Integrity, classic",
+      "missing": "The same token and verdict, plus the developer decryption and verification keys, which are issued only once the app is distributed on Play.",
+      "held": "Only Google's documented format (JWE wrapping JWS) and Java sample are held. Local decoding needs keys the developer holds, so a third party cannot verify it.",
+      "status": "documentary-only"
+    },
+    {
+      "group": "Apple App Attest",
+      "title": "iPhone App Attest",
+      "missing": "A hardware enrollment from a real iPhone (CBOR with aaguid appattest and an x5c chain to Apple's root), its challenge, and a fresh assertion from the same key. The verifier database has 0 keys.",
+      "held": "The signed IPAs and their CodeDirectory hashes exist, as do simulator logs and a third-party fixture. None of these is an iPhone attestation. The macOS CDHash result does not carry over to iOS.",
+      "status": "exact missing input"
+    },
+    {
+      "group": "Google Pixel 6a",
+      "title": "Pixel 9 Pro AVF/pVM requestAttestation",
+      "status": "documentary-only",
+      "missing": "None: the call returns an error (requestAttestation status=-10003), so no attestation object exists.",
+      "held": "A run log excerpt and notes in the research repository; citable as a log excerpt."
+    },
+    {
+      "group": "Other paper cases",
+      "title": "AMD SEV-SNP (VCEK)",
+      "missing": "A report from our own SNP host, with its VCEK and ASK/ARK, and the VCEK CRLs.",
+      "held": "Only third-party Genoa and Milan fixtures (lunal attestation-rs) are held. Their signatures chain to the AMD roots.",
+      "status": "exact missing input"
+    },
+    {
+      "group": "Other paper cases",
+      "title": "AMD Pluton TPM",
+      "missing": "A TPM2 quote (TPMS_ATTEST and signature), the PCRs and event log, the AK public key with its credential-activation transcript, and a device EK certificate.",
+      "held": "Only the Pluton EK certificate-authority hierarchy is held. The GCP vTPM quote from the dstack run is not Pluton.",
+      "status": "documentary-only"
+    },
+    {
+      "group": "Other paper cases",
+      "title": "Azure Sphere MT3620",
+      "missing": "A catalog-issued device or health certificate, its chain, the catalog CA, and the attestation exchange. We have no device and no catalog, and MT3620 reached end of life on 2026-07-31.",
+      "held": "Text sources only.",
+      "status": "documentary-only"
+    },
+    {
+      "group": "Other paper cases",
+      "title": "NVIDIA H100 (appendix panel)",
+      "missing": "The full NRAS response JWT array, the JWKS snapshot from 2026-08-31, and the attestation-sdk commit. The request was NVIDIA's published Hopper test vector, not our GPU.",
+      "held": "The ledger keeps the decoded overall token and GPU-0 header and payload, and records that the signature verified at the time.",
+      "status": "exact missing input"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "checked_at": "2026-09-23T17:37:05.637654+00:00",
+  "mode": "live-rpc",
+  "checks": [
+    {
+      "check": "rpc.chain",
+      "status": "PASS",
+      "detail": "RPC reports Ethereum L1 Sepolia"
+    },
+    {
+      "check": "contracts.registry.archive",
+      "status": "PASS",
+      "detail": "Supplied source hashes, bytecode hashes and deployment record agree; compiling source and chain inclusion are not checked offline"
+    },
+    {
+      "check": "contracts.registry.live",
+      "status": "PASS",
+      "detail": "Selected RPC reports matching creation, block receipt, exact runtime and owner at observation block"
+    },
+    {
+      "check": "contracts.app_policy.archive",
+      "status": "PASS",
+      "detail": "Supplied source hashes, bytecode hashes and deployment record agree; compiling source and chain inclusion are not checked offline"
+    },
+    {
+      "check": "contracts.app_policy.live",
+      "status": "PASS",
+      "detail": "Selected RPC reports matching creation, block receipt, exact runtime and owner at observation block"
+    },
+    {
+      "check": "contracts.application.archive",
+      "status": "PASS",
+      "detail": "Supplied source hashes, bytecode hashes and deployment record agree; compiling source and chain inclusion are not checked offline"
+    },
+    {
+      "check": "contracts.application.live",
+      "status": "PASS",
+      "detail": "Selected RPC reports matching creation, block receipt, exact runtime and owner at observation block"
+    },
+    {
+      "check": "participants.dstack",
+      "status": "MISSING",
+      "detail": "No fresh participant evidence is packaged for this deployment"
+    },
+    {
+      "check": "participants.pixel",
+      "status": "MISSING",
+      "detail": "No fresh participant evidence is packaged for this deployment"
+    },
+    {
+      "check": "participants.silabs",
+      "status": "MISSING",
+      "detail": "No fresh participant evidence is packaged for this deployment"
+    },
+    {
+      "check": "experiment.mutual_attestation",
+      "status": "PENDING",
+      "detail": "The fresh three-party receipt verifier and positive/negative run are not yet complete"
+    }
+  ],
+  "trust": "Archived records are supplied evidence; live checks trust the selected HTTPS RPC. Neither proves Ethereum consensus.",
+  "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+  "observation_block": {
+    "number": 11766381,
+    "hash": "0x00f249f1bb67fa08e80462f958b59ce50610fb2c350c7383f59f3e9d7813a26e"
+  },
+  "result": "INCOMPLETE"
+}

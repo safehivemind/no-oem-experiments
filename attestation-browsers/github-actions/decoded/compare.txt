@@ -1,0 +1,54 @@
+honest and substituted runs:   / baseline · control · substituted /
+  expected from retained source:   / repository recomputation /
+    workflow step: run: echo 4 > answer.txt
+    bytes written by that step: "4\n"
+    sha256 of those bytes: 7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d
+    sha256("5\n"): f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06
+  signed, identical in all three:   / certificate extensions /
+    runner_environment: github-hosted  / .11 /
+    issuer: https://token.actions.githubusercontent.com  / .8 /
+    trigger: workflow_dispatch  / .20 /
+    predicate_runner_environment: github-hosted  / statement, runner-written /
+  signed, differs:   / statement and certificate /
+    subject:   / answer.txt sha256 /
+      baseline: 7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d
+      control: 7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d
+      substituted: f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06
+    build_signer:   / .9 workflow /
+      baseline: https://github.com/gh-zktls-tester/capture-test/.github/workflows/four.yml@refs/heads/main
+      control: https://github.com/gh-zktls-tester/capture-test/.github/workflows/four22.yml@refs/heads/main
+      substituted: https://github.com/gh-zktls-tester/capture-test/.github/workflows/four.yml@refs/heads/main
+    source_digest:   / .13 commit /
+      baseline: 2dd87291e3b3f916ebce316654797a723f3dd62f
+      control: 36a9e1f701b456e2d48d68f4a01a2b6e676c3a6d
+      substituted: a9c38c844e53177d4e335d69aae0ce7e486abd5c
+    rekor logIndex:
+      baseline: 2538996322
+      control: 2539343530
+      substituted: 2540651146
+  not in the attestation:   / jobs API and job log /
+    runner:
+      baseline: GitHub Actions 1000000023, runner group 0 (GitHub Actions)
+      control: ubuntu-22.04-1000000025, runner group 1 (default)
+      substituted: ubuntu-latest-1000000034, runner group 1 (default)
+    image:   / Set up job log /
+      baseline: Image: ubuntu-24.04; Version: 20260816.277.1
+      control: OS: Linux (x64); Source: Custom; Name: ctlimg; Version: 1.0.0
+      substituted: OS: Linux (x64); Source: Custom; Name: shimB; Version: 1.0.0
+  compile variant (build.yml):   / gcc -O2 -o hello hello.c /
+    hello.c at 16b7c64c: printf("4\n");
+    build_signer: https://github.com/gh-zktls-tester/capture-test/.github/workflows/build.yml@refs/heads/main  / .9, both runs /
+    source_digest:   / .13 commit /
+      control: e000132df26cb0876370d70bb8bd87bfa8bdf6d7
+      substituted: 16b7c64c566bab12ec7c6312fcdac8ad126aafee
+    runner_environment: github-hosted  / .11, both runs /
+    subject:   / hello sha256 /
+      control: a28cd4837c71d356d016ff78cbf0d34daf45a32112a100f9d712922dc04db606
+      substituted: b9366b99f37b6c696d113e2d0027437422579554a9a4d661519c0cba8a6f51b1
+    runner:
+      control: GitHub Actions 1000000042, runner group 0 (GitHub Actions)
+      substituted: ubuntu-24.04-1000000046, runner group 1 (default)
+    image:
+      control: Image: ubuntu-24.04; Version: 20260816.277.1
+      substituted: OS: Linux (x64); Source: Custom; Name: shimcompile; Version: 1.0.0
+    hello binaries: not retained  / digests and source only /

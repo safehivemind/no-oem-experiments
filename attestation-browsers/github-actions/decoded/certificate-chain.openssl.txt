@@ -1,0 +1,261 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            5e:6b:b3:29:e2:5c:07:11:d5:f4:21:d4:d3:31:3a:46:aa:51:d2:74
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: O = sigstore.dev, CN = sigstore-intermediate
+        Validity
+            Not Before: Aug 21 00:21:22 2026 GMT
+            Not After : Aug 21 00:31:22 2026 GMT
+        Subject: 
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit)
+                pub:
+                    04:37:f4:b8:01:bd:75:a0:8e:67:05:5d:6c:45:c7:
+                    ea:34:ef:e9:82:a6:fa:95:cb:64:ef:95:a7:10:8d:
+                    72:b5:31:12:03:ca:e4:00:10:84:1a:c6:bf:10:9b:
+                    6f:69:ff:21:a6:50:be:33:16:3e:8b:9f:ac:ec:7c:
+                    50:7a:6c:f7:6f
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Key Usage: critical
+                Digital Signature
+            X509v3 Extended Key Usage: 
+                Code Signing
+            X509v3 Subject Key Identifier: 
+                55:C2:36:6E:95:50:BB:50:D1:62:B9:A9:03:D3:FA:FB:C3:F4:63:7A
+            X509v3 Authority Key Identifier: 
+                DF:D3:E9:CF:56:24:11:96:F9:A8:D8:E9:28:55:A2:C6:2E:18:64:3F
+            X509v3 Subject Alternative Name: critical
+                URI:https://github.com/gh-zktls-tester/capture-test/.github/workflows/four.yml@refs/heads/main
+            1.3.6.1.4.1.57264.1.1: 
+                0000 - 68 74 74 70 73 3a 2f 2f-74 6f 6b 65 6e   https://token
+                000d - 2e 61 63 74 69 6f 6e 73-2e 67 69 74 68   .actions.gith
+                001a - 75 62 75 73 65 72 63 6f-6e 74 65 6e 74   ubusercontent
+                0027 - 2e 63 6f 6d                              .com
+
+            1.3.6.1.4.1.57264.1.2: 
+                0000 - 77 6f 72 6b 66 6c 6f 77-5f 64 69 73 70   workflow_disp
+                000d - 61 74 63 68                              atch
+
+            1.3.6.1.4.1.57264.1.3: 
+                0000 - 61 39 63 33 38 63 38 34-34 65 35 33 31   a9c38c844e531
+                000d - 37 37 64 34 65 33 33 35-64 36 39 61 61   77d4e335d69aa
+                001a - 65 30 63 65 37 65 34 38-36 61 62 64 35   e0ce7e486abd5
+                0027 - 63                                       c
+
+            1.3.6.1.4.1.57264.1.4: 
+                0000 - 66 6f 75 72                              four
+
+            1.3.6.1.4.1.57264.1.5: 
+                0000 - 67 68 2d 7a 6b 74 6c 73-2d 74 65 73 74   gh-zktls-test
+                000d - 65 72 2f 63 61 70 74 75-72 65 2d 74 65   er/capture-te
+                001a - 73 74                                    st
+
+            1.3.6.1.4.1.57264.1.6: 
+                0000 - 72 65 66 73 2f 68 65 61-64 73 2f 6d 61   refs/heads/ma
+                000d - 69 6e                                    in
+
+            1.3.6.1.4.1.57264.1.8: 
+                0000 - 0c 2b 68 74 74 70 73 3a-2f 2f 74 6f 6b   .+https://tok
+                000d - 65 6e 2e 61 63 74 69 6f-6e 73 2e 67 69   en.actions.gi
+                001a - 74 68 75 62 75 73 65 72-63 6f 6e 74 65   thubuserconte
+                0027 - 6e 74 2e 63 6f 6d                        nt.com
+
+            1.3.6.1.4.1.57264.1.9: 
+                0000 - 0c 5a 68 74 74 70 73 3a-2f 2f 67 69 74   .Zhttps://git
+                000d - 68 75 62 2e 63 6f 6d 2f-67 68 2d 7a 6b   hub.com/gh-zk
+                001a - 74 6c 73 2d 74 65 73 74-65 72 2f 63 61   tls-tester/ca
+                0027 - 70 74 75 72 65 2d 74 65-73 74 2f 2e 67   pture-test/.g
+                0034 - 69 74 68 75 62 2f 77 6f-72 6b 66 6c 6f   ithub/workflo
+                0041 - 77 73 2f 66 6f 75 72 2e-79 6d 6c 40 72   ws/four.yml@r
+                004e - 65 66 73 2f 68 65 61 64-73 2f 6d 61 69   efs/heads/mai
+                005b - 6e                                       n
+
+            1.3.6.1.4.1.57264.1.10: 
+                0000 - 0c 28 61 39 63 33 38 63-38 34 34 65 35   .(a9c38c844e5
+                000d - 33 31 37 37 64 34 65 33-33 35 64 36 39   3177d4e335d69
+                001a - 61 61 65 30 63 65 37 65-34 38 36 61 62   aae0ce7e486ab
+                0027 - 64 35 63                                 d5c
+
+            1.3.6.1.4.1.57264.1.11: 
+                0000 - 0c 0d 67 69 74 68 75 62-2d 68 6f 73 74   ..github-host
+                000d - 65 64                                    ed
+
+            1.3.6.1.4.1.57264.1.12: 
+                0000 - 0c 2f 68 74 74 70 73 3a-2f 2f 67 69 74   ./https://git
+                000d - 68 75 62 2e 63 6f 6d 2f-67 68 2d 7a 6b   hub.com/gh-zk
+                001a - 74 6c 73 2d 74 65 73 74-65 72 2f 63 61   tls-tester/ca
+                0027 - 70 74 75 72 65 2d 74 65-73 74            pture-test
+
+            1.3.6.1.4.1.57264.1.13: 
+                0000 - 0c 28 61 39 63 33 38 63-38 34 34 65 35   .(a9c38c844e5
+                000d - 33 31 37 37 64 34 65 33-33 35 64 36 39   3177d4e335d69
+                001a - 61 61 65 30 63 65 37 65-34 38 36 61 62   aae0ce7e486ab
+                0027 - 64 35 63                                 d5c
+
+            1.3.6.1.4.1.57264.1.14: 
+                0000 - 0c 0f 72 65 66 73 2f 68-65 61 64 73 2f   ..refs/heads/
+                000d - 6d 61 69 6e                              main
+
+            1.3.6.1.4.1.57264.1.15: 
+                0000 - 0c 0a 31 33 34 30 39 33-33 33 33 31      ..1340933331
+
+            1.3.6.1.4.1.57264.1.16: 
+                0000 - 0c 22 68 74 74 70 73 3a-2f 2f 67 69 74   ."https://git
+                000d - 68 75 62 2e 63 6f 6d 2f-67 68 2d 7a 6b   hub.com/gh-zk
+                001a - 74 6c 73 2d 74 65 73 74-65 72            tls-tester
+
+            1.3.6.1.4.1.57264.1.17: 
+                0000 - 0c 09 33 31 39 31 31 32-33 31 33         ..319112313
+
+            1.3.6.1.4.1.57264.1.18: 
+                0000 - 0c 5a 68 74 74 70 73 3a-2f 2f 67 69 74   .Zhttps://git
+                000d - 68 75 62 2e 63 6f 6d 2f-67 68 2d 7a 6b   hub.com/gh-zk
+                001a - 74 6c 73 2d 74 65 73 74-65 72 2f 63 61   tls-tester/ca
+                0027 - 70 74 75 72 65 2d 74 65-73 74 2f 2e 67   pture-test/.g
+                0034 - 69 74 68 75 62 2f 77 6f-72 6b 66 6c 6f   ithub/workflo
+                0041 - 77 73 2f 66 6f 75 72 2e-79 6d 6c 40 72   ws/four.yml@r
+                004e - 65 66 73 2f 68 65 61 64-73 2f 6d 61 69   efs/heads/mai
+                005b - 6e                                       n
+
+            1.3.6.1.4.1.57264.1.19: 
+                0000 - 0c 28 61 39 63 33 38 63-38 34 34 65 35   .(a9c38c844e5
+                000d - 33 31 37 37 64 34 65 33-33 35 64 36 39   3177d4e335d69
+                001a - 61 61 65 30 63 65 37 65-34 38 36 61 62   aae0ce7e486ab
+                0027 - 64 35 63                                 d5c
+
+            1.3.6.1.4.1.57264.1.20: 
+                0000 - 0c 11 77 6f 72 6b 66 6c-6f 77 5f 64 69   ..workflow_di
+                000d - 73 70 61 74 63 68                        spatch
+
+            1.3.6.1.4.1.57264.1.21: 
+                0000 - 0c 53 68 74 74 70 73 3a-2f 2f 67 69 74   .Shttps://git
+                000d - 68 75 62 2e 63 6f 6d 2f-67 68 2d 7a 6b   hub.com/gh-zk
+                001a - 74 6c 73 2d 74 65 73 74-65 72 2f 63 61   tls-tester/ca
+                0027 - 70 74 75 72 65 2d 74 65-73 74 2f 61 63   pture-test/ac
+                0034 - 74 69 6f 6e 73 2f 72 75-6e 73 2f 33 32   tions/runs/32
+                0041 - 34 33 32 33 32 34 37 30-39 2f 61 74 74   432324709/att
+                004e - 65 6d 70 74 73 2f 31                     empts/1
+
+            1.3.6.1.4.1.57264.1.22: 
+                0000 - 0c 06 70 75 62 6c 69 63-                 ..public
+
+            1.3.6.1.4.1.57264.1.24: 
+                0000 - 0c 4a 72 65 70 6f 3a 67-68 2d 7a 6b 74   .Jrepo:gh-zkt
+                000d - 6c 73 2d 74 65 73 74 65-72 40 33 31 39   ls-tester@319
+                001a - 31 31 32 33 31 33 2f 63-61 70 74 75 72   112313/captur
+                0027 - 65 2d 74 65 73 74 40 31-33 34 30 39 33   e-test@134093
+                0034 - 33 33 33 31 3a 72 65 66-3a 72 65 66 73   3331:ref:refs
+                0041 - 2f 68 65 61 64 73 2f 6d-61 69 6e         /heads/main
+
+            CT Precertificate SCTs: 
+                Signed Certificate Timestamp:
+                    Version   : v1 (0x0)
+                    Log ID    : DD:3D:30:6A:C6:C7:11:32:63:19:1E:1C:99:67:37:02:
+                                A2:4A:5E:B8:DE:3C:AD:FF:87:8A:72:80:2F:29:EE:8E
+                    Timestamp : Aug 21 00:21:22.138 2026 GMT
+                    Extensions: none
+                    Signature : ecdsa-with-SHA256
+                                30:45:02:20:0A:95:94:45:05:B3:80:6C:8C:FF:59:5D:
+                                C1:C2:16:D2:42:38:95:B2:B6:11:F1:C7:4A:45:F9:2D:
+                                95:39:BD:08:02:21:00:86:C4:5F:4A:47:25:B6:64:7C:
+                                1B:12:4A:7B:BD:B9:BB:C5:A6:2A:05:B3:E6:B0:02:81:
+                                73:A6:9B:A6:64:D6:E9
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:66:02:31:00:bd:82:62:19:e2:ea:e6:30:82:4d:79:cb:be:
+        eb:5d:d6:ed:73:b7:d2:a3:d0:1c:7d:b8:90:cb:d4:d8:f6:33:
+        a8:f8:f2:54:7a:8f:8a:45:4f:c2:f6:2d:86:f3:83:7d:4e:02:
+        31:00:ce:9b:de:d1:00:62:84:db:15:f8:5d:7c:a4:a7:d2:43:
+        1e:93:35:0d:2e:9e:a3:fe:c6:1b:74:bf:ce:42:de:41:53:29:
+        29:08:1b:db:96:a2:4a:98:4d:8f:9d:b7:f4:cf
+
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            b9:d5:89:57:e7:53:46:eb:25:ab:26:46:41:eb:9f:f5:27:7d:a4
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: O = sigstore.dev, CN = sigstore
+        Validity
+            Not Before: Apr 13 20:06:15 2022 GMT
+            Not After : Oct  5 13:56:58 2031 GMT
+        Subject: O = sigstore.dev, CN = sigstore-intermediate
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (384 bit)
+                pub:
+                    04:f1:15:52:ff:2b:07:f8:d3:af:b8:36:72:3c:86:
+                    6d:8a:58:14:17:d3:65:6a:b6:29:01:df:47:3f:5b:
+                    c1:04:7d:54:e4:25:7b:ec:b4:92:ee:cd:19:88:7e:
+                    27:13:b1:ef:ee:9b:52:e8:bb:ef:47:f4:93:93:bf:
+                    7c:2d:58:0c:cc:b9:49:e0:77:88:7c:5d:ed:1d:26:
+                    9e:c4:b7:18:a5:20:12:af:59:12:d0:df:d1:80:12:
+                    73:ff:d8:d6:0a:25:e7
+                ASN1 OID: secp384r1
+                NIST CURVE: P-384
+        X509v3 extensions:
+            X509v3 Key Usage: critical
+                Certificate Sign, CRL Sign
+            X509v3 Extended Key Usage: 
+                Code Signing
+            X509v3 Basic Constraints: critical
+                CA:TRUE, pathlen:0
+            X509v3 Subject Key Identifier: 
+                DF:D3:E9:CF:56:24:11:96:F9:A8:D8:E9:28:55:A2:C6:2E:18:64:3F
+            X509v3 Authority Key Identifier: 
+                58:C0:1E:5F:91:45:A5:66:A9:7A:CC:90:A1:93:22:D0:2A:C5:C5:FA
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:64:02:30:3c:2b:10:2b:80:d8:89:96:03:3c:86:83:8b:91:
+        c5:2a:77:f1:5f:1e:80:49:25:66:11:17:ec:ca:76:01:89:7d:
+        97:e9:22:51:9d:95:3c:e3:ff:43:65:d9:c5:be:fc:66:02:30:
+        4e:b7:a4:29:06:57:38:27:fd:03:c6:f9:13:0a:aa:5c:96:fc:
+        e2:2f:a0:42:08:f9:e3:76:52:01:dc:fb:b7:07:1b:0f:9b:28:
+        14:63:b2:22:db:36:dd:09:d9:62:8a:8c
+
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            b6:4d:00:f1:5d:c4:73:f0:8d:e0:e5:a0:3c:32:60:28:40:3b:fe
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: O = sigstore.dev, CN = sigstore
+        Validity
+            Not Before: Oct  7 13:56:59 2021 GMT
+            Not After : Oct  5 13:56:58 2031 GMT
+        Subject: O = sigstore.dev, CN = sigstore
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (384 bit)
+                pub:
+                    04:fb:5d:e1:53:e2:b6:f7:3d:01:b0:4b:82:1a:8e:
+                    d2:e4:df:f3:a5:9e:98:1a:9e:06:81:72:56:29:b1:
+                    80:6b:e6:2f:b8:ca:70:74:ed:c7:9b:dc:b3:f4:38:
+                    83:99:77:17:b1:5f:af:5c:e6:25:6e:c8:94:50:f8:
+                    7c:f4:e7:28:be:50:5d:ee:05:60:25:1e:98:92:e6:
+                    c8:74:f8:7d:86:1c:4e:d2:5e:b9:35:10:2e:66:d5:
+                    3a:f5:f4:bf:60:83:dd
+                ASN1 OID: secp384r1
+                NIST CURVE: P-384
+        X509v3 extensions:
+            X509v3 Key Usage: critical
+                Certificate Sign, CRL Sign
+            X509v3 Basic Constraints: critical
+                CA:TRUE
+            X509v3 Subject Key Identifier: 
+                58:C0:1E:5F:91:45:A5:66:A9:7A:CC:90:A1:93:22:D0:2A:C5:C5:FA
+            X509v3 Authority Key Identifier: 
+                58:C0:1E:5F:91:45:A5:66:A9:7A:CC:90:A1:93:22:D0:2A:C5:C5:FA
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:66:02:31:00:8f:59:c7:79:76:69:fb:5d:cd:58:13:5a:f8:
+        40:ec:0c:ff:06:d5:65:a0:d6:d0:8c:58:ff:d6:1c:fa:a9:69:
+        5a:34:8e:1b:30:78:d1:59:81:2b:34:78:4e:f0:60:8e:2a:02:
+        31:00:d9:60:7d:a2:df:7c:b0:89:28:17:7b:d9:61:d7:77:fd:
+        5b:56:07:96:fd:4c:d3:1e:6b:b2:31:fe:cb:49:e5:37:dc:2c:
+        b7:80:04:b1:38:04:d2:4e:b1:0e:2f:9c:11:c9

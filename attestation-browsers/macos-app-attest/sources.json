@@ -1,0 +1,82 @@
+{
+  "apple-validating-apps.txt": {
+    "origin": "tools/paper_review/attestation_browsers/macos_app_attest/sources/apple-validating-apps.txt",
+    "sha256": "b2b13e8c55084dbf335454dc4d0129b920962773a0548cbb83d1578c74742b55",
+    "url": "https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server",
+    "revision": "Apple DocC JSON fetched 2026-09-03 (paper/refs/apple-signing/appattest27-validating-apps.json, SHA-256 ce905f2ec554e841e4b542a7653af370747b528c86bf805c6672503d0a620b6b); text extracted with sources/docc_text.py, one paragraph, list item, aside or table row per line"
+  },
+  "wwdc26-201-transcript.txt": {
+    "origin": "paper/refs/apple-signing/appattest27-wwdc2026-201-transcript.txt",
+    "sha256": "c3f285a5377effb9d3703e4b903afc7357b52b8df26d85922afcf9a9a52e7fbc",
+    "url": "https://developer.apple.com/videos/play/wwdc2026/201/",
+    "revision": "WWDC26 session 201 “Secure your apps with App Attest”, transcript cleaned from the page fetched 2026-09-03 (paper/sections/evidence/EVIDENCE-appattest-macos27.md)"
+  },
+  "codedirectory.h": {
+    "origin": "paper/refs/apple-signing/25-codedirectory.h",
+    "sha256": "dfc86acb9a1aaacdaf0f37aae0902df854c6cb384831caf8ca230eaa89189804",
+    "url": "https://github.com/apple-oss-distributions/Security/blob/main/OSX/libsecurity_codesigning/lib/codedirectory.h",
+    "revision": "Apple Security framework source, main branch as fetched 2026-09-03; not pinned to a release tag",
+    "line_anchors": true
+  },
+  "codedirectory.cpp": {
+    "origin": "paper/refs/apple-signing/27-codedirectory.cpp",
+    "sha256": "9a4b47e6cee40983d71e3214286415ed7b83b22b403d5a7e89fad50d776646af",
+    "url": "https://github.com/apple-oss-distributions/Security/blob/main/OSX/libsecurity_codesigning/lib/codedirectory.cpp",
+    "revision": "Apple Security framework source, main branch as fetched 2026-09-03; not pinned to a release tag",
+    "line_anchors": true
+  },
+  "verifier-core.py": {
+    "origin": "apple-workspace/verifier/core.py",
+    "sha256": "ee822dd0d41900338b0f3bacae945e939c31310b4c4eca2c5a250b06ed8f3c82",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; byte-identical to ../../data/macos/custody/sources/verifier-core.py"
+  },
+  "check_evidence.py": {
+    "origin": "apple-workspace/macos/check_evidence.py",
+    "sha256": "a37853a2eee5c03e053d059d7b8877d2b2137be21da0fb5daefc87c5991800cf",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; copied unchanged to evidence/macos/check_evidence.py"
+  },
+  "replay_matrix.py": {
+    "origin": "apple-workspace/macos/replay_matrix.py",
+    "sha256": "751224c1555b9f7ded9383df84e8da39960317bbaf133da1ab15618c70ba6856",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; copied unchanged to evidence/macos/replay_matrix.py"
+  },
+  "run_step.sh": {
+    "origin": "apple-workspace/macos/run_step.sh",
+    "sha256": "619d46309695f72cc87609a1ddfe28b568370bee3e94453a7e413940c2291438",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; capture driver run on the Mac, 2026-09-16"
+  },
+  "Probe.swift": {
+    "origin": "apple-workspace/macos/Probe.swift",
+    "sha256": "344e7790bd64ed190bd73f37ca48736df43205412ed6355c405ff2e2c4116f77",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; source of both probe variants (-D HONEST / -D MODIFIED)"
+  },
+  "macos-RESULTS.md": {
+    "origin": "apple-workspace/macos/RESULTS.md",
+    "sha256": "95aadeb0c41dd1c74a633d5e7fad4ca79683a42fbba30d1717836564341eaa35",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; experiment record written 2026-09-16; rig directory path replaced for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "custody-RESULTS.md": {
+    "origin": "apple-workspace/macos/custody/RESULTS.md",
+    "sha256": "3135abffcd631d6e542de0b5e23b1be05e6336bfc6a806a6f5f0cab31125390c",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; related Keychain custody experiment record, 2026-09-16; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "CDHASH-OPT-IN.md": {
+    "origin": "apple-workspace/docs/CDHASH-OPT-IN.md",
+    "sha256": "8b7b879b6fd9f41f9e61923f2363839355c18c2f1702b56c218f7c02605c4125",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; provisioning-profile inventory, 2026-09-09, updated 2026-09-16"
+  },
+  "trust-README.md": {
+    "origin": "apple-workspace/trust/README.md",
+    "sha256": "51972e08de217271c25565d3d50f56ac3f695221c438b1bd9e803e6017c7f324",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; provenance of the pinned Apple root"
+  }
+}

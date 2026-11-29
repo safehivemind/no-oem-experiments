@@ -1,0 +1,110 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>rm00284-rev4.3-p65-66.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="rm00284-rev4.3-p65-66.txt">raw file</a></p><h1>rm00284-rev4.3-p65-66.txt</h1><p>NXP RM00284 EdgeLock Enclave HSM API, Rev. 4.3, 26 March 2026 (i.MX 8ULP/91/93/95/943). pdftotext -layout -f 65 -l 66 of local RM00284.pdf, SHA-256 bcf9cae8567e3baad7b1d6c5d99fadc167fee239429d3a7f3f6df7e7793c7646 (untracked); §3.12 only</p><p><a href="https://www.nxp.com/docs/en/user-guide/RM00284.pdf#page=65">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> NXP Semiconductors</span>
+<span id="L2"><a href="#L2">    2</a>                                                                                                                    RM00284</span>
+<span id="L3"><a href="#L3">    3</a>                                                                                 EdgeLock Enclave Hardware Security Module API</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> 3.11.3 Function documentation</span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a> 3.11.3.1 dump_firmware_log()</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a>  hsm_err_t dump_firmware_log (hsm_hdl_t session_hdl)</span>
+<span id="L11"><a href="#L11">   11</a> </span>
+<span id="L12"><a href="#L12">   12</a> This command is designed to dump the firmware logs.</span>
+<span id="L13"><a href="#L13">   13</a> Parameters</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> session_hdl                 Handle identifying the session handle.</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> Returns</span>
+<span id="L18"><a href="#L18">   18</a> Error code</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> 3.12 Dev attest</span>
+<span id="L21"><a href="#L21">   21</a> Data Structures</span>
+<span id="L22"><a href="#L22">   22</a> • struct op_dev_attest_args_t</span>
+<span id="L23"><a href="#L23">   23</a> Macros</span>
+<span id="L24"><a href="#L24">   24</a> • #define DEV_ATTEST_NOUNCE_SIZE_V1 (4)</span>
+<span id="L25"><a href="#L25">   25</a> • #define DEV_ATTEST_NOUNCE_SIZE_V2 (16)</span>
+<span id="L26"><a href="#L26">   26</a> Functions</span>
+<span id="L27"><a href="#L27">   27</a> • hsm_err_t hsm_dev_attest (hsm_hdl_t sess_hdl, op_dev_attest_args_t *args)</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> 3.12.1 Detailed description</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> 3.12.2 Data structure documentation</span>
+<span id="L32"><a href="#L32">   32</a> </span>
+<span id="L33"><a href="#L33">   33</a> 3.12.2.1 struct op_dev_attest_args_t</span>
+<span id="L34"><a href="#L34">   34</a> Structure describing the device attestation operation member arguments. Memory for storing uid/</span>
+<span id="L35"><a href="#L35">   35</a> sha_rom_patch/sha_fw/signature is allocated by the HSM library. Caller of the function hsm_dev_attest() needs</span>
+<span id="L36"><a href="#L36">   36</a> to ensure freeing up memory.</span>
+<span id="L37"><a href="#L37">   37</a> </span>
+<span id="L38"><a href="#L38">   38</a> Data Fields</span>
+<span id="L39"><a href="#L39">   39</a> uint16_t              soc_id                        SoC ID.</span>
+<span id="L40"><a href="#L40">   40</a> uint16_t              soc_rev                       SoC Revision.</span>
+<span id="L41"><a href="#L41">   41</a> uint16_t              lmda_val                      Lmda Lifecycle value.</span>
+<span id="L42"><a href="#L42">   42</a> uint8_t               ssm_state                     Security Subsystem State Machine state.</span>
+<span id="L43"><a href="#L43">   43</a> uint8_t               uid_sz                        Buffer size in bytes for Chip Unique Identifier.</span>
+<span id="L44"><a href="#L44">   44</a> uint8_t *             uid                           Pointer to the Chip Unique Identifier buffer.</span>
+<span id="L45"><a href="#L45">   45</a> uint16_t              rom_patch_sha_sz              Buffer size in bytes for SHA256 of Sentinel ROM patch fuses.</span>
+<span id="L46"><a href="#L46">   46</a> uint16_t              sha_fw_sz                     Buffer size in bytes for the first 256 bits of installed FW SHA.</span>
+<span id="L47"><a href="#L47">   47</a> uint8_t *             sha_rom_patch                 Pointer to the buffer containing SHA256 of Sentinel ROM patch fuses.</span>
+<span id="L48"><a href="#L48">   48</a> uint8_t *             sha_fw                        Pointer to the buffer containing first 256 bits of installed FW SHA.</span>
+<span id="L49"><a href="#L49">   49</a> RM00284                               All information provided in this document is subject to legal disclaimers.   © 2026 NXP B.V. All rights reserved.</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a> Reference manual                                    Rev. 4.3 — 26 March 2026                                           Document feedback</span>
+<span id="L52"><a href="#L52">   52</a>                                                                                                                                  65 / 139</span>
+<span id="L53"><a href="#L53">   53</a> </span>
+<span id="L54"><a href="#L54">   54</a> NXP Semiconductors</span>
+<span id="L55"><a href="#L55">   55</a>                                                                                                                         RM00284</span>
+<span id="L56"><a href="#L56">   56</a>                                                                                      EdgeLock Enclave Hardware Security Module API</span>
+<span id="L57"><a href="#L57">   57</a> </span>
+<span id="L58"><a href="#L58">   58</a> </span>
+<span id="L59"><a href="#L59">   59</a> Data Fields...continued</span>
+<span id="L60"><a href="#L60">   60</a> uint16_t                  nounce_sz                      Buffer size in bytes for request nounce value.</span>
+<span id="L61"><a href="#L61">   61</a> uint8_t *                 nounce                         Pointer to the input/request nounce value buffer.</span>
+<span id="L62"><a href="#L62">   62</a> uint16_t                  rsp_nounce_sz                  Size in bytes for FW nounce buffer, returned with FW resp.</span>
+<span id="L63"><a href="#L63">   63</a> uint8_t *                 rsp_nounce                     Pointer to the FW nounce buffer, returned with FW resp.</span>
+<span id="L64"><a href="#L64">   64</a> uint16_t                  oem_srkh_sz                    Buffer size in bytes for OEM SRKH (version 2).</span>
+<span id="L65"><a href="#L65">   65</a> uint8_t *                 oem_srkh                       Pointer to the buffer of OEM SRKH (version 2).</span>
+<span id="L66"><a href="#L66">   66</a> uint8_t                   imem_state                     IMEM state (version 2).</span>
+<span id="L67"><a href="#L67">   67</a> uint8_t                   csal_state                     CSAL state (version 2).</span>
+<span id="L68"><a href="#L68">   68</a> uint8_t                   trng_state                     TRNG state (version 2).</span>
+<span id="L69"><a href="#L69">   69</a> uint16_t                  oem_pqc_srkh_sz                Buffer size in bytes for OEM PQC SRKH (version 3).</span>
+<span id="L70"><a href="#L70">   70</a> uint8_t*                  oem_pqc_srkh                   Pointer to the buffer of OEM PQC SRKH (version 3).</span>
+<span id="L71"><a href="#L71">   71</a> uint16_t                  info_buf_sz                    Size in bytes for info buffer.</span>
+<span id="L72"><a href="#L72">   72</a> uint8_t *                 info_buf                       Pointer to the info buffer, for verification of the signature.</span>
+<span id="L73"><a href="#L73">   73</a> uint16_t                  sign_sz                        Buffer size in bytes for signature.</span>
+<span id="L74"><a href="#L74">   74</a> uint8_t *                 signature                      Pointer to the signature buffer.</span>
+<span id="L75"><a href="#L75">   75</a> </span>
+<span id="L76"><a href="#L76">   76</a> </span>
+<span id="L77"><a href="#L77">   77</a> 3.12.3 Macro definition documentation</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a> 3.12.3.1 DEV_ATTEST_NOUNCE_SIZE_V1</span>
+<span id="L80"><a href="#L80">   80</a> </span>
+<span id="L81"><a href="#L81">   81</a>  #define DEV_ATTEST_NOUNCE_SIZE_V1                               (4)</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a> Device Attestation Nounce sizes.</span>
+<span id="L84"><a href="#L84">   84</a> </span>
+<span id="L85"><a href="#L85">   85</a> 3.12.4 Function documentation</span>
+<span id="L86"><a href="#L86">   86</a> </span>
+<span id="L87"><a href="#L87">   87</a> 3.12.4.1 hsm_dev_attest()</span>
+<span id="L88"><a href="#L88">   88</a> </span>
+<span id="L89"><a href="#L89">   89</a>  hsm_err_t hsm_dev_attest (</span>
+<span id="L90"><a href="#L90">   90</a>  hsm_hdl_t sess_hdl,</span>
+<span id="L91"><a href="#L91">   91</a>  op_dev_attest_args_t * args)</span>
+<span id="L92"><a href="#L92">   92</a> </span>
+<span id="L93"><a href="#L93">   93</a> Perform device attestation operation.</span>
+<span id="L94"><a href="#L94">   94</a> Users can call this function only after opening the session.</span>
+<span id="L95"><a href="#L95">   95</a> </span>
+<span id="L96"><a href="#L96">   96</a> Parameters</span>
+<span id="L97"><a href="#L97">   97</a> sess_hdl                        Handle identifying the active session.</span>
+<span id="L98"><a href="#L98">   98</a> args                            Pointer to the structure containing the function arguments.</span>
+<span id="L99"><a href="#L99">   99</a> </span>
+<span id="L100"><a href="#L100">  100</a> Returns</span>
+<span id="L101"><a href="#L101">  101</a> Error code</span>
+<span id="L102"><a href="#L102">  102</a> </span>
+<span id="L103"><a href="#L103">  103</a> </span>
+<span id="L104"><a href="#L104">  104</a> </span>
+<span id="L105"><a href="#L105">  105</a> </span>
+<span id="L106"><a href="#L106">  106</a> RM00284                                    All information provided in this document is subject to legal disclaimers.   © 2026 NXP B.V. All rights reserved.</span>
+<span id="L107"><a href="#L107">  107</a> </span>
+<span id="L108"><a href="#L108">  108</a> Reference manual                                         Rev. 4.3 — 26 March 2026                                           Document feedback</span>
+<span id="L109"><a href="#L109">  109</a>                                                                                                                                       66 / 139</span>
+<span id="L110"><a href="#L110">  110</a> </span></pre>

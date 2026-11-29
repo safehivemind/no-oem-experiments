@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>follow.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="follow.py">raw file</a></p><h1>follow.py</h1><p>Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run</p><p>No public URL. Origin: silabs-secure-vault/light-client/host/follow.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Bootstrap the prototype, catch up, follow new finality, request a hardware IAT.</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> Firmware verifies the host&#x27;s data; the receipt attests accepted historical state.</span>
+<span id="L5"><a href="#L5">    5</a> It does not establish that the host has delivered the newest possible state.</span>
+<span id="L6"><a href="#L6">    6</a> &quot;&quot;&quot;</span>
+<span id="L7"><a href="#L7">    7</a> import argparse,hashlib,json,secrets,time</span>
+<span id="L8"><a href="#L8">    8</a> from pathlib import Path</span>
+<span id="L9"><a href="#L9">    9</a> from benchmark import Board,upload</span>
+<span id="L10"><a href="#L10">   10</a> from fetch import get,beacon_root</span>
+<span id="L11"><a href="#L11">   11</a> from pack import update</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> def main(a):</span>
+<span id="L14"><a href="#L14">   14</a>     records=json.loads((a.output/&#x27;updates.json&#x27;).read_text()) if a.resume else []</span>
+<span id="L15"><a href="#L15">   15</a>     b=Board(a.port,reset=not a.resume)</span>
+<span id="L16"><a href="#L16">   16</a>     def apply(name,data,command=45,allow_future=False):</span>
+<span id="L17"><a href="#L17">   17</a>         upload(b,data);b.send(command);typ,p=b.receive(timeout=600);assert typ==46,(typ,p)</span>
+<span id="L18"><a href="#L18">   18</a>         r=json.loads(p);r.update(name=name,input_sha256=hashlib.sha256(data).hexdigest());records.append(r)</span>
+<span id="L19"><a href="#L19">   19</a>         (a.output/&#x27;updates.json&#x27;).write_text(json.dumps(records,indent=2)+&#x27;\n&#x27;);print(json.dumps(r),flush=True)</span>
+<span id="L20"><a href="#L20">   20</a>         assert r[&#x27;code&#x27;]==0 or (allow_future and r[&#x27;code&#x27;]==3),r;return r</span>
+<span id="L21"><a href="#L21">   21</a>     a.output.mkdir(parents=True,exist_ok=True)</span>
+<span id="L22"><a href="#L22">   22</a>     try:</span>
+<span id="L23"><a href="#L23">   23</a>         if a.resume:</span>
+<span id="L24"><a href="#L24">   24</a>             accepted=next(r for r in reversed(records) if r[&#x27;code&#x27;]==0)</span>
+<span id="L25"><a href="#L25">   25</a>         else:</span>
+<span id="L26"><a href="#L26">   26</a>             apply(&#x27;bootstrap&#x27;,(a.data/&#x27;bootstrap.bin&#x27;).read_bytes(),44)</span>
+<span id="L27"><a href="#L27">   27</a>             for i in range(2):apply(f&#x27;committee-{i}&#x27;,(a.data/f&#x27;update-{i}.bin&#x27;).read_bytes())</span>
+<span id="L28"><a href="#L28">   28</a>             accepted=apply(&#x27;captured-finality&#x27;,(a.data/&#x27;finality.bin&#x27;).read_bytes())</span>
+<span id="L29"><a href="#L29">   29</a>         for i in range(a.count):</span>
+<span id="L30"><a href="#L30">   30</a>             deadline=time.monotonic()+a.wait</span>
+<span id="L31"><a href="#L31">   31</a>             while True:</span>
+<span id="L32"><a href="#L32">   32</a>                 raw=get(a.endpoint,&#x27;/eth/v1/beacon/light_client/finality_update&#x27;);d=raw[&#x27;data&#x27;]</span>
+<span id="L33"><a href="#L33">   33</a>                 if int(d[&#x27;finalized_header&#x27;][&#x27;beacon&#x27;][&#x27;slot&#x27;])&gt;accepted[&#x27;slot&#x27;]:break</span>
+<span id="L34"><a href="#L34">   34</a>                 if time.monotonic()&gt;deadline:raise TimeoutError(&#x27;No newer finalized header before deadline&#x27;)</span>
+<span id="L35"><a href="#L35">   35</a>                 time.sleep(15)</span>
+<span id="L36"><a href="#L36">   36</a>             (a.output/f&#x27;live-{i}.json&#x27;).write_text(json.dumps(raw,indent=2)+&#x27;\n&#x27;)</span>
+<span id="L37"><a href="#L37">   37</a>             data=update(d);(a.output/f&#x27;live-{i}.bin&#x27;).write_bytes(data)</span>
+<span id="L38"><a href="#L38">   38</a>             # Retain immutable inputs across resume/retry runs as well.</span>
+<span id="L39"><a href="#L39">   39</a>             identity=hashlib.sha256(data).hexdigest()</span>
+<span id="L40"><a href="#L40">   40</a>             (a.output/(identity+&#x27;.bin&#x27;)).write_bytes(data)</span>
+<span id="L41"><a href="#L41">   41</a>             (a.output/(identity+&#x27;.json&#x27;)).write_text(json.dumps(raw,indent=2)+&#x27;\n&#x27;)</span>
+<span id="L42"><a href="#L42">   42</a>             # Build-pinned time is conservative: compilation/flashing/reset can</span>
+<span id="L43"><a href="#L43">   43</a>             # leave the MCU clock behind wall time. Hold this SAME update until</span>
+<span id="L44"><a href="#L44">   44</a>             # its signature slot is no longer future; never set time from RPC.</span>
+<span id="L45"><a href="#L45">   45</a>             deadline=time.monotonic()+a.wait</span>
+<span id="L46"><a href="#L46">   46</a>             while True:</span>
+<span id="L47"><a href="#L47">   47</a>                 accepted=apply(f&#x27;live-finality-{i}&#x27;,data,allow_future=True)</span>
+<span id="L48"><a href="#L48">   48</a>                 if accepted[&#x27;code&#x27;]==0:break</span>
+<span id="L49"><a href="#L49">   49</a>                 if time.monotonic()&gt;deadline:raise TimeoutError(&#x27;Firmware time/fork gate did not accept held update&#x27;)</span>
+<span id="L50"><a href="#L50">   50</a>                 time.sleep(15)</span>
+<span id="L51"><a href="#L51">   51</a>             assert accepted[&#x27;root&#x27;]==beacon_root(d[&#x27;finalized_header&#x27;][&#x27;beacon&#x27;]).hex()</span>
+<span id="L52"><a href="#L52">   52</a>             assert accepted[&#x27;state_root&#x27;]==d[&#x27;finalized_header&#x27;][&#x27;execution&#x27;][&#x27;state_root&#x27;][2:]</span>
+<span id="L53"><a href="#L53">   53</a>         challenge=secrets.token_bytes(32);b.send(47,challenge)</span>
+<span id="L54"><a href="#L54">   54</a>         typ,receipt=b.receive();assert typ==48,(typ,receipt)</span>
+<span id="L55"><a href="#L55">   55</a>         typ,token=b.receive();assert typ==7,(typ,token)</span>
+<span id="L56"><a href="#L56">   56</a>         record={&#x27;receipt_hex&#x27;:receipt.hex(),&#x27;token_hex&#x27;:token.hex(),&#x27;challenge_hex&#x27;:challenge.hex(),&#x27;accepted&#x27;:accepted,&#x27;checkpoint&#x27;:json.loads((a.data/&#x27;consensus-config.json&#x27;).read_text())[&#x27;checkpoint&#x27;]}</span>
+<span id="L57"><a href="#L57">   57</a>         (a.output/&#x27;receipt.json&#x27;).write_text(json.dumps(record,indent=2)+&#x27;\n&#x27;);print(&#x27;Hardware receipt captured&#x27;,flush=True)</span>
+<span id="L58"><a href="#L58">   58</a>     finally:b.close()</span>
+<span id="L59"><a href="#L59">   59</a> if __name__==&#x27;__main__&#x27;:</span>
+<span id="L60"><a href="#L60">   60</a>     p=argparse.ArgumentParser();p.add_argument(&#x27;--port&#x27;,default=&#x27;/dev/serial/by-id/usb-Silicon_Labs_J-Link_OB_000440360992-if00&#x27;);p.add_argument(&#x27;--data&#x27;,type=Path,required=True);p.add_argument(&#x27;--output&#x27;,type=Path,required=True);p.add_argument(&#x27;--count&#x27;,type=int,default=1);p.add_argument(&#x27;--wait&#x27;,type=int,default=900);p.add_argument(&#x27;--resume&#x27;,action=&#x27;store_true&#x27;,help=&#x27;continue existing board RAM state without reset&#x27;);p.add_argument(&#x27;--endpoint&#x27;,default=&#x27;https://ethereum-sepolia-beacon-api.publicnode.com&#x27;);main(p.parse_args())</span></pre>

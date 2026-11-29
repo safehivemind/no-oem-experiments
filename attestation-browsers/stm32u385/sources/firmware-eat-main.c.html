@@ -1,0 +1,251 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>firmware-eat-main.c</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="firmware-eat-main.c">raw file</a></p><h1>firmware-eat-main.c</h1><p>edge-tee commit b816851 (2026-06-05); file last modified 2026-06-04 21:22 EDT, one minute before attest.elf was linked; the responder that produced the EAT</p><p>No public URL. Origin: stm32u3-dua/firmware-eat/app/Src/main.c</p><pre><span id="L1"><a href="#L1">    1</a> /* STM32U385 DUA EAT attestation responder.</span>
+<span id="L2"><a href="#L2">    2</a>  *</span>
+<span id="L3"><a href="#L3">    3</a>  * Speaks the firmware&lt;-&gt;host wire contract in ../PROTOCOL.md:</span>
+<span id="L4"><a href="#L4">    4</a>  *   HELLO              -&gt; HELLO &lt;uid_hex&gt;</span>
+<span id="L5"><a href="#L5">    5</a>  *   LEAF               -&gt; LEAF  &lt;pack2_512B_hex&gt;   (raw PACK2; host reconstructs leaf)</span>
+<span id="L6"><a href="#L6">    6</a>  *   ATTEST &lt;nonce_hex&gt; -&gt; ATTEST &lt;eat_cose_hex&gt;    (COSE_Sign1, ES256, signed by DUA_USER_FU)</span>
+<span id="L7"><a href="#L7">    7</a>  *</span>
+<span id="L8"><a href="#L8">    8</a>  * The EAT (PROTOCOL §2) is a hand-rolled CBOR claim map; the COSE_Sign1 is</span>
+<span id="L9"><a href="#L9">    9</a>  * signed by the wrapped DUA_USER_FU P-256 key via the STM32 Key Wrap Engine</span>
+<span id="L10"><a href="#L10">   10</a>  * PSA opaque driver (same import/sign path as the shipped Initial_Attestation_KWE</span>
+<span id="L11"><a href="#L11">   11</a>  * example). USART1 PA9/PA10 @115200 = ST-LINK VCP, register-level like ../firmware. */</span>
+<span id="L12"><a href="#L12">   12</a> #include &lt;string.h&gt;</span>
+<span id="L13"><a href="#L13">   13</a> #include &quot;main.h&quot;</span>
+<span id="L14"><a href="#L14">   14</a> #include &quot;crypto.h&quot;</span>
+<span id="L15"><a href="#L15">   15</a> #include &quot;kwe_psa_driver_interface.h&quot;</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> #define PSA_KWE_ECC_KEY_ID_DUA_USER_FU ((psa_key_id_t)0x3ffffffEU)</span>
+<span id="L18"><a href="#L18">   18</a> #define DUA_USER_BITS                  (256U)</span>
+<span id="L19"><a href="#L19">   19</a> #define PACK2_ADDR                     (CERT_CHIP_PACK2_ADDR)</span>
+<span id="L20"><a href="#L20">   20</a> #define PACK2_SIZE                     (CERT_CHIP_PACK2_SIZE)   /* 512 */</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a> /* DUA_USER_FU wrapped private key, exported on-board with RSS (see provision.sh).</span>
+<span id="L23"><a href="#L23">   23</a>  * Placed in its own flash region by the linker; build fails to be useful until</span>
+<span id="L24"><a href="#L24">   24</a>  * the real blob replaces the 1-byte placeholder in ../Wrapped_Keys/. */</span>
+<span id="L25"><a href="#L25">   25</a> asm(&quot;.section .wrapped_keys,\&quot;a\&quot;;&quot;</span>
+<span id="L26"><a href="#L26">   26</a>     &quot;.incbin \&quot;../../Wrapped_Keys/DUA_USFU_DHUK_Sign_NS_Priv.bin\&quot;;&quot;);</span>
+<span id="L27"><a href="#L27">   27</a> extern const uint8_t __wrapped_keys_start__;</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> static void SystemClock_Config(void);</span>
+<span id="L30"><a href="#L30">   30</a> void Error_Handler(void);</span>
+<span id="L31"><a href="#L31">   31</a> </span>
+<span id="L32"><a href="#L32">   32</a> /* ---- USART1 (PA9 TX / PA10 RX), register level, AF7, 115200 8N1 ---- */</span>
+<span id="L33"><a href="#L33">   33</a> static void uart_init(void) {</span>
+<span id="L34"><a href="#L34">   34</a>   RCC-&gt;AHB2ENR1 |= RCC_AHB2ENR1_GPIOAEN;</span>
+<span id="L35"><a href="#L35">   35</a>   RCC-&gt;APB2ENR  |= RCC_APB2ENR_USART1EN;</span>
+<span id="L36"><a href="#L36">   36</a>   (void)RCC-&gt;APB2ENR;</span>
+<span id="L37"><a href="#L37">   37</a>   GPIOA-&gt;MODER &amp;= ~((3u &lt;&lt; (9 * 2)) | (3u &lt;&lt; (10 * 2)));</span>
+<span id="L38"><a href="#L38">   38</a>   GPIOA-&gt;MODER |=  ((2u &lt;&lt; (9 * 2)) | (2u &lt;&lt; (10 * 2)));</span>
+<span id="L39"><a href="#L39">   39</a>   GPIOA-&gt;AFR[1] &amp;= ~((0xFu &lt;&lt; ((9 - 8) * 4)) | (0xFu &lt;&lt; ((10 - 8) * 4)));</span>
+<span id="L40"><a href="#L40">   40</a>   GPIOA-&gt;AFR[1] |=  ((7u   &lt;&lt; ((9 - 8) * 4)) | (7u   &lt;&lt; ((10 - 8) * 4)));</span>
+<span id="L41"><a href="#L41">   41</a>   USART1-&gt;BRR = (SystemCoreClock + 57600u) / 115200u;</span>
+<span id="L42"><a href="#L42">   42</a>   USART1-&gt;CR1 = USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;</span>
+<span id="L43"><a href="#L43">   43</a> }</span>
+<span id="L44"><a href="#L44">   44</a> static void uart_tx(uint8_t b) { while (!(USART1-&gt;ISR &amp; USART_ISR_TXE_TXFNF)) {} USART1-&gt;TDR = b; }</span>
+<span id="L45"><a href="#L45">   45</a> static uint8_t uart_rx(void)   { while (!(USART1-&gt;ISR &amp; USART_ISR_RXNE_RXFNE)) {} return (uint8_t)USART1-&gt;RDR; }</span>
+<span id="L46"><a href="#L46">   46</a> static void uart_puts(const char *s) { while (*s) uart_tx((uint8_t)*s++); }</span>
+<span id="L47"><a href="#L47">   47</a> static const char HEX[] = &quot;0123456789abcdef&quot;;</span>
+<span id="L48"><a href="#L48">   48</a> static void uart_hex(const uint8_t *d, unsigned n) {</span>
+<span id="L49"><a href="#L49">   49</a>   for (unsigned i = 0; i &lt; n; i++) { uart_tx(HEX[d[i] &gt;&gt; 4]); uart_tx(HEX[d[i] &amp; 15]); }</span>
+<span id="L50"><a href="#L50">   50</a> }</span>
+<span id="L51"><a href="#L51">   51</a> </span>
+<span id="L52"><a href="#L52">   52</a> /* read a line into buf (no newline), returns length */</span>
+<span id="L53"><a href="#L53">   53</a> static unsigned read_line(char *buf, unsigned max) {</span>
+<span id="L54"><a href="#L54">   54</a>   unsigned n = 0;</span>
+<span id="L55"><a href="#L55">   55</a>   for (;;) {</span>
+<span id="L56"><a href="#L56">   56</a>     uint8_t c = uart_rx();</span>
+<span id="L57"><a href="#L57">   57</a>     if (c == &#x27;\r&#x27;) continue;</span>
+<span id="L58"><a href="#L58">   58</a>     if (c == &#x27;\n&#x27;) { buf[n] = 0; return n; }</span>
+<span id="L59"><a href="#L59">   59</a>     if (n + 1 &lt; max) buf[n++] = (char)c;</span>
+<span id="L60"><a href="#L60">   60</a>   }</span>
+<span id="L61"><a href="#L61">   61</a> }</span>
+<span id="L62"><a href="#L62">   62</a> static int hex2bin(const char *s, unsigned slen, uint8_t *out, unsigned outlen) {</span>
+<span id="L63"><a href="#L63">   63</a>   if (slen != outlen * 2) return 0;</span>
+<span id="L64"><a href="#L64">   64</a>   for (unsigned i = 0; i &lt; outlen; i++) {</span>
+<span id="L65"><a href="#L65">   65</a>     int hi, lo;</span>
+<span id="L66"><a href="#L66">   66</a>     char a = s[2 * i], b = s[2 * i + 1];</span>
+<span id="L67"><a href="#L67">   67</a>     hi = (a &gt;= &#x27;0&#x27; &amp;&amp; a &lt;= &#x27;9&#x27;) ? a - &#x27;0&#x27; : (a &gt;= &#x27;a&#x27; &amp;&amp; a &lt;= &#x27;f&#x27;) ? a - &#x27;a&#x27; + 10 : (a &gt;= &#x27;A&#x27; &amp;&amp; a &lt;= &#x27;F&#x27;) ? a - &#x27;A&#x27; + 10 : -1;</span>
+<span id="L68"><a href="#L68">   68</a>     lo = (b &gt;= &#x27;0&#x27; &amp;&amp; b &lt;= &#x27;9&#x27;) ? b - &#x27;0&#x27; : (b &gt;= &#x27;a&#x27; &amp;&amp; b &lt;= &#x27;f&#x27;) ? b - &#x27;a&#x27; + 10 : (b &gt;= &#x27;A&#x27; &amp;&amp; b &lt;= &#x27;F&#x27;) ? b - &#x27;A&#x27; + 10 : -1;</span>
+<span id="L69"><a href="#L69">   69</a>     if (hi &lt; 0 || lo &lt; 0) return 0;</span>
+<span id="L70"><a href="#L70">   70</a>     out[i] = (uint8_t)((hi &lt;&lt; 4) | lo);</span>
+<span id="L71"><a href="#L71">   71</a>   }</span>
+<span id="L72"><a href="#L72">   72</a>   return 1;</span>
+<span id="L73"><a href="#L73">   73</a> }</span>
+<span id="L74"><a href="#L74">   74</a> </span>
+<span id="L75"><a href="#L75">   75</a> /* ---- minimal CBOR writer ---- */</span>
+<span id="L76"><a href="#L76">   76</a> typedef struct { uint8_t *p; uint8_t *end; } cb_t;</span>
+<span id="L77"><a href="#L77">   77</a> static void cb_byte(cb_t *c, uint8_t b) { if (c-&gt;p &lt; c-&gt;end) *c-&gt;p = b; c-&gt;p++; }</span>
+<span id="L78"><a href="#L78">   78</a> static void cb_head(cb_t *c, uint8_t major, uint64_t val) {</span>
+<span id="L79"><a href="#L79">   79</a>   major &lt;&lt;= 5;</span>
+<span id="L80"><a href="#L80">   80</a>   if (val &lt; 24) cb_byte(c, major | (uint8_t)val);</span>
+<span id="L81"><a href="#L81">   81</a>   else if (val &lt; 256) { cb_byte(c, major | 24); cb_byte(c, (uint8_t)val); }</span>
+<span id="L82"><a href="#L82">   82</a>   else if (val &lt; 65536) { cb_byte(c, major | 25); cb_byte(c, val &gt;&gt; 8); cb_byte(c, val); }</span>
+<span id="L83"><a href="#L83">   83</a>   else { cb_byte(c, major | 26); cb_byte(c, val &gt;&gt; 24); cb_byte(c, val &gt;&gt; 16); cb_byte(c, val &gt;&gt; 8); cb_byte(c, val); }</span>
+<span id="L84"><a href="#L84">   84</a> }</span>
+<span id="L85"><a href="#L85">   85</a> static void cb_uint(cb_t *c, uint64_t v)  { cb_head(c, 0, v); }</span>
+<span id="L86"><a href="#L86">   86</a> static void cb_nint(cb_t *c, uint64_t v)  { cb_head(c, 1, v - 1); }       /* -v */</span>
+<span id="L87"><a href="#L87">   87</a> static void cb_bytes(cb_t *c, const uint8_t *d, unsigned n) { cb_head(c, 2, n); for (unsigned i = 0; i &lt; n; i++) cb_byte(c, d[i]); }</span>
+<span id="L88"><a href="#L88">   88</a> static void cb_text(cb_t *c, const char *s) { unsigned n = strlen(s); cb_head(c, 3, n); for (unsigned i = 0; i &lt; n; i++) cb_byte(c, (uint8_t)s[i]); }</span>
+<span id="L89"><a href="#L89">   89</a> static void cb_array(cb_t *c, unsigned n) { cb_head(c, 4, n); }</span>
+<span id="L90"><a href="#L90">   90</a> static void cb_map(cb_t *c, unsigned n)   { cb_head(c, 5, n); }</span>
+<span id="L91"><a href="#L91">   91</a> static unsigned cb_len(cb_t *c, uint8_t *base) { return (unsigned)(c-&gt;p - base); }</span>
+<span id="L92"><a href="#L92">   92</a> </span>
+<span id="L93"><a href="#L93">   93</a> /* Build the EAT claim map (PROTOCOL §2) into buf, return length */</span>
+<span id="L94"><a href="#L94">   94</a> static unsigned build_eat_payload(uint8_t *buf, unsigned max,</span>
+<span id="L95"><a href="#L95">   95</a>                                   const uint8_t nonce[32], const uint8_t *uid, unsigned uidlen,</span>
+<span id="L96"><a href="#L96">   96</a>                                   const uint8_t meas[32]) {</span>
+<span id="L97"><a href="#L97">   97</a>   cb_t c = { buf, buf + max };</span>
+<span id="L98"><a href="#L98">   98</a>   cb_map(&amp;c, 4);</span>
+<span id="L99"><a href="#L99">   99</a>   cb_uint(&amp;c, 10);   cb_bytes(&amp;c, nonce, 32);          /* EAT nonce */</span>
+<span id="L100"><a href="#L100">  100</a>   cb_uint(&amp;c, 256);  cb_bytes(&amp;c, uid, uidlen);        /* UEID / instance */</span>
+<span id="L101"><a href="#L101">  101</a>   cb_uint(&amp;c, 396);                                    /* SW components: [ {1:type,2:meas} ] */</span>
+<span id="L102"><a href="#L102">  102</a>   cb_array(&amp;c, 1); cb_map(&amp;c, 2);</span>
+<span id="L103"><a href="#L103">  103</a>   cb_uint(&amp;c, 1); cb_text(&amp;c, &quot;U385.fw&quot;);</span>
+<span id="L104"><a href="#L104">  104</a>   cb_uint(&amp;c, 2); cb_bytes(&amp;c, meas, 32);</span>
+<span id="L105"><a href="#L105">  105</a>   cb_nint(&amp;c, 75000); cb_text(&amp;c, &quot;PSA_IOT_PROFILE_1&quot;);/* claim key -75000 */</span>
+<span id="L106"><a href="#L106">  106</a>   return cb_len(&amp;c, buf);</span>
+<span id="L107"><a href="#L107">  107</a> }</span>
+<span id="L108"><a href="#L108">  108</a> </span>
+<span id="L109"><a href="#L109">  109</a> /* COSE Sig_structure = [ &quot;Signature1&quot;, protected_hdr_bstr, ext_aad(empty), payload_bstr ] */</span>
+<span id="L110"><a href="#L110">  110</a> static unsigned build_sig_structure(uint8_t *buf, unsigned max,</span>
+<span id="L111"><a href="#L111">  111</a>                                     const uint8_t *prot, unsigned protlen,</span>
+<span id="L112"><a href="#L112">  112</a>                                     const uint8_t *payload, unsigned plen) {</span>
+<span id="L113"><a href="#L113">  113</a>   cb_t c = { buf, buf + max };</span>
+<span id="L114"><a href="#L114">  114</a>   cb_array(&amp;c, 4);</span>
+<span id="L115"><a href="#L115">  115</a>   cb_text(&amp;c, &quot;Signature1&quot;);</span>
+<span id="L116"><a href="#L116">  116</a>   cb_bytes(&amp;c, prot, protlen);</span>
+<span id="L117"><a href="#L117">  117</a>   cb_bytes(&amp;c, (const uint8_t *)&quot;&quot;, 0);</span>
+<span id="L118"><a href="#L118">  118</a>   cb_bytes(&amp;c, payload, plen);</span>
+<span id="L119"><a href="#L119">  119</a>   return cb_len(&amp;c, buf);</span>
+<span id="L120"><a href="#L120">  120</a> }</span>
+<span id="L121"><a href="#L121">  121</a> </span>
+<span id="L122"><a href="#L122">  122</a> /* COSE_Sign1 = 18([ protected, {} (unprotected), payload_bstr, sig_bstr ]) */</span>
+<span id="L123"><a href="#L123">  123</a> static unsigned build_cose_sign1(uint8_t *buf, unsigned max,</span>
+<span id="L124"><a href="#L124">  124</a>                                  const uint8_t *prot, unsigned protlen,</span>
+<span id="L125"><a href="#L125">  125</a>                                  const uint8_t *payload, unsigned plen,</span>
+<span id="L126"><a href="#L126">  126</a>                                  const uint8_t sig[64]) {</span>
+<span id="L127"><a href="#L127">  127</a>   cb_t c = { buf, buf + max };</span>
+<span id="L128"><a href="#L128">  128</a>   cb_head(&amp;c, 6, 18);            /* tag 18 = COSE_Sign1 */</span>
+<span id="L129"><a href="#L129">  129</a>   cb_array(&amp;c, 4);</span>
+<span id="L130"><a href="#L130">  130</a>   cb_bytes(&amp;c, prot, protlen);</span>
+<span id="L131"><a href="#L131">  131</a>   cb_map(&amp;c, 0);</span>
+<span id="L132"><a href="#L132">  132</a>   cb_bytes(&amp;c, payload, plen);</span>
+<span id="L133"><a href="#L133">  133</a>   cb_bytes(&amp;c, sig, 64);</span>
+<span id="L134"><a href="#L134">  134</a>   return cb_len(&amp;c, buf);</span>
+<span id="L135"><a href="#L135">  135</a> }</span>
+<span id="L136"><a href="#L136">  136</a> </span>
+<span id="L137"><a href="#L137">  137</a> static uint8_t g_uid[12];</span>
+<span id="L138"><a href="#L138">  138</a> static uint8_t g_meas[32];</span>
+<span id="L139"><a href="#L139">  139</a> static psa_key_handle_t g_dua_key;</span>
+<span id="L140"><a href="#L140">  140</a> </span>
+<span id="L141"><a href="#L141">  141</a> /* Measure the running firmware image: SHA-256 over [0x08000000, image_end). */</span>
+<span id="L142"><a href="#L142">  142</a> static void measure_firmware(uint8_t out[32]) {</span>
+<span id="L143"><a href="#L143">  143</a>   extern uint32_t _sidata, _sdata, _edata;</span>
+<span id="L144"><a href="#L144">  144</a>   uint32_t img_end = (uint32_t)&amp;_sidata + ((uint32_t)&amp;_edata - (uint32_t)&amp;_sdata);</span>
+<span id="L145"><a href="#L145">  145</a>   size_t n;</span>
+<span id="L146"><a href="#L146">  146</a>   psa_hash_compute(PSA_ALG_SHA_256, (const uint8_t *)0x08000000u,</span>
+<span id="L147"><a href="#L147">  147</a>                    img_end - 0x08000000u, out, 32, &amp;n);</span>
+<span id="L148"><a href="#L148">  148</a> }</span>
+<span id="L149"><a href="#L149">  149</a> </span>
+<span id="L150"><a href="#L150">  150</a> static void import_dua_key(void) {</span>
+<span id="L151"><a href="#L151">  151</a>   psa_key_attributes_t a = psa_key_attributes_init();</span>
+<span id="L152"><a href="#L152">  152</a>   psa_set_key_usage_flags(&amp;a, PSA_KEY_USAGE_SIGN_HASH);</span>
+<span id="L153"><a href="#L153">  153</a>   psa_set_key_algorithm(&amp;a, PSA_ALG_ECDSA(PSA_ALG_SHA_256));</span>
+<span id="L154"><a href="#L154">  154</a>   psa_set_key_type(&amp;a, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));</span>
+<span id="L155"><a href="#L155">  155</a>   psa_set_key_bits(&amp;a, DUA_USER_BITS);</span>
+<span id="L156"><a href="#L156">  156</a>   psa_set_key_lifetime(&amp;a, PSA_KEY_LIFETIME_FROM_PERSISTENCE_AND_LOCATION(</span>
+<span id="L157"><a href="#L157">  157</a>       PSA_KEY_PERSISTENCE_DEFAULT, PSA_CRYPTO_KWE_DRIVER_LOCATION));</span>
+<span id="L158"><a href="#L158">  158</a>   psa_set_key_id(&amp;a, PSA_KWE_ECC_KEY_ID_DUA_USER_FU);</span>
+<span id="L159"><a href="#L159">  159</a>   if (psa_import_key(&amp;a, &amp;__wrapped_keys_start__, DUA_USER_BITS / 8U, &amp;g_dua_key) != PSA_SUCCESS)</span>
+<span id="L160"><a href="#L160">  160</a>     Error_Handler();</span>
+<span id="L161"><a href="#L161">  161</a> }</span>
+<span id="L162"><a href="#L162">  162</a> </span>
+<span id="L163"><a href="#L163">  163</a> /* Produce a COSE_Sign1 EAT for the given nonce. Returns length, 0 on failure. */</span>
+<span id="L164"><a href="#L164">  164</a> static unsigned do_attest(const uint8_t nonce[32], uint8_t *cose, unsigned coselen) {</span>
+<span id="L165"><a href="#L165">  165</a>   static const uint8_t prot[] = { 0xA1, 0x01, 0x26 }; /* {1: -7} = ES256 */</span>
+<span id="L166"><a href="#L166">  166</a>   static uint8_t payload[256], sigstruct[320];</span>
+<span id="L167"><a href="#L167">  167</a>   uint8_t digest[32], sig[64];</span>
+<span id="L168"><a href="#L168">  168</a>   size_t plen, slen, dlen;</span>
+<span id="L169"><a href="#L169">  169</a> </span>
+<span id="L170"><a href="#L170">  170</a>   plen = build_eat_payload(payload, sizeof(payload), nonce, g_uid, sizeof(g_uid), g_meas);</span>
+<span id="L171"><a href="#L171">  171</a>   slen = build_sig_structure(sigstruct, sizeof(sigstruct), prot, sizeof(prot), payload, plen);</span>
+<span id="L172"><a href="#L172">  172</a> </span>
+<span id="L173"><a href="#L173">  173</a>   if (psa_hash_compute(PSA_ALG_SHA_256, sigstruct, slen, digest, 32, &amp;dlen) != PSA_SUCCESS) return 0;</span>
+<span id="L174"><a href="#L174">  174</a>   psa_status_t st = psa_sign_hash(g_dua_key, PSA_ALG_ECDSA(PSA_ALG_SHA_256),</span>
+<span id="L175"><a href="#L175">  175</a>                                   digest, 32, sig, sizeof(sig), &amp;slen);</span>
+<span id="L176"><a href="#L176">  176</a>   if (st != PSA_SUCCESS || slen != 64) {</span>
+<span id="L177"><a href="#L177">  177</a>     extern volatile uint32_t g_dbg_wait, g_dbg_pka_cr, g_dbg_pka_sr;</span>
+<span id="L178"><a href="#L178">  178</a>     const char *lbl[3] = { &quot;DBG wait=0x&quot;, &quot; pka_cr=0x&quot;, &quot; pka_sr=0x&quot; };</span>
+<span id="L179"><a href="#L179">  179</a>     uint32_t vals[3] = { g_dbg_wait, g_dbg_pka_cr, g_dbg_pka_sr };</span>
+<span id="L180"><a href="#L180">  180</a>     for (int k=0;k&lt;3;k++){ uart_puts(lbl[k]); uint8_t x[4]={(uint8_t)(vals[k]&gt;&gt;24),(uint8_t)(vals[k]&gt;&gt;16),(uint8_t)(vals[k]&gt;&gt;8),(uint8_t)vals[k]}; uart_hex(x,4); }</span>
+<span id="L181"><a href="#L181">  181</a>     uart_puts(&quot;\r\n&quot;);</span>
+<span id="L182"><a href="#L182">  182</a>     return 0;</span>
+<span id="L183"><a href="#L183">  183</a>   }</span>
+<span id="L184"><a href="#L184">  184</a>   return build_cose_sign1(cose, coselen, prot, sizeof(prot), payload, plen, sig);</span>
+<span id="L185"><a href="#L185">  185</a> }</span>
+<span id="L186"><a href="#L186">  186</a> </span>
+<span id="L187"><a href="#L187">  187</a> int main(void) {</span>
+<span id="L188"><a href="#L188">  188</a>   HAL_Init();</span>
+<span id="L189"><a href="#L189">  189</a>   SystemClock_Config();</span>
+<span id="L190"><a href="#L190">  190</a>   HAL_ICACHE_Disable();</span>
+<span id="L191"><a href="#L191">  191</a>   HAL_ICACHE_ConfigAssociativityMode(ICACHE_1WAY);</span>
+<span id="L192"><a href="#L192">  192</a>   HAL_ICACHE_Enable();</span>
+<span id="L193"><a href="#L193">  193</a>   uart_init();</span>
+<span id="L194"><a href="#L194">  194</a>   if (psa_crypto_init() != PSA_SUCCESS) Error_Handler();</span>
+<span id="L195"><a href="#L195">  195</a> </span>
+<span id="L196"><a href="#L196">  196</a>   memcpy(g_uid, (const void *)UID_BASE, sizeof(g_uid));</span>
+<span id="L197"><a href="#L197">  197</a>   measure_firmware(g_meas);</span>
+<span id="L198"><a href="#L198">  198</a>   import_dua_key();</span>
+<span id="L199"><a href="#L199">  199</a> </span>
+<span id="L200"><a href="#L200">  200</a>   uart_puts(&quot;\r\n=== STM32U385 DUA EAT responder ===\r\nREADY\r\n&quot;);</span>
+<span id="L201"><a href="#L201">  201</a> </span>
+<span id="L202"><a href="#L202">  202</a>   static char line[160];</span>
+<span id="L203"><a href="#L203">  203</a>   static uint8_t cose[384], nonce[32];</span>
+<span id="L204"><a href="#L204">  204</a>   for (;;) {</span>
+<span id="L205"><a href="#L205">  205</a>     unsigned n = read_line(line, sizeof(line));</span>
+<span id="L206"><a href="#L206">  206</a>     if (n == 5 &amp;&amp; !memcmp(line, &quot;HELLO&quot;, 5)) {</span>
+<span id="L207"><a href="#L207">  207</a>       uart_puts(&quot;HELLO &quot;); uart_hex(g_uid, sizeof(g_uid)); uart_puts(&quot;\r\n&quot;);</span>
+<span id="L208"><a href="#L208">  208</a>     } else if (n == 4 &amp;&amp; !memcmp(line, &quot;LEAF&quot;, 4)) {</span>
+<span id="L209"><a href="#L209">  209</a>       uart_puts(&quot;LEAF &quot;); uart_hex((const uint8_t *)PACK2_ADDR, PACK2_SIZE); uart_puts(&quot;\r\n&quot;);</span>
+<span id="L210"><a href="#L210">  210</a>     } else if (n &gt; 7 &amp;&amp; !memcmp(line, &quot;ATTEST &quot;, 7)) {</span>
+<span id="L211"><a href="#L211">  211</a>       if (!hex2bin(line + 7, n - 7, nonce, 32)) { uart_puts(&quot;ERR bad nonce\r\n&quot;); continue; }</span>
+<span id="L212"><a href="#L212">  212</a>       unsigned cl = do_attest(nonce, cose, sizeof(cose));</span>
+<span id="L213"><a href="#L213">  213</a>       if (!cl || cl &gt; sizeof(cose)) { uart_puts(&quot;ERR attest failed\r\n&quot;); continue; }</span>
+<span id="L214"><a href="#L214">  214</a>       uart_puts(&quot;ATTEST &quot;); uart_hex(cose, cl); uart_puts(&quot;\r\n&quot;);</span>
+<span id="L215"><a href="#L215">  215</a>     } else {</span>
+<span id="L216"><a href="#L216">  216</a>       uart_puts(&quot;ERR unknown command\r\n&quot;);</span>
+<span id="L217"><a href="#L217">  217</a>     }</span>
+<span id="L218"><a href="#L218">  218</a>   }</span>
+<span id="L219"><a href="#L219">  219</a> }</span>
+<span id="L220"><a href="#L220">  220</a> </span>
+<span id="L221"><a href="#L221">  221</a> void SystemClock_Config(void) {</span>
+<span id="L222"><a href="#L222">  222</a>   RCC_OscInitTypeDef osc = {0};</span>
+<span id="L223"><a href="#L223">  223</a>   RCC_ClkInitTypeDef clk = {0};</span>
+<span id="L224"><a href="#L224">  224</a>   if (HAL_PWREx_ConfigSupply(PWR_SMPS_SUPPLY) != HAL_OK) Error_Handler();</span>
+<span id="L225"><a href="#L225">  225</a>   __HAL_RCC_PWR_CLK_ENABLE();</span>
+<span id="L226"><a href="#L226">  226</a>   HAL_RCCEx_EpodBoosterClkConfig(RCC_EPODBOOSTER_SOURCE_MSIS, RCC_EPODBOOSTER_DIV1);</span>
+<span id="L227"><a href="#L227">  227</a>   HAL_PWREx_EnableEpodBooster();</span>
+<span id="L228"><a href="#L228">  228</a>   if (HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE1) != HAL_OK) while (1);</span>
+<span id="L229"><a href="#L229">  229</a>   __HAL_FLASH_SET_LATENCY(FLASH_LATENCY_2);</span>
+<span id="L230"><a href="#L230">  230</a>   osc.OscillatorType = RCC_OSCILLATORTYPE_MSIS;</span>
+<span id="L231"><a href="#L231">  231</a>   osc.MSISState = RCC_MSI_ON;</span>
+<span id="L232"><a href="#L232">  232</a>   osc.MSISSource = RCC_MSI_RC0;</span>
+<span id="L233"><a href="#L233">  233</a>   osc.MSISDiv = RCC_MSI_DIV1;</span>
+<span id="L234"><a href="#L234">  234</a>   if (HAL_RCC_OscConfig(&amp;osc) != HAL_OK) while (1);</span>
+<span id="L235"><a href="#L235">  235</a>   clk.ClockType = RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2 | RCC_CLOCKTYPE_PCLK3;</span>
+<span id="L236"><a href="#L236">  236</a>   clk.SYSCLKSource = RCC_SYSCLKSOURCE_MSIS;</span>
+<span id="L237"><a href="#L237">  237</a>   clk.AHBCLKDivider = RCC_SYSCLK_DIV1;</span>
+<span id="L238"><a href="#L238">  238</a>   clk.APB1CLKDivider = RCC_HCLK_DIV1;</span>
+<span id="L239"><a href="#L239">  239</a>   clk.APB2CLKDivider = RCC_HCLK_DIV1;</span>
+<span id="L240"><a href="#L240">  240</a>   clk.APB3CLKDivider = RCC_HCLK_DIV1;</span>
+<span id="L241"><a href="#L241">  241</a>   if (HAL_RCC_ClockConfig(&amp;clk, FLASH_LATENCY_2) != HAL_OK) while (1);</span>
+<span id="L242"><a href="#L242">  242</a> }</span>
+<span id="L243"><a href="#L243">  243</a> </span>
+<span id="L244"><a href="#L244">  244</a> void Error_Handler(void) {</span>
+<span id="L245"><a href="#L245">  245</a>   uart_puts(&quot;ERR fatal\r\n&quot;);</span>
+<span id="L246"><a href="#L246">  246</a>   while (1) {}</span>
+<span id="L247"><a href="#L247">  247</a> }</span>
+<span id="L248"><a href="#L248">  248</a> </span>
+<span id="L249"><a href="#L249">  249</a> #ifdef USE_FULL_ASSERT</span>
+<span id="L250"><a href="#L250">  250</a> void assert_failed(uint8_t *file, uint32_t line) { (void)file; (void)line; while (1) {} }</span>
+<span id="L251"><a href="#L251">  251</a> #endif</span></pre>

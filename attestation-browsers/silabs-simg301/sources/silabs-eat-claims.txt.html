@@ -1,0 +1,153 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>silabs-eat-claims.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="silabs-eat-claims.txt">raw file</a></p><h1>silabs-eat-claims.txt</h1><p>docs.silabs.com IoT Security 1.2.3, page saved 2026-06-11 (HTML SHA-256 0acb4a1a0161fdfc28394a537389e2b4e9769a123e2c65290b7b63278ac2fad2); markup-stripped text</p><p><a href="https://docs.silabs.com/iot-security/latest/authenticating-devices-using-device-certificates/05-r-entityattestationtoken">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> Text extraction of https://docs.silabs.com/iot-security/latest/authenticating-devices-using-device-certificates/05-r-entityattestationtoken</span>
+<span id="L2"><a href="#L2">    2</a> (IoT Security 1.2.3, saved 2026-06-11 as silabs-secure-vault/hw/docs/05-r-entityattestationtoken, SHA-256 0acb4a1a0161fdfc28394a537389e2b4e9769a123e2c65290b7b63278ac2fad2).</span>
+<span id="L3"><a href="#L3">    3</a> Markup removed; table cells separated by &quot; | &quot;.</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> 05 R Entityattestationtoken | Authenticating Silicon Labs Devices using Device Certificates | IoT Security | latest | Silicon Labs</span>
+<span id="L6"><a href="#L6">    6</a> Developer Documentation</span>
+<span id="L7"><a href="#L7">    7</a> Home</span>
+<span id="L8"><a href="#L8">    8</a> Training</span>
+<span id="L9"><a href="#L9">    9</a> Community</span>
+<span id="L10"><a href="#L10">   10</a> Support</span>
+<span id="L11"><a href="#L11">   11</a> Github</span>
+<span id="L12"><a href="#L12">   12</a> Login</span>
+<span id="L13"><a href="#L13">   13</a> Register</span>
+<span id="L14"><a href="#L14">   14</a> //</span>
+<span id="L15"><a href="#L15">   15</a> Software Documentation//IoT Security//Version 1.2.3 (latest)//Developer&#x27;s Guide</span>
+<span id="L16"><a href="#L16">   16</a> //Authenticating Silicon Labs Devices using Device Certificates</span>
+<span id="L17"><a href="#L17">   17</a> //Entity Attestation Token (EAT)</span>
+<span id="L18"><a href="#L18">   18</a> You are viewing documentation for version:1.2.3 (latest)</span>
+<span id="L19"><a href="#L19">   19</a> Entity Attestation Token (EAT)#</span>
+<span id="L20"><a href="#L20">   20</a> The device attestation service creates a token that contains a fixed set of device-specific data when requested from the caller. The device must contain an attestation key pair, which is unique per device, to sign the token. The HSE-SVH device uses the Private Device Key (aka attestation key) to sign the token, and the caller uses the Public Device Key to verify the token&#x27;s authenticity.</span>
+<span id="L21"><a href="#L21">   21</a> An Entity Attestation Token (EAT) is a mini-report that is cryptographically signed. An EAT is encoded in either one of two standardized data formats: a Concise Binary Object Representation (CBOR) or in the text-based format JSON. A digital signature is then used to protect its content. The technical specification defining the content of the EAT, which are claims about the hardware and the software running on a device, is specified by the Internet Engineering Task Force (IETF).</span>
+<span id="L22"><a href="#L22">   22</a> An EAT is a collection of Key ID-Value pairs relating to device pedigree or any other information one wants the device to attest. Collected data can originate from the Root of Trust (RoT), any protected area, or non-protected areas.</span>
+<span id="L23"><a href="#L23">   23</a> The EAT must be signed following the structure of the CBOR Object Signing and Encryption (COSE) specification. For asymmetric key algorithms, the signature structure must be COSE-Sign1. A COSE-Sign1 is a CBOR encoded, self-secured data blob that contains headers, a payload, and a signature.</span>
+<span id="L24"><a href="#L24">   24</a> The primary need for EAT verification is to check correct formatting and verify signatures as for any token. In addition, though, the verifier can operate a policy where values of some of the claims in this profile can be compared to reference values, registered with the verifier for a given deployment, to confirm that the device is endorsed by the manufacturer supply chain.</span>
+<span id="L25"><a href="#L25">   25</a> The HSE can generate the PSA attestation token or security configuration token when requested from the caller with a challenge (Auth challenge claim below). The following tables describe EAT claims that are used in the PSA attestation token and security configuration token.</span>
+<span id="L26"><a href="#L26">   26</a> Note: The actual claims returned from the tokens are HSE firmware version dependent.</span>
+<span id="L27"><a href="#L27">   27</a> Claims of PSA Attestation TokenKey ID | Claim | Description | Value |</span>
+<span id="L28"><a href="#L28">   28</a> | -75000</span>
+<span id="L29"><a href="#L29">   29</a> | Profile definition</span>
+<span id="L30"><a href="#L30">   30</a> | Name of a document that describes the profile of the report.</span>
+<span id="L31"><a href="#L31">   31</a> | PSA_IOT_PROFILE_1</span>
+<span id="L32"><a href="#L32">   32</a> |</span>
+<span id="L33"><a href="#L33">   33</a> -75001</span>
+<span id="L34"><a href="#L34">   34</a> | Client ID</span>
+<span id="L35"><a href="#L35">   35</a> | Represents the Partition ID of the caller.</span>
+<span id="L36"><a href="#L36">   36</a> | See note below</span>
+<span id="L37"><a href="#L37">   37</a> |</span>
+<span id="L38"><a href="#L38">   38</a> -75002</span>
+<span id="L39"><a href="#L39">   39</a> | Security lifecycle</span>
+<span id="L40"><a href="#L40">   40</a> | Represents the current life cycle stage of the PSA RoT.</span>
+<span id="L41"><a href="#L41">   41</a> | Device dependent</span>
+<span id="L42"><a href="#L42">   42</a> |</span>
+<span id="L43"><a href="#L43">   43</a> -75003</span>
+<span id="L44"><a href="#L44">   44</a> | Implementation ID</span>
+<span id="L45"><a href="#L45">   45</a> | Uniquely identifies the underlying immutable PSA RoT.</span>
+<span id="L46"><a href="#L46">   46</a> | Device dependent (32 bytes)</span>
+<span id="L47"><a href="#L47">   47</a> |</span>
+<span id="L48"><a href="#L48">   48</a> -75004</span>
+<span id="L49"><a href="#L49">   49</a> | Boot seed</span>
+<span id="L50"><a href="#L50">   50</a> | Represents a random value created at system boot time.</span>
+<span id="L51"><a href="#L51">   51</a> | Random bytes (32 bytes)</span>
+<span id="L52"><a href="#L52">   52</a> |</span>
+<span id="L53"><a href="#L53">   53</a> -75006</span>
+<span id="L54"><a href="#L54">   54</a> | Software components</span>
+<span id="L55"><a href="#L55">   55</a> | A list of Software components represents all the software loaded by PSA RoT.</span>
+<span id="L56"><a href="#L56">   56</a> | See the software components table below.</span>
+<span id="L57"><a href="#L57">   57</a> |</span>
+<span id="L58"><a href="#L58">   58</a> -75008</span>
+<span id="L59"><a href="#L59">   59</a> | Auth challenge</span>
+<span id="L60"><a href="#L60">   60</a> | Input object from the caller. For example, this can be a cryptographic nonce or a hash of locally attested data. The length must be 32, 48, or 64 bytes.</span>
+<span id="L61"><a href="#L61">   61</a> | Random bytes or hash (32/48/64 bytes)</span>
+<span id="L62"><a href="#L62">   62</a> |</span>
+<span id="L63"><a href="#L63">   63</a> -75009</span>
+<span id="L64"><a href="#L64">   64</a> | Instance ID</span>
+<span id="L65"><a href="#L65">   65</a> | Unique identifier of the instance.</span>
+<span id="L66"><a href="#L66">   66</a> | Device EUI-64 unique ID with type byte 0x06 (9 bytes)</span>
+<span id="L67"><a href="#L67">   67</a> |</span>
+<span id="L68"><a href="#L68">   68</a> Note:</span>
+<span id="L69"><a href="#L69">   69</a> Key ID 75001: Client ID if present. Otherwise the value 1 for a token requested by a secure bus master and -1 for a non-secure master.</span>
+<span id="L70"><a href="#L70">   70</a> Key ID 75002 (For the definitions of these lifecycle states, please refer to the ARM Platform Security Model):</span>
+<span id="L71"><a href="#L71">   71</a> UNKNOWN (0x0000)</span>
+<span id="L72"><a href="#L72">   72</a> ASSEMBLY_AND_TEST (0x1000)</span>
+<span id="L73"><a href="#L73">   73</a> PSA_ROT_PROVISIONING (0x2000)</span>
+<span id="L74"><a href="#L74">   74</a> SECURED (0x3000)</span>
+<span id="L75"><a href="#L75">   75</a> NON_PSA_ROT_DEBUG (0x4000)</span>
+<span id="L76"><a href="#L76">   76</a> RECOVERABLE_PSA_ROT_DEBUG (0x5000)</span>
+<span id="L77"><a href="#L77">   77</a> DECOMMISSIONED (0x6000)</span>
+<span id="L78"><a href="#L78">   78</a> Key ID 75003:</span>
+<span id="L79"><a href="#L79">   79</a> Word[0]: Die revision</span>
+<span id="L80"><a href="#L80">   80</a> Word[1]: HSE OTP version</span>
+<span id="L81"><a href="#L81">   81</a> Word[2]: Bit indicating it is an HSE-SVH device</span>
+<span id="L82"><a href="#L82">   82</a> Word[3]: Production version</span>
+<span id="L83"><a href="#L83">   83</a> Word[4:7]: Reserved (zeros)</span>
+<span id="L84"><a href="#L84">   84</a> Software ComponentsKey ID | Type | Description | Value |</span>
+<span id="L85"><a href="#L85">   85</a> | 1</span>
+<span id="L86"><a href="#L86">   86</a> | Measurement type</span>
+<span id="L87"><a href="#L87">   87</a> | A short string represents the role of this software component.</span>
+<span id="L88"><a href="#L88">   88</a> | See note below</span>
+<span id="L89"><a href="#L89">   89</a> |</span>
+<span id="L90"><a href="#L90">   90</a> 2</span>
+<span id="L91"><a href="#L91">   91</a> | Measurement value</span>
+<span id="L92"><a href="#L92">   92</a> | Represents a hash of the invariant software component in memory at startup time.</span>
+<span id="L93"><a href="#L93">   93</a> | See note below</span>
+<span id="L94"><a href="#L94">   94</a> |</span>
+<span id="L95"><a href="#L95">   95</a> 4</span>
+<span id="L96"><a href="#L96">   96</a> | Version</span>
+<span id="L97"><a href="#L97">   97</a> | The issued software version is in the form of a text string.</span>
+<span id="L98"><a href="#L98">   98</a> | See note below</span>
+<span id="L99"><a href="#L99">   99</a> |</span>
+<span id="L100"><a href="#L100">  100</a> Notes:</span>
+<span id="L101"><a href="#L101">  101</a> Key ID 1:</span>
+<span id="L102"><a href="#L102">  102</a> HSE always exists — PRoT</span>
+<span id="L103"><a href="#L103">  103</a> If secure booted Gecko Bootloader exists at flash starting address — BL</span>
+<span id="L104"><a href="#L104">  104</a> If secure booted application exists at flash starting address — ARoT</span>
+<span id="L105"><a href="#L105">  105</a> Key ID 2: SHA-256 hash (32 bytes) of the firmware (HSE, Gecko Bootloader, or application)</span>
+<span id="L106"><a href="#L106">  106</a> Key ID 4: Version of the firmware (HSE, Gecko Bootloader, or application)</span>
+<span id="L107"><a href="#L107">  107</a> Claims of Security Configuration TokenKey ID | Claim | Description | Value |</span>
+<span id="L108"><a href="#L108">  108</a> | -75000</span>
+<span id="L109"><a href="#L109">  109</a> | Profile definition</span>
+<span id="L110"><a href="#L110">  110</a> | Name of a document that describes the profile of the report.</span>
+<span id="L111"><a href="#L111">  111</a> | SILABS_1</span>
+<span id="L112"><a href="#L112">  112</a> |</span>
+<span id="L113"><a href="#L113">  113</a> -75008</span>
+<span id="L114"><a href="#L114">  114</a> | Auth challenge</span>
+<span id="L115"><a href="#L115">  115</a> | Input object from the caller. For example, this can be a cryptographic nonce or a hash of locally attested data. The length must be 32 bytes.</span>
+<span id="L116"><a href="#L116">  116</a> | Random bytes or hash (32 bytes)</span>
+<span id="L117"><a href="#L117">  117</a> |</span>
+<span id="L118"><a href="#L118">  118</a> -75009</span>
+<span id="L119"><a href="#L119">  119</a> | Instance ID</span>
+<span id="L120"><a href="#L120">  120</a> | Unique identifier of the instance.</span>
+<span id="L121"><a href="#L121">  121</a> | Device EUI-64 unique ID with type byte 0x06 (9 bytes)</span>
+<span id="L122"><a href="#L122">  122</a> |</span>
+<span id="L123"><a href="#L123">  123</a> -76000</span>
+<span id="L124"><a href="#L124">  124</a> | SE status</span>
+<span id="L125"><a href="#L125">  125</a> | Device HSE status.</span>
+<span id="L126"><a href="#L126">  126</a> | Device dependent (36 bytes)</span>
+<span id="L127"><a href="#L127">  127</a> |</span>
+<span id="L128"><a href="#L128">  128</a> -76001</span>
+<span id="L129"><a href="#L129">  129</a> | OTP configuration</span>
+<span id="L130"><a href="#L130">  130</a> | Device HSE OTP configuration if provisioned.</span>
+<span id="L131"><a href="#L131">  131</a> | Device dependent (24 bytes)</span>
+<span id="L132"><a href="#L132">  132</a> |</span>
+<span id="L133"><a href="#L133">  133</a> -76002</span>
+<span id="L134"><a href="#L134">  134</a> | Sign Key</span>
+<span id="L135"><a href="#L135">  135</a> | Public Sign Key in HSE OTP if provisioned.</span>
+<span id="L136"><a href="#L136">  136</a> | Device dependent (64 bytes)</span>
+<span id="L137"><a href="#L137">  137</a> |</span>
+<span id="L138"><a href="#L138">  138</a> -76003</span>
+<span id="L139"><a href="#L139">  139</a> | Command Key</span>
+<span id="L140"><a href="#L140">  140</a> | Public Command Key in HSE OTP if provisioned.</span>
+<span id="L141"><a href="#L141">  141</a> | Device dependent (64 bytes)</span>
+<span id="L142"><a href="#L142">  142</a> |</span>
+<span id="L143"><a href="#L143">  143</a> -76004</span>
+<span id="L144"><a href="#L144">  144</a> | Tamper settings</span>
+<span id="L145"><a href="#L145">  145</a> | Current applied tamper settings.</span>
+<span id="L146"><a href="#L146">  146</a> | Device dependent (16 bytes)</span>
+<span id="L147"><a href="#L147">  147</a> |</span>
+<span id="L148"><a href="#L148">  148</a> Notes:</span>
+<span id="L149"><a href="#L149">  149</a> All custom Silicon Labs claims will have a base of 76000.</span>
+<span id="L150"><a href="#L150">  150</a> Key ID 76000: Refer to the Get Status section in Programming Series 2 Devices using the Debug Challenge Interface (DCI) and Serial Wire Debug (SWD) for the description (HSE-SVH) of the value.</span>
+<span id="L151"><a href="#L151">  151</a> Key ID 76001: Refer to the Read User Configuration section in Programming Series 2 Devices using the Debug Challenge Interface (DCI) and Serial Wire Debug (SWD) for the description (HSE-SVH) of the value.</span>
+<span id="L152"><a href="#L152">  152</a> Key ID 76002 and 76003: Refer to Key Reference for Public Sign Key and Public Command Key.</span>
+<span id="L153"><a href="#L153">  153</a> Key ID 76004: One nibble per tamper source. Refer to the Anti-Tamper Configuration section in Programming Series 2 Devices using the Debug Challenge Interface (DCI) and Serial Wire Debug (SWD) for the description of the value.</span></pre>

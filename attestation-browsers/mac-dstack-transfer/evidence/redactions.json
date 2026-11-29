@@ -1,0 +1,57 @@
+[
+  {
+    "bundle_path": "interop/evidence/mac-a-export-category.response.json",
+    "origin": "demo-integration/evidence/mac-a-export-category.response.json",
+    "original_sha256": "75ef0fa973956b3290012bef56541dffc9eb174ac39435fb0b6d2a82a4b0057b",
+    "parcel_keccak_equals_envelopeDigest_at_build": true,
+    "change": "field \"parcel\" (254 bytes) replaced by \"parcelHeader\": bytes 0-193 split into sender/recipient session keys, recipient member, scope; bytes 194-253 (sealed group key) omitted"
+  },
+  {
+    "bundle_path": "interop/evidence/mac-a-export-overall.response.json",
+    "origin": "demo-integration/evidence/mac-a-export-overall.response.json",
+    "original_sha256": "30a5abc7dbbd8bff55a2ccd13aca9a91bf9f7215eafb4cffc72fd92034ae5f51",
+    "parcel_keccak_equals_envelopeDigest_at_build": true,
+    "change": "field \"parcel\" (254 bytes) replaced by \"parcelHeader\": bytes 0-193 split into sender/recipient session keys, recipient member, scope; bytes 194-253 (sealed group key) omitted"
+  },
+  {
+    "bundle_path": "interop/evidence/interop-mac-export-overall.response.json",
+    "origin": "demo-integration/evidence/interop-mac-export-overall.response.json",
+    "original_sha256": "0cbaa9861ab8f206e597c8f5a57ab6fc9e47c9dbfb03019222183762927f771a",
+    "parcel_keccak_equals_envelopeDigest_at_build": true,
+    "change": "field \"parcel\" (254 bytes) replaced by \"parcelHeader\": bytes 0-193 split into sender/recipient session keys, recipient member, scope; bytes 194-253 (sealed group key) omitted"
+  },
+  {
+    "bundle_path": "interop/evidence/interop-dstack-import-overall.response.json",
+    "origin": "demo-integration/evidence/interop-dstack-import-overall.response.json",
+    "original_sha256": "1ecd8a7b865c68dbb333cbff07a43169e3894b4953079f00fe6c62f12f55c4b8",
+    "parcel_keccak_equals_envelopeDigest_at_build": true,
+    "change": "field \"parcel\" (254 bytes) replaced by \"parcelHeader\": bytes 0-193 split into sender/recipient session keys, recipient member, scope; bytes 194-253 (sealed group key) omitted"
+  },
+  {
+    "bundle_path": "interop/evidence/restart-old-session-envelope.response.json",
+    "origin": "demo-integration/evidence/restart-old-session-envelope.response.json",
+    "original_sha256": "c39dc855f6502eea1c70a13a0f36c292d373ee6a26d2be0ed4eb10ecb697f9e0",
+    "parcel_keccak_equals_envelopeDigest_at_build": true,
+    "change": "field \"parcel\" (254 bytes) replaced by \"parcelHeader\": bytes 0-193 split into sender/recipient session keys, recipient member, scope; bytes 194-253 (sealed group key) omitted"
+  },
+  {
+    "bundle_path": "interop/evidence/restart-dstack-export-overall.response.json",
+    "origin": "demo-integration/evidence/restart-dstack-export-overall.response.json",
+    "original_sha256": "5f67caea5c9b8629038ba336dde194a6a7e4d9a4d90f8b116b282de6d2d8382b",
+    "parcel_keccak_equals_envelopeDigest_at_build": true,
+    "change": "field \"parcel\" (254 bytes) replaced by \"parcelHeader\": bytes 0-193 split into sender/recipient session keys, recipient member, scope; bytes 194-253 (sealed group key) omitted"
+  },
+  {
+    "bundle_path": "interop/evidence/restart-mac-b-export-category.response.json",
+    "origin": "demo-integration/evidence/restart-mac-b-export-category.response.json",
+    "original_sha256": "658dbfca2fe02bd4d787aef7b85dc89e4b3bbc6b0c8fc510583f3b06fbf1694e",
+    "parcel_keccak_equals_envelopeDigest_at_build": true,
+    "change": "field \"parcel\" (254 bytes) replaced by \"parcelHeader\": bytes 0-193 split into sender/recipient session keys, recipient member, scope; bytes 194-253 (sealed group key) omitted"
+  },
+  {
+    "bundle_path": "interop/evidence/dstack-platform-attestation.json",
+    "origin": "demo-integration/evidence/dstack-platform-attestation.json",
+    "original_sha256": "8af44a9319d2ff2acec0fc79a92c9bd85545e7dffd6ba519b013f7d4a80b6e69",
+    "change": "fields \"tcb_info.app_compose\" and \"compose_file\" (identical app-compose text; its image reference names the author) omitted; SHA-256 of that text = compose hash 4c9af7aa2ff6eecbcaec4f7476e46fc672c38bc62893c918a62bca28d582c7fa, the RTMR3 compose-hash event payload. Quote, registers and event log unchanged. Read from data/dstack/historical-20260916/."
+  }
+]

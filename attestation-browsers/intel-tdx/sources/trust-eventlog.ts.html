@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>trust-eventlog.ts</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="trust-eventlog.ts">raw file</a></p><h1>trust-eventlog.ts</h1><p>Phala-Network/trust-center @ b2cf9eff3226ed503ccab13e51747b26d37e3a5a</p><p><a href="https://github.com/Phala-Network/trust-center/blob/b2cf9eff3226ed503ccab13e51747b26d37e3a5a/packages/verifier/src/verification/eventLogVerification.ts">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> import {createHash} from &#x27;node:crypto&#x27;</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> import type {EventLog} from &#x27;../types&#x27;</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> /**</span>
+<span id="L6"><a href="#L6">    6</a>  * Replays the RTMR hash calculation from a history of event digests.</span>
+<span id="L7"><a href="#L7">    7</a>  * Reference implementation: https://github.com/Dstack-TEE/dstack/blob/2ccc6a74e9dbf15ce299b437e1d156c573896dd0/sdk/js/src/index.ts#L106</span>
+<span id="L8"><a href="#L8">    8</a>  */</span>
+<span id="L9"><a href="#L9">    9</a> export function replayRtmr(history: string[]): string {</span>
+<span id="L10"><a href="#L10">   10</a>   const INIT_MR =</span>
+<span id="L11"><a href="#L11">   11</a>     &#x27;000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000&#x27;</span>
+<span id="L12"><a href="#L12">   12</a>   if (history.length === 0) {</span>
+<span id="L13"><a href="#L13">   13</a>     return INIT_MR</span>
+<span id="L14"><a href="#L14">   14</a>   }</span>
+<span id="L15"><a href="#L15">   15</a>   let mr = Buffer.from(INIT_MR, &#x27;hex&#x27;)</span>
+<span id="L16"><a href="#L16">   16</a>   for (const content of history) {</span>
+<span id="L17"><a href="#L17">   17</a>     // Convert hex string to buffer</span>
+<span id="L18"><a href="#L18">   18</a>     let contentBuffer = Buffer.from(content, &#x27;hex&#x27;)</span>
+<span id="L19"><a href="#L19">   19</a>     // Pad content with zeros if shorter than 48 bytes</span>
+<span id="L20"><a href="#L20">   20</a>     if (contentBuffer.length &lt; 48) {</span>
+<span id="L21"><a href="#L21">   21</a>       const padding = Buffer.alloc(48 - contentBuffer.length, 0)</span>
+<span id="L22"><a href="#L22">   22</a>       contentBuffer = Buffer.concat([contentBuffer, padding])</span>
+<span id="L23"><a href="#L23">   23</a>     }</span>
+<span id="L24"><a href="#L24">   24</a>     mr = createHash(&#x27;sha384&#x27;)</span>
+<span id="L25"><a href="#L25">   25</a>       .update(Buffer.concat([mr, contentBuffer]))</span>
+<span id="L26"><a href="#L26">   26</a>       .digest()</span>
+<span id="L27"><a href="#L27">   27</a>   }</span>
+<span id="L28"><a href="#L28">   28</a>   return mr.toString(&#x27;hex&#x27;)</span>
+<span id="L29"><a href="#L29">   29</a> }</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> export interface EventLogVerificationResult {</span>
+<span id="L32"><a href="#L32">   32</a>   isValid: boolean</span>
+<span id="L33"><a href="#L33">   33</a>   failures: string[]</span>
+<span id="L34"><a href="#L34">   34</a> }</span>
+<span id="L35"><a href="#L35">   35</a> </span>
+<span id="L36"><a href="#L36">   36</a> /**</span>
+<span id="L37"><a href="#L37">   37</a>  * Verifies that the event log replays to the expected RTMR values.</span>
+<span id="L38"><a href="#L38">   38</a>  */</span>
+<span id="L39"><a href="#L39">   39</a> export function verifyEventLog(</span>
+<span id="L40"><a href="#L40">   40</a>   eventLog: EventLog,</span>
+<span id="L41"><a href="#L41">   41</a>   rtmrs: {</span>
+<span id="L42"><a href="#L42">   42</a>     rtmr0: string</span>
+<span id="L43"><a href="#L43">   43</a>     rtmr1: string</span>
+<span id="L44"><a href="#L44">   44</a>     rtmr2: string</span>
+<span id="L45"><a href="#L45">   45</a>     rtmr3: string</span>
+<span id="L46"><a href="#L46">   46</a>   },</span>
+<span id="L47"><a href="#L47">   47</a> ): EventLogVerificationResult {</span>
+<span id="L48"><a href="#L48">   48</a>   const failures: string[] = []</span>
+<span id="L49"><a href="#L49">   49</a>   const expectedRtmrs = [rtmrs.rtmr0, rtmrs.rtmr1, rtmrs.rtmr2, rtmrs.rtmr3]</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a>   for (let idx = 0; idx &lt; 4; idx++) {</span>
+<span id="L52"><a href="#L52">   52</a>     const history = eventLog</span>
+<span id="L53"><a href="#L53">   53</a>       .filter((event) =&gt; event.imr === idx)</span>
+<span id="L54"><a href="#L54">   54</a>       .map((event) =&gt; event.digest)</span>
+<span id="L55"><a href="#L55">   55</a>     const calculatedRtmr = replayRtmr(history)</span>
+<span id="L56"><a href="#L56">   56</a> </span>
+<span id="L57"><a href="#L57">   57</a>     if (calculatedRtmr !== expectedRtmrs[idx]) {</span>
+<span id="L58"><a href="#L58">   58</a>       failures.push(</span>
+<span id="L59"><a href="#L59">   59</a>         `Event log verification failed for RTMR${idx}: calculated ${calculatedRtmr} does not match expected ${expectedRtmrs[idx]}`,</span>
+<span id="L60"><a href="#L60">   60</a>       )</span>
+<span id="L61"><a href="#L61">   61</a>     }</span>
+<span id="L62"><a href="#L62">   62</a>   }</span>
+<span id="L63"><a href="#L63">   63</a> </span>
+<span id="L64"><a href="#L64">   64</a>   return {</span>
+<span id="L65"><a href="#L65">   65</a>     isValid: failures.length === 0,</span>
+<span id="L66"><a href="#L66">   66</a>     failures,</span>
+<span id="L67"><a href="#L67">   67</a>   }</span>
+<span id="L68"><a href="#L68">   68</a> }</span></pre>

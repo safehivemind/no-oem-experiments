@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>PROTOCOL.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="PROTOCOL.md">raw file</a></p><h1>PROTOCOL.md</h1><p>edge-tee commit b816851 (2026-06-05); stm32u3-dua wire contract</p><p>No public URL. Origin: stm32u3-dua/PROTOCOL.md</p><pre><span id="L1"><a href="#L1">    1</a> # Wire contract — U385 DUA attestation demo</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> Shared spec for firmware ↔ host ↔ website ↔ on-chain. Do not diverge from this.</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> ## 1. UART framing (host ⇄ chip, USART1 PA9/PA10 → /dev/ttyACM0, 115200 8N1)</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> Line-oriented ASCII commands, binary payloads hex-encoded. One request → one response line.</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> | host → chip        | chip → host                                              |</span>
+<span id="L10"><a href="#L10">   10</a> |--------------------|----------------------------------------------------------|</span>
+<span id="L11"><a href="#L11">   11</a> | `HELLO\n`          | `HELLO &lt;instance_id_hex&gt;\n` (UEID / device serial)       |</span>
+<span id="L12"><a href="#L12">   12</a> | `LEAF\n`           | `LEAF &lt;pack2_512B_hex&gt;\n` (raw PACK2 region; host reconstructs leaf) |</span>
+<span id="L13"><a href="#L13">   13</a> | `ATTEST &lt;nonce_hex&gt;\n` (32B nonce) | `ATTEST &lt;eat_cose_hex&gt;\n` (COSE_Sign1 bytes) |</span>
+<span id="L14"><a href="#L14">   14</a> | `ERR ...`          | any malformed/failed request → `ERR &lt;reason&gt;\n` (propagate, do not retry) |</span>
+<span id="L15"><a href="#L15">   15</a> </span>
+<span id="L16"><a href="#L16">   16</a> ## 2. PSA EAT (what the chip signs)</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> COSE_Sign1 (CBOR), `alg = ES256 (-7)`, signed by the DUA_USER_FU P-256 key.</span>
+<span id="L19"><a href="#L19">   19</a> Protected header: alg. Payload = CBOR map of claims:</span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a> | claim key | name              | value                                              |</span>
+<span id="L22"><a href="#L22">   22</a> |-----------|-------------------|----------------------------------------------------|</span>
+<span id="L23"><a href="#L23">   23</a> | 10        | EAT nonce         | the 32B challenge from `ATTEST`                     |</span>
+<span id="L24"><a href="#L24">   24</a> | 256       | UEID / instance   | device serial (matches HELLO)                       |</span>
+<span id="L25"><a href="#L25">   25</a> | 396       | SW components     | array; element `{1: type, 2: measurement_32B}` — measurement = SHA-256 of running firmware |</span>
+<span id="L26"><a href="#L26">   26</a> | -75000    | PSA profile       | &quot;PSA_IOT_PROFILE_1&quot; (string)                        |</span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a> Signature = COSE_Sign1 over the Sig_structure (`&quot;Signature1&quot;` context). ST emits the</span>
+<span id="L29"><a href="#L29">   29</a> ECDSA as raw `r‖s` (64B) inside the COSE sig slot — verifiers consume it directly (COSE</span>
+<span id="L30"><a href="#L30">   30</a> already uses raw r‖s, unlike the DER in the X.509 leaf cert).</span>
+<span id="L31"><a href="#L31">   31</a> </span>
+<span id="L32"><a href="#L32">   32</a> ## 3. proof_bundle.json (host-produced, canonical; consumed by website + on-chain)</span>
+<span id="L33"><a href="#L33">   33</a> </span>
+<span id="L34"><a href="#L34">   34</a> ```json</span>
+<span id="L35"><a href="#L35">   35</a> {</span>
+<span id="L36"><a href="#L36">   36</a>   &quot;instance_id_hex&quot;:  &quot;0119...&quot;,            // UEID</span>
+<span id="L37"><a href="#L37">   37</a>   &quot;device_pubkey_xy&quot;: &quot;04&lt;32B X&gt;&lt;32B Y&gt;&quot;,   // P-256 DUA pubkey, from reconstructed leaf</span>
+<span id="L38"><a href="#L38">   38</a>   &quot;dua_leaf_der_hex&quot;: &quot;30...&quot;,              // reconstructed X.509 leaf (DER)</span>
+<span id="L39"><a href="#L39">   39</a>   &quot;st_root_fingerprint&quot;: &quot;&lt;sha256 of ST published root cert DER&gt;&quot;,</span>
+<span id="L40"><a href="#L40">   40</a>   &quot;nonce_hex&quot;:        &quot;&lt;32B challenge&gt;&quot;,</span>
+<span id="L41"><a href="#L41">   41</a>   &quot;measurement_hex&quot;:  &quot;&lt;32B firmware SHA-256&gt;&quot;,   // from SW-components claim</span>
+<span id="L42"><a href="#L42">   42</a>   &quot;eat_cose_hex&quot;:     &quot;d2845...&quot;,           // full COSE_Sign1</span>
+<span id="L43"><a href="#L43">   43</a>   &quot;cose_sig_rs_hex&quot;:  &quot;&lt;64B r‖s&gt;&quot;,          // extracted COSE signature</span>
+<span id="L44"><a href="#L44">   44</a>   &quot;cose_tbs_hex&quot;:     &quot;&lt;Sig_structure bytes&gt;&quot;,    // exact bytes the sig covers</span>
+<span id="L45"><a href="#L45">   45</a>   &quot;verified&quot;: { &quot;chain&quot;: true, &quot;cose&quot;: true, &quot;nonce&quot;: true }</span>
+<span id="L46"><a href="#L46">   46</a> }</span>
+<span id="L47"><a href="#L47">   47</a> ```</span>
+<span id="L48"><a href="#L48">   48</a> </span>
+<span id="L49"><a href="#L49">   49</a> ## 4. On-chain proof (IVerifier.verify input — ABI-encoded)</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a> `abi.encode(bytes devicePubkeyXY, bytes32 cosePayloadDigest, bytes32 r, bytes32 s,</span>
+<span id="L52"><a href="#L52">   52</a>             bytes32 measurement, bytes32 nonce, bytes32 stRootFingerprint)`</span>
+<span id="L53"><a href="#L53">   53</a> </span>
+<span id="L54"><a href="#L54">   54</a> `Stm32DuaVerifier.verify` returns:</span>
+<span id="L55"><a href="#L55">   55</a> - `codeId`   = `measurement` (the firmware SHA-256 → checked against TEEBridge.allowedCode)</span>
+<span id="L56"><a href="#L56">   56</a> - `pubkey`   = `devicePubkeyXY` (member key)</span>
+<span id="L57"><a href="#L57">   57</a> - `userData` = `abi.encode(nonce)` (freshness / attested challenge)</span>
+<span id="L58"><a href="#L58">   58</a> </span>
+<span id="L59"><a href="#L59">   59</a> Verifier MUST: (a) secp256r1-verify (r,s) over `cosePayloadDigest` with `devicePubkeyXY`</span>
+<span id="L60"><a href="#L60">   60</a> using the 0x100 precompile; (b) require `stRootFingerprint` ∈ allowed roots. Leaf→root</span>
+<span id="L61"><a href="#L61">   61</a> ECDSA chain check is done off-chain by the host verifier (the on-chain side trusts the</span>
+<span id="L62"><a href="#L62">   62</a> pinned root fingerprint + the device-key signature, like the Android verifier&#x27;s model).</span>
+<span id="L63"><a href="#L63">   63</a> </span>
+<span id="L64"><a href="#L64">   64</a> ## 5. ST published root (the trust anchor)</span>
+<span id="L65"><a href="#L65">   65</a> `Utilities/Certificates/stm32u375xx-u385xx_st_ca_01_dua_user_FU_certificate.pem`</span>
+<span id="L66"><a href="#L66">   66</a> (local: `host/st_ca_01_root.pem`). `st_root_fingerprint` = SHA-256 of its DER.</span></pre>

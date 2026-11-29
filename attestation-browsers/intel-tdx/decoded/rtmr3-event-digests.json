@@ -1,0 +1,56 @@
+[
+  {
+    "event": "system-preparing",
+    "event_type": 134217729,
+    "digest": "f9974020ef507068183313d0ca808e0d1ca9b2d1ad0c61f5784e7157c362c06536f5ddacdad4451693f48fcc72fff624"
+  },
+  {
+    "event": "app-id",
+    "event_type": 134217729,
+    "digest": "c0393c3bfae9eb5ce876ec457606c34fd4d9f1af268c06f8cf993298ce19a464d1ebd26b4b019651714578d28dead365",
+    "event_payload": "ce04369e0a8f541ee56f915d04581f927271ffd0"
+  },
+  {
+    "event": "compose-hash",
+    "event_type": 134217729,
+    "digest": "6d73e101cad6236c91ba6158c5a60266cdf31e06a8e324163d6a027bc4ae1950bba63aab9d6b971d82936889e9a96c61",
+    "event_payload": "d43817f16f089464de2fc0ffc73c93d51eb0c0ecc0c1464c0fdae053be745c57"
+  },
+  {
+    "event": "instance-id",
+    "event_type": 134217729,
+    "digest": "f3b54e851cf0d87ccce33c77580481f7c876fb5ba3d0f97b5db745cc796a4ec3d98a6dfa13f0439b86cb55d2ef4f5d68",
+    "event_payload": "a9f010ec1f09e42fc047fe22a11288f98ac6b804"
+  },
+  {
+    "event": "boot-mr-done",
+    "event_type": 134217729,
+    "digest": "98bd7e6bd3952720b65027fd494834045d06b4a714bf737a06b874638b3ea00ff402f7f583e3e3b05e921c8570433ac6"
+  },
+  {
+    "event": "mr-kms",
+    "event_type": 134217729,
+    "digest": "65828c6f922910fd0e272501a8b2bb6b03e24c99bb19d1cd530586061d8738f9dd0564752db23d556a6b381cbf465a85"
+  },
+  {
+    "event": "os-image-hash",
+    "event_type": 134217729,
+    "digest": "dc15768ace33ac7ecd2f86dc032917ed0674d8218a8e138db68e16a4985b2fc4c4576a4b2c8697b83d2a88c990b6f855",
+    "event_payload": "6427f4f5ded88b72d326bd973e581c1689c5080c6444a0cf90fec7d9e4c8b92a"
+  },
+  {
+    "event": "key-provider",
+    "event_type": 134217729,
+    "digest": "83368b43a0fc6f824f5a9220592df85fd30e2d405ecbd253a5c6354af63e6c9b41aec557c38a38e348ab87f9ac8fc68c"
+  },
+  {
+    "event": "storage-fs",
+    "event_type": 134217729,
+    "digest": "ba51104636900268b0e059fa3d266419d079d1e94aea26fb9fcbb8d764bf4c89a67ac271b8a0d1a3989945132a111fc7"
+  },
+  {
+    "event": "system-ready",
+    "event_type": 134217729,
+    "digest": "1a76b2a80a0be71eae59f80945d876351a7a3fb8e9fd1ff1cede5734aa84ea11fd72b4edfbb6f04e5a85edd114c751bd"
+  }
+]

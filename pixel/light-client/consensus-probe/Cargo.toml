@@ -1,0 +1,11 @@
+[package]
+name = "no-oem-consensus-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+alloy = "=1.0.37"
+eyre = "0.6.8"
+helios-ethereum = { git = "https://github.com/a16z/helios", rev = "89ac422fdf989ac9637bfa646f258316c06fb17d" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }

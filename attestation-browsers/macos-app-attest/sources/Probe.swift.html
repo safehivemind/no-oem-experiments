@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Probe.swift</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="Probe.swift">raw file</a></p><h1>Probe.swift</h1><p>Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; source of both probe variants (-D HONEST / -D MODIFIED)</p><p>No public URL. Origin: apple-workspace/macos/Probe.swift</p><pre><span id="L1"><a href="#L1">    1</a> import Foundation</span>
+<span id="L2"><a href="#L2">    2</a> import DeviceCheck</span>
+<span id="L3"><a href="#L3">    3</a> import CryptoKit</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> // Isolated evidence client. Never deletes keys or changes platform security.</span>
+<span id="L6"><a href="#L6">    6</a> #if MODIFIED</span>
+<span id="L7"><a href="#L7">    7</a> let operationResult = 5</span>
+<span id="L8"><a href="#L8">    8</a> #else</span>
+<span id="L9"><a href="#L9">    9</a> let operationResult = 4</span>
+<span id="L10"><a href="#L10">   10</a> #endif</span>
+<span id="L11"><a href="#L11">   11</a> let args = CommandLine.arguments</span>
+<span id="L12"><a href="#L12">   12</a> guard args.count == 5 else { exit(64) }</span>
+<span id="L13"><a href="#L13">   13</a> let mode = args[1], output = URL(fileURLWithPath: args[2], isDirectory: true)</span>
+<span id="L14"><a href="#L14">   14</a> let challengeURL = URL(fileURLWithPath: args[3])</span>
+<span id="L15"><a href="#L15">   15</a> let keyURL = URL(fileURLWithPath: args[4])</span>
+<span id="L16"><a href="#L16">   16</a> try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)</span>
+<span id="L17"><a href="#L17">   17</a> func save(_ name: String, _ data: Data) {</span>
+<span id="L18"><a href="#L18">   18</a>     do { try data.write(to: output.appendingPathComponent(name), options: .atomic) }</span>
+<span id="L19"><a href="#L19">   19</a>     catch { exit(70) }</span>
+<span id="L20"><a href="#L20">   20</a> }</span>
+<span id="L21"><a href="#L21">   21</a> func fail(_ stage: String, _ error: Error?) -&gt; Never {</span>
+<span id="L22"><a href="#L22">   22</a>     save(&quot;error.txt&quot;, Data(&quot;\(stage): \(String(describing: error))&quot;.utf8)); exit(1)</span>
+<span id="L23"><a href="#L23">   23</a> }</span>
+<span id="L24"><a href="#L24">   24</a> let service = DCAppAttestService.shared</span>
+<span id="L25"><a href="#L25">   25</a> save(&quot;runtime.json&quot;, try JSONSerialization.data(withJSONObject: [</span>
+<span id="L26"><a href="#L26">   26</a>     &quot;supported&quot;: service.isSupported, &quot;operation_result&quot;: operationResult,</span>
+<span id="L27"><a href="#L27">   27</a>     &quot;mode&quot;: mode, &quot;os&quot;: ProcessInfo.processInfo.operatingSystemVersionString,</span>
+<span id="L28"><a href="#L28">   28</a>     &quot;bundle&quot;: Bundle.main.bundleIdentifier ?? &quot;&quot;, &quot;executable&quot;: args[0]</span>
+<span id="L29"><a href="#L29">   29</a> ], options: [.prettyPrinted, .sortedKeys]))</span>
+<span id="L30"><a href="#L30">   30</a> guard service.isSupported else { fail(&quot;unsupported&quot;, nil) }</span>
+<span id="L31"><a href="#L31">   31</a> let clientData = try Data(contentsOf: challengeURL)</span>
+<span id="L32"><a href="#L32">   32</a> save(&quot;clientData.bin&quot;, clientData)</span>
+<span id="L33"><a href="#L33">   33</a> let digest = Data(SHA256.hash(data: clientData))</span>
+<span id="L34"><a href="#L34">   34</a> let semaphore = DispatchSemaphore(value: 0)</span>
+<span id="L35"><a href="#L35">   35</a> var keyID = &quot;&quot;</span>
+<span id="L36"><a href="#L36">   36</a> if mode == &quot;enroll&quot; {</span>
+<span id="L37"><a href="#L37">   37</a>     guard !FileManager.default.fileExists(atPath: keyURL.path) else { fail(&quot;key_file_exists&quot;, nil) }</span>
+<span id="L38"><a href="#L38">   38</a>     service.generateKey { key, error in</span>
+<span id="L39"><a href="#L39">   39</a>         guard let key = key, error == nil else { fail(&quot;generateKey&quot;, error) }</span>
+<span id="L40"><a href="#L40">   40</a>         keyID = key</span>
+<span id="L41"><a href="#L41">   41</a>         do { try key.write(to: keyURL, atomically: true, encoding: .utf8) }</span>
+<span id="L42"><a href="#L42">   42</a>         catch { fail(&quot;save_key_id&quot;, error) }</span>
+<span id="L43"><a href="#L43">   43</a>         semaphore.signal()</span>
+<span id="L44"><a href="#L44">   44</a>     }</span>
+<span id="L45"><a href="#L45">   45</a>     guard semaphore.wait(timeout: .now() + 60) == .success else { fail(&quot;generate_timeout&quot;, nil) }</span>
+<span id="L46"><a href="#L46">   46</a> } else {</span>
+<span id="L47"><a href="#L47">   47</a>     keyID = try String(contentsOf: keyURL, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)</span>
+<span id="L48"><a href="#L48">   48</a> }</span>
+<span id="L49"><a href="#L49">   49</a> save(&quot;keyId.txt&quot;, Data(keyID.utf8))</span>
+<span id="L50"><a href="#L50">   50</a> if mode == &quot;enroll&quot; {</span>
+<span id="L51"><a href="#L51">   51</a>     service.attestKey(keyID, clientDataHash: digest) { data, error in</span>
+<span id="L52"><a href="#L52">   52</a>         guard let data = data, error == nil else { fail(&quot;attestKey&quot;, error) }</span>
+<span id="L53"><a href="#L53">   53</a>         save(&quot;attestation.cbor&quot;, data); semaphore.signal()</span>
+<span id="L54"><a href="#L54">   54</a>     }</span>
+<span id="L55"><a href="#L55">   55</a> } else if mode == &quot;assert&quot; {</span>
+<span id="L56"><a href="#L56">   56</a>     service.generateAssertion(keyID, clientDataHash: digest) { data, error in</span>
+<span id="L57"><a href="#L57">   57</a>         guard let data = data, error == nil else { fail(&quot;generateAssertion&quot;, error) }</span>
+<span id="L58"><a href="#L58">   58</a>         save(&quot;assertion.cbor&quot;, data); semaphore.signal()</span>
+<span id="L59"><a href="#L59">   59</a>     }</span>
+<span id="L60"><a href="#L60">   60</a> } else { fail(&quot;invalid_mode&quot;, nil) }</span>
+<span id="L61"><a href="#L61">   61</a> guard semaphore.wait(timeout: .now() + 90) == .success else { fail(&quot;operation_timeout&quot;, nil) }</span>
+<span id="L62"><a href="#L62">   62</a> save(&quot;done.txt&quot;, Data(&quot;complete&quot;.utf8))</span></pre>

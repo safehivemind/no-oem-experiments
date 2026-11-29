@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>sepolia-README.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="sepolia-README.md">raw file</a></p><h1>sepolia-README.md</h1><p>Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run</p><p>No public URL. Origin: silabs-secure-vault/light-client/sepolia/README.md</p><pre><span id="L1"><a href="#L1">    1</a> # L1 Sepolia registry / TLS experiment</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> The existing TEE Interop deployer is reused via the same local configuration</span>
+<span id="L4"><a href="#L4">    4</a> reference used by `demo-integration/control.py`. No key is copied into this tree.</span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> `contracts/TEEBridge.sol` and `IVerifier.sol` are unmodified copies of the existing</span>
+<span id="L7"><a href="#L7">    7</a> TEE Interop sources; `source-manifest.json` records their digests. The compiled</span>
+<span id="L8"><a href="#L8">    8</a> registry begins empty. Adapter deployment, enrollment and legacy admission</span>
+<span id="L9"><a href="#L9">    9</a> weaknesses are separate work, not silently solved by redeploying the registry.</span>
+<span id="L10"><a href="#L10">   10</a> </span>
+<span id="L11"><a href="#L11">   11</a> ```sh</span>
+<span id="L12"><a href="#L12">   12</a> forge build --root silabs-secure-vault/light-client/sepolia</span>
+<span id="L13"><a href="#L13">   13</a> python3 silabs-secure-vault/light-client/sepolia/deploy.py</span>
+<span id="L14"><a href="#L14">   14</a> # Once the existing account has L1 Sepolia test ETH:</span>
+<span id="L15"><a href="#L15">   15</a> python3 silabs-secure-vault/light-client/sepolia/deploy.py --broadcast</span>
+<span id="L16"><a href="#L16">   16</a> python3 silabs-secure-vault/light-client/sepolia/prepare_tls.py \</span>
+<span id="L17"><a href="#L17">   17</a>   --deployment silabs-secure-vault/light-client/evidence/local-sprint/sepolia-deployment.json</span>
+<span id="L18"><a href="#L18">   18</a> ```</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> The planning command checks chain ID, deployer identity, balance, nonce and gas;</span>
+<span id="L21"><a href="#L21">   21</a> it never broadcasts by default. The explicit broadcast command enforces fee and</span>
+<span id="L22"><a href="#L22">   22</a> gas limits, records the transaction immediately, checks successful deployment and</span>
+<span id="L23"><a href="#L23">   23</a> owner, then records code hash and receipt. An existing completed or pending</span>
+<span id="L24"><a href="#L24">   24</a> broadcast record prevents duplicate deployment. Inspect the recorded address and</span>
+<span id="L25"><a href="#L25">   25</a> transaction rather than replacing that record to rerun the command.</span>
+<span id="L26"><a href="#L26">   26</a> </span>
+<span id="L27"><a href="#L27">   27</a> The first live plan found the account&#x27;s L1 Sepolia balance was zero. Estimated</span>
+<span id="L28"><a href="#L28">   28</a> creation gas was 1,511,574; the then-current conservative fee/gas budget was</span>
+<span id="L29"><a href="#L29">   29</a> 0.005728 ETH. This is testnet ETH and the price/budget can change. Nothing was</span>
+<span id="L30"><a href="#L30">   30</a> broadcast. The plan&#x27;s predicted address is not a deployed contract.</span>
+<span id="L31"><a href="#L31">   31</a> </span>
+<span id="L32"><a href="#L32">   32</a> `prepare_tls.py` requires an actual successful deployment record. It prepares a</span>
+<span id="L33"><a href="#L33">   33</a> separate generated firmware tree targeting `ethereum-sepolia-rpc.publicnode.com`,</span>
+<span id="L34"><a href="#L34">   34</a> chain 11155111, and the deployed registry, with the existing GTS Root R4 trust</span>
+<span id="L35"><a href="#L35">   35</a> anchor. The server certificate chain was checked during preparation. Supply real</span>
+<span id="L36"><a href="#L36">   36</a> L1 adapter addresses to enable the matching peer curves; zero defaults are</span>
+<span id="L37"><a href="#L37">   37</a> placeholders, not valid enrollment. Build/sign/flash only after reviewing those</span>
+<span id="L38"><a href="#L38">   38</a> measured policy inputs.</span>
+<span id="L39"><a href="#L39">   39</a> </span>
+<span id="L40"><a href="#L40">   40</a> This TLS client trusts the API for policy. The separate consensus firmware proves</span>
+<span id="L41"><a href="#L41">   41</a> finalized execution roots, but currently does not verify registry account/storage</span>
+<span id="L42"><a href="#L42">   42</a> proofs or drive the peer-policy gate. Keep those experiment claims distinct.</span></pre>

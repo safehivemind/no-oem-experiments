@@ -1,0 +1,321 @@
+selected receipts: {  / retained RPC receipts, logs decoded /
+  mac-bootstrap-overall: {
+    transactionHash: 0xdd66509c85e3634a0236dc4a2fe1ffc8db14947cb1559841610cb1b915495a9c,
+    blockNumber: 46911355,
+    blockTimestamp: 1789590998,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Asserted: {  / log 85 · 0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C /
+        keyId: 0x94d7948916b84065d9d046a9f76c7beabf872831c8e138d0c80940b281e2740b,
+        counter: 8,
+        context: 0x07d463061b1d660360a2037e9c6832104b876b2b939e9079ae2ecae193fdc5d8
+      },
+      Checked: {  / log 86 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0x68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8,
+        category: 0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec,
+        owner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        context: 0x07d463061b1d660360a2037e9c6832104b876b2b939e9079ae2ecae193fdc5d8,
+        sessionKeyHash: 0x083ffadd9470956eb6aab8f3c3a83c7cfbf18e39092cd6b3ee67d334997052bb
+      },
+      Bootstrapped: {  / log 87 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        scope: 0x0000000000000000000000000000000000000000000000000000000000000000,
+        member: 0x68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8,
+        x: 0xf72414af8179ab592c6c45971944296b0b62f2bceced276e8e6fc22d88a9b11,
+        y: 0x1959123f18294c0cfddc2a95aec21bed2ec5a5665485c243612b295e93a8616a
+      }
+    ]
+  },
+  mac-claim: {
+    transactionHash: 0xb2a04888340125a031d648b50f4629a3c441fb934aa464b4f1300aa6e69a8e7a,
+    blockNumber: 46911352,
+    blockTimestamp: 1789590992,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Asserted: {  / log 154 · 0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C /
+        keyId: 0x94d7948916b84065d9d046a9f76c7beabf872831c8e138d0c80940b281e2740b,
+        counter: 6,
+        context: 0x3c12014d339da6eb0ad2ce6c6de3d59a18562820e6ebbc30e22ece4bb9e89ba3
+      },
+      Checked: {  / log 155 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0x68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8,
+        category: 0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec,
+        owner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        context: 0x3c12014d339da6eb0ad2ce6c6de3d59a18562820e6ebbc30e22ece4bb9e89ba3,
+        sessionKeyHash: 0x083ffadd9470956eb6aab8f3c3a83c7cfbf18e39092cd6b3ee67d334997052bb
+      },
+      Transfer: {  / log 156 · 0x54aAF03b0d97D3e11568B68c6dad765940CcE3AB /
+        from: 0x0000000000000000000000000000000000000000,
+        to: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        tokenId: 0x68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8
+      },
+      Transfer: {  / log 157 · 0x8aA02A17637A39c9A188ED5766d09CeEC728FC59 /
+        from: 0xcea3a2e7cbec98d0f2672e1b885f72b2705a24f6,
+        to: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        value: 1000000000000000000
+      },
+      Claimed: {  / log 158 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0x68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8,
+        recipient: 0x97883cb4b2f21530277f86490d8881654e36e6aa
+      }
+    ]
+  },
+  dstack-claim: {
+    transactionHash: 0x0236da62034a571f2d99d09335e03aa4d3d794b8940dedf9d8a4c94c01252ff0,
+    blockNumber: 46913998,
+    blockTimestamp: 1789596284,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Checked: {  / log 1 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0xfc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8,
+        category: 0xe742062fdd8a8f85c99828a998d8a0b7d68b80813c09664964d0fc1432774bba,
+        owner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        context: 0xc181d55100df9a2a070f9cf624df5f6081afd8dc2cf1ece6e03360007f65ad5e,
+        sessionKeyHash: 0x48ab10b4722584124448c4774baa5608d55f469a57cec0c23e6db422760acd67
+      },
+      Transfer: {  / log 2 · 0x54aAF03b0d97D3e11568B68c6dad765940CcE3AB /
+        from: 0x0000000000000000000000000000000000000000,
+        to: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        tokenId: 0xfc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8
+      },
+      Transfer: {  / log 3 · 0x8aA02A17637A39c9A188ED5766d09CeEC728FC59 /
+        from: 0xcea3a2e7cbec98d0f2672e1b885f72b2705a24f6,
+        to: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        value: 1000000000000000000
+      },
+      Claimed: {  / log 4 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0xfc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8,
+        recipient: 0x97883cb4b2f21530277f86490d8881654e36e6aa
+      }
+    ]
+  },
+  interop-dstack-refresh: {
+    transactionHash: 0x2b6ba8ae45cbbe95ac254e34fc16a967c4ebcaad4999bd8912bdcad1a5631bb6,
+    blockNumber: 46914005,
+    blockTimestamp: 1789596298,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Checked: {  / log 90 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0xfc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8,
+        category: 0xe742062fdd8a8f85c99828a998d8a0b7d68b80813c09664964d0fc1432774bba,
+        owner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        context: 0xd164798c1d28f0a4b2cd70a192134b39cf6e3681ea9d38d1494d57c8d4014dc3,
+        sessionKeyHash: 0x48ab10b4722584124448c4774baa5608d55f469a57cec0c23e6db422760acd67
+      }
+    ]
+  },
+  interop-mac-export-overall: {
+    transactionHash: 0x4af0b990bef333b8e8683161553c237ace0003106e0f8d43c7239b3948263a96,
+    blockNumber: 46914009,
+    blockTimestamp: 1789596306,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Asserted: {  / log 22 · 0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C /
+        keyId: 0x94d7948916b84065d9d046a9f76c7beabf872831c8e138d0c80940b281e2740b,
+        counter: 15,
+        context: 0x16df170de833b17fae2eece0fb84a1f7658232bbb44e900d18ffebf508c14417
+      },
+      Checked: {  / log 23 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0x68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8,
+        category: 0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec,
+        owner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        context: 0x16df170de833b17fae2eece0fb84a1f7658232bbb44e900d18ffebf508c14417,
+        sessionKeyHash: 0x083ffadd9470956eb6aab8f3c3a83c7cfbf18e39092cd6b3ee67d334997052bb
+      },
+      KeyReceipt: {  / log 24 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        scope: 0x0000000000000000000000000000000000000000000000000000000000000000,
+        member: 0x68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8,
+        envelopeDigest: 0x9a3ee79742e282cba2420ac8a2df07efa4af10465a0481f7b9d049f9e9b74efb,
+        context: 0x16df170de833b17fae2eece0fb84a1f7658232bbb44e900d18ffebf508c14417
+      }
+    ]
+  },
+  interop-dstack-import-overall: {
+    transactionHash: 0x200aed8b24e687f98c7f925bec81c10c7c9f6ce9e9d8282466f516105b7309b5,
+    blockNumber: 46914012,
+    blockTimestamp: 1789596312,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Checked: {  / log 28 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0xfc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8,
+        category: 0xe742062fdd8a8f85c99828a998d8a0b7d68b80813c09664964d0fc1432774bba,
+        owner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        context: 0xae150b26a384e832753e1e615a2acaae3653500edf1f084256466c2df34b0356,
+        sessionKeyHash: 0x48ab10b4722584124448c4774baa5608d55f469a57cec0c23e6db422760acd67
+      },
+      KeyReceipt: {  / log 29 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        scope: 0x0000000000000000000000000000000000000000000000000000000000000000,
+        member: 0xfc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8,
+        envelopeDigest: 0x9a3ee79742e282cba2420ac8a2df07efa4af10465a0481f7b9d049f9e9b74efb,
+        context: 0xae150b26a384e832753e1e615a2acaae3653500edf1f084256466c2df34b0356
+      }
+    ]
+  },
+  restart-old-session-envelope: {
+    transactionHash: 0x02140760e241e1b8d5a45dedcbff12b0bee5b125074b7c55a2de0681fcad917d,
+    blockNumber: 46914028,
+    blockTimestamp: 1789596344,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Checked: {  / log 104 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0xfc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8,
+        category: 0xe742062fdd8a8f85c99828a998d8a0b7d68b80813c09664964d0fc1432774bba,
+        owner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        context: 0xfa25f443ac8017bc55651206ce8a170a652f44e651026c787ada9642cd2991d7,
+        sessionKeyHash: 0x48ab10b4722584124448c4774baa5608d55f469a57cec0c23e6db422760acd67
+      },
+      KeyReceipt: {  / log 105 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        scope: 0x0000000000000000000000000000000000000000000000000000000000000000,
+        member: 0xfc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8,
+        envelopeDigest: 0x14a635437589cc8f83586795e7f57e423f6c52646c6c6b4962e22f4bb1a60bef,
+        context: 0xfa25f443ac8017bc55651206ce8a170a652f44e651026c787ada9642cd2991d7
+      }
+    ]
+  },
+  restart-mac-enroll: {
+    transactionHash: 0xec8eee9785f904eb3e3b89b252eccfefaff38f614af30111a679cac7a92ec539,
+    blockNumber: 46914034,
+    blockTimestamp: 1789596356,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Enrolled: {  / log 41 · 0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C /
+        keyId: 0x27a06a6dc7fb9ab9ac3e0ec1d2463fe1e8fba7772268cb69dd9e8f938c1c84cc,
+        expires: 1789769148
+      }
+    ]
+  },
+  restart-mac-import-overall: {
+    transactionHash: 0x2d962de1954997ad5abe79285cb85e13274d56a165b61e5d869f68a3ac7daa5a,
+    blockNumber: 46914045,
+    blockTimestamp: 1789596378,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Asserted: {  / log 0 · 0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C /
+        keyId: 0x27a06a6dc7fb9ab9ac3e0ec1d2463fe1e8fba7772268cb69dd9e8f938c1c84cc,
+        counter: 2,
+        context: 0x83acfdc20c1fe6bfd7efacab8a112a7dc3cb1707f2b1230c5ce55a119fcf0531
+      },
+      Checked: {  / log 1 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0x840424a910b7492f5f76218008cd12737de250e90e229c9b6dc5b258ddd6fb22,
+        category: 0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec,
+        owner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        context: 0x83acfdc20c1fe6bfd7efacab8a112a7dc3cb1707f2b1230c5ce55a119fcf0531,
+        sessionKeyHash: 0x88d95c58cd1dcd3436b12b0e6e1470c9bb70d52050a0bfbaf085a21e83978b13
+      },
+      KeyReceipt: {  / log 2 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        scope: 0x0000000000000000000000000000000000000000000000000000000000000000,
+        member: 0x840424a910b7492f5f76218008cd12737de250e90e229c9b6dc5b258ddd6fb22,
+        envelopeDigest: 0x35a505de39a2f08737a32ff4d4fc7d371b5066b5a585acf63c081e19d3581f24,
+        context: 0x83acfdc20c1fe6bfd7efacab8a112a7dc3cb1707f2b1230c5ce55a119fcf0531
+      }
+    ]
+  },
+  restart-mac-c-import-category: {
+    transactionHash: 0xadb8935d907c73e551a56c0543bff9674f96146b5126695fc2e28eae73bbc82a,
+    blockNumber: 46914110,
+    blockTimestamp: 1789596508,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      Asserted: {  / log 0 · 0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C /
+        keyId: 0x27a06a6dc7fb9ab9ac3e0ec1d2463fe1e8fba7772268cb69dd9e8f938c1c84cc,
+        counter: 4,
+        context: 0xaf52501615cd0857193b9062786eb2d136d5f88ec9cbc87fb59a51b1360c2000
+      },
+      Checked: {  / log 1 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        member: 0x840424a910b7492f5f76218008cd12737de250e90e229c9b6dc5b258ddd6fb22,
+        category: 0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec,
+        owner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        context: 0xaf52501615cd0857193b9062786eb2d136d5f88ec9cbc87fb59a51b1360c2000,
+        sessionKeyHash: 0x88d95c58cd1dcd3436b12b0e6e1470c9bb70d52050a0bfbaf085a21e83978b13
+      },
+      KeyReceipt: {  / log 2 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        scope: 0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec,
+        member: 0x840424a910b7492f5f76218008cd12737de250e90e229c9b6dc5b258ddd6fb22,
+        envelopeDigest: 0x4dd8daec0c708a2695bc9c0757e4e95725d9dc509f6fed4697c8afbd79680479,
+        context: 0xaf52501615cd0857193b9062786eb2d136d5f88ec9cbc87fb59a51b1360c2000
+      }
+    ]
+  },
+  mac-category-add: {
+    transactionHash: 0x072eb11a33ab6a7df1cd8c08b391c3e075f6b86de0a1772b85a5084da5e31a7e,
+    blockNumber: 46911298,
+    blockTimestamp: 1789590884,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      CategoryAdded: {  / log 76 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        category: 0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec,
+        family: 0x446f35f7b8c9f2582cc67505c60966129810dd1077903cdbf5244247bab8cf48,
+        policy: 0x0064824a99cdc550d4c91691f4673aff5c3833920c9806ea2b0b4499af1620ec,
+        adapter: 0x296f7ddee2a5ecc64de3eb05227e746f4808936c,
+        codeHash: 0xae2f6abec5949a2575799908d28e42d13de3aa0c47a565d5259a6af7c297d775,
+        overallEligible: true
+      }
+    ]
+  },
+  dstack-category-add: {
+    transactionHash: 0x3f7b91f74a08fb47937ff9113076cb1a22c077506965619f45ca6c4792b3cbb7,
+    blockNumber: 46912038,
+    blockTimestamp: 1789592364,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      CategoryAdded: {  / log 2 · 0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6 /
+        category: 0xe742062fdd8a8f85c99828a998d8a0b7d68b80813c09664964d0fc1432774bba,
+        family: 0x2b2602350ff992f8f224ddebbe43cae441a531442a0e20d09c25e122e817241f,
+        policy: 0xdd1811ab7c8cf04d9cfdc7230fdd03a25681f45cf0eb833c3e33e0901faebfd5,
+        adapter: 0x9ae0b152215abcd150f0f398cbc7ca2a3230db4a,
+        codeHash: 0x3f364fc013d18a0372629d89aa6fb78b05138ec0666526b2e8ff4ee741b27d9f,
+        overallEligible: true
+      }
+    ]
+  },
+  dstack-remove-old-compose: {
+    transactionHash: 0x6f85280bede2b012306186aaf9d57cb8be2a5c24358d07bcd8211f5aabe4e7cc,
+    blockNumber: 51403449,
+    blockTimestamp: 1789596245,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0x2A45F45C1A504d2E5245b8FB322f9Dd718597210,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      ComposeHashRemoved: {  / log 163 · 0x2A45F45C1A504d2E5245b8FB322f9Dd718597210 /
+        composeHash: 0xf03381d2338c21abebc4b1cf921b3f6948c72e8dc9caf13ff4fff77edf3f8ab9
+      }
+    ]
+  },
+  dstack-renounce-app-policy: {
+    transactionHash: 0xa3a1b8e62d0450f8dce28974c16fb326fa4920accdfc34aacdfc8dca0d59d142,
+    blockNumber: 51403453,
+    blockTimestamp: 1789596253,  / from the first log; the receipt has no top-level timestamp /
+    from: 0x97883cb4B2f21530277F86490d8881654E36E6aA,
+    to: 0x2A45F45C1A504d2E5245b8FB322f9Dd718597210,
+    status: 1,
+    logs: [  / decoded with the event table in decode.py /
+      OwnershipTransferred: {  / log 105 · 0x2A45F45C1A504d2E5245b8FB322f9Dd718597210 /
+        previousOwner: 0x97883cb4b2f21530277f86490d8881654e36e6aa,
+        newOwner: 0x0000000000000000000000000000000000000000
+      }
+    ]
+  }
+}

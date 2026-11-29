@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>sab_dev_getinfo.h</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="sab_dev_getinfo.h">raw file</a></p><h1>sab_dev_getinfo.h</h1><p>NXP imx-secure-enclave @ c0a1a5b3 (local copy pulled 2026-05-28; not tracked by edge-tee git; URL not re-fetched)</p><p><a href="https://github.com/nxp-imx/imx-secure-enclave/blob/c0a1a5b3/src/common/sab_msg/include/sab_dev_getinfo.h">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: BSD-3-Clause</span>
+<span id="L2"><a href="#L2">    2</a> /*</span>
+<span id="L3"><a href="#L3">    3</a>  * Copyright 2022-2023, 2025 NXP</span>
+<span id="L4"><a href="#L4">    4</a>  */</span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> #ifndef SAB_DEV_GETINFO_H</span>
+<span id="L7"><a href="#L7">    7</a> #define SAB_DEV_GETINFO_H</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> #include &quot;sab_msg_def.h&quot;</span>
+<span id="L10"><a href="#L10">   10</a> </span>
+<span id="L11"><a href="#L11">   11</a> #define MAX_UID_SIZE                     (16)</span>
+<span id="L12"><a href="#L12">   12</a> #define DEV_GETINFO_ROM_PATCH_SHA_SZ     (32)</span>
+<span id="L13"><a href="#L13">   13</a> #define DEV_GETINFO_FW_SHA_SZ            (32)</span>
+<span id="L14"><a href="#L14">   14</a> #define DEV_GETINFO_OEM_SRKH_SZ          (64)</span>
+<span id="L15"><a href="#L15">   15</a> </span>
+<span id="L16"><a href="#L16">   16</a> struct sab_cmd_dev_getinfo_msg {</span>
+<span id="L17"><a href="#L17">   17</a> 	struct sab_mu_hdr hdr;</span>
+<span id="L18"><a href="#L18">   18</a> 	uint32_t rsp_data_addr_hi;</span>
+<span id="L19"><a href="#L19">   19</a> 	uint32_t rsp_data_addr_lo;</span>
+<span id="L20"><a href="#L20">   20</a> 	uint16_t buf_sz;</span>
+<span id="L21"><a href="#L21">   21</a> 	uint16_t reserved;</span>
+<span id="L22"><a href="#L22">   22</a> };</span>
+<span id="L23"><a href="#L23">   23</a> </span>
+<span id="L24"><a href="#L24">   24</a> struct dev_info {</span>
+<span id="L25"><a href="#L25">   25</a> 	uint8_t  cmd;</span>
+<span id="L26"><a href="#L26">   26</a> 	uint8_t  ver;</span>
+<span id="L27"><a href="#L27">   27</a> 	uint16_t length;</span>
+<span id="L28"><a href="#L28">   28</a> 	uint16_t soc_id;</span>
+<span id="L29"><a href="#L29">   29</a> 	uint16_t soc_rev;</span>
+<span id="L30"><a href="#L30">   30</a> 	uint16_t lmda_val;</span>
+<span id="L31"><a href="#L31">   31</a> 	uint8_t  ssm_state;</span>
+<span id="L32"><a href="#L32">   32</a> 	uint8_t  reserved;</span>
+<span id="L33"><a href="#L33">   33</a> 	uint8_t  uid[MAX_UID_SIZE];</span>
+<span id="L34"><a href="#L34">   34</a> 	uint8_t  sha_rom_patch[DEV_GETINFO_ROM_PATCH_SHA_SZ];</span>
+<span id="L35"><a href="#L35">   35</a> 	uint8_t  sha_fw[DEV_GETINFO_FW_SHA_SZ];</span>
+<span id="L36"><a href="#L36">   36</a> };</span>
+<span id="L37"><a href="#L37">   37</a> </span>
+<span id="L38"><a href="#L38">   38</a> struct dev_addn_info {</span>
+<span id="L39"><a href="#L39">   39</a> 	uint8_t  oem_srkh[DEV_GETINFO_OEM_SRKH_SZ];</span>
+<span id="L40"><a href="#L40">   40</a> 	uint8_t  trng_state;</span>
+<span id="L41"><a href="#L41">   41</a> 	uint8_t  csal_state;</span>
+<span id="L42"><a href="#L42">   42</a> 	uint8_t  imem_state;</span>
+<span id="L43"><a href="#L43">   43</a> 	uint8_t  reserved2;</span>
+<span id="L44"><a href="#L44">   44</a> };</span>
+<span id="L45"><a href="#L45">   45</a> </span>
+<span id="L46"><a href="#L46">   46</a> struct data_addn_ver3_info {</span>
+<span id="L47"><a href="#L47">   47</a> 	uint8_t  oem_pqc_srkh[DEV_GETINFO_OEM_SRKH_SZ];</span>
+<span id="L48"><a href="#L48">   48</a> 	uint8_t  reserved3[32];</span>
+<span id="L49"><a href="#L49">   49</a> };</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a> struct sab_cmd_dev_getinfo_rsp {</span>
+<span id="L52"><a href="#L52">   52</a> 	struct sab_mu_hdr hdr;</span>
+<span id="L53"><a href="#L53">   53</a> 	uint32_t rsp_code;</span>
+<span id="L54"><a href="#L54">   54</a> };</span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> /* device info buffer is allocated</span>
+<span id="L57"><a href="#L57">   57</a>  * next to the response data buffer.</span>
+<span id="L58"><a href="#L58">   58</a>  */</span>
+<span id="L59"><a href="#L59">   59</a> struct sab_cmd_dev_getinfo_rsp_w_data {</span>
+<span id="L60"><a href="#L60">   60</a> 	struct sab_cmd_dev_getinfo_rsp rsp;</span>
+<span id="L61"><a href="#L61">   61</a> 	struct dev_info d_info;</span>
+<span id="L62"><a href="#L62">   62</a> 	struct dev_addn_info d_addn_info;</span>
+<span id="L63"><a href="#L63">   63</a> 	struct data_addn_ver3_info d_ver3_addn_data;</span>
+<span id="L64"><a href="#L64">   64</a> };</span>
+<span id="L65"><a href="#L65">   65</a> </span>
+<span id="L66"><a href="#L66">   66</a> uint32_t prepare_msg_dev_getinfo(void *phdl, void *cmd_buf, void *rsp_buf,</span>
+<span id="L67"><a href="#L67">   67</a> 				 uint32_t *cmd_msg_sz, uint32_t *rsp_msg_sz,</span>
+<span id="L68"><a href="#L68">   68</a> 				 uint32_t msg_hdl, void *args);</span>
+<span id="L69"><a href="#L69">   69</a> </span>
+<span id="L70"><a href="#L70">   70</a> uint32_t proc_msg_rsp_dev_getinfo(void *rsp_buf, void *args);</span>
+<span id="L71"><a href="#L71">   71</a> </span>
+<span id="L72"><a href="#L72">   72</a> #endif</span></pre>

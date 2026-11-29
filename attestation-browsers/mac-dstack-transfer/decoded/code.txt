@@ -1,0 +1,21 @@
+adapter immutables: {  / read from retained runtime code /
+  DemoV1: {  / 13710 runtime bytes /
+    keccak256(runtime): 0x6b82a5349df0d02a40b21d8fde308bd842c3c1ae1376a6d0ef220c02133adb6c,
+    owner: 0x00000000000000000000000097883cb4b2f21530277f86490d8881654e36e6aa,  / runtime offset 1821 /
+    token: 0x0000000000000000000000008aa02a17637a39c9a188ed5766d09ceec728fc59,  / runtime offset 3175 /
+    receipt: 0x00000000000000000000000054aaf03b0d97d3e11568b68c6dad765940cce3ab  / runtime offset 2739 /
+  },
+  MacAppAttestV1: {  / 18879 runtime bytes /
+    keccak256(runtime): 0xae2f6abec5949a2575799908d28e42d13de3aa0c47a565d5259a6af7c297d775,
+    registry: 0x000000000000000000000000cea3a2e7cbec98d0f2672e1b885f72b2705a24f6,  / runtime offset 319 /
+    appHash: 0x90a07dc69293aa64c279caed89cfebd3fde0ad92b510f752ed45ba829157fff6,  / runtime offset 473 /
+    approvedCDHash: 0x632f97d79a7841273ccaa2174895a7994632b340bca609bdd0194adf6c237c88,  / runtime offset 440 /
+    aaguid: 0x6170706174746573740000000000000000000000000000000000000000000000  / runtime offset 162 /
+  },
+  DstackAdmissionV1: {  / 3516 runtime bytes /
+    keccak256(runtime): 0x3f364fc013d18a0372629d89aa6fb78b05138ec0666526b2e8ff4ee741b27d9f,
+    kmsRoot: 0x00000000000000000000000052d3cf51c8a37a2ccfc79bbb98c7810d7dd4ce51,  / runtime offset 294 /
+    appId: 0x2a45f45c1a504d2e5245b8fb322f9dd718597210000000000000000000000000,  / runtime offset 233 /
+    purposeHash: 0x541111248b45b7a8dc3f5579f630e74cb01456ea6ac067d3f4d793245a255155  / runtime offset 364 /
+  }
+}

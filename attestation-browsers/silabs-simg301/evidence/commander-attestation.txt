@@ -1,0 +1,10 @@
+Certificate chain successfully validated up to Silicon Labs device root certificate.
+
+-75008 ARM PSA nonce                   : 33343e50bd356eb0b879d93eb137954451d13b7da26c5cd0846bad649d3858ad
+-75000 ARM PSA Profile ID              : SILABS_1
+-75009 ARM PSA/IETF EAT UEID           : 011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22
+-76000 SE status                       : 000000010000000000000000ffffffff0000002030030302ffffffff00000002ffffffff00000305
+-76004 Current applied tamper settings : 00440444040004040444400100400400
+
+Successfully validated signature of attestation token.
+DONE

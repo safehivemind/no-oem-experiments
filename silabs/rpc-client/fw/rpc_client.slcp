@@ -1,0 +1,110 @@
+project_name: rpc_client
+package: platform
+quality: production
+label: Authenticated contract RPC client (SiMG301)
+description: >
+  Authenticated Ethereum Sepolia RPC and peer proof verification on SiMG301.
+  The host relays TLS ciphertext; firmware checks registry policy and emits
+  a hardware attestation only after a fresh peer signature is verified.
+category: Example|Platform
+filter:
+  - name: "Device Type"
+    value: ["SoC"]
+  - name: "MCU"
+    value: ["32-bit MCU"]
+  - name: "Project Difficulty"
+    value: ["Advanced"]
+source:
+  - path: app_init.c
+  - path: app_process.c
+  - path: protocol.c
+  - path: graffiti.c
+  - path: application_sign.c
+  - path: application_v1.c
+  - path: admission_v1.c
+  - path: peer_v1.c
+  - path: chain_view_v1.c
+  - path: peer_exchange_v1.c
+  - path: tls_pin.c
+  - path: scope_seed_v1.c
+  - path: scope_custody_v1.c
+  - path: scope_keys.c
+  - path: scope_seed_transfer.c
+  - path: scope_session.c
+  - path: scope_selftest.c
+  - path: app_se_manager_attestation.c
+include:
+  - path: .
+    file_list:
+    - path: app_init.h
+    - path: app_process.h
+    - path: app_se_manager_macro.h
+    - path: app_se_manager_attestation.h
+    - path: rpc_root.h
+    - path: protocol.h
+    - path: graffiti.h
+    - path: application_sign.h
+    - path: application_v1.h
+    - path: admission_v1.h
+    - path: peer_v1.h
+    - path: chain_view_v1.h
+    - path: peer_exchange_v1.h
+    - path: tls_pin.h
+    - path: policy_reader.h
+    - path: scope_seed_v1.h
+    - path: scope_custody_v1.h
+    - path: scope_keys.h
+    - path: scope_seed_transfer.h
+    - path: scope_session.h
+    - path: scope_selftest.h
+    - path: policy.h
+component:
+  - id: bootloader_app_properties
+  - id: sl_string
+  - id: status_string
+  - id: se_manager
+  - id: sleeptimer
+  - id: sl_main
+  - id: device_init
+  - id: clock_manager
+  - id: printf
+  - id: iostream_retarget_stdio
+  - id: iostream_recommended_stream
+  - id: mbedtls_tls
+  - id: mbedtls_x509
+  - id: mbedtls_ecdhe_key_exchange
+  - id: psa_crypto_ecdh
+  - id: psa_crypto_ecdsa
+  - id: psa_crypto_ecc_secp256k1
+  - id: psa_crypto_ecc_secp256r1
+  - id: psa_crypto_ecc_secp384r1
+  - id: psa_crypto_rsa
+  - id: psa_crypto_rsa_2048       # RSA key-size support (httpbin leaf/chain is RSA-2048)
+  - id: psa_crypto_gcm
+  - id: psa_crypto_aes
+  - id: psa_crypto_sha256
+  - id: psa_crypto_sha384         # ECDSA-SHA384 roots (github Sectigo, anthropic GTS R4)
+  - id: psa_crypto_hmac
+  - id: psa_crypto_tls12_prf      # TLS 1.2 key derivation (master secret / key block)
+  - id: mbedtls_random
+  - id: mbedtls_entropy_hardware
+  - id: psa_its
+requires:
+  - name: device_security_vault
+configuration:
+  - name: SL_STATUS_STRING_ENABLE_BLUETOOTH
+    value: 0
+  - name: SL_STATUS_STRING_ENABLE_WIFI
+    value: 0
+  - name: SL_CLOCK_MANAGER_HFRCO_BAND
+    value: 38000000
+  - name: SL_BOARD_ENABLE_VCOM
+    value: 1
+  - name: SL_IOSTREAM_EUSART_VCOM_RX_BUFFER_SIZE
+    value: 2048
+define:
+  - name: DEBUG_EFM
+  - name: SE_MANAGER_PRINT
+toolchain_settings:
+  - option: optimize
+    value: debug

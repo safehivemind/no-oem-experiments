@@ -1,0 +1,88 @@
+App Attest is an Apple service for an application to enroll a Secure Enclave key
+and prove possession of it to a server. The attestation binds the key to an
+Apple device and an app identity formed from the developer Team ID and bundle
+ID on iOS and iPadOS (the signing identifier on macOS); later assertions sign
+fresh server challenges. Enrollment contacts Apple,
+while a server can verify the returned certificate chain and assertions against
+Apple's published root without an Apple call for each check
+~\cite{apple-appattest,apple-appattest-validation}. This is a different path from
+Android Key Attestation, where our Pixel verifier checks a hardware certificate
+and boot state without enrolling an app-specific key through Google.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.49\linewidth]{figures/attestation-schematics/apple-app-attest-iphone.pdf}
+\caption{App Attest on iPhone in the same notation as the Pixel panels. Apple enrolls an app-bound Secure Enclave key and publishes the root used to verify its certificate chain. The broken lower link marks the absence of a documented executable hash in iOS App Attest evidence. The optional current CDHash we observed is a separate macOS~27 result; we have not established it on iPhone~\cite{apple-appattest,apple-appattest-validation}.}
+\label{fig:iphone-app-attest}
+\end{figure}
+
+On iOS and iPadOS, the usual public distribution path is the App Store, but
+Apple also permits development and ad hoc installs on registered devices without
+App Store review. Its App Attest validation categories explicitly distinguish
+development-signed and ad hoc executables. This admits an \emph{open set of
+potential operators}: each can obtain their own Apple developer account, register
+their own phone, and sign and install their own build. A limit on devices per
+developer account is not a limit on the number of independently joining
+accounts. The installation path still requires Apple-issued signing credentials,
+provisioning, device registration, and Developer Mode; Apple describes ad hoc
+distribution as testing, so its suitability for a continuing public network is
+not established.
+Alternative distribution exists in eligible regions but still passes through
+Apple's signing and notarization rules
+~\cite{apple-appattest-validation,apple-distribution,apple-registered-devices}.
+
+Each independent developer's Team ID changes the App Attest app identity; the
+proposal is for a public admission rule that accepts new Team IDs when the
+evidence establishes the approved program, not a fixed list of developers.
+The documented iOS interface does not supply the required program check. Apple's documented iOS App Attest
+fields identify the Team ID, bundle ID, and key; newer extensions report a
+distribution category and app version, but do not document an authenticated
+executable digest. A developer can sign
+modified code under the same identity and version. A self-reported source or
+binary hash in the challenge would not repair that gap, because modified code
+could report the approved hash. The macOS code-hash result below does not establish an equivalent iOS or iPadOS interface. Consequently, the documented iOS path does not meet our independent exact-code admission rule
+~\cite{apple-appattest,apple-appattest-validation}.
+
+macOS 27 adds App Attest to Macs, where an app can also be distributed outside
+the Mac App Store~\cite{apple-appattest,apple-distribution}. In our M4 Pro Mac
+mini experiment, we enabled the optional CodeDirectory hash (CDHash) in App
+Attest evidence. We replaced the executable while keeping its Team ID, bundle
+ID, and existing App Attest key. The changed code could still sign an
+assertion, but that assertion carried the \emph{new} CDHash; a verifier pinned to
+the approved hash rejected it. Checking the hash on enrollment alone would
+miss this update. The result shows a usable code-identity check for that Mac
+configuration, not that the key or the code measurement protects a stored
+secret from modified same-identity code. The capture and verifier are retained
+in the Mac App Attest evidence archive~\cite{apple-local-evidence}.
+
+App Attest keys identify an application installation, not a unique physical
+phone or Mac: one device can enroll multiple keys. Separately, device-only
+Keychain storage can retain application secrets across restarts. Its access
+policy follows the application identity and protection class; it is not an
+exact-CDHash seal. In our Mac custody check, replacement code with the same
+application identity recovered the old Keychain item, despite reporting a
+different CDHash. A current-code check can therefore control fresh deliveries
+without revoking access to secrets previously stored under that app identity
+~\cite{apple-local-evidence}.
+
+Google Play Integrity addresses a similar app-to-server question on Android:
+the app obtains a platform-produced token and its backend evaluates app and
+device claims against Google Play's records. Its standard path requires the
+backend to ask Google to decode the token; the classic path also documents
+server-side local decryption with separately provisioned keys
+~\cite{play-integrity,play-integrity-standard,play-integrity-classic}. Thus the
+two services would have similar participants in a schematic, but their proof
+and verification paths differ. Neither an App Attest app identity nor a Play
+Integrity recognized-app verdict alone delegates the decision about which
+independently built code may receive a network secret. That decision requires
+an explicit code and key-release policy.
+
+Samper and Ferreira depict both service paths in their secure-image-sharing
+system: Apple's app enrolls once and its server subsequently verifies the
+certificate and assertions, whereas their standard Play Integrity path returns
+to Google to decode each token. Their protocol agrees with the information
+routes shown here, but their app platform's own server verifies and releases
+the image key. It does not demonstrate independent peer verification, and its
+2025 account predates the macOS~27 CDHash option tested here
+~\cite{samper2025mobile-attestation}.
+

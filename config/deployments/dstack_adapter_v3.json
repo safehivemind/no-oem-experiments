@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "status": "enabled_paused",
+  "contract": "DstackAdmissionV1",
+  "chain_id": 11155111,
+  "source_commit": "5120dc7ee6de90781e839cdcdf12c40d6819f0ea",
+  "artifact_sha256": "4e09d643e14592ce924603fb08d7fa855e138bcd55fef1794386c075bd5364cf",
+  "creation_sha256": "839880baacb1a92532a3ea10ccc11c964ba5b323baff741f514b76226d282726",
+  "deployer": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+  "constructor_args": [
+    "0x6aA1136a52EC5f556834e35Bf8B558a53a0581a4",
+    "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+    "0x5D539872804F477585A6D5dFC6d3b86DF1F04eBB",
+    "0x1b23967f841609f223445d07da7876bc4137f1cf4c74f804353198c53cc34429"
+  ],
+  "address": "0x61219944e521f814174Ce65e1b839EF47F7eA678",
+  "runtime_keccak": "0x0d96e560fe89b27860ff27cb9df1e6cc4825e46c8c35c720cf0b188e3eddf08e",
+  "category": "0x05cc86f61a146fa97d00b1bd881b8577de6ea079a6e8d9709afa7f4079319c69",
+  "family": "0xa9372b482a593d12e2e8f2b5b78641238e2a0f64f863a0b9273e843e8b59cad6",
+  "policy": "0x355479e59b847dd52b6118b3ceba3655496311c5e6b8548d9feb1e93cc2ae75c",
+  "overall_eligible": true,
+  "adapter_receipt": {
+    "block_hash": "0x0eacb7005de8b80bf70ff57aa2646eb2870503039bd3814a6deca238faf30a1e",
+    "block_number": 11772075,
+    "contract_address": "0x61219944e521f814174Ce65e1b839EF47F7eA678",
+    "gas_used": 665928,
+    "phase": "adapter",
+    "txid": "0x25f6c2b16e1b52a57c2abb0939446266c48bd23fd51197e6d6243545509943f4"
+  },
+  "category_receipt": {
+    "block_hash": "0x98f8c16baa95e22413fbad31ab9dffc062ee73c14a733b3dd4375c8820170e0b",
+    "block_number": 11772170,
+    "contract_address": null,
+    "gas_used": 140000,
+    "phase": "category",
+    "txid": "0x743a8f41b0c6f866b7a80f4eaba21ac0c809d1f4895d834eefbd9f32c6eb068a"
+  },
+  "enable_receipt": {
+    "block_hash": "0xd892850ece487f151728f93478d1fdb1c37a252e90cd5f3180eafb25a42796f0",
+    "block_number": 11772282,
+    "contract_address": null,
+    "gas_used": 31079,
+    "phase": "enable",
+    "txid": "0x5469924e52e3d3831087a922a80584ea5f86fe79d7f9d6e8e8ccd817990edf2d"
+  },
+  "enable_finalized_block": 11772294,
+  "enable_finalized_block_hash": "0x38abca820bea8e95ccccf99fc3bccf8add0909e7b26c81f2a0e002026f98fdbf",
+  "base_kms_app": "0x5D539872804F477585A6D5dFC6d3b86DF1F04eBB",
+  "base_kms_lock_status": "locked_finalized",
+  "admission_status": "no_fresh_member"
+}

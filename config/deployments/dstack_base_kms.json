@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "status": "locked_finalized",
+  "verified_utc": "2026-09-23T19:19:28Z",
+  "chain_id": 8453,
+  "verified_finalized_block": 51700400,
+  "app_id": "0xca96Fdf762a59636D47928541d97802a789623B2",
+  "owner": "0x0000000000000000000000000000000000000000",
+  "allowed_composes": [
+    "0xdf0bb8db595769d4ec9c0d6bb073e968133575184b62da5fd35022ca26d6c00f"
+  ],
+  "allowed_devices": [
+    "0x2a956c8638b89eb161b879ba9ff7b2a76d5bf19b1a40fddda74201be771cf19f"
+  ],
+  "allow_any_device": false,
+  "kms_manager": "0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C",
+  "kms_root": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+  "kms_manager_owner": "0x3926658a072f82baea5e5a15e1fed8a776f4a663",
+  "app_implementation": "0x257fF5b049c27Cf99037217927daF7BB0802b0D9",
+  "app_implementation_runtime_keccak": "0x5f964edbfc8bf8d0a540529acefb64ed0c23c7bacde59e6814a245b6de6e17f0",
+  "creation_txid": "0x03e6223df8c6172933e557d17fbdfaa82ddc71384f59e8a26ce2040fcf9bc713",
+  "creation_block": 51698976,
+  "os_baseline_sha256": "86f0c8e4cecaa63559d90d4fbdc4d3c4cbd6ac52a01d21a92c48999662ba6a12",
+  "lock_receipts": [
+    {
+      "block_hash": "0xbe2939b29f1a72204ff22bd70aff8f4cb0531aabb8871486ca72bc90d2c8fc74",
+      "block_number": 51699743,
+      "effective_gas_price": 6000000,
+      "gas_used": 51294,
+      "phase": "disableUpgrades",
+      "txid": "0x0156de6e7a65000b5b1c1033e2d78d02a64848657549be1e4d3ae1cf07e4cfba"
+    },
+    {
+      "block_hash": "0x5f02fdaa9ca56c6ba8d7b2b9bc9f6a0a74576fa179282cca1ba0bf6d50e766c9",
+      "block_number": 51700271,
+      "effective_gas_price": 6000000,
+      "gas_used": 28191,
+      "phase": "renounceOwnership",
+      "txid": "0xcfa717f4ebd09a4b91dbb2df73d71840869b38be4baf9c302e43e2f5c569675f"
+    }
+  ],
+  "limitations": "Final owner-zero and delta policy verified by kms_lock_operator.py on Base finalized head; upstream manager owner/upgrade rights remain; TLS RPC trust.",
+  "verification_scope": "Supplied operator observation of Base finalized state and policy transactions. The reviewer front door does not yet replay this Base history; inspect the listed transactions and getters with an independently selected Base RPC."
+}

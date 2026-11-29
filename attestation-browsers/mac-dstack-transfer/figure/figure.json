@@ -1,0 +1,16 @@
+{
+  "number": "not in the current draft",
+  "label": "fig:faucet-overview",
+  "title": "Faucet contracts and device groups",
+  "caption": "Contracts verify; devices hold secrets. The registry dispatches evidence to each category's verifier contract, which enforces its pinned reference values and platform policy. Admitted devices obtain category and overall keys through encrypted on-chain delivery; matching symbols denote copies of the same private key. A successful claim sends a token and membership NFT to the operator's wallet. Dashed links associate device groups with their verification policies, not direct contract calls.",
+  "correspondence": "The current manuscript no longer includes this figure (testnet-faucet.tex dropped it on 2026-09-23); it is shown from its maintained standalone source. The outline marks the Mac and TDX columns, the only two categories in this 16 September 2026 run. The Silicon Labs and Pixel columns were not part of it. Two differences from the figure: the parcel went through the host relay and only its keccak digest was recorded on chain (KeyReceipt.envelopeDigest), and the recipient and category checks for a release ran in the holder\u2019s code, not in the registry. Paper text: Section 6 (p. 22), \u201cBinding software and releasing secrets\u201d, the \u201cseparate, later Mac\u2013dstack run\u201d; Section 7 (p. 24) describes the intended faucet.",
+  "highlight": {
+    "x": 1,
+    "y": 34,
+    "w": 49,
+    "h": 53
+  },
+  "src": "figure/faucet-overview.png",
+  "manuscript": "Figure source: paper/figures/faucet-overview.tex (label fig:faucet-overview, absent from paper/reference-scaffold-2026-09-22.aux, SHA-256 4395e61da8787fa3\u2026); image: pdftocairo -png -r 300 -x 92 -y 92 -W 1467 -H 592 of faucet-overview-preview.pdf",
+  "sha256": "8dbcb446ab7e10886b8f2b4e98f9885f2ff8d7b254a3128ec0cdb1bcd6eb5efe"
+}

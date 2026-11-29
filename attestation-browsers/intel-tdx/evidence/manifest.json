@@ -1,0 +1,24 @@
+{
+  "files": {
+    "claims.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "raw/boot-digests.json": {
+      "sha256": "fd668b92ae14750cea3a3897cb8122e833692b5ca9528b6a86bae0a59e1c5251",
+      "bytes": 3333
+    },
+    "raw/tdx-quote.bin": {
+      "sha256": "b2ae4cdafc1055d0ca5d36f8a690d7d54440d20285b57c224f8816ba9facfa1b",
+      "bytes": 5006
+    },
+    "sources.json": {
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    "verify.py": {
+      "sha256": "e5c2ba63aecc49fe20f728b28556de4de54ae496d771586a385fa01208fed7b9",
+      "bytes": 6111
+    }
+  }
+}

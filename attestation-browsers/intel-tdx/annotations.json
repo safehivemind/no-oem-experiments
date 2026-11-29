@@ -1,0 +1,918 @@
+{
+  "quote": {
+    "/header/version": {
+      "name": "Quote format",
+      "authority": "neutral",
+      "authority_label": "quote spec",
+      "role": "compared",
+      "meaning": "The pinned quote verifier accepts supported versions and requires ECDSA P-256.",
+      "producer": "Quote envelope · Quoting enclave",
+      "reference": "The verifier predicate quoted below.",
+      "consumer": "DCAP quote parser (dcap-qvl quote parser)",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "if quote.header.attestation_key_type != ATTESTATION_KEY_TYPE_ECDSA256_WITH_P256_CURVE"
+        }
+      ],
+      "evidence_note": "check.py parses the header and compares every decoded field with the raw quote bytes."
+    },
+    "/header/attestation_key_type": {
+      "name": "Quote format",
+      "authority": "neutral",
+      "authority_label": "quote spec",
+      "role": "compared",
+      "meaning": "The pinned quote verifier accepts supported versions and requires ECDSA P-256.",
+      "producer": "Quote envelope · Quoting enclave",
+      "reference": "The verifier predicate quoted below.",
+      "consumer": "DCAP quote parser (dcap-qvl quote parser)",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "if quote.header.attestation_key_type != ATTESTATION_KEY_TYPE_ECDSA256_WITH_P256_CURVE"
+        }
+      ],
+      "evidence_note": "check.py parses the header and compares every decoded field with the raw quote bytes."
+    },
+    "/header/tee_type": {
+      "name": "Quote format",
+      "authority": "neutral",
+      "authority_label": "quote spec",
+      "role": "compared",
+      "meaning": "The pinned quote verifier accepts supported versions and requires ECDSA P-256.",
+      "producer": "Quote envelope · Quoting enclave",
+      "reference": "The verifier predicate quoted below.",
+      "consumer": "DCAP quote parser (dcap-qvl quote parser)",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "if quote.header.attestation_key_type != ATTESTATION_KEY_TYPE_ECDSA256_WITH_P256_CURVE"
+        }
+      ],
+      "evidence_note": "check.py parses the header and compares every decoded field with the raw quote bytes."
+    },
+    "/header/qe_vendor_id": {
+      "name": "QE vendor ID",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "Decoded header identifier. Do not infer an exact vendor-ID policy comparison merely from the presence of this field.",
+      "producer": "Quote envelope · Quoting enclave",
+      "reference": "None in the inspected admission path.",
+      "consumer": "Quote consumer (Quote header)",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "quote-layout.txt",
+          "quote": "Unique identifier of the QE Vendor."
+        }
+      ]
+    },
+    "/header/user_data": {
+      "name": "deviceId",
+      "authority": "application",
+      "authority_label": "Phala KMS policy",
+      "role": "authenticated",
+      "meaning": "Derived as SHA256(quote header user_data) and passed to the KMS auth API as BootInfo.device_id. With an on-chain KMS, DstackApp checks it against a device allowlist unless allowAnyDevice is enabled; this CVM used Phala Cloud’s KMS (--kms phala), which has no KMS or app contract, and whether its auth service compares the device ID is not visible. This is a policy identifier, not a universal physical-uniqueness guarantee.",
+      "producer": "Derived identifier · Quote header user_data → SHA-256",
+      "reference": "Phala KMS auth policy; not captured",
+      "consumer": "KMS auth API (BootInfo.device_id → Phala KMS auth service)",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "kms-service.rs",
+          "quote": "device_id: app_info.device_id,"
+        },
+        {
+          "source": "DstackApp.sol",
+          "quote": "if (!allowAnyDevice && !allowedDeviceIds[bootInfo.deviceId])"
+        }
+      ],
+      "evidence_note": "check.py recomputes SHA-256(user_data); the Phala KMS policy was not captured."
+    },
+    "/report/TD10/tee_tcb_svn": {
+      "name": "TEE_TCB_SVN",
+      "authority": "manufacturer",
+      "authority_label": "Intel collateral",
+      "role": "compared",
+      "meaning": "The pinned library compares the SVN vector against signed Intel TCBInfo levels and returns a status. The comparison in this revision is a Rust slice comparison; this view reports the implementation, not a stronger validation guarantee.",
+      "producer": "Hardware TCB field · TDX module report",
+      "reference": "Intel-signed TCBInfo; none retained for this capture",
+      "consumer": "DCAP TCB status classifier (dcap-qvl 0.3.0 TCB classification)",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "if td_report.tee_tcb_svn[..] < tdx_components[..]"
+        },
+        {
+          "source": "qvl-collateral.rs",
+          "quote": "const PCS_URL: &str = \"https://api.trustedservices.intel.com\";"
+        }
+      ],
+      "evidence_note": "No Intel TCBInfo for this capture was retained; the classification cannot be rerun.",
+      "authority_note": "Intel signs TCBInfo; dstack fetches it with the other collateral for each verification and keeps none of it. At the pinned dcap-qvl 0.3.0 the source is Intel PCS (api.trustedservices.intel.com) when pccs_url and PCCS_URL are unset. No collateral for this capture was retained."
+    },
+    "/report/TD10/mr_seam": {
+      "name": "MRSEAM",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "The signed module measurement is exposed, but no exact MRSEAM reference comparison was found in the pinned dcap-qvl 0.3.0 + dstack paths. TCBInfo classification uses security-version fields instead.",
+      "producer": "Hardware report field · TDX module measurement",
+      "reference": "None in the inspected admission path.",
+      "consumer": "Quote consumer (Signed report context)",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "quote-layout.txt",
+          "quote": "Measurement of the TDX Module."
+        }
+      ]
+    },
+    "/report/TD10/mr_signer_seam": {
+      "name": "MRSIGNERSEAM",
+      "authority": "neutral",
+      "authority_label": "dstack profile",
+      "role": "compared",
+      "meaning": "dstack requires this signer field to be all zero. This is a module-profile constraint; it is not the application developer’s signing key.",
+      "producer": "Hardware report field · TDX module report",
+      "reference": "48 zero bytes",
+      "consumer": "dstack RA-TLS verifier (dstack validate_tcb)",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if report.mr_signer_seam != [0u8; 48]"
+        }
+      ],
+      "evidence_note": "The value is all zero; the dstack predicate did not run here."
+    },
+    "/report/TD10/seam_attributes": {
+      "name": "SEAMATTRIBUTES",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "Decoded module attributes. No separate comparison located in the inspected admission path.",
+      "producer": "Hardware report field · TDX module report",
+      "reference": "None in the inspected admission path.",
+      "consumer": "Quote consumer (Signed report context)",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "quote-layout.txt",
+          "quote": "Must be zero for TDX 1.0"
+        }
+      ]
+    },
+    "/report/TD10/td_attributes": {
+      "name": "TDATTRIBUTES",
+      "authority": "neutral",
+      "authority_label": "verifier rule",
+      "role": "compared",
+      "meaning": "The pinned DCAP library rejects debug/untrusted bits, reserved bits, enabled PKS or KL, and a disabled SEPT_VE_DISABLE. dstack also rejects DEBUG.",
+      "producer": "Hardware report field · TD report",
+      "reference": "DEBUG/TUD=0; reserved=0; SEPT_VE_DISABLE=1; PKS=0; KL=0",
+      "consumer": "DCAP attribute validator (dcap-qvl 0.3.0 + dstack)",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "fn validate_attrs(report: &Report)"
+        }
+      ]
+    },
+    "/report/TD10/xfam": {
+      "name": "XFAM",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "Extended feature mask. It is signed, but the inspected admission path does not compare it to an application reference.",
+      "producer": "Hardware report field · TD report",
+      "reference": "None in the inspected admission path.",
+      "consumer": "Quote consumer (Signed report context)",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "quote-layout.txt",
+          "quote": "XFAM (eXtended Features Available Mask)"
+        }
+      ]
+    },
+    "/report/TD10/mr_td": {
+      "name": "MRTD",
+      "authority": "reconstructed",
+      "authority_label": "rebuilt image",
+      "role": "compared",
+      "meaning": "KMS compares these boot measurements with values reconstructed from the OS image and VM configuration when image.verify is enabled (true in the default kms.toml). Trust Center source also has a local dstack-mr calculation path; its separate evidence route POSTs to a configurable dstack-verifier service and checks returned flags. This page runs neither full image reconstruction nor that service. Event-log replay alone does not establish expected OS code.",
+      "producer": "Measured digest · TD build measurement process",
+      "reference": "Computed image reference; no independent image reconstruction for this archived capture",
+      "consumer": "KMS image verifier (KMS dstack-mr / Trust Center OS verification)",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "kms-service.rs",
+          "quote": "expected_mrs\n            .assert_eq(&verified_mrs)"
+        }
+      ],
+      "evidence_note": "No image reconstruction was run for this capture."
+    },
+    "/report/TD10/mr_config_id": {
+      "name": "MRCONFIGID",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "Included together in mrAggregated if any of the three configuration/owner fields is nonzero, and passed to the KMS auth API as BootInfo.mr_aggregated. With an on-chain KMS, DstackKms compares the aggregate for KMS onboarding and DstackApp does not compare these fields for application admission; for this Phala-KMS CVM no comparison is visible.",
+      "producer": "Software-supplied configuration · TD configuration",
+      "reference": "None directly; see the note.",
+      "consumer": "dstack aggregate measurement (dstack aggregate → KMS auth API)",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "// For backward compatibility."
+        }
+      ]
+    },
+    "/report/TD10/mr_owner": {
+      "name": "MROWNER",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "Included together in mrAggregated if any of the three configuration/owner fields is nonzero, and passed to the KMS auth API as BootInfo.mr_aggregated. With an on-chain KMS, DstackKms compares the aggregate for KMS onboarding and DstackApp does not compare these fields for application admission; for this Phala-KMS CVM no comparison is visible.",
+      "producer": "Software-supplied identity · TD owner configuration",
+      "reference": "None directly; see the note.",
+      "consumer": "dstack aggregate measurement (dstack aggregate → KMS auth API)",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "// For backward compatibility."
+        }
+      ]
+    },
+    "/report/TD10/mr_owner_config": {
+      "name": "MROWNERCONFIG",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "Included together in mrAggregated if any of the three configuration/owner fields is nonzero, and passed to the KMS auth API as BootInfo.mr_aggregated. With an on-chain KMS, DstackKms compares the aggregate for KMS onboarding and DstackApp does not compare these fields for application admission; for this Phala-KMS CVM no comparison is visible.",
+      "producer": "Software-supplied configuration · TD owner configuration",
+      "reference": "None directly; see the note.",
+      "consumer": "dstack aggregate measurement (dstack aggregate → KMS auth API)",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "// For backward compatibility."
+        }
+      ]
+    },
+    "/report/TD10/rt_mr0": {
+      "name": "RTMR0",
+      "authority": "reconstructed",
+      "authority_label": "rebuilt image",
+      "role": "compared",
+      "meaning": "KMS compares these boot measurements with values reconstructed from the OS image and VM configuration when image.verify is enabled (true in the default kms.toml). Trust Center source also has a local dstack-mr calculation path; its separate evidence route POSTs to a configurable dstack-verifier service and checks returned flags. This page runs neither full image reconstruction nor that service. Event-log replay alone does not establish expected OS code.",
+      "producer": "Measured digest · TD runtime extension sequence",
+      "reference": "Computed image reference; no independent image reconstruction for this archived capture",
+      "consumer": "KMS image verifier and dstack event replay (KMS dstack-mr / Trust Center OS verification)",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "kms-service.rs",
+          "quote": "expected_mrs\n            .assert_eq(&verified_mrs)"
+        }
+      ],
+      "evidence_note": "check.py --crypto replays the archived register-0 event digests to this value; the expected image reconstruction was not run."
+    },
+    "/report/TD10/rt_mr1": {
+      "name": "RTMR1",
+      "authority": "reconstructed",
+      "authority_label": "rebuilt image",
+      "role": "compared",
+      "meaning": "KMS compares these boot measurements with values reconstructed from the OS image and VM configuration when image.verify is enabled (true in the default kms.toml). Trust Center source also has a local dstack-mr calculation path; its separate evidence route POSTs to a configurable dstack-verifier service and checks returned flags. This page runs neither full image reconstruction nor that service. Event-log replay alone does not establish expected OS code.",
+      "producer": "Measured digest · TD runtime extension sequence",
+      "reference": "Computed image reference; no independent image reconstruction for this archived capture",
+      "consumer": "KMS image verifier and dstack event replay (KMS dstack-mr / Trust Center OS verification)",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "kms-service.rs",
+          "quote": "expected_mrs\n            .assert_eq(&verified_mrs)"
+        }
+      ],
+      "evidence_note": "check.py --crypto replays the archived register-1 event digests to this value; the expected image reconstruction was not run."
+    },
+    "/report/TD10/rt_mr2": {
+      "name": "RTMR2",
+      "authority": "reconstructed",
+      "authority_label": "rebuilt image",
+      "role": "compared",
+      "meaning": "KMS compares these boot measurements with values reconstructed from the OS image and VM configuration when image.verify is enabled (true in the default kms.toml). Trust Center source also has a local dstack-mr calculation path; its separate evidence route POSTs to a configurable dstack-verifier service and checks returned flags. This page runs neither full image reconstruction nor that service. Event-log replay alone does not establish expected OS code.",
+      "producer": "Measured digest · TD runtime extension sequence",
+      "reference": "Computed image reference; no independent image reconstruction for this archived capture",
+      "consumer": "KMS image verifier and dstack event replay (KMS dstack-mr / Trust Center OS verification)",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "kms-service.rs",
+          "quote": "expected_mrs\n            .assert_eq(&verified_mrs)"
+        }
+      ],
+      "evidence_note": "check.py --crypto replays the archived register-2 event digests to this value; the expected image reconstruction was not run."
+    },
+    "/report/TD10/rt_mr3": {
+      "name": "RTMR3",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "compared",
+      "meaning": "dstack source recomputes application-event digests and requires replay to match the signed register. The archived event digest sequence (the separate object below) replays to this value, binding the selected app-id, compose-hash and os-image-hash payloads. The quote carries only this final digest, not the events. This is not a live KMS admission verdict.",
+      "producer": "Measured digest · dstack application event sequence",
+      "reference": "SHA384 replay of event digests must equal signed RTMR3",
+      "consumer": "dstack event replay (dstack RA-TLS event-log verifier)",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "evidence_note": "check.py replays the archived RTMR3 event digests to this value.",
+      "links": [
+        {
+          "label": "Replay the RTMR3 event sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/report/TD10/report_data": {
+      "name": "REPORTDATA",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "For RA-TLS, dstack requires this field to equal SHA512(\"ratls-cert:\" || certificate public key DER). This archived quote has a nonzero value, but this page does not pair it with a certificate key to establish that binding.",
+      "producer": "Protocol binding · TD-supplied 64-byte field",
+      "reference": "Caller-supplied expected binding; RA-TLS uses the certificate key",
+      "consumer": "dstack RA-TLS verifier (dstack RA-TLS certificate verification)",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if &self.decode_report_data()? != report_data"
+        }
+      ],
+      "evidence_note": "The value is nonzero, but no RA-TLS certificate key is paired with it here, so the binding is not established."
+    },
+    "/auth_data/V4/ecdsa_signature": {
+      "name": "Quote signature",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "DCAP verifies the signature with the attestation key, authenticates the key through the QE report, then validates the PCK certificate chain and supplied collateral. The local replay below checks only the embedded-key signature.",
+      "producer": "Signer authentication · Attestation key",
+      "reference": "The verifier predicate quoted below.",
+      "consumer": "DCAP quote verifier (dcap-qvl integrity chain)",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "// Check QE hash"
+        }
+      ],
+      "evidence_note": "check.py --crypto verifies the signature under the embedded key and rejects a changed body. The QE report and PCK chain that authenticate this key were not checked."
+    },
+    "/auth_data/V4/ecdsa_attestation_key": {
+      "name": "Attestation public key",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "DCAP verifies the signature with the attestation key, authenticates the key through the QE report, then validates the PCK certificate chain and supplied collateral. The local replay below checks only the embedded-key signature.",
+      "producer": "Signer authentication · Attestation key",
+      "reference": "The verifier predicate quoted below.",
+      "consumer": "DCAP quote verifier (dcap-qvl integrity chain)",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "// Check QE hash"
+        }
+      ],
+      "evidence_note": "check.py --crypto verifies the signature under the embedded key and rejects a changed body. The QE report and PCK chain that authenticate this key were not checked."
+    },
+    "/auth_data/V4/certification_data/body": {
+      "name": "Certification data body",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "The type-6 body contains the QE report and signature, authentication data, and a nested type-5 PEM certificate chain. The separate certificate object decodes that chain; this body is not only certificate bytes.",
+      "producer": "Manufacturer endorsement material · Intel PCS certificate chain",
+      "reference": "Pinned Intel root + fresh signed collateral",
+      "consumer": "DCAP collateral verifier (dcap-qvl certificate / collateral verification)",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "verify_certificate_chain(&qe_leaf_cert"
+        }
+      ]
+    },
+    "/auth_data/V4/qe_report_data/certification_data/body": {
+      "name": "Nested PCK certificate chain",
+      "authority": "manufacturer",
+      "authority_label": "Intel collateral",
+      "role": "authenticated",
+      "meaning": "Supplied type-5 PEM chain material. The pinned QVL checks the chain against a separately pinned Intel root, certificate validity and CRLs; merely displaying an embedded root does not trust it.",
+      "producer": "Manufacturer endorsement material · Intel PCS certificate chain",
+      "reference": "Pinned Intel root + fresh signed collateral",
+      "consumer": "DCAP collateral verifier (dcap-qvl certificate / collateral verification)",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "verify_certificate_chain(&qe_leaf_cert"
+        },
+        {
+          "source": "attestation.rs",
+          "quote": "let report = qvl::collateral::get_collateral_and_verify(quote, Some(pccs_url.as_ref()))"
+        }
+      ],
+      "evidence_note": "The certificates are decoded; the chain, CRLs and root pin were not checked here.",
+      "links": [
+        {
+          "label": "Decoded PCK certificates",
+          "object": "certs",
+          "path": "/0/subject"
+        }
+      ],
+      "authority_note": "Intel signs the PCK CRLs, QE identity and TCBInfo; dstack fetches it with the other collateral for each verification and keeps none of it. At the pinned dcap-qvl 0.3.0 the source is Intel PCS (api.trustedservices.intel.com) when pccs_url and PCCS_URL are unset. No collateral for this capture was retained."
+    }
+  },
+  "events": {
+    "": {
+      "name": "RTMR3 replay",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "compared",
+      "meaning": "Ten archived RTMR3 event digests, in log order. Only the app-id, compose-hash, instance-id and os-image-hash payloads are kept; the other payloads are omitted and only their digests are replayed. Extending all ten from zero reproduces the signed RTMR3 exactly.",
+      "producer": "dstack event-log emitter in the guest; digests taken from the archived event log paired with this quote",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "The signed RTMR3 in the quote. Equal.",
+      "consumer": "dstack RA-TLS verifier (replay_event_logs, then comparison with all four RTMRs) before key release",
+      "evidence": "executed",
+      "evidence_note": "check.py recomputes each kept payload digest, replays all ten digests to RTMR3, and rejects a changed digest.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Signed RTMR3 in the quote",
+          "object": "quote",
+          "path": "/report/TD10/rt_mr3"
+        }
+      ]
+    },
+    "/0/event": {
+      "name": "system-preparing",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 1 of 10. Its payload is omitted; the archived digest is retained and replayed.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/1/event": {
+      "name": "app-id",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 2 of 10. Its payload is kept below.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/2/event": {
+      "name": "compose-hash",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 3 of 10. Its payload is kept below.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/3/event": {
+      "name": "instance-id",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 4 of 10. Its payload is kept below.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/4/event": {
+      "name": "boot-mr-done",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 5 of 10. Its payload is omitted; the archived digest is retained and replayed.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/5/event": {
+      "name": "mr-kms",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 6 of 10. Its payload is omitted; the archived digest is retained and replayed.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/6/event": {
+      "name": "os-image-hash",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 7 of 10. Its payload is kept below.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/7/event": {
+      "name": "key-provider",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 8 of 10. Its payload is omitted; the archived digest is retained and replayed.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/8/event": {
+      "name": "storage-fs",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 9 of 10. Its payload is omitted; the archived digest is retained and replayed.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/9/event": {
+      "name": "system-ready",
+      "authority": "neutral",
+      "authority_label": "event replay",
+      "role": "authenticated",
+      "meaning": "Event 10 of 10. Its payload is omitted; the archived digest is retained and replayed.",
+      "producer": "dstack event-log emitter",
+      "operation": "SHA-384(event_type as 4 little-endian bytes || \":\" || event || \":\" || payload) → digest; RTMR3 := SHA-384(RTMR3 || digest), starting from 48 zero bytes",
+      "reference": "None for this event alone; the whole sequence is compared with RTMR3.",
+      "consumer": "dstack RA-TLS RTMR3 replay",
+      "evidence": "executed",
+      "evidence_note": "Included in the replay check.py runs.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3]"
+        }
+      ],
+      "links": [
+        {
+          "label": "Replay of the whole sequence",
+          "object": "events",
+          "path": ""
+        }
+      ]
+    },
+    "/2/event_payload": {
+      "name": "compose-hash",
+      "authority": "application",
+      "authority_label": "Phala KMS policy",
+      "role": "compared",
+      "meaning": "SHA-256 of the compose document bytes, logged and extended by software. evidence/compose.json holds the exact document; its SHA-256 equals this payload. The KMS passes it to its auth API before releasing keys; this CVM used Phala Cloud’s KMS (--kms phala), which has no KMS or app contract, so the decision rests with the auth service behind that KMS. Image pinning and update authority determine what code that document permits; this is not a hash of all executed code.",
+      "producer": "dstack guest: SHA-256 of the compose document, then logged and extended into RTMR3",
+      "operation": "SHA-256(evidence/compose.json) → payload; payload → event digest → RTMR3 extension",
+      "reference": "An allow decision from the Phala KMS auth API; the allowed value was not captured.",
+      "consumer": "KMS auth API (is_app_allowed) before key release",
+      "authority_note": "No DstackApp owner: the auth service behind kms.dstack-pha-prod7.phala.network decides, and its policy is not in this record.",
+      "evidence": "unresolved",
+      "evidence_note": "check.py confirms SHA-256(compose.json) = this payload and that the payload is in the replay; the KMS source passes it to the auth API, whose policy for this CVM is not visible.",
+      "sources": [
+        {
+          "source": "kms-service.rs",
+          "quote": "compose_hash: app_info.compose_hash,"
+        },
+        {
+          "source": "kms-service.rs",
+          "quote": ".is_app_allowed(&boot_info, is_kms)"
+        }
+      ]
+    },
+    "/1/event_payload": {
+      "name": "app-id",
+      "authority": "application",
+      "authority_label": "Phala KMS policy",
+      "role": "compared",
+      "meaning": "Application identity logged by dstack. The KMS passes it to its auth API before releasing keys. With an on-chain KMS, DstackKms requires a registered application and app contract; this CVM used Phala Cloud’s KMS (--kms phala), which has no KMS or app contract. This record does not show the auth decision.",
+      "producer": "dstack application event",
+      "operation": "payload → event digest → RTMR3 extension",
+      "reference": "An allow decision from the Phala KMS auth API; not captured.",
+      "consumer": "KMS auth API (is_app_allowed)",
+      "authority_note": "Phala Cloud assigned this app ID at deploy time.",
+      "evidence": "unresolved",
+      "evidence_note": "The payload digest and replay run in check.py; the auth decision is not visible.",
+      "sources": [
+        {
+          "source": "kms-service.rs",
+          "quote": "app_id: app_info.app_id,"
+        },
+        {
+          "source": "kms-service.rs",
+          "quote": ".is_app_allowed(&boot_info, is_kms)"
+        }
+      ]
+    },
+    "/6/event_payload": {
+      "name": "os-image-hash",
+      "authority": "application",
+      "authority_label": "Phala KMS policy",
+      "role": "compared",
+      "meaning": "OS image identity logged by dstack; Phala Cloud lists this hash as dstack-0.5.8. The KMS passes it to its auth API and separately reconstructs boot measurements (MRTD, RTMR0–2) when image.verify is enabled. With an on-chain KMS, DstackKms holds the approved images; this CVM used Phala Cloud’s KMS (--kms phala), which has no KMS or app contract, and its approved-image list was not captured.",
+      "producer": "dstack OS event",
+      "operation": "payload → event digest → RTMR3 extension",
+      "reference": "An allow decision from the Phala KMS auth API, then the KMS image check; neither captured.",
+      "consumer": "KMS auth API and the KMS image verifier",
+      "authority_note": "No DstackKms owner: the auth service behind kms.dstack-pha-prod7.phala.network decides, and its policy is not in this record.",
+      "evidence": "unresolved",
+      "evidence_note": "The payload digest and replay run in check.py; the auth decision and image check are not visible.",
+      "sources": [
+        {
+          "source": "kms-service.rs",
+          "quote": "os_image_hash: os_image_hash.clone(),"
+        },
+        {
+          "source": "kms-service.rs",
+          "quote": "self.verify_os_image_hash(&vm_config, &boot_info)"
+        }
+      ]
+    },
+    "/3/event_payload": {
+      "name": "instance-id",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "authenticated",
+      "meaning": "Decoded from the event log and passed to the KMS auth API as BootInfo.instance_id. The on-chain DstackApp predicate does not compare it; the Phala KMS auth policy is not visible.",
+      "producer": "dstack application event",
+      "operation": "payload → event digest → RTMR3 extension",
+      "reference": "None in the inspected admission path.",
+      "consumer": "dstack instance metadata",
+      "evidence": "executed",
+      "evidence_note": "Its digest is recomputed and replayed; nothing compares it further.",
+      "sources": [
+        {
+          "source": "attestation.rs",
+          "quote": "instance_id: self.find_event_payload(\"instance-id\")"
+        }
+      ]
+    }
+  },
+  "certs": {
+    "/0/subject": {
+      "name": "PCK certificate",
+      "authority": "manufacturer",
+      "authority_label": "Intel PCK chain",
+      "role": "authenticated",
+      "meaning": "Intel’s Provisioning Certification Key certificate for this platform, carried in the quote’s certification data. The PCK key signs the Quoting Enclave report that vouches for the quote’s attestation key.",
+      "producer": "Intel PCS issues it; the quoting stack embeds it in the quote",
+      "operation": "PCK certificate → QE report signature → attestation-key hash in the QE report → quote signature",
+      "reference": "Chain to dcap-qvl’s own pinned Intel SGX Root CA (TRUSTED_ROOT_CA_DER), with validity time and CRLs from fetched collateral.",
+      "consumer": "dcap-qvl 0.3.0 verify, called by dstack RA-TLS before key release",
+      "authority_note": "Intel is the endorsing authority. CRLs and TCBInfo come from Intel PCS by default at dcap-qvl 0.3.0 (or a configured PCCS); none were retained for this capture.",
+      "evidence": "source-level",
+      "evidence_note": "Decoded here; chain signatures, CRLs and the root pin were not checked.",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "verify_certificate_chain(&qe_leaf_cert"
+        }
+      ]
+    },
+    "/0/extensions/5/value": {
+      "name": "SGX extension (FMSPC, TCB)",
+      "authority": "manufacturer",
+      "authority_label": "Intel TCBInfo",
+      "role": "compared",
+      "meaning": "Intel SGX extension decoded by certificates.py: PPID, TCB component SVNs, PCE SVN, FMSPC and platform flags. FMSPC selects which signed TCBInfo applies.",
+      "producer": "Intel PCS, at PCK issuance",
+      "reference": "The FMSPC must equal the FMSPC in the Intel-signed TCBInfo; the TCB levels there classify the platform status.",
+      "consumer": "dcap-qvl 0.3.0 verify",
+      "authority_note": "Intel signs TCBInfo; not retained for this capture.",
+      "evidence": "unresolved",
+      "evidence_note": "No TCBInfo for this capture was retained, so the FMSPC match and TCB status cannot be rerun.",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "if fmspc != tcb_fmspc[..] {"
+        }
+      ]
+    },
+    "/1/subject": {
+      "name": "PCK Platform CA",
+      "authority": "manufacturer",
+      "authority_label": "Intel PCK chain",
+      "role": "authenticated",
+      "meaning": "Intermediate Intel CA that issued the PCK certificate.",
+      "producer": "Intel",
+      "reference": "Must chain to the pinned Intel SGX Root CA.",
+      "consumer": "dcap-qvl 0.3.0 verify",
+      "evidence": "source-level",
+      "evidence_note": "Decoded only.",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "verify_certificate_chain(&qe_leaf_cert"
+        }
+      ]
+    },
+    "/2/subject": {
+      "name": "Embedded Intel SGX Root CA",
+      "authority": "manufacturer",
+      "authority_label": "Intel root (pinned in verifier)",
+      "role": "anchor",
+      "meaning": "The root certificate supplied inside the quote. Its presence establishes nothing: the verifier trusts its own compiled-in root, not this copy.",
+      "producer": "Intel; copied into the quote by the quoting stack",
+      "reference": "dcap-qvl’s TRUSTED_ROOT_CA_DER, compiled into the library.",
+      "consumer": "dcap-qvl 0.3.0 verify (root CRL check against the pinned root)",
+      "evidence": "source-level",
+      "evidence_note": "Decoded only; not compared with the pinned root here.",
+      "sources": [
+        {
+          "source": "qvl-verify.rs",
+          "quote": "dcap_qvl_webpki::check_single_cert_crl(TRUSTED_ROOT_CA_DER, &crls, now)?;"
+        }
+      ],
+      "links": [
+        {
+          "label": "Where the quote carries this chain",
+          "object": "quote",
+          "path": "/auth_data/V4/qe_report_data/certification_data/body"
+        }
+      ]
+    }
+  }
+}

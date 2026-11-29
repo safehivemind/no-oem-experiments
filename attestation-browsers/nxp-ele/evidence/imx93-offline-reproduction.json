@@ -1,0 +1,28 @@
+{
+  "captures": [
+    {
+      "path": "imx93-ele/imx93_deadbeef.hex",
+      "sha256": "487044e522bc1b4c7972a51a964bd8a946bf96b20215eebc1f12458285269f30",
+      "signature_verified": true,
+      "altered_nonce_rejected": true,
+      "nonce": "000000000000000000000000deadbeef",
+      "sha_fw": "7d0dd0b6d993e4df39eb69cee18b4f7eb6ac1622aaf7d144c25c00cc4908ca60",
+      "uid": "495b294a60864d2491f715c32b05c5f2"
+    },
+    {
+      "path": "imx93-ele/imx93_cafe1234.hex",
+      "sha256": "e5fdfeb450ec74dfd43217124ade0a1b02c844171894def90fc4c1ad5e15a6c6",
+      "signature_verified": true,
+      "altered_nonce_rejected": true,
+      "nonce": "000000000000000000000000cafe1234",
+      "sha_fw": "7d0dd0b6d993e4df39eb69cee18b4f7eb6ac1622aaf7d144c25c00cc4908ca60",
+      "uid": "495b294a60864d2491f715c32b05c5f2"
+    }
+  ],
+  "reproduced": "2026-09-17",
+  "signer_matches_retained_pem": true,
+  "unique_recovery_intersection": true,
+  "manufacturer_endorsement_validated": false,
+  "application_code_coverage_validated": false,
+  "scope": "Offline existing capture reproduction only; no new device probe or lifecycle test"
+}

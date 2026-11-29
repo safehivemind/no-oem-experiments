@@ -1,0 +1,16 @@
+{
+  "number": "8",
+  "label": "fig:attestation-schematics-other",
+  "title": "Three further interfaces",
+  "caption": "Three further interfaces. TDX quotes report the launched TD; the diagram groups the TDX measurement and TDQE/PCK signing path. H100 reports GPU components, while tenant CUDA code lies outside that report. In the GitHub Actions path tested here, the runner supplied the artifact digest to the signed statement.",
+  "correspondence": "Bottom-left panel, \u201cGitHub \u00b7 Actions / Sigstore\u201d (outlined). \u201cCI\u201d is the job\u2019s runner; \u201cEvidence\u201d is the DSSE-signed in-toto statement below; the dashed \u201cEndorsements \u00b7 public roots\u201d path is the Fulcio certificate, its Sigstore chain, and the Rekor entry. The rust Artifact \u2192 Evidence arrow is the subject digest, which the runner computed and handed to the signing step.",
+  "highlight": {
+    "x": 1,
+    "y": 47,
+    "w": 48,
+    "h": 45
+  },
+  "src": "figure/other-interfaces.svg",
+  "manuscript": "Manuscript source: paper/figures/attestation-schematics/diagrams.tex, label fig:attestation-schematics-other; numbered from paper/reference-scaffold-2026-09-22.aux (page 31, SHA-256 4395e61da8787fa3\u2026)",
+  "sha256": "38304d0ccb283984d92066ae756f67afe487d12b0fa64f47e6538331fd5ce57c"
+}

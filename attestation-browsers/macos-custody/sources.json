@@ -1,0 +1,62 @@
+{
+  "custody-RESULTS.md": {
+    "origin": "apple-workspace/macos/custody/RESULTS.md",
+    "sha256": "3135abffcd631d6e542de0b5e23b1be05e6336bfc6a806a6f5f0cab31125390c",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; custody experiment record written 2026-09-16; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "custody-README.md": {
+    "origin": "apple-workspace/macos/custody/README.md",
+    "sha256": "fa6c699c0179d04e2c71100197f00d89014a6f9d3eaaceb72e5f546fcd8dd72b",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; custody experiment design notes"
+  },
+  "run_experiment.py.excerpt.txt": {
+    "origin": "tools/paper_review/attestation_browsers/macos_custody/sources/run_experiment.py.excerpt.txt",
+    "sha256": "ee1e842840e2179e22dba09ef92f4e180510fe06ae2b65ac7e80b1d55202206b",
+    "url": null,
+    "revision": "Line-preserving excerpt of the coordinator as run, apple-workspace/macos/custody/custody-20260916T173508Z/sources/run_experiment.py (SHA-256 1bcd34abb90a0165b21930346c106dbf3ab9cdfbb49c61ca4736c1d6008620e0, listed in the run manifest); lines 68-76 (signing-keychain unlock program) and 79 (synthetic payload) replaced by omission markers; all other lines byte-identical"
+  },
+  "Custody.swift.excerpt.txt": {
+    "origin": "tools/paper_review/attestation_browsers/macos_custody/sources/Custody.swift.excerpt.txt",
+    "sha256": "9f0da93f565425195e1229eaf36f1ecd0a2a99757a8e78140a049e7f7505dab6",
+    "url": null,
+    "revision": "Line-preserving excerpt of the probe source as run, apple-workspace/macos/custody/custody-20260916T173508Z/sources/Custody.swift (SHA-256 df8b3aabfc0b61c54d4609f86afb8df525bed701bfc208f3c2f891272bb4089d, listed in the run manifest); line 73 (synthetic payload) replaced by an omission marker; all other lines byte-identical"
+  },
+  "verify_evidence.py": {
+    "origin": "apple-workspace/macos/custody/custody-20260916T173508Z/sources/verify_evidence.py",
+    "sha256": "4fd34dcbf776225ed1dd5656712c8d9f1cb2b93e3d64346db8bfdaa1095f60d6",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; snapshot saved in the run directory 2026-09-16; identical to apple-workspace/macos/custody/verify_evidence.py"
+  },
+  "verifier-core.py": {
+    "origin": "apple-workspace/macos/custody/custody-20260916T173508Z/sources/verifier-core.py",
+    "sha256": "ee822dd0d41900338b0f3bacae945e939c31310b4c4eca2c5a250b06ed8f3c82",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; snapshot saved in the run directory 2026-09-16; identical to apple-workspace/verifier/core.py; byte-identical to ../../data/macos/custody/sources/verifier-core.py"
+  },
+  "check_evidence-run.py": {
+    "origin": "apple-workspace/macos/custody/custody-20260916T173508Z/sources/check_evidence.py",
+    "sha256": "af719156e1fc341d64560c8b234a5de25156cb324423a89c6208ed9692803b4d",
+    "url": null,
+    "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; snapshot saved in the run directory 2026-09-16 (older than the current apple-workspace/macos/check_evidence.py, which adds a validation-category requirement); byte-identical to ../../data/macos/custody/sources/check_evidence.py"
+  },
+  "exposition-app-attest.tex": {
+    "origin": "paper/reference-scaffold-2026-09-22/exposition-app-attest.tex",
+    "sha256": "7b277358c51fd7de11d0b3eaac2a894dc681ebbb06ee1fbf08c6e5e1bc311f28",
+    "url": null,
+    "revision": "Active manuscript file (manuscript), read-only snapshot 2026-09-23 at build time; App Attest exposition; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "no-oem-framework.tex": {
+    "origin": "paper/reference-scaffold-2026-09-22/no-oem-framework.tex",
+    "sha256": "72cdf9ed81e3ccfa2b4abb23d08be78d0cc8fe325331bc78c61035387792def5",
+    "url": null,
+    "revision": "Active manuscript file (manuscript), read-only snapshot 2026-09-23 at build time; No-OEM paradigm section containing Fig. 2; one citation key renamed for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "apple-validating-apps.txt": {
+    "origin": "tools/paper_review/attestation_browsers/macos_app_attest/sources/apple-validating-apps.txt",
+    "sha256": "b2b13e8c55084dbf335454dc4d0129b920962773a0548cbb83d1578c74742b55",
+    "url": "https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server",
+    "revision": "Text extraction made for the native macOS App Attest page (Apple DocC JSON fetched 2026-09-03, SHA-256 ce905f2ec554e841e4b542a7653af370747b528c86bf805c6672503d0a620b6b); reused unchanged"
+  }
+}

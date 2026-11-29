@@ -1,0 +1,27 @@
+{
+  "schema": "no-oem-dstack-measurement-v1",
+  "scope": "historical TDX quote and measured launch; not membership, application health, or current KMS policy",
+  "verified_at_unix": 1790188675,
+  "expected": {
+    "app_id": "0xca96fdf762a59636d47928541d97802a789623b2",
+    "kms_root": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+    "compose_hash": "0xdf0bb8db595769d4ec9c0d6bb073e968133575184b62da5fd35022ca26d6c00f",
+    "os_image_hash": "0x6427f4f5ded88b72d326bd973e581c1689c5080c6444a0cf90fec7d9e4c8b92a",
+    "boot_baseline_sha256": "86f0c8e4cecaa63559d90d4fbdc4d3c4cbd6ac52a01d21a92c48999662ba6a12",
+    "image": "<image-repo>@sha256:1e85fe8abcbebf0f506ac637cbcf43b86fc1096f0fc92a8a87562d8dc8e3ae23"
+  },
+  "files": {
+    "attestation": "data/dstack/live-20260923/attestation.json",
+    "collateral": "data/dstack/live-20260923/intel-collateral.json",
+    "boot_baseline": "data/dstack/live-20260923/boot-baseline.json"
+  },
+  "provenance": {
+    "os_release": "Dstack-TEE/meta-dstack v0.5.8",
+    "os_archive_sha256": "685ed1799623269109f72a40d5554e1724185598445eafe0ab5428994009b688",
+    "measurement_source_commit": "368c62e7de5d4016bd75332824aa7f2ef1d7d19e",
+    "acpi_helper_image": "dstacktee/dstack-kms@sha256:11ac59f524a22462ccd2152219b0bec48a28ceb734e32500152d4abefab7a62a",
+    "acpi_helper_sha256": "b32e114c4ee78bec98b6242732d907bbefa4b498f233c92308186475f0118030",
+    "limits": "The ACPI helper is a pinned published binary, not an independent source rebuild. This capture does not prove the production KMS image.verify setting.",
+    "anonymous_review": "The compose text (data/dstack/live-20260923/compose.yaml and the app_compose fields) is omitted because its image reference names the author; the image repository is withheld and shown as <image-repo>. The offline check binds the quote to compose_hash only; compose text -> compose_hash and image digest -> compose text are not re-runnable here. Pulling the image needs the withheld repository name; the digest still pins its content."
+  }
+}

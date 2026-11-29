@@ -1,0 +1,91 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>first-light.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="first-light.md">raw file</a></p><h1>first-light.md</h1><p>edge-tee repository record of the 2026-05-17 MIMXRT1180-EVK capture (tracked)</p><p>No public URL. Origin: rt1180-se051/refs/attestation-samples/first-light.md</p><pre><span id="L1"><a href="#L1">    1</a> # First-light ELE_Attest capture — MIMXRT1180-EVK</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> Date: 2026-05-17</span>
+<span id="L4"><a href="#L4">    4</a> Firmware: `tlock_demo` cm7, RAM-loaded via gdb, build_tag `7794609e0807`</span>
+<span id="L5"><a href="#L5">    5</a> Method: UART `ELE_ATTEST &lt;nonce_hex&gt;` command (wraps SDK `ELE_Attest`).</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> ## Confirmed via real silicon</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> The public-source byte layout from `github.com/nxp-imx/imx-secure-enclave`</span>
+<span id="L10"><a href="#L10">   10</a> matches the live response **exactly**. No NXP DocStore docs needed for parsing.</span>
+<span id="L11"><a href="#L11">   11</a> </span>
+<span id="L12"><a href="#L12">   12</a> ### Field-by-field on this chip</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a> | Offset | Bytes | Field | Value (one capture, nonce=…0001) |</span>
+<span id="L15"><a href="#L15">   15</a> |---|---|---|---|</span>
+<span id="L16"><a href="#L16">   16</a> | 0 | 1 | `cmd` | `0xdb` (attest response code) |</span>
+<span id="L17"><a href="#L17">   17</a> | 1 | 1 | `ver` | `0x02` (V2 layout — has dev_addn_info) |</span>
+<span id="L18"><a href="#L18">   18</a> | 2 | 2 | `length` (LE) | `0x0110` = 272 |</span>
+<span id="L19"><a href="#L19">   19</a> | 4 | 2 | `soc_id` (LE) | **`0x1180`** ← confirms RT1180 silicon |</span>
+<span id="L20"><a href="#L20">   20</a> | 6 | 2 | `soc_rev` (LE) | `0xc000` |</span>
+<span id="L21"><a href="#L21">   21</a> | 8 | 2 | `lmda_val` (LE) | `0x0010` (lifecycle state) |</span>
+<span id="L22"><a href="#L22">   22</a> | 10 | 1 | `ssm_state` | `0x04` |</span>
+<span id="L23"><a href="#L23">   23</a> | 11 | 1 | reserved | `0x00` |</span>
+<span id="L24"><a href="#L24">   24</a> | 12 | 16 | `uid` | `94af1285c2a64c379c0a9b2f24111780` |</span>
+<span id="L25"><a href="#L25">   25</a> | 28 | 32 | `sha_rom_patch` | `2a2fb57ebe246cf9e388346f320b3c55a127b38350a7c0bb9d1a449350af0372` |</span>
+<span id="L26"><a href="#L26">   26</a> | 60 | 32 | `sha_fw` | all-zeros — see &quot;sha_fw caveat&quot; below |</span>
+<span id="L27"><a href="#L27">   27</a> | 92 | 64 | `oem_srkh` | all-zeros (open chip, no OEM provisioning) |</span>
+<span id="L28"><a href="#L28">   28</a> | 156 | 1 | `trng_state` | `0x03` |</span>
+<span id="L29"><a href="#L29">   29</a> | 157 | 1 | `csal_state` | `0x02` |</span>
+<span id="L30"><a href="#L30">   30</a> | 158 | 1 | `imem_state` | `0xfe` |</span>
+<span id="L31"><a href="#L31">   31</a> | 159 | 1 | reserved | `0x00` |</span>
+<span id="L32"><a href="#L32">   32</a> | 160 | 16 | `rsp_nonce` | exactly the nonce we sent (`…0001`) |</span>
+<span id="L33"><a href="#L33">   33</a> | 176 | 96 | `signature` | **ECDSA P-384 raw r‖s** (48+48 bytes) |</span>
+<span id="L34"><a href="#L34">   34</a> </span>
+<span id="L35"><a href="#L35">   35</a> ### UID encoding gotcha</span>
+<span id="L36"><a href="#L36">   36</a> </span>
+<span id="L37"><a href="#L37">   37</a> The 16-byte UID in the attestation blob is the same 16 bytes as `blhost</span>
+<span id="L38"><a href="#L38">   38</a> get-property 18` returns, but with the four 32-bit words in **reverse</span>
+<span id="L39"><a href="#L39">   39</a> order**:</span>
+<span id="L40"><a href="#L40">   40</a> </span>
+<span id="L41"><a href="#L41">   41</a> ```</span>
+<span id="L42"><a href="#L42">   42</a> blhost UID :  24111780 9c0a9b2f c2a64c37 94af1285</span>
+<span id="L43"><a href="#L43">   43</a> ELE blob   :  94af1285 c2a64c37 9c0a9b2f 24111780  (= same words, reversed)</span>
+<span id="L44"><a href="#L44">   44</a> ```</span>
+<span id="L45"><a href="#L45">   45</a> </span>
+<span id="L46"><a href="#L46">   46</a> Use this as a parser sanity check.</span>
+<span id="L47"><a href="#L47">   47</a> </span>
+<span id="L48"><a href="#L48">   48</a> ### sha_fw caveat</span>
+<span id="L49"><a href="#L49">   49</a> </span>
+<span id="L50"><a href="#L50">   50</a> `sha_fw` came back zero because our firmware was loaded into RAM by gdb,</span>
+<span id="L51"><a href="#L51">   51</a> which bypasses the measured-boot path. The ELE only records firmware</span>
+<span id="L52"><a href="#L52">   52</a> hashes for images that went through the proper signed-boot flow. This is</span>
+<span id="L53"><a href="#L53">   53</a> honest behavior — ELE refuses to lie about a measurement it never took.</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a> For real attestation of OUR firmware, we&#x27;d need to either:</span>
+<span id="L56"><a href="#L56">   56</a> - Flash a signed image to OSPI flash and boot from there (SW5 = 0,1,0,0),</span>
+<span id="L57"><a href="#L57">   57</a> - Or find an ELE runtime-measure command (likely in</span>
+<span id="L58"><a href="#L58">   58</a>   `hsm_pub_key_attest` / similar) that hashes a region on demand.</span>
+<span id="L59"><a href="#L59">   59</a> </span>
+<span id="L60"><a href="#L60">   60</a> ### Signature properties (confirmed)</span>
+<span id="L61"><a href="#L61">   61</a> </span>
+<span id="L62"><a href="#L62">   62</a> Two consecutive captures with **identical** nonce produced **byte-identical</span>
+<span id="L63"><a href="#L63">   63</a> bytes 0–175** and **different bytes 176–271** (90 of 96 bytes differ).</span>
+<span id="L64"><a href="#L64">   64</a> So:</span>
+<span id="L65"><a href="#L65">   65</a> - Signed payload is deterministic → message hash is stable → on-chain</span>
+<span id="L66"><a href="#L66">   66</a>   verifier can reconstruct what was signed.</span>
+<span id="L67"><a href="#L67">   67</a> - Signature is randomized ECDSA-P384 (not RFC 6979 deterministic). Normal.</span>
+<span id="L68"><a href="#L68">   68</a> </span>
+<span id="L69"><a href="#L69">   69</a> ## Raw captures</span>
+<span id="L70"><a href="#L70">   70</a> </span>
+<span id="L71"><a href="#L71">   71</a> | File | Nonce |</span>
+<span id="L72"><a href="#L72">   72</a> |---|---|</span>
+<span id="L73"><a href="#L73">   73</a> | `ele_attest_nonce01_a.hex` | `…0001` (run 1) |</span>
+<span id="L74"><a href="#L74">   74</a> | `ele_attest_nonce01_b.hex` | `…0001` (run 2 — diff vs A only in sig region) |</span>
+<span id="L75"><a href="#L75">   75</a> | `ele_attest_nonceFF.hex` | `…00FF` |</span>
+<span id="L76"><a href="#L76">   76</a> </span>
+<span id="L77"><a href="#L77">   77</a> ## What this changes for the Solidity verifier</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a> The placeholder offsets in `EdgeTeeEleVerifier.sol` should be replaced</span>
+<span id="L80"><a href="#L80">   80</a> with the verified ones above. Remaining unknowns shrink to:</span>
+<span id="L81"><a href="#L81">   81</a> </span>
+<span id="L82"><a href="#L82">   82</a> 1. **NXP attestation root pubkey** — the 96-byte signature is P-384 r‖s.</span>
+<span id="L83"><a href="#L83">   83</a>    Verifier needs the P-384 pubkey that signs ELE attestations. Sources:</span>
+<span id="L84"><a href="#L84">   84</a>    - `nxpele export-nxp-prod-ka-puk` — but that&#x27;s a P-256 KA key, not P-384</span>
+<span id="L85"><a href="#L85">   85</a>      attestation key. Different purpose.</span>
+<span id="L86"><a href="#L86">   86</a>    - simw-top SDK ca-roots (gated)</span>
+<span id="L87"><a href="#L87">   87</a>    - NXP support/FAE</span>
+<span id="L88"><a href="#L88">   88</a> 2. **Signed-payload extent** — almost certainly bytes 0..175 (everything</span>
+<span id="L89"><a href="#L89">   89</a>    before the signature). Confirmable once we have the pubkey.</span>
+<span id="L90"><a href="#L90">   90</a> </span>
+<span id="L91"><a href="#L91">   91</a> Nothing else is unknown.</span></pre>

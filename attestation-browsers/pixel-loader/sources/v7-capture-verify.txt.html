@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>v7-capture-verify.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="v7-capture-verify.txt">raw file</a></p><h1>v7-capture-verify.txt</h1><p>verify_capture.py output for capture cap-1789936300869 (2026-09-20), untracked working file. Lines naming local home-directory paths replaced by &quot;withheld&quot; placeholders on 2026-09-23 (1 line(s)); the pin is of the redacted text.</p><p>No public URL. Origin: pixel-workspace/ota/evidence/v7-capture-verify.txt</p><pre><span id="L1"><a href="#L1">    1</a> Capture: &lt;session scratch directory withheld&gt;/cap-1789936300869</span>
+<span id="L2"><a href="#L2">    2</a> Domain:  edgetee-capture-v1</span>
+<span id="L3"><a href="#L3">    3</a> Entries: 15 (0 frames)</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> 1. Hash chain</span>
+<span id="L6"><a href="#L6">    6</a>   [PASS] start head  a7aefe8ad5f26248...</span>
+<span id="L7"><a href="#L7">    7</a>   [PASS] all 15 entries chain  nothing added, dropped or reordered</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> 2. Frame bytes</span>
+<span id="L10"><a href="#L10">   10</a>   [PASS] 0/0 frame PNGs match their recorded sha256</span>
+<span id="L11"><a href="#L11">   11</a>   [PASS] no unreferenced frame files  0 on disk, 0 in transcript</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> 3. Final head</span>
+<span id="L14"><a href="#L14">   14</a>   [PASS] head.txt matches the recomputed chain head  584deac1c8075adc7ae7eeb73a830603ccce039533007c155877dc8b7a9cce5b</span>
+<span id="L15"><a href="#L15">   15</a> </span>
+<span id="L16"><a href="#L16">   16</a> 4. Signature over the head</span>
+<span id="L17"><a href="#L17">   17</a>   [PASS] all signature artifacts present</span>
+<span id="L18"><a href="#L18">   18</a>   [PASS] signed under the head domain  edgetee-capture-head-v1</span>
+<span id="L19"><a href="#L19">   19</a>   [PASS] attestation names this capture session  cap-1789936300869</span>
+<span id="L20"><a href="#L20">   20</a>   [PASS] attestation names the recomputed head</span>
+<span id="L21"><a href="#L21">   21</a>   [PASS] attestation.json sig equals head.sig</span>
+<span id="L22"><a href="#L22">   22</a>   [PASS] declared algorithm is SHA256withECDSA  SHA256withECDSA</span>
+<span id="L23"><a href="#L23">   23</a>   [PASS] head.signed on disk equals the recomputed canonical message</span>
+<span id="L24"><a href="#L24">   24</a>   [PASS] challenge is the one you chose  &#x27;cb97579cedbf8d226c5702443d4b31e732068f4dd8e730756b1e0b4a92b97329&#x27;</span>
+<span id="L25"><a href="#L25">   25</a>   [PASS] leaf key signs the recomputed head message</span>
+<span id="L26"><a href="#L26">   26</a>   [PASS] cert[0] is signed by cert[1]</span>
+<span id="L27"><a href="#L27">   27</a>   [PASS] cert[1] is signed by cert[2]</span>
+<span id="L28"><a href="#L28">   28</a>   [PASS] cert[2] is signed by cert[3]</span>
+<span id="L29"><a href="#L29">   29</a> </span>
+<span id="L30"><a href="#L30">   30</a>    Is the signer a real StrongBox key on a real locked device?</span>
+<span id="L31"><a href="#L31">   31</a>   [PASS] chain is anchored to a published Google attestation root  2.5.4.5=f92009e853b6b045</span>
+<span id="L32"><a href="#L32">   32</a>   [PASS] leaf carries a parseable key attestation extension 1.3.6.1.4.1.11129.2.1.17</span>
+<span id="L33"><a href="#L33">   33</a>   [PASS] key lives in StrongBox  StrongBox</span>
+<span id="L34"><a href="#L34">   34</a>   [PASS] device booted a verified image  SelfSigned</span>
+<span id="L35"><a href="#L35">   35</a>   [PASS] bootloader is locked  True</span>
+<span id="L36"><a href="#L36">   36</a>        verifiedBootHash: SFvUQAyXQiw7XJp0jiM2KY+yrRAxu36/piYQKRenmFY=</span>
+<span id="L37"><a href="#L37">   37</a>          ^ this is WHICH OS image ran. Compare it to the image you authorised;</span>
+<span id="L38"><a href="#L38">   38</a>            a locked device running someone else&#x27;s image is still &#x27;locked&#x27;.</span>
+<span id="L39"><a href="#L39">   39</a>   [PASS] the key belongs to com.edgetee.supervisor  [&#x27;com.edgetee.supervisor&#x27;]</span>
+<span id="L40"><a href="#L40">   40</a>        Without this, any attested key on the device would pass — including one</span>
+<span id="L41"><a href="#L41">   41</a>        minted by a hostile app on the same phone.</span>
+<span id="L42"><a href="#L42">   42</a>        signer states: the node key&#x27;s attestation challenge is the constant &#x27;edgetee-supervisor-v1&#x27;, fixed at key creation, so chain.pem proves StrongBox provenance and boot state but NOT freshness; freshness comes only from the session challenge inside head.signed. The running image is proven separately by img_chain.pem, bound to the node key via link.sig</span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a> 4b. Which image is running NOW (per-image key)</span>
+<span id="L45"><a href="#L45">   45</a>   [PASS] link under the img-link domain  edgetee-img-link-v1</span>
+<span id="L46"><a href="#L46">   46</a>   [PASS] link.signed equals the recomputed canonical link message</span>
+<span id="L47"><a href="#L47">   47</a>   [PASS] attestation.json link_sig equals link.sig</span>
+<span id="L48"><a href="#L48">   48</a>   [PASS] link&#x27;s node pubkey is the same key that signed the head</span>
+<span id="L49"><a href="#L49">   49</a>   [PASS] link&#x27;s img pubkey is img_chain&#x27;s leaf</span>
+<span id="L50"><a href="#L50">   50</a>   [PASS] node key signs the node&lt;-&gt;img link</span>
+<span id="L51"><a href="#L51">   51</a>   [PASS] img chain anchored to a published Google root  2.5.4.5=f92009e853b6b045</span>
+<span id="L52"><a href="#L52">   52</a>   [PASS] img key lives in StrongBox  StrongBox</span>
+<span id="L53"><a href="#L53">   53</a>   [PASS] img RootOfTrust digest equals the linked digest  a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122</span>
+<span id="L54"><a href="#L54">   54</a>   [PASS] img key&#x27;s attestation challenge burns in the running digest  a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122</span>
+<span id="L55"><a href="#L55">   55</a>   [PASS] running image is the one you expect  a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122</span>
+<span id="L56"><a href="#L56">   56</a>        node key born under : 485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856</span>
+<span id="L57"><a href="#L57">   57</a>        img key proves NOW  : a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122   (StrongBox, this-boot)</span>
+<span id="L58"><a href="#L58">   58</a>        These differ — the node key predates the running image (e.g. survived an OTA).</span>
+<span id="L59"><a href="#L59">   59</a>        The link is what lets you trust the img digest despite the stale node cert.</span>
+<span id="L60"><a href="#L60">   60</a> </span>
+<span id="L61"><a href="#L61">   61</a> 5. When the recording was blind</span>
+<span id="L62"><a href="#L62">   62</a>        12 frame(s) carried no visible content:</span>
+<span id="L63"><a href="#L63">   63</a>          no_frame_available                 x3</span>
+<span id="L64"><a href="#L64">   64</a>          no_visible_content:95pct_dark      x9</span>
+<span id="L65"><a href="#L65">   65</a>        These are recorded, not skipped — the screen was not observed here.</span>
+<span id="L66"><a href="#L66">   66</a>        16:31:49.929  capture ended here; never resumed</span>
+<span id="L67"><a href="#L67">   67</a>          reason:       frame_budget_reached</span>
+<span id="L68"><a href="#L68">   68</a>          requested by: supervisor</span>
+<span id="L69"><a href="#L69">   69</a> </span>
+<span id="L70"><a href="#L70">   70</a> 5b. What the pixels were signed by</span>
+<span id="L71"><a href="#L71">   71</a>        This binds the on-screen app&#x27;s SIGNING KEY, not merely its package name.</span>
+<span id="L72"><a href="#L72">   72</a>        To trust WHICH app this was, compare &#x27;signer sha256&#x27; to that app&#x27;s known cert.</span>
+<span id="L73"><a href="#L73">   73</a>        A /data app is not covered by verifiedBootHash — its signer is the only anchor.</span>
+<span id="L74"><a href="#L74">   74</a> </span>
+<span id="L75"><a href="#L75">   75</a> 6. Verdict</span>
+<span id="L76"><a href="#L76">   76</a>   PASS — every check recomputed from the files in this directory.</span></pre>

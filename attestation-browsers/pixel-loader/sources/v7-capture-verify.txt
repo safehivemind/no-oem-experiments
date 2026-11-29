@@ -1,0 +1,76 @@
+Capture: <session scratch directory withheld>/cap-1789936300869
+Domain:  edgetee-capture-v1
+Entries: 15 (0 frames)
+
+1. Hash chain
+  [PASS] start head  a7aefe8ad5f26248...
+  [PASS] all 15 entries chain  nothing added, dropped or reordered
+
+2. Frame bytes
+  [PASS] 0/0 frame PNGs match their recorded sha256
+  [PASS] no unreferenced frame files  0 on disk, 0 in transcript
+
+3. Final head
+  [PASS] head.txt matches the recomputed chain head  584deac1c8075adc7ae7eeb73a830603ccce039533007c155877dc8b7a9cce5b
+
+4. Signature over the head
+  [PASS] all signature artifacts present
+  [PASS] signed under the head domain  edgetee-capture-head-v1
+  [PASS] attestation names this capture session  cap-1789936300869
+  [PASS] attestation names the recomputed head
+  [PASS] attestation.json sig equals head.sig
+  [PASS] declared algorithm is SHA256withECDSA  SHA256withECDSA
+  [PASS] head.signed on disk equals the recomputed canonical message
+  [PASS] challenge is the one you chose  'cb97579cedbf8d226c5702443d4b31e732068f4dd8e730756b1e0b4a92b97329'
+  [PASS] leaf key signs the recomputed head message
+  [PASS] cert[0] is signed by cert[1]
+  [PASS] cert[1] is signed by cert[2]
+  [PASS] cert[2] is signed by cert[3]
+
+   Is the signer a real StrongBox key on a real locked device?
+  [PASS] chain is anchored to a published Google attestation root  2.5.4.5=f92009e853b6b045
+  [PASS] leaf carries a parseable key attestation extension 1.3.6.1.4.1.11129.2.1.17
+  [PASS] key lives in StrongBox  StrongBox
+  [PASS] device booted a verified image  SelfSigned
+  [PASS] bootloader is locked  True
+       verifiedBootHash: SFvUQAyXQiw7XJp0jiM2KY+yrRAxu36/piYQKRenmFY=
+         ^ this is WHICH OS image ran. Compare it to the image you authorised;
+           a locked device running someone else's image is still 'locked'.
+  [PASS] the key belongs to com.edgetee.supervisor  ['com.edgetee.supervisor']
+       Without this, any attested key on the device would pass — including one
+       minted by a hostile app on the same phone.
+       signer states: the node key's attestation challenge is the constant 'edgetee-supervisor-v1', fixed at key creation, so chain.pem proves StrongBox provenance and boot state but NOT freshness; freshness comes only from the session challenge inside head.signed. The running image is proven separately by img_chain.pem, bound to the node key via link.sig
+
+4b. Which image is running NOW (per-image key)
+  [PASS] link under the img-link domain  edgetee-img-link-v1
+  [PASS] link.signed equals the recomputed canonical link message
+  [PASS] attestation.json link_sig equals link.sig
+  [PASS] link's node pubkey is the same key that signed the head
+  [PASS] link's img pubkey is img_chain's leaf
+  [PASS] node key signs the node<->img link
+  [PASS] img chain anchored to a published Google root  2.5.4.5=f92009e853b6b045
+  [PASS] img key lives in StrongBox  StrongBox
+  [PASS] img RootOfTrust digest equals the linked digest  a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122
+  [PASS] img key's attestation challenge burns in the running digest  a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122
+  [PASS] running image is the one you expect  a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122
+       node key born under : 485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856
+       img key proves NOW  : a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122   (StrongBox, this-boot)
+       These differ — the node key predates the running image (e.g. survived an OTA).
+       The link is what lets you trust the img digest despite the stale node cert.
+
+5. When the recording was blind
+       12 frame(s) carried no visible content:
+         no_frame_available                 x3
+         no_visible_content:95pct_dark      x9
+       These are recorded, not skipped — the screen was not observed here.
+       16:31:49.929  capture ended here; never resumed
+         reason:       frame_budget_reached
+         requested by: supervisor
+
+5b. What the pixels were signed by
+       This binds the on-screen app's SIGNING KEY, not merely its package name.
+       To trust WHICH app this was, compare 'signer sha256' to that app's known cert.
+       A /data app is not covered by verifiedBootHash — its signer is the only anchor.
+
+6. Verdict
+  PASS — every check recomputed from the files in this directory.

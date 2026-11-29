@@ -1,0 +1,13 @@
+{  / assertion object /
+  "signature": h'304402205d6f86e33b25d903045bbfe3cbabc622541ba9f57b0e372681e65c0971b1e622022054daa716ee8414ae35a7c3fee289bdec895960cd8d10c11d3560b61bde691169',
+  "authenticatorData":   / bstr, 153 bytes; split below by layout /
+    bytes: h'90a07dc69293aa64c279caed89cfebd3fde0ad92b510f752ed45ba829157fff6c000000001a3756170706c655f63645f686173685f686173685f3031582067dfc08f0eca771ae2787870ab3bffc7dfb39a7fac4db6b0c087e58c2f488d70756170706c655f63645f686173685f747970655f30314102781c6170706c655f76616c69646174696f6e5f63617465676f72795f30314403000000'  / the signed byte string as encoded /
+    rpIdHash: h'90a07dc69293aa64c279caed89cfebd3fde0ad92b510f752ed45ba829157fff6'  / bytes 0–31 · Apple: RP ID /
+    flags: 0xc0  / byte 32 · AT=1 ED=1 /
+    signCount: 1  / bytes 33–36 · Apple: counter /
+    extensions: {  / CBOR map, bytes 37–152 /
+      "apple_cd_hash_hash_01": h'67dfc08f0eca771ae2787870ab3bffc7dfb39a7fac4db6b0c087e58c2f488d70',
+      "apple_cd_hash_type_01": h'02',
+      "apple_validation_category_01": h'03000000'
+    }
+}

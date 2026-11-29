@@ -1,0 +1,8 @@
+cryptography==43.0.3
+cbor2==5.6.5
+ecdsa==0.19.0
+pyasn1==0.6.3
+pycryptodome==3.23.0
+eth-abi==6.0.0
+eth-keys==0.8.0
+eth-utils==6.0.0

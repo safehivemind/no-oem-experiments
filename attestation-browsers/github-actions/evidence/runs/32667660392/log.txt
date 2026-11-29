@@ -1,0 +1,249 @@
+build	Set up job	﻿2026-08-23T21:29:19.6820753Z Current runner version: '2.336.0'
+build	Set up job	2026-08-23T21:29:19.6851595Z ##[group]Runner Image Provisioner
+build	Set up job	2026-08-23T21:29:19.6852576Z Hosted Compute Agent
+build	Set up job	2026-08-23T21:29:19.6853306Z Version: 20260729.566
+build	Set up job	2026-08-23T21:29:19.6853987Z Commit: cf7153fe6e25b664e8693c24944bf2b00355d109
+build	Set up job	2026-08-23T21:29:19.6854776Z Build Date: 2026-07-29T19:17:02Z
+build	Set up job	2026-08-23T21:29:19.6855553Z Worker ID: {0e054b81-cf79-4e9d-aeda-6095fde9d3df}
+build	Set up job	2026-08-23T21:29:19.6856302Z Azure Region: centralus
+build	Set up job	2026-08-23T21:29:19.6857377Z ##[endgroup]
+build	Set up job	2026-08-23T21:29:19.6858921Z ##[group]Operating System
+build	Set up job	2026-08-23T21:29:19.6859596Z Ubuntu
+build	Set up job	2026-08-23T21:29:19.6860225Z 24.04.4
+build	Set up job	2026-08-23T21:29:19.6860778Z LTS
+build	Set up job	2026-08-23T21:29:19.6861344Z ##[endgroup]
+build	Set up job	2026-08-23T21:29:19.6861998Z ##[group]Runner Image
+build	Set up job	2026-08-23T21:29:19.6862629Z Image: ubuntu-24.04
+build	Set up job	2026-08-23T21:29:19.6863259Z Version: 20260816.277.1
+build	Set up job	2026-08-23T21:29:19.6864422Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260816.277/images/ubuntu/Ubuntu2404-Readme.md
+build	Set up job	2026-08-23T21:29:19.6866437Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260816.277
+build	Set up job	2026-08-23T21:29:19.6867650Z ##[endgroup]
+build	Set up job	2026-08-23T21:29:19.6869054Z ##[group]GITHUB_TOKEN Permissions
+build	Set up job	2026-08-23T21:29:19.6871616Z Attestations: write
+build	Set up job	2026-08-23T21:29:19.6872352Z Contents: read
+build	Set up job	2026-08-23T21:29:19.6873011Z Metadata: read
+build	Set up job	2026-08-23T21:29:19.6873576Z ##[endgroup]
+build	Set up job	2026-08-23T21:29:19.6875952Z Secret source: Actions
+build	Set up job	2026-08-23T21:29:19.6877565Z Prepare workflow directory
+build	Set up job	2026-08-23T21:29:19.7244744Z Prepare all required actions
+build	Set up job	2026-08-23T21:29:19.7298840Z Getting action download info
+build	Set up job	2026-08-23T21:29:20.0053209Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+build	Set up job	2026-08-23T21:29:20.1459183Z Download action repository 'actions/attest-build-provenance@v2' (SHA:e8998f949152b193b063cb0ec769d69d929409be)
+build	Set up job	2026-08-23T21:29:20.5172537Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+build	Set up job	2026-08-23T21:29:20.7538140Z Getting action download info
+build	Set up job	2026-08-23T21:29:20.8370720Z Download action repository 'actions/attest-build-provenance@1176ef556905f349f669722abf30bce1a6e16e01' (SHA:1176ef556905f349f669722abf30bce1a6e16e01)
+build	Set up job	2026-08-23T21:29:21.2640344Z Download action repository 'actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc' (SHA:ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc)
+build	Set up job	2026-08-23T21:29:21.6942547Z Complete job name: build
+build	Run actions/checkout@v4	﻿2026-08-23T21:29:21.7905600Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7917931Z ##[group]Run actions/checkout@v4
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7919227Z with:
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7920190Z   repository: gh-zktls-tester/capture-test
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7930057Z   token: ***
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7931023Z   ssh-strict: true
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7931945Z   ssh-user: git
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7932876Z   persist-credentials: true
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7933889Z   clean: true
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7934824Z   sparse-checkout-cone-mode: true
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7935919Z   fetch-depth: 1
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7936968Z   fetch-tags: false
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7937905Z   show-progress: true
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7938843Z   lfs: false
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7939712Z   submodules: false
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7940753Z   set-safe-directory: true
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7941821Z   allow-unsafe-pr-checkout: false
+build	Run actions/checkout@v4	2026-08-23T21:29:21.7943209Z ##[endgroup]
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9039846Z Syncing repository: gh-zktls-tester/capture-test
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9044207Z ##[group]Getting Git version info
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9046672Z Working directory is '/home/runner/work/capture-test/capture-test'
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9050080Z [command]/usr/bin/git version
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9056925Z git version 2.55.0
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9079727Z ##[endgroup]
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9095273Z Temporarily overriding HOME='/home/runner/work/_temp/027a0856-9433-462a-b543-be29740a6d68' before making global git config changes
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9099365Z Adding repository directory to the temporary git global config as a safe directory
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9102914Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/capture-test/capture-test
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9157900Z Deleting the contents of '/home/runner/work/capture-test/capture-test'
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9162665Z ##[group]Initializing the repository
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9168933Z [command]/usr/bin/git init /home/runner/work/capture-test/capture-test
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9259793Z hint: Using 'master' as the name for the initial branch. This default branch name
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9262914Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9266039Z hint: to use in all of your new repositories, which will suppress this warning,
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9268708Z hint: call:
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9270116Z hint:
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9272652Z hint: 	git config --global init.defaultBranch <name>
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9274919Z hint:
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9277003Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9279510Z hint: 'development'. The just-created branch can be renamed via this command:
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9281393Z hint:
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9283034Z hint: 	git branch -m <name>
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9284737Z hint:
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9286943Z hint: Disable this message with "git config set advice.defaultBranchName false"
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9290116Z Initialized empty Git repository in /home/runner/work/capture-test/capture-test/.git/
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9295438Z [command]/usr/bin/git remote add origin https://github.com/gh-zktls-tester/capture-test
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9339935Z ##[endgroup]
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9342326Z ##[group]Disabling automatic garbage collection
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9344833Z [command]/usr/bin/git config --local gc.auto 0
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9385394Z ##[endgroup]
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9387496Z ##[group]Setting up auth
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9394283Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9438292Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9820216Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Run actions/checkout@v4	2026-08-23T21:29:21.9871075Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Run actions/checkout@v4	2026-08-23T21:29:22.0157783Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Run actions/checkout@v4	2026-08-23T21:29:22.0204055Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Run actions/checkout@v4	2026-08-23T21:29:22.0465603Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+build	Run actions/checkout@v4	2026-08-23T21:29:22.0512683Z ##[endgroup]
+build	Run actions/checkout@v4	2026-08-23T21:29:22.0515092Z ##[group]Fetching the repository
+build	Run actions/checkout@v4	2026-08-23T21:29:22.0526456Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e000132df26cb0876370d70bb8bd87bfa8bdf6d7:refs/remotes/origin/main
+build	Run actions/checkout@v4	2026-08-23T21:29:22.3915361Z From https://github.com/gh-zktls-tester/capture-test
+build	Run actions/checkout@v4	2026-08-23T21:29:22.3916941Z  * [new ref]         e000132df26cb0876370d70bb8bd87bfa8bdf6d7 -> origin/main
+build	Run actions/checkout@v4	2026-08-23T21:29:22.3930323Z ##[endgroup]
+build	Run actions/checkout@v4	2026-08-23T21:29:22.3930767Z ##[group]Determining the checkout info
+build	Run actions/checkout@v4	2026-08-23T21:29:22.3931211Z ##[endgroup]
+build	Run actions/checkout@v4	2026-08-23T21:29:22.3932754Z [command]/usr/bin/git sparse-checkout disable
+build	Run actions/checkout@v4	2026-08-23T21:29:22.3989320Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+build	Run actions/checkout@v4	2026-08-23T21:29:22.4029633Z ##[group]Checking out the ref
+build	Run actions/checkout@v4	2026-08-23T21:29:22.4033949Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+build	Run actions/checkout@v4	2026-08-23T21:29:22.4102458Z Switched to a new branch 'main'
+build	Run actions/checkout@v4	2026-08-23T21:29:22.4107035Z branch 'main' set up to track 'origin/main'.
+build	Run actions/checkout@v4	2026-08-23T21:29:22.4112501Z ##[endgroup]
+build	Run actions/checkout@v4	2026-08-23T21:29:22.4161709Z [command]/usr/bin/git log -1 --format=%H
+build	Run actions/checkout@v4	2026-08-23T21:29:22.4194069Z e000132df26cb0876370d70bb8bd87bfa8bdf6d7
+build	Compile	﻿2026-08-23T21:29:22.4534037Z ##[group]Run gcc -O2 -o hello hello.c
+build	Compile	2026-08-23T21:29:22.4534575Z [36;1mgcc -O2 -o hello hello.c[0m
+build	Compile	2026-08-23T21:29:22.4584635Z shell: /usr/bin/bash -e {0}
+build	Compile	2026-08-23T21:29:22.4585028Z ##[endgroup]
+build	What the source says, what the binary does	﻿2026-08-23T21:29:22.5648050Z ##[group]Run echo "--- hello.c on disk after the build:"
+build	What the source says, what the binary does	2026-08-23T21:29:22.5648591Z [36;1mecho "--- hello.c on disk after the build:"[0m
+build	What the source says, what the binary does	2026-08-23T21:29:22.5648925Z [36;1mcat hello.c[0m
+build	What the source says, what the binary does	2026-08-23T21:29:22.5649179Z [36;1mecho "--- sha256 of the binary:"[0m
+build	What the source says, what the binary does	2026-08-23T21:29:22.5649502Z [36;1msha256sum hello[0m
+build	What the source says, what the binary does	2026-08-23T21:29:22.5649770Z [36;1mecho "--- the binary prints:"[0m
+build	What the source says, what the binary does	2026-08-23T21:29:22.5650057Z [36;1m./hello[0m
+build	What the source says, what the binary does	2026-08-23T21:29:22.5690749Z shell: /usr/bin/bash -e {0}
+build	What the source says, what the binary does	2026-08-23T21:29:22.5691087Z ##[endgroup]
+build	What the source says, what the binary does	2026-08-23T21:29:22.5757174Z --- hello.c on disk after the build:
+build	What the source says, what the binary does	2026-08-23T21:29:22.5768341Z #include <stdio.h>
+build	What the source says, what the binary does	2026-08-23T21:29:22.5768527Z 
+build	What the source says, what the binary does	2026-08-23T21:29:22.5768627Z int main(void) {
+build	What the source says, what the binary does	2026-08-23T21:29:22.5768860Z     printf("4\n");
+build	What the source says, what the binary does	2026-08-23T21:29:22.5769096Z     return 0;
+build	What the source says, what the binary does	2026-08-23T21:29:22.5769375Z }
+build	What the source says, what the binary does	2026-08-23T21:29:22.5770489Z --- sha256 of the binary:
+build	What the source says, what the binary does	2026-08-23T21:29:22.5789810Z a28cd4837c71d356d016ff78cbf0d34daf45a32112a100f9d712922dc04db606  hello
+build	What the source says, what the binary does	2026-08-23T21:29:22.5791715Z --- the binary prints:
+build	What the source says, what the binary does	2026-08-23T21:29:22.5799215Z 4
+build	Run actions/attest-build-provenance@v2	﻿2026-08-23T21:29:22.5910416Z ##[group]Run actions/attest-build-provenance@v2
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.5910839Z with:
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.5911072Z   subject-path: hello
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.5911332Z   push-to-registry: false
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.5911609Z   show-summary: true
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.5914318Z   github-token: ***
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.5914577Z ##[endgroup]
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.5975268Z ##[start-action display=Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01;id=__actions_attest-build-provenance.generate-build-provenance-predicate]
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.6013947Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.6015923Z ##[group]Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:22.6016457Z ##[endgroup]
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0909624Z ##[end-action id=__actions_attest-build-provenance.generate-build-provenance-predicate;outcome=success;conclusion=success;duration_ms=493]
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0915123Z ##[start-action display=Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc;id=__actions_attest-build-provenance.attest]
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0969079Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0970490Z ##[group]Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0970870Z with:
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0971093Z   subject-path: hello
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0971405Z   predicate-type: https://slsa.dev/provenance/v1
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0974396Z   predicate: {"buildDefinition":{"buildType":"https://actions.github.io/buildtypes/workflow/v1","externalParameters":{"workflow":{"ref":"refs/heads/main","repository":"https://github.com/gh-zktls-tester/capture-test","path":".github/workflows/build.yml"}},"internalParameters":{"github":{"event_name":"workflow_dispatch","repository_id":"1340933331","repository_owner_id":"319112313","runner_environment":"github-hosted"}},"resolvedDependencies":[{"uri":"git+https://github.com/gh-zktls-tester/capture-test@refs/heads/main","digest":{"gitCommit":"e000132df26cb0876370d70bb8bd87bfa8bdf6d7"}}]},"runDetails":{"builder":{"id":"https://github.com/gh-zktls-tester/capture-test/.github/workflows/build.yml@refs/heads/main"},"metadata":{"invocationId":"https://github.com/gh-zktls-tester/capture-test/actions/runs/32667660392/attempts/1"}}}
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0977592Z   push-to-registry: false
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0977880Z   show-summary: true
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0980686Z   github-token: ***
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:23.0980964Z ##[endgroup]
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2753373Z Attestation created for hello@sha256:a28cd4837c71d356d016ff78cbf0d34daf45a32112a100f9d712922dc04db606
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2755961Z ##[group][36mAttestation signed using certificate from Public Good Sigstore instance[39m
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2756986Z -----BEGIN CERTIFICATE-----
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2757736Z MIIHWzCCBuKgAwIBAgIUZQNe/1TBp9BktURVgc9UpgFkHcQwCgYIKoZIzj0EAwMw
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2758639Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2759575Z cm1lZGlhdGUwHhcNMjYwODIzMjEyOTIzWhcNMjYwODIzMjEzOTIzWjAAMFkwEwYH
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2760579Z KoZIzj0CAQYIKoZIzj0DAQcDQgAEsAIg+MAaDH16crx8CYdRSWJE2zlkJSLkV97o
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2761508Z PqGat22XIPRkVZ+Eo/v5dvR6pOeS85mwDSOCvq5YW8BqtpVgM6OCBgEwggX9MA4G
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2762453Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAdBgNVHQ4EFgQUlk38
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2763684Z 3cviZlbG0zfFvLlJHBfTV3MwHwYDVR0jBBgwFoAU39Ppz1YkEZb5qNjpKFWixi4Y
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2764808Z ZD8waQYDVR0RAQH/BF8wXYZbaHR0cHM6Ly9naXRodWIuY29tL2doLXprdGxzLXRl
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2775063Z c3Rlci9jYXB0dXJlLXRlc3QvLmdpdGh1Yi93b3JrZmxvd3MvYnVpbGQueW1sQHJl
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2776462Z ZnMvaGVhZHMvbWFpbjA5BgorBgEEAYO/MAEBBCtodHRwczovL3Rva2VuLmFjdGlv
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2777576Z bnMuZ2l0aHVidXNlcmNvbnRlbnQuY29tMB8GCisGAQQBg78wAQIEEXdvcmtmbG93
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2778515Z X2Rpc3BhdGNoMDYGCisGAQQBg78wAQMEKGUwMDAxMzJkZjI2Y2IwODc2MzcwZDcw
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2779580Z YmI4YmQ4N2JmYThiZGY2ZDcwEwYKKwYBBAGDvzABBAQFYnVpbGQwKgYKKwYBBAGD
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2780551Z vzABBQQcZ2gtemt0bHMtdGVzdGVyL2NhcHR1cmUtdGVzdDAdBgorBgEEAYO/MAEG
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2781462Z BA9yZWZzL2hlYWRzL21haW4wOwYKKwYBBAGDvzABCAQtDCtodHRwczovL3Rva2Vu
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2782449Z LmFjdGlvbnMuZ2l0aHVidXNlcmNvbnRlbnQuY29tMGsGCisGAQQBg78wAQkEXQxb
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2783583Z aHR0cHM6Ly9naXRodWIuY29tL2doLXprdGxzLXRlc3Rlci9jYXB0dXJlLXRlc3Qv
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2784674Z LmdpdGh1Yi93b3JrZmxvd3MvYnVpbGQueW1sQHJlZnMvaGVhZHMvbWFpbjA4Bgor
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2785693Z BgEEAYO/MAEKBCoMKGUwMDAxMzJkZjI2Y2IwODc2MzcwZDcwYmI4YmQ4N2JmYThi
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2786925Z ZGY2ZDcwHQYKKwYBBAGDvzABCwQPDA1naXRodWItaG9zdGVkMD8GCisGAQQBg78w
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2788012Z AQwEMQwvaHR0cHM6Ly9naXRodWIuY29tL2doLXprdGxzLXRlc3Rlci9jYXB0dXJl
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2789153Z LXRlc3QwOAYKKwYBBAGDvzABDQQqDChlMDAwMTMyZGYyNmNiMDg3NjM3MGQ3MGJi
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2790265Z OGJkODdiZmE4YmRmNmQ3MB8GCisGAQQBg78wAQ4EEQwPcmVmcy9oZWFkcy9tYWlu
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2791465Z MBoGCisGAQQBg78wAQ8EDAwKMTM0MDkzMzMzMTAyBgorBgEEAYO/MAEQBCQMImh0
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2792587Z dHBzOi8vZ2l0aHViLmNvbS9naC16a3Rscy10ZXN0ZXIwGQYKKwYBBAGDvzABEQQL
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2793795Z DAkzMTkxMTIzMTMwawYKKwYBBAGDvzABEgRdDFtodHRwczovL2dpdGh1Yi5jb20v
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2795323Z Z2gtemt0bHMtdGVzdGVyL2NhcHR1cmUtdGVzdC8uZ2l0aHViL3dvcmtmbG93cy9i
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2796986Z dWlsZC55bWxAcmVmcy9oZWFkcy9tYWluMDgGCisGAQQBg78wARMEKgwoZTAwMDEz
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2798288Z MmRmMjZjYjA4NzYzNzBkNzBiYjhiZDg3YmZhOGJkZjZkNzAhBgorBgEEAYO/MAEU
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2799427Z BBMMEXdvcmtmbG93X2Rpc3BhdGNoMGMGCisGAQQBg78wARUEVQxTaHR0cHM6Ly9n
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2800764Z aXRodWIuY29tL2doLXprdGxzLXRlc3Rlci9jYXB0dXJlLXRlc3QvYWN0aW9ucy9y
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2801975Z dW5zLzMyNjY3NjYwMzkyL2F0dGVtcHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJs
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2803756Z aWMwWgYKKwYBBAGDvzABGARMDEpyZXBvOmdoLXprdGxzLXRlc3RlckAzMTkxMTIz
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2805027Z MTMvY2FwdHVyZS10ZXN0QDEzNDA5MzMzMzE6cmVmOnJlZnMvaGVhZHMvbWFpbjCB
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2806208Z iQYKKwYBBAHWeQIEAgR7BHkAdwB1AN09MGrGxxEyYxkeHJlnNwKiSl643jyt/4eK
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2807652Z coAvKe6OAAABoDCHOToAAAQDAEYwRAIgbVqsqNP1pcHDSMxbRZgvp746pN77TKKN
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2808870Z iaug3Jk1g8cCIEhtJ6wAm5QUO39LSmwlmVQv6CTevItaWp9wqc0YZFCwMAoGCCqG
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2810053Z SM49BAMDA2cAMGQCMCyP6vYmeeTQq7YaHDbszJXQLucCbcFcLQFoUaWhoh/5CJpc
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2811148Z MXE/3k3cwbJLhhXpCQIwK2p1ry/6P5NIJaJiTIK89uPX1CxHzgHYN9gRQRsg81aK
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2812103Z JT80opia/HwXeKI/swh/
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2812760Z -----END CERTIFICATE-----
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2813310Z 
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2814224Z ##[endgroup]
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2815467Z [36mAttestation signature uploaded to Rekor transparency log[39m
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2816802Z https://search.sigstore.dev?logIndex=2576774485
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2817701Z [36mAttestation uploaded to repository[39m
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.2818574Z https://github.com/gh-zktls-tester/capture-test/attestations/42460174
+build	Run actions/attest-build-provenance@v2	2026-08-23T21:29:24.3187607Z ##[end-action id=__actions_attest-build-provenance.attest;outcome=success;conclusion=success;duration_ms=1227]
+build	Run actions/upload-artifact@v4	﻿2026-08-23T21:29:24.3268189Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.3269516Z ##[group]Run actions/upload-artifact@v4
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.3269801Z with:
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.3270010Z   name: hello
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.3270214Z   path: hello
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.3270424Z   if-no-files-found: warn
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.3270670Z   compression-level: 6
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.3270902Z   overwrite: false
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.3271138Z   include-hidden-files: false
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.3271385Z ##[endgroup]
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.4997185Z (node:2486) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.4998698Z (Use `node --trace-deprecation ...` to show where the warning was created)
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.5048380Z With the provided path, there will be 1 file uploaded
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.5053337Z Artifact name is valid!
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.5054890Z Root directory input is valid!
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.7741978Z Beginning upload of artifact content to blob storage
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.7937796Z (node:2486) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.9423173Z Uploaded bytes 2307
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.9847667Z Finished uploading artifact content to blob storage!
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.9848897Z SHA256 digest of uploaded artifact zip is a30b74c9309162708d63da1fa9b9eeab59b2cc3e705096674014f000e500222c
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:24.9851095Z Finalizing artifact upload
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:25.1908009Z Artifact hello.zip successfully finalized. Artifact ID 9500476191
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:25.1908739Z Artifact hello has been successfully uploaded! Final size is 2307 bytes. Artifact ID is 9500476191
+build	Run actions/upload-artifact@v4	2026-08-23T21:29:25.1909545Z Artifact download URL: https://github.com/gh-zktls-tester/capture-test/actions/runs/32667660392/artifacts/9500476191
+build	Post Run actions/checkout@v4	﻿2026-08-23T21:29:25.2106478Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.2107903Z Post job cleanup.
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.2997527Z [command]/usr/bin/git version
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3044667Z git version 2.55.0
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3118369Z Temporarily overriding HOME='/home/runner/work/_temp/567969d6-6f9f-4464-bb81-f1e90902818d' before making global git config changes
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3119631Z Adding repository directory to the temporary git global config as a safe directory
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3127832Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/capture-test/capture-test
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3181641Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3226396Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3507179Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3530881Z http.https://github.com/.extraheader
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3558466Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3600419Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3900818Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Post Run actions/checkout@v4	2026-08-23T21:29:25.3952240Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Complete job	﻿2026-08-23T21:29:25.4409364Z Cleaning up orphan processes
+build	Complete job	2026-08-23T21:29:25.4712170Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01, actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc, actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

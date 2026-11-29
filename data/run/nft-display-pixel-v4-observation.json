@@ -1,0 +1,29 @@
+{
+  "api_observed_at_utc": "2026-09-25T00:26:12.554956+00:00",
+  "api_url": "https://eth-sepolia.blockscout.com/api/v2/tokens/0xAf297b90901008561878804FeDa63C919D0c95D6/instances/104323749068250822663532368378222177318129126150072566245066091304210770793097",
+  "browser_title": "Sepolia token instance for NOOEMR | Blockscout",
+  "chain_id": 11155111,
+  "claim_transaction_hash": "0x0dc546f0b0a3ca86446b61a37beea8b5f7329e63d9b18c69a282f4a9a2de1f3b",
+  "explorer_response": {
+    "path": "data/run/nft-display-pixel-v4-blockscout.json",
+    "sha256": "d50fa77136958e11ced9ed90d7a5bc83a2ff7b9bdb6a3d4bdfbff32653fc9417"
+  },
+  "observed_page_text": [
+    "No-OEM membership receipt",
+    "No-OEM Membership Receipt (NOOEMR)",
+    "Owner",
+    "Token ID"
+  ],
+  "owner": "0x694F0eC048A40DF1e377ef828e04Fa9b8dDaddB3",
+  "page_url": "https://eth-sepolia.blockscout.com/token/0xAf297b90901008561878804FeDa63C919D0c95D6/instance/104323749068250822663532368378222177318129126150072566245066091304210770793097",
+  "receipt_contract": "0xAf297b90901008561878804FeDa63C919D0c95D6",
+  "role": "pixel",
+  "schema": "no-oem-nft-display-observation-v1",
+  "scope": "Host-observed public explorer display and API snapshot, cross-checked against finalized ownerOf/tokenURI; not a wallet application screenshot.",
+  "screenshot": {
+    "path": "data/run/nft-display-pixel-v4.png",
+    "sha256": "a1fe35f6a60aac468ad476a3b8ad5fe14c824684e597e30a4a71404bf225c6a8"
+  },
+  "screenshot_captured_at_utc": "2026-09-25T00:24:28.065730+00:00",
+  "token_id": "104323749068250822663532368378222177318129126150072566245066091304210770793097"
+}

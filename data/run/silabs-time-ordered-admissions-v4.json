@@ -1,0 +1,72 @@
+{
+  "chain_id": 11155111,
+  "member_id": "0x4cf1de9ef51aa66e45e39c7cf4b0d9dc549ad93e3574f713764256ac57fb2a64",
+  "observed_finalized_head": {
+    "block_hash": "0xc5d62924dc95c4528e7f835535f96344435ef3fdf125a0ea9c780fe9d31cc681",
+    "block_number": 11775426,
+    "provider": "https://ethereum-sepolia-rpc.blockreq.com/v1/rpc/public"
+  },
+  "records": [
+    {
+      "context": "0x7702291ab2073f52d660385588b2192007b1ddaa207f649937b3454dc52bb44a",
+      "firmware_measurement": "0xdedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af",
+      "member_id": "0x4cf1de9ef51aa66e45e39c7cf4b0d9dc549ad93e3574f713764256ac57fb2a64",
+      "peer_public": "0x048e31e68f7c2aa2235acd32a501f6db9252fdf1ed3ce33db33177898f5e7816c40b3224596e52c0f2afaaa9d2f2ccf5ef9e124f896503d20c1bdb571ee83be6b4",
+      "phase": "original_claim",
+      "proof_sha256": "6f9efc42887b41ec4061f5174227050134b3e939dce6e06d22dd2999ea76839b",
+      "receipt_block": 11772482,
+      "receipt_block_hash": "0xe2fc6ae9b96308d8c30e7e839c09e868b1b6bb55bdd27e244788fa8f44af6eb8",
+      "receipt_status": 1,
+      "request_sha256": "1fc8575c6c53bdb5043059077dfbe33af59fed6d96143da3a81ff1c360168dde",
+      "source_journal": "silabs-v2-live-state.json",
+      "transaction_hash": "0xd0ef1a3f5da6b061ad2be1ae6f8671e3f8f9b418a96bfbbbb0254cf2ba3a41b5"
+    },
+    {
+      "context": "0x9b05548b5babced6c22c7bc6fda366cb434d304ab0db67e4f06345f22ce3719d",
+      "firmware_measurement": "0xdedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af",
+      "member_id": "0x4cf1de9ef51aa66e45e39c7cf4b0d9dc549ad93e3574f713764256ac57fb2a64",
+      "peer_public": "0x041e78bc19adf4c30c8023c7162968b485df1a4c4e806fa927dfb39710fb1c03f713b075940b67bdf33c07a56ce5191638a7903f389fd2d463334abab4cd629a79",
+      "phase": "overall_transfer_renewal",
+      "proof_sha256": "2cf6b659f846cbb8cb5fc1c09320911671b819ec83dffa27e417603d7238986e",
+      "receipt_block": 11774266,
+      "receipt_block_hash": "0xb8bd4f6fb6d0def9d3aed8ddcef9e54a9d675fab3d54c06cff8cc9778c6cc17b",
+      "receipt_status": 1,
+      "request_sha256": "ca6c58089a00dffd3f452baf6936fd71a7404b025e310d833c209ed1fa12c66d",
+      "source_journal": "silabs-v2-renewal-after-heap-state.json",
+      "transaction_hash": "0x8f68da6ba88c96c6a0545ee47839826544a438ddaeb692fa41ae11d1b9b904b6"
+    },
+    {
+      "context": "0xa6ab75832f4d79e56ded421dc6b648e01a7c9bcefaea6dffc715c0880e0b48e6",
+      "firmware_measurement": "0xdedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af",
+      "member_id": "0x4cf1de9ef51aa66e45e39c7cf4b0d9dc549ad93e3574f713764256ac57fb2a64",
+      "peer_public": "0x04f402bd55039cc7507a59961cbc2f443507c0cc27642dfb610d7d6dae7fe3976ea0be7f82a42d2fbf56f85b867ec255b13278c265f8af1a0464953daeb1ca39ad",
+      "phase": "peer_six_renewal",
+      "proof_sha256": "6eb915885c999ef09479e6ccf16e1bbd4c2992b3c26eb90a642335c8596de7d3",
+      "receipt_block": 11774983,
+      "receipt_block_hash": "0x97de7ba9f7be7b7401d36d66f64cd0c148c35fd5b80c6452b7f8721564010403",
+      "receipt_status": 1,
+      "request_sha256": "f7ef4d90f5dc3600da0444ec738e996104d359a21084a15d85b98d460b9ab18d",
+      "source_journal": "silabs-v2-renewal-v4-recovery-20260924.json",
+      "transaction_hash": "0x2f58ac3a289a606ed3b995bfc744caeb207dc9885ef589a4a134f926b31c9d9e"
+    },
+    {
+      "context": "0xf3c5699205b9eb904dac122b0b2d2efe613da059366acf44e17230fc1c372118",
+      "firmware_measurement": "0xdedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af",
+      "member_id": "0x4cf1de9ef51aa66e45e39c7cf4b0d9dc549ad93e3574f713764256ac57fb2a64",
+      "peer_public": "0x0406cb64abdd2fa88241a963c51693179335fdc65fd9ab661a232abe33477f819783fbe570054340f08b7106afd3246c4158da987bb4fb21c725eb93cfb09b0407",
+      "phase": "latest_transfer_first_renewal",
+      "proof_sha256": "e82bc21900e7789580049a9e5c24f0d2eddef78a393788e6b3775cc8b13bf007",
+      "receipt_block": 11775142,
+      "receipt_block_hash": "0xe01f494da9b88a349db5621aaa868d4da97161deb91fa1c4742b0f8c906dbb31",
+      "receipt_status": 1,
+      "request_sha256": "a2e161cbf814d0130d2dabeb5dfb29d6fc102ad00463e232caf5c871e7194837",
+      "source_journal": "silabs-v2-renewal-v4-transfer-first-20260924.json",
+      "transaction_hash": "0x90e3fafc347c5171659144055c41131927da09655d2c7c8d76a845ed9e92349a"
+    }
+  ],
+  "schema": "no-oem-silabs-time-ordered-admission-proof-replay-v1",
+  "scope": "Signed EAT/Request and receipt status replay; renewal proof is distinct from the original Claim and chain finality remains RPC observed.",
+  "selected_firmware_measurement": "0xdedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af",
+  "selected_lifecycle": 12289,
+  "selected_root_fingerprint": "0xdbf5f0b3b3fded073c5f19289548e626adcb1f8f5346b93351c2d5775fa72153"
+}

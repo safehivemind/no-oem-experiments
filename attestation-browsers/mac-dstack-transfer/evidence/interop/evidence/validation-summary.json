@@ -1,0 +1,29 @@
+{
+  "appleTests": 9,
+  "arithmeticVectorTests": 1,
+  "independentArithmeticVectors": 24,
+  "dstackPythonTests": 3,
+  "registryAndDstackRegressionExit": 0,
+  "offlineReplay": {
+    "appleChains": 3,
+    "successfulAppleOperations": 21,
+    "dstackProofChainsIncludingAdmissionProbe": 10,
+    "modifiedCodeRejected": true,
+    "contextsSessionsAndGroupProofsVerified": true
+  },
+  "live": {
+    "macEnabled": true,
+    "dstackEnabled": true,
+    "twoPhysicalPlatforms": true,
+    "crossCategoryReleaseRejected": true,
+    "macProcessKilled": true,
+    "staleEnvelopeRejected": true,
+    "overallRecoveredFromDstack": true,
+    "macCategoryRecoveredFromSurvivingMacProcess": true
+  },
+  "notYetTested": [
+    "independent security review",
+    "hostile RPC/reorg end-to-end scenarios",
+    "dstack CVM restart with category-key replication"
+  ]
+}

@@ -1,0 +1,512 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>attestation.rs</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="attestation.rs">raw file</a></p><h1>attestation.rs</h1><p>Dstack-TEE/dstack @ 3e4e462cac2a57c204698d2443d252d13e75cd29</p><p><a href="https://github.com/Dstack-TEE/dstack/blob/3e4e462cac2a57c204698d2443d252d13e75cd29/ra-tls/src/attestation.rs">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-FileCopyrightText: © 2024-2025 Phala Network &lt;dstack@phala.network&gt;</span>
+<span id="L2"><a href="#L2">    2</a> //</span>
+<span id="L3"><a href="#L3">    3</a> // SPDX-License-Identifier: Apache-2.0</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> //! Attestation functions</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> use std::borrow::Cow;</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> use anyhow::{anyhow, bail, Context, Result};</span>
+<span id="L10"><a href="#L10">   10</a> use dcap_qvl::quote::Quote;</span>
+<span id="L11"><a href="#L11">   11</a> use qvl::{</span>
+<span id="L12"><a href="#L12">   12</a>     quote::{EnclaveReport, Report, TDReport10, TDReport15},</span>
+<span id="L13"><a href="#L13">   13</a>     verify::VerifiedReport,</span>
+<span id="L14"><a href="#L14">   14</a> };</span>
+<span id="L15"><a href="#L15">   15</a> use serde::Serialize;</span>
+<span id="L16"><a href="#L16">   16</a> use sha2::{Digest as _, Sha384};</span>
+<span id="L17"><a href="#L17">   17</a> use x509_parser::parse_x509_certificate;</span>
+<span id="L18"><a href="#L18">   18</a> </span>
+<span id="L19"><a href="#L19">   19</a> use crate::{oids, traits::CertExt};</span>
+<span id="L20"><a href="#L20">   20</a> use cc_eventlog::TdxEventLog as EventLog;</span>
+<span id="L21"><a href="#L21">   21</a> use serde_human_bytes as hex_bytes;</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a> /// The content type of a quote. A CVM should only generate quotes for these types.</span>
+<span id="L24"><a href="#L24">   24</a> #[derive(Debug, Clone, Copy, PartialEq, Eq)]</span>
+<span id="L25"><a href="#L25">   25</a> pub enum QuoteContentType&lt;&#x27;a&gt; {</span>
+<span id="L26"><a href="#L26">   26</a>     /// The public key of KMS root CA</span>
+<span id="L27"><a href="#L27">   27</a>     KmsRootCa,</span>
+<span id="L28"><a href="#L28">   28</a>     /// The public key of the RA-TLS certificate</span>
+<span id="L29"><a href="#L29">   29</a>     RaTlsCert,</span>
+<span id="L30"><a href="#L30">   30</a>     /// App defined data</span>
+<span id="L31"><a href="#L31">   31</a>     AppData,</span>
+<span id="L32"><a href="#L32">   32</a>     /// The custom content type</span>
+<span id="L33"><a href="#L33">   33</a>     Custom(&amp;&#x27;a str),</span>
+<span id="L34"><a href="#L34">   34</a> }</span>
+<span id="L35"><a href="#L35">   35</a> </span>
+<span id="L36"><a href="#L36">   36</a> /// The default hash algorithm used to hash the report data.</span>
+<span id="L37"><a href="#L37">   37</a> pub const DEFAULT_HASH_ALGORITHM: &amp;str = &quot;sha512&quot;;</span>
+<span id="L38"><a href="#L38">   38</a> </span>
+<span id="L39"><a href="#L39">   39</a> impl QuoteContentType&lt;&#x27;_&gt; {</span>
+<span id="L40"><a href="#L40">   40</a>     /// The tag of the content type used in the report data.</span>
+<span id="L41"><a href="#L41">   41</a>     pub fn tag(&amp;self) -&gt; &amp;str {</span>
+<span id="L42"><a href="#L42">   42</a>         match self {</span>
+<span id="L43"><a href="#L43">   43</a>             Self::KmsRootCa =&gt; &quot;kms-root-ca&quot;,</span>
+<span id="L44"><a href="#L44">   44</a>             Self::RaTlsCert =&gt; &quot;ratls-cert&quot;,</span>
+<span id="L45"><a href="#L45">   45</a>             Self::AppData =&gt; &quot;app-data&quot;,</span>
+<span id="L46"><a href="#L46">   46</a>             Self::Custom(tag) =&gt; tag,</span>
+<span id="L47"><a href="#L47">   47</a>         }</span>
+<span id="L48"><a href="#L48">   48</a>     }</span>
+<span id="L49"><a href="#L49">   49</a> </span>
+<span id="L50"><a href="#L50">   50</a>     /// Convert the content to the report data.</span>
+<span id="L51"><a href="#L51">   51</a>     pub fn to_report_data(&amp;self, content: &amp;[u8]) -&gt; [u8; 64] {</span>
+<span id="L52"><a href="#L52">   52</a>         self.to_report_data_with_hash(content, &quot;&quot;)</span>
+<span id="L53"><a href="#L53">   53</a>             .expect(&quot;sha512 hash should not fail&quot;)</span>
+<span id="L54"><a href="#L54">   54</a>     }</span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a>     /// Convert the content to the report data with a specific hash algorithm.</span>
+<span id="L57"><a href="#L57">   57</a>     pub fn to_report_data_with_hash(&amp;self, content: &amp;[u8], hash: &amp;str) -&gt; Result&lt;[u8; 64]&gt; {</span>
+<span id="L58"><a href="#L58">   58</a>         macro_rules! do_hash {</span>
+<span id="L59"><a href="#L59">   59</a>             ($hash: ty) =&gt; {{</span>
+<span id="L60"><a href="#L60">   60</a>                 // The format is:</span>
+<span id="L61"><a href="#L61">   61</a>                 // hash(&lt;tag&gt;:&lt;content&gt;)</span>
+<span id="L62"><a href="#L62">   62</a>                 let mut hasher = &lt;$hash&gt;::new();</span>
+<span id="L63"><a href="#L63">   63</a>                 hasher.update(self.tag().as_bytes());</span>
+<span id="L64"><a href="#L64">   64</a>                 hasher.update(b&quot;:&quot;);</span>
+<span id="L65"><a href="#L65">   65</a>                 hasher.update(content);</span>
+<span id="L66"><a href="#L66">   66</a>                 let output = hasher.finalize();</span>
+<span id="L67"><a href="#L67">   67</a> </span>
+<span id="L68"><a href="#L68">   68</a>                 let mut padded = [0u8; 64];</span>
+<span id="L69"><a href="#L69">   69</a>                 padded[..output.len()].copy_from_slice(&amp;output);</span>
+<span id="L70"><a href="#L70">   70</a>                 padded</span>
+<span id="L71"><a href="#L71">   71</a>             }};</span>
+<span id="L72"><a href="#L72">   72</a>         }</span>
+<span id="L73"><a href="#L73">   73</a>         let hash = if hash.is_empty() {</span>
+<span id="L74"><a href="#L74">   74</a>             DEFAULT_HASH_ALGORITHM</span>
+<span id="L75"><a href="#L75">   75</a>         } else {</span>
+<span id="L76"><a href="#L76">   76</a>             hash</span>
+<span id="L77"><a href="#L77">   77</a>         };</span>
+<span id="L78"><a href="#L78">   78</a>         let output = match hash {</span>
+<span id="L79"><a href="#L79">   79</a>             &quot;sha256&quot; =&gt; do_hash!(sha2::Sha256),</span>
+<span id="L80"><a href="#L80">   80</a>             &quot;sha384&quot; =&gt; do_hash!(sha2::Sha384),</span>
+<span id="L81"><a href="#L81">   81</a>             &quot;sha512&quot; =&gt; do_hash!(sha2::Sha512),</span>
+<span id="L82"><a href="#L82">   82</a>             &quot;sha3-256&quot; =&gt; do_hash!(sha3::Sha3_256),</span>
+<span id="L83"><a href="#L83">   83</a>             &quot;sha3-384&quot; =&gt; do_hash!(sha3::Sha3_384),</span>
+<span id="L84"><a href="#L84">   84</a>             &quot;sha3-512&quot; =&gt; do_hash!(sha3::Sha3_512),</span>
+<span id="L85"><a href="#L85">   85</a>             &quot;keccak256&quot; =&gt; do_hash!(sha3::Keccak256),</span>
+<span id="L86"><a href="#L86">   86</a>             &quot;keccak384&quot; =&gt; do_hash!(sha3::Keccak384),</span>
+<span id="L87"><a href="#L87">   87</a>             &quot;keccak512&quot; =&gt; do_hash!(sha3::Keccak512),</span>
+<span id="L88"><a href="#L88">   88</a>             &quot;raw&quot; =&gt; content.try_into().ok().context(&quot;invalid content length&quot;)?,</span>
+<span id="L89"><a href="#L89">   89</a>             _ =&gt; bail!(&quot;invalid hash algorithm&quot;),</span>
+<span id="L90"><a href="#L90">   90</a>         };</span>
+<span id="L91"><a href="#L91">   91</a>         Ok(output)</span>
+<span id="L92"><a href="#L92">   92</a>     }</span>
+<span id="L93"><a href="#L93">   93</a> }</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a> /// Represents a verified attestation</span>
+<span id="L96"><a href="#L96">   96</a> pub type VerifiedAttestation = Attestation&lt;VerifiedReport&gt;;</span>
+<span id="L97"><a href="#L97">   97</a> </span>
+<span id="L98"><a href="#L98">   98</a> /// Attestation data</span>
+<span id="L99"><a href="#L99">   99</a> #[derive(Debug, Clone)]</span>
+<span id="L100"><a href="#L100">  100</a> pub struct Attestation&lt;R = ()&gt; {</span>
+<span id="L101"><a href="#L101">  101</a>     /// Quote</span>
+<span id="L102"><a href="#L102">  102</a>     pub quote: Vec&lt;u8&gt;,</span>
+<span id="L103"><a href="#L103">  103</a>     /// Raw event log</span>
+<span id="L104"><a href="#L104">  104</a>     pub raw_event_log: Vec&lt;u8&gt;,</span>
+<span id="L105"><a href="#L105">  105</a>     /// Event log</span>
+<span id="L106"><a href="#L106">  106</a>     pub event_log: Vec&lt;EventLog&gt;,</span>
+<span id="L107"><a href="#L107">  107</a>     /// Verified report</span>
+<span id="L108"><a href="#L108">  108</a>     pub report: R,</span>
+<span id="L109"><a href="#L109">  109</a> }</span>
+<span id="L110"><a href="#L110">  110</a> </span>
+<span id="L111"><a href="#L111">  111</a> impl&lt;T&gt; Attestation&lt;T&gt; {</span>
+<span id="L112"><a href="#L112">  112</a>     /// Decode the quote</span>
+<span id="L113"><a href="#L113">  113</a>     pub fn decode_quote(&amp;self) -&gt; Result&lt;Quote&gt; {</span>
+<span id="L114"><a href="#L114">  114</a>         Quote::parse(&amp;self.quote)</span>
+<span id="L115"><a href="#L115">  115</a>     }</span>
+<span id="L116"><a href="#L116">  116</a> </span>
+<span id="L117"><a href="#L117">  117</a>     fn find_event(&amp;self, imr: u32, ad: &amp;str) -&gt; Result&lt;EventLog&gt; {</span>
+<span id="L118"><a href="#L118">  118</a>         for event in &amp;self.event_log {</span>
+<span id="L119"><a href="#L119">  119</a>             if event.imr == 3 &amp;&amp; event.event == &quot;system-ready&quot; {</span>
+<span id="L120"><a href="#L120">  120</a>                 break;</span>
+<span id="L121"><a href="#L121">  121</a>             }</span>
+<span id="L122"><a href="#L122">  122</a>             if event.imr == imr &amp;&amp; event.event == ad {</span>
+<span id="L123"><a href="#L123">  123</a>                 return Ok(event.clone());</span>
+<span id="L124"><a href="#L124">  124</a>             }</span>
+<span id="L125"><a href="#L125">  125</a>         }</span>
+<span id="L126"><a href="#L126">  126</a>         Err(anyhow!(&quot;event {ad} not found&quot;))</span>
+<span id="L127"><a href="#L127">  127</a>     }</span>
+<span id="L128"><a href="#L128">  128</a> </span>
+<span id="L129"><a href="#L129">  129</a>     /// Replay event logs</span>
+<span id="L130"><a href="#L130">  130</a>     pub fn replay_event_logs(&amp;self, to_event: Option&lt;&amp;str&gt;) -&gt; Result&lt;[[u8; 48]; 4]&gt; {</span>
+<span id="L131"><a href="#L131">  131</a>         replay_event_logs(&amp;self.event_log, to_event)</span>
+<span id="L132"><a href="#L132">  132</a>     }</span>
+<span id="L133"><a href="#L133">  133</a> </span>
+<span id="L134"><a href="#L134">  134</a>     fn find_event_payload(&amp;self, event: &amp;str) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {</span>
+<span id="L135"><a href="#L135">  135</a>         self.find_event(3, event).map(|event| event.event_payload)</span>
+<span id="L136"><a href="#L136">  136</a>     }</span>
+<span id="L137"><a href="#L137">  137</a> </span>
+<span id="L138"><a href="#L138">  138</a>     /// Decode the app-id from the event log</span>
+<span id="L139"><a href="#L139">  139</a>     pub fn decode_app_id(&amp;self) -&gt; Result&lt;String&gt; {</span>
+<span id="L140"><a href="#L140">  140</a>         self.find_event(3, &quot;app-id&quot;)</span>
+<span id="L141"><a href="#L141">  141</a>             .map(|event| hex::encode(&amp;event.event_payload))</span>
+<span id="L142"><a href="#L142">  142</a>     }</span>
+<span id="L143"><a href="#L143">  143</a> </span>
+<span id="L144"><a href="#L144">  144</a>     /// Decode the instance-id from the event log</span>
+<span id="L145"><a href="#L145">  145</a>     pub fn decode_instance_id(&amp;self) -&gt; Result&lt;String&gt; {</span>
+<span id="L146"><a href="#L146">  146</a>         self.find_event(3, &quot;instance-id&quot;)</span>
+<span id="L147"><a href="#L147">  147</a>             .map(|event| hex::encode(&amp;event.event_payload))</span>
+<span id="L148"><a href="#L148">  148</a>     }</span>
+<span id="L149"><a href="#L149">  149</a> </span>
+<span id="L150"><a href="#L150">  150</a>     /// Decode the upgraded app-id from the event log</span>
+<span id="L151"><a href="#L151">  151</a>     pub fn decode_compose_hash(&amp;self) -&gt; Result&lt;String&gt; {</span>
+<span id="L152"><a href="#L152">  152</a>         let event = self.find_event(3, &quot;compose-hash&quot;).or_else(|_| {</span>
+<span id="L153"><a href="#L153">  153</a>             // Old images use this event name</span>
+<span id="L154"><a href="#L154">  154</a>             self.find_event(3, &quot;upgraded-app-id&quot;)</span>
+<span id="L155"><a href="#L155">  155</a>         })?;</span>
+<span id="L156"><a href="#L156">  156</a>         Ok(hex::encode(&amp;event.event_payload))</span>
+<span id="L157"><a href="#L157">  157</a>     }</span>
+<span id="L158"><a href="#L158">  158</a> </span>
+<span id="L159"><a href="#L159">  159</a>     /// Decode the app info from the event log</span>
+<span id="L160"><a href="#L160">  160</a>     pub fn decode_app_info(&amp;self, boottime_mr: bool) -&gt; Result&lt;AppInfo&gt; {</span>
+<span id="L161"><a href="#L161">  161</a>         let rtmrs = self</span>
+<span id="L162"><a href="#L162">  162</a>             .replay_event_logs(boottime_mr.then_some(&quot;boot-mr-done&quot;))</span>
+<span id="L163"><a href="#L163">  163</a>             .context(&quot;Failed to replay event logs&quot;)?;</span>
+<span id="L164"><a href="#L164">  164</a>         let quote = self.decode_quote()?;</span>
+<span id="L165"><a href="#L165">  165</a>         let device_id = sha256(&amp;[&amp;quote.header.user_data]).to_vec();</span>
+<span id="L166"><a href="#L166">  166</a>         let td_report = quote.report.as_td10().context(&quot;TDX report not found&quot;)?;</span>
+<span id="L167"><a href="#L167">  167</a>         let key_provider_info = if boottime_mr {</span>
+<span id="L168"><a href="#L168">  168</a>             vec![]</span>
+<span id="L169"><a href="#L169">  169</a>         } else {</span>
+<span id="L170"><a href="#L170">  170</a>             self.find_event_payload(&quot;key-provider&quot;).unwrap_or_default()</span>
+<span id="L171"><a href="#L171">  171</a>         };</span>
+<span id="L172"><a href="#L172">  172</a>         let mr_key_provider = if key_provider_info.is_empty() {</span>
+<span id="L173"><a href="#L173">  173</a>             [0u8; 32]</span>
+<span id="L174"><a href="#L174">  174</a>         } else {</span>
+<span id="L175"><a href="#L175">  175</a>             sha256(&amp;[&amp;key_provider_info])</span>
+<span id="L176"><a href="#L176">  176</a>         };</span>
+<span id="L177"><a href="#L177">  177</a>         let mr_system = sha256(&amp;[</span>
+<span id="L178"><a href="#L178">  178</a>             &amp;td_report.mr_td,</span>
+<span id="L179"><a href="#L179">  179</a>             &amp;rtmrs[0],</span>
+<span id="L180"><a href="#L180">  180</a>             &amp;rtmrs[1],</span>
+<span id="L181"><a href="#L181">  181</a>             &amp;rtmrs[2],</span>
+<span id="L182"><a href="#L182">  182</a>             &amp;mr_key_provider,</span>
+<span id="L183"><a href="#L183">  183</a>         ]);</span>
+<span id="L184"><a href="#L184">  184</a>         let mr_aggregated = {</span>
+<span id="L185"><a href="#L185">  185</a>             use sha2::{Digest as _, Sha256};</span>
+<span id="L186"><a href="#L186">  186</a>             let mut hasher = Sha256::new();</span>
+<span id="L187"><a href="#L187">  187</a>             for d in [&amp;td_report.mr_td, &amp;rtmrs[0], &amp;rtmrs[1], &amp;rtmrs[2], &amp;rtmrs[3]] {</span>
+<span id="L188"><a href="#L188">  188</a>                 hasher.update(d);</span>
+<span id="L189"><a href="#L189">  189</a>             }</span>
+<span id="L190"><a href="#L190">  190</a>             // For backward compatibility. Don&#x27;t include mr_config_id, mr_owner, mr_owner_config if they are all 0.</span>
+<span id="L191"><a href="#L191">  191</a>             if td_report.mr_config_id != [0u8; 48]</span>
+<span id="L192"><a href="#L192">  192</a>                 || td_report.mr_owner != [0u8; 48]</span>
+<span id="L193"><a href="#L193">  193</a>                 || td_report.mr_owner_config != [0u8; 48]</span>
+<span id="L194"><a href="#L194">  194</a>             {</span>
+<span id="L195"><a href="#L195">  195</a>                 hasher.update(td_report.mr_config_id);</span>
+<span id="L196"><a href="#L196">  196</a>                 hasher.update(td_report.mr_owner);</span>
+<span id="L197"><a href="#L197">  197</a>                 hasher.update(td_report.mr_owner_config);</span>
+<span id="L198"><a href="#L198">  198</a>             }</span>
+<span id="L199"><a href="#L199">  199</a>             hasher.finalize().into()</span>
+<span id="L200"><a href="#L200">  200</a>         };</span>
+<span id="L201"><a href="#L201">  201</a>         Ok(AppInfo {</span>
+<span id="L202"><a href="#L202">  202</a>             app_id: self.find_event_payload(&quot;app-id&quot;).unwrap_or_default(),</span>
+<span id="L203"><a href="#L203">  203</a>             compose_hash: self.find_event_payload(&quot;compose-hash&quot;)?,</span>
+<span id="L204"><a href="#L204">  204</a>             instance_id: self.find_event_payload(&quot;instance-id&quot;).unwrap_or_default(),</span>
+<span id="L205"><a href="#L205">  205</a>             device_id,</span>
+<span id="L206"><a href="#L206">  206</a>             mrtd: td_report.mr_td,</span>
+<span id="L207"><a href="#L207">  207</a>             rtmr0: rtmrs[0],</span>
+<span id="L208"><a href="#L208">  208</a>             rtmr1: rtmrs[1],</span>
+<span id="L209"><a href="#L209">  209</a>             rtmr2: rtmrs[2],</span>
+<span id="L210"><a href="#L210">  210</a>             rtmr3: rtmrs[3],</span>
+<span id="L211"><a href="#L211">  211</a>             os_image_hash: self.find_event_payload(&quot;os-image-hash&quot;).unwrap_or_default(),</span>
+<span id="L212"><a href="#L212">  212</a>             mr_system,</span>
+<span id="L213"><a href="#L213">  213</a>             mr_aggregated,</span>
+<span id="L214"><a href="#L214">  214</a>             key_provider_info,</span>
+<span id="L215"><a href="#L215">  215</a>         })</span>
+<span id="L216"><a href="#L216">  216</a>     }</span>
+<span id="L217"><a href="#L217">  217</a> </span>
+<span id="L218"><a href="#L218">  218</a>     /// Decode the rootfs hash from the event log</span>
+<span id="L219"><a href="#L219">  219</a>     pub fn decode_rootfs_hash(&amp;self) -&gt; Result&lt;String&gt; {</span>
+<span id="L220"><a href="#L220">  220</a>         self.find_event(3, &quot;rootfs-hash&quot;)</span>
+<span id="L221"><a href="#L221">  221</a>             .map(|event| hex::encode(event.digest))</span>
+<span id="L222"><a href="#L222">  222</a>     }</span>
+<span id="L223"><a href="#L223">  223</a> </span>
+<span id="L224"><a href="#L224">  224</a>     /// Decode the report data in the quote</span>
+<span id="L225"><a href="#L225">  225</a>     pub fn decode_report_data(&amp;self) -&gt; Result&lt;[u8; 64]&gt; {</span>
+<span id="L226"><a href="#L226">  226</a>         match self.decode_quote()?.report {</span>
+<span id="L227"><a href="#L227">  227</a>             Report::SgxEnclave(report) =&gt; Ok(report.report_data),</span>
+<span id="L228"><a href="#L228">  228</a>             Report::TD10(report) =&gt; Ok(report.report_data),</span>
+<span id="L229"><a href="#L229">  229</a>             Report::TD15(report) =&gt; Ok(report.base.report_data),</span>
+<span id="L230"><a href="#L230">  230</a>         }</span>
+<span id="L231"><a href="#L231">  231</a>     }</span>
+<span id="L232"><a href="#L232">  232</a> }</span>
+<span id="L233"><a href="#L233">  233</a> </span>
+<span id="L234"><a href="#L234">  234</a> impl Attestation {</span>
+<span id="L235"><a href="#L235">  235</a>     /// Create an attestation for local machine</span>
+<span id="L236"><a href="#L236">  236</a>     pub fn local() -&gt; Result&lt;Self&gt; {</span>
+<span id="L237"><a href="#L237">  237</a>         let (_, quote) = tdx_attest::get_quote(&amp;[0u8; 64], None).context(&quot;Failed to get quote&quot;)?;</span>
+<span id="L238"><a href="#L238">  238</a>         let event_log =</span>
+<span id="L239"><a href="#L239">  239</a>             tdx_attest::eventlog::read_event_logs().context(&quot;Failed to read event logs&quot;)?;</span>
+<span id="L240"><a href="#L240">  240</a>         let raw_event_log =</span>
+<span id="L241"><a href="#L241">  241</a>             serde_json::to_vec(&amp;event_log).context(&quot;Failed to serialize event log&quot;)?;</span>
+<span id="L242"><a href="#L242">  242</a>         Ok(Self {</span>
+<span id="L243"><a href="#L243">  243</a>             quote,</span>
+<span id="L244"><a href="#L244">  244</a>             raw_event_log,</span>
+<span id="L245"><a href="#L245">  245</a>             event_log,</span>
+<span id="L246"><a href="#L246">  246</a>             report: (),</span>
+<span id="L247"><a href="#L247">  247</a>         })</span>
+<span id="L248"><a href="#L248">  248</a>     }</span>
+<span id="L249"><a href="#L249">  249</a> </span>
+<span id="L250"><a href="#L250">  250</a>     /// Create a new attestation</span>
+<span id="L251"><a href="#L251">  251</a>     pub fn new(quote: Vec&lt;u8&gt;, raw_event_log: Vec&lt;u8&gt;) -&gt; Result&lt;Self&gt; {</span>
+<span id="L252"><a href="#L252">  252</a>         let event_log: Vec&lt;EventLog&gt; = if !raw_event_log.is_empty() {</span>
+<span id="L253"><a href="#L253">  253</a>             serde_json::from_slice(&amp;raw_event_log).context(&quot;invalid event log&quot;)?</span>
+<span id="L254"><a href="#L254">  254</a>         } else {</span>
+<span id="L255"><a href="#L255">  255</a>             vec![]</span>
+<span id="L256"><a href="#L256">  256</a>         };</span>
+<span id="L257"><a href="#L257">  257</a>         Ok(Self {</span>
+<span id="L258"><a href="#L258">  258</a>             quote,</span>
+<span id="L259"><a href="#L259">  259</a>             raw_event_log,</span>
+<span id="L260"><a href="#L260">  260</a>             event_log,</span>
+<span id="L261"><a href="#L261">  261</a>             report: (),</span>
+<span id="L262"><a href="#L262">  262</a>         })</span>
+<span id="L263"><a href="#L263">  263</a>     }</span>
+<span id="L264"><a href="#L264">  264</a> </span>
+<span id="L265"><a href="#L265">  265</a>     /// Extract attestation data from a certificate</span>
+<span id="L266"><a href="#L266">  266</a>     pub fn from_cert(cert: &amp;impl CertExt) -&gt; Result&lt;Option&lt;Self&gt;&gt; {</span>
+<span id="L267"><a href="#L267">  267</a>         Self::from_ext_getter(|oid| cert.get_extension_bytes(oid))</span>
+<span id="L268"><a href="#L268">  268</a>     }</span>
+<span id="L269"><a href="#L269">  269</a> </span>
+<span id="L270"><a href="#L270">  270</a>     /// From an extension getter</span>
+<span id="L271"><a href="#L271">  271</a>     pub fn from_ext_getter(</span>
+<span id="L272"><a href="#L272">  272</a>         get_ext: impl Fn(&amp;[u64]) -&gt; Result&lt;Option&lt;Vec&lt;u8&gt;&gt;&gt;,</span>
+<span id="L273"><a href="#L273">  273</a>     ) -&gt; Result&lt;Option&lt;Self&gt;&gt; {</span>
+<span id="L274"><a href="#L274">  274</a>         let quote = match get_ext(oids::PHALA_RATLS_QUOTE)? {</span>
+<span id="L275"><a href="#L275">  275</a>             Some(v) =&gt; v,</span>
+<span id="L276"><a href="#L276">  276</a>             None =&gt; return Ok(None),</span>
+<span id="L277"><a href="#L277">  277</a>         };</span>
+<span id="L278"><a href="#L278">  278</a>         let raw_event_log = get_ext(oids::PHALA_RATLS_EVENT_LOG)?.unwrap_or_default();</span>
+<span id="L279"><a href="#L279">  279</a>         Self::new(quote, raw_event_log).map(Some)</span>
+<span id="L280"><a href="#L280">  280</a>     }</span>
+<span id="L281"><a href="#L281">  281</a> </span>
+<span id="L282"><a href="#L282">  282</a>     /// Extract attestation from x509 certificate</span>
+<span id="L283"><a href="#L283">  283</a>     pub fn from_der(cert: &amp;[u8]) -&gt; Result&lt;Option&lt;Self&gt;&gt; {</span>
+<span id="L284"><a href="#L284">  284</a>         let (_, cert) = parse_x509_certificate(cert).context(&quot;Failed to parse certificate&quot;)?;</span>
+<span id="L285"><a href="#L285">  285</a>         Self::from_cert(&amp;cert)</span>
+<span id="L286"><a href="#L286">  286</a>     }</span>
+<span id="L287"><a href="#L287">  287</a> </span>
+<span id="L288"><a href="#L288">  288</a>     /// Extract attestation from x509 certificate in PEM format</span>
+<span id="L289"><a href="#L289">  289</a>     pub fn from_pem(cert: &amp;[u8]) -&gt; Result&lt;Option&lt;Self&gt;&gt; {</span>
+<span id="L290"><a href="#L290">  290</a>         let (_, pem) =</span>
+<span id="L291"><a href="#L291">  291</a>             x509_parser::pem::parse_x509_pem(cert).context(&quot;Failed to parse certificate&quot;)?;</span>
+<span id="L292"><a href="#L292">  292</a>         let cert = pem.parse_x509().context(&quot;Failed to parse certificate&quot;)?;</span>
+<span id="L293"><a href="#L293">  293</a>         Self::from_cert(&amp;cert)</span>
+<span id="L294"><a href="#L294">  294</a>     }</span>
+<span id="L295"><a href="#L295">  295</a> </span>
+<span id="L296"><a href="#L296">  296</a>     /// Verify the quote</span>
+<span id="L297"><a href="#L297">  297</a>     pub async fn verify_with_ra_pubkey(</span>
+<span id="L298"><a href="#L298">  298</a>         self,</span>
+<span id="L299"><a href="#L299">  299</a>         ra_pubkey_der: &amp;[u8],</span>
+<span id="L300"><a href="#L300">  300</a>         pccs_url: Option&lt;&amp;str&gt;,</span>
+<span id="L301"><a href="#L301">  301</a>     ) -&gt; Result&lt;VerifiedAttestation&gt; {</span>
+<span id="L302"><a href="#L302">  302</a>         self.verify(</span>
+<span id="L303"><a href="#L303">  303</a>             &amp;QuoteContentType::RaTlsCert.to_report_data(ra_pubkey_der),</span>
+<span id="L304"><a href="#L304">  304</a>             pccs_url,</span>
+<span id="L305"><a href="#L305">  305</a>         )</span>
+<span id="L306"><a href="#L306">  306</a>         .await</span>
+<span id="L307"><a href="#L307">  307</a>     }</span>
+<span id="L308"><a href="#L308">  308</a> </span>
+<span id="L309"><a href="#L309">  309</a>     /// Verify the quote</span>
+<span id="L310"><a href="#L310">  310</a>     pub async fn verify(</span>
+<span id="L311"><a href="#L311">  311</a>         self,</span>
+<span id="L312"><a href="#L312">  312</a>         report_data: &amp;[u8; 64],</span>
+<span id="L313"><a href="#L313">  313</a>         pccs_url: Option&lt;&amp;str&gt;,</span>
+<span id="L314"><a href="#L314">  314</a>     ) -&gt; Result&lt;VerifiedAttestation&gt; {</span>
+<span id="L315"><a href="#L315">  315</a>         let quote = &amp;self.quote;</span>
+<span id="L316"><a href="#L316">  316</a>         if &amp;self.decode_report_data()? != report_data {</span>
+<span id="L317"><a href="#L317">  317</a>             bail!(&quot;report data mismatch&quot;);</span>
+<span id="L318"><a href="#L318">  318</a>         }</span>
+<span id="L319"><a href="#L319">  319</a>         let mut pccs_url = Cow::Borrowed(pccs_url.unwrap_or_default());</span>
+<span id="L320"><a href="#L320">  320</a>         if pccs_url.is_empty() {</span>
+<span id="L321"><a href="#L321">  321</a>             // try to read from PCCS_URL env var</span>
+<span id="L322"><a href="#L322">  322</a>             pccs_url = match std::env::var(&quot;PCCS_URL&quot;) {</span>
+<span id="L323"><a href="#L323">  323</a>                 Ok(url) =&gt; Cow::Owned(url),</span>
+<span id="L324"><a href="#L324">  324</a>                 Err(_) =&gt; Cow::Borrowed(&quot;&quot;),</span>
+<span id="L325"><a href="#L325">  325</a>             };</span>
+<span id="L326"><a href="#L326">  326</a>         }</span>
+<span id="L327"><a href="#L327">  327</a>         let report = qvl::collateral::get_collateral_and_verify(quote, Some(pccs_url.as_ref()))</span>
+<span id="L328"><a href="#L328">  328</a>             .await</span>
+<span id="L329"><a href="#L329">  329</a>             .context(&quot;Failed to get collateral&quot;)?;</span>
+<span id="L330"><a href="#L330">  330</a>         if let Some(report) = report.report.as_td10() {</span>
+<span id="L331"><a href="#L331">  331</a>             // Replay the event logs</span>
+<span id="L332"><a href="#L332">  332</a>             let rtmrs = self</span>
+<span id="L333"><a href="#L333">  333</a>                 .replay_event_logs(None)</span>
+<span id="L334"><a href="#L334">  334</a>                 .context(&quot;Failed to replay event logs&quot;)?;</span>
+<span id="L335"><a href="#L335">  335</a>             if rtmrs != [report.rt_mr0, report.rt_mr1, report.rt_mr2, report.rt_mr3] {</span>
+<span id="L336"><a href="#L336">  336</a>                 bail!(&quot;RTMR mismatch&quot;);</span>
+<span id="L337"><a href="#L337">  337</a>             }</span>
+<span id="L338"><a href="#L338">  338</a>         }</span>
+<span id="L339"><a href="#L339">  339</a>         validate_tcb(&amp;report)?;</span>
+<span id="L340"><a href="#L340">  340</a>         Ok(VerifiedAttestation {</span>
+<span id="L341"><a href="#L341">  341</a>             quote: self.quote,</span>
+<span id="L342"><a href="#L342">  342</a>             raw_event_log: self.raw_event_log,</span>
+<span id="L343"><a href="#L343">  343</a>             event_log: self.event_log,</span>
+<span id="L344"><a href="#L344">  344</a>             report,</span>
+<span id="L345"><a href="#L345">  345</a>         })</span>
+<span id="L346"><a href="#L346">  346</a>     }</span>
+<span id="L347"><a href="#L347">  347</a> }</span>
+<span id="L348"><a href="#L348">  348</a> </span>
+<span id="L349"><a href="#L349">  349</a> impl Attestation&lt;VerifiedReport&gt; {}</span>
+<span id="L350"><a href="#L350">  350</a> </span>
+<span id="L351"><a href="#L351">  351</a> /// Validate the TCB attributes</span>
+<span id="L352"><a href="#L352">  352</a> pub fn validate_tcb(report: &amp;VerifiedReport) -&gt; Result&lt;()&gt; {</span>
+<span id="L353"><a href="#L353">  353</a>     fn validate_td10(report: &amp;TDReport10) -&gt; Result&lt;()&gt; {</span>
+<span id="L354"><a href="#L354">  354</a>         let is_debug = report.td_attributes[0] &amp; 0x01 != 0;</span>
+<span id="L355"><a href="#L355">  355</a>         if is_debug {</span>
+<span id="L356"><a href="#L356">  356</a>             bail!(&quot;Debug mode is not allowed&quot;);</span>
+<span id="L357"><a href="#L357">  357</a>         }</span>
+<span id="L358"><a href="#L358">  358</a>         if report.mr_signer_seam != [0u8; 48] {</span>
+<span id="L359"><a href="#L359">  359</a>             bail!(&quot;Invalid mr signer seam&quot;);</span>
+<span id="L360"><a href="#L360">  360</a>         }</span>
+<span id="L361"><a href="#L361">  361</a>         Ok(())</span>
+<span id="L362"><a href="#L362">  362</a>     }</span>
+<span id="L363"><a href="#L363">  363</a>     fn validate_td15(report: &amp;TDReport15) -&gt; Result&lt;()&gt; {</span>
+<span id="L364"><a href="#L364">  364</a>         if report.mr_service_td != [0u8; 48] {</span>
+<span id="L365"><a href="#L365">  365</a>             bail!(&quot;Invalid mr service td&quot;);</span>
+<span id="L366"><a href="#L366">  366</a>         }</span>
+<span id="L367"><a href="#L367">  367</a>         validate_td10(&amp;report.base)</span>
+<span id="L368"><a href="#L368">  368</a>     }</span>
+<span id="L369"><a href="#L369">  369</a>     fn validate_sgx(report: &amp;EnclaveReport) -&gt; Result&lt;()&gt; {</span>
+<span id="L370"><a href="#L370">  370</a>         let is_debug = report.attributes[0] &amp; 0x02 != 0;</span>
+<span id="L371"><a href="#L371">  371</a>         if is_debug {</span>
+<span id="L372"><a href="#L372">  372</a>             bail!(&quot;Debug mode is not allowed&quot;);</span>
+<span id="L373"><a href="#L373">  373</a>         }</span>
+<span id="L374"><a href="#L374">  374</a>         Ok(())</span>
+<span id="L375"><a href="#L375">  375</a>     }</span>
+<span id="L376"><a href="#L376">  376</a>     match &amp;report.report {</span>
+<span id="L377"><a href="#L377">  377</a>         Report::TD15(report) =&gt; validate_td15(report),</span>
+<span id="L378"><a href="#L378">  378</a>         Report::TD10(report) =&gt; validate_td10(report),</span>
+<span id="L379"><a href="#L379">  379</a>         Report::SgxEnclave(report) =&gt; validate_sgx(report),</span>
+<span id="L380"><a href="#L380">  380</a>     }</span>
+<span id="L381"><a href="#L381">  381</a> }</span>
+<span id="L382"><a href="#L382">  382</a> </span>
+<span id="L383"><a href="#L383">  383</a> /// Information about the app extracted from event log</span>
+<span id="L384"><a href="#L384">  384</a> #[derive(Debug, Clone, Serialize)]</span>
+<span id="L385"><a href="#L385">  385</a> pub struct AppInfo {</span>
+<span id="L386"><a href="#L386">  386</a>     /// App ID</span>
+<span id="L387"><a href="#L387">  387</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L388"><a href="#L388">  388</a>     pub app_id: Vec&lt;u8&gt;,</span>
+<span id="L389"><a href="#L389">  389</a>     /// SHA256 of the app compose file</span>
+<span id="L390"><a href="#L390">  390</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L391"><a href="#L391">  391</a>     pub compose_hash: Vec&lt;u8&gt;,</span>
+<span id="L392"><a href="#L392">  392</a>     /// ID of the CVM instance</span>
+<span id="L393"><a href="#L393">  393</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L394"><a href="#L394">  394</a>     pub instance_id: Vec&lt;u8&gt;,</span>
+<span id="L395"><a href="#L395">  395</a>     /// ID of the device</span>
+<span id="L396"><a href="#L396">  396</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L397"><a href="#L397">  397</a>     pub device_id: Vec&lt;u8&gt;,</span>
+<span id="L398"><a href="#L398">  398</a>     /// TCB info</span>
+<span id="L399"><a href="#L399">  399</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L400"><a href="#L400">  400</a>     pub mrtd: [u8; 48],</span>
+<span id="L401"><a href="#L401">  401</a>     /// Runtime MR0</span>
+<span id="L402"><a href="#L402">  402</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L403"><a href="#L403">  403</a>     pub rtmr0: [u8; 48],</span>
+<span id="L404"><a href="#L404">  404</a>     /// Runtime MR1</span>
+<span id="L405"><a href="#L405">  405</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L406"><a href="#L406">  406</a>     pub rtmr1: [u8; 48],</span>
+<span id="L407"><a href="#L407">  407</a>     /// Runtime MR2</span>
+<span id="L408"><a href="#L408">  408</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L409"><a href="#L409">  409</a>     pub rtmr2: [u8; 48],</span>
+<span id="L410"><a href="#L410">  410</a>     /// Runtime MR3</span>
+<span id="L411"><a href="#L411">  411</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L412"><a href="#L412">  412</a>     pub rtmr3: [u8; 48],</span>
+<span id="L413"><a href="#L413">  413</a>     /// Measurement of everything except the app info</span>
+<span id="L414"><a href="#L414">  414</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L415"><a href="#L415">  415</a>     pub mr_system: [u8; 32],</span>
+<span id="L416"><a href="#L416">  416</a>     /// Measurement of the entire vm execution environment</span>
+<span id="L417"><a href="#L417">  417</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L418"><a href="#L418">  418</a>     pub mr_aggregated: [u8; 32],</span>
+<span id="L419"><a href="#L419">  419</a>     /// Measurement of the app image</span>
+<span id="L420"><a href="#L420">  420</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L421"><a href="#L421">  421</a>     pub os_image_hash: Vec&lt;u8&gt;,</span>
+<span id="L422"><a href="#L422">  422</a>     /// Key provider info</span>
+<span id="L423"><a href="#L423">  423</a>     #[serde(with = &quot;hex_bytes&quot;)]</span>
+<span id="L424"><a href="#L424">  424</a>     pub key_provider_info: Vec&lt;u8&gt;,</span>
+<span id="L425"><a href="#L425">  425</a> }</span>
+<span id="L426"><a href="#L426">  426</a> </span>
+<span id="L427"><a href="#L427">  427</a> /// Replay event logs</span>
+<span id="L428"><a href="#L428">  428</a> pub fn replay_event_logs(eventlog: &amp;[EventLog], to_event: Option&lt;&amp;str&gt;) -&gt; Result&lt;[[u8; 48]; 4]&gt; {</span>
+<span id="L429"><a href="#L429">  429</a>     let mut rtmrs = [[0u8; 48]; 4];</span>
+<span id="L430"><a href="#L430">  430</a>     for idx in 0..4 {</span>
+<span id="L431"><a href="#L431">  431</a>         let mut mr = [0u8; 48];</span>
+<span id="L432"><a href="#L432">  432</a> </span>
+<span id="L433"><a href="#L433">  433</a>         for event in eventlog.iter() {</span>
+<span id="L434"><a href="#L434">  434</a>             event</span>
+<span id="L435"><a href="#L435">  435</a>                 .validate()</span>
+<span id="L436"><a href="#L436">  436</a>                 .context(&quot;Failed to validate event digest&quot;)?;</span>
+<span id="L437"><a href="#L437">  437</a>             if event.imr == idx {</span>
+<span id="L438"><a href="#L438">  438</a>                 let mut hasher = Sha384::new();</span>
+<span id="L439"><a href="#L439">  439</a>                 hasher.update(mr);</span>
+<span id="L440"><a href="#L440">  440</a>                 hasher.update(event.digest);</span>
+<span id="L441"><a href="#L441">  441</a>                 mr = hasher.finalize().into();</span>
+<span id="L442"><a href="#L442">  442</a>             }</span>
+<span id="L443"><a href="#L443">  443</a>             if let Some(to_event) = to_event {</span>
+<span id="L444"><a href="#L444">  444</a>                 if event.event == to_event {</span>
+<span id="L445"><a href="#L445">  445</a>                     break;</span>
+<span id="L446"><a href="#L446">  446</a>                 }</span>
+<span id="L447"><a href="#L447">  447</a>             }</span>
+<span id="L448"><a href="#L448">  448</a>         }</span>
+<span id="L449"><a href="#L449">  449</a>         rtmrs[idx as usize] = mr;</span>
+<span id="L450"><a href="#L450">  450</a>     }</span>
+<span id="L451"><a href="#L451">  451</a> </span>
+<span id="L452"><a href="#L452">  452</a>     Ok(rtmrs)</span>
+<span id="L453"><a href="#L453">  453</a> }</span>
+<span id="L454"><a href="#L454">  454</a> </span>
+<span id="L455"><a href="#L455">  455</a> fn sha256(data: &amp;[&amp;[u8]]) -&gt; [u8; 32] {</span>
+<span id="L456"><a href="#L456">  456</a>     use sha2::{Digest as _, Sha256};</span>
+<span id="L457"><a href="#L457">  457</a>     let mut hasher = Sha256::new();</span>
+<span id="L458"><a href="#L458">  458</a>     for d in data {</span>
+<span id="L459"><a href="#L459">  459</a>         hasher.update(d);</span>
+<span id="L460"><a href="#L460">  460</a>     }</span>
+<span id="L461"><a href="#L461">  461</a>     hasher.finalize().into()</span>
+<span id="L462"><a href="#L462">  462</a> }</span>
+<span id="L463"><a href="#L463">  463</a> </span>
+<span id="L464"><a href="#L464">  464</a> #[cfg(test)]</span>
+<span id="L465"><a href="#L465">  465</a> mod tests {</span>
+<span id="L466"><a href="#L466">  466</a>     use super::*;</span>
+<span id="L467"><a href="#L467">  467</a> </span>
+<span id="L468"><a href="#L468">  468</a>     #[test]</span>
+<span id="L469"><a href="#L469">  469</a>     fn test_to_report_data_with_hash() {</span>
+<span id="L470"><a href="#L470">  470</a>         let content_type = QuoteContentType::AppData;</span>
+<span id="L471"><a href="#L471">  471</a>         let content = b&quot;test content&quot;;</span>
+<span id="L472"><a href="#L472">  472</a> </span>
+<span id="L473"><a href="#L473">  473</a>         let report_data = content_type.to_report_data(content);</span>
+<span id="L474"><a href="#L474">  474</a>         assert_eq!(hex::encode(report_data), &quot;7ea0b744ed5e9c0c83ff9f575668e1697652cd349f2027cdf26f918d4c53e8cd50b5ea9b449b4c3d50e20ae00ec29688d5a214e8daff8a10041f5d624dae8a01&quot;);</span>
+<span id="L475"><a href="#L475">  475</a> </span>
+<span id="L476"><a href="#L476">  476</a>         // Test SHA-256</span>
+<span id="L477"><a href="#L477">  477</a>         let result = content_type</span>
+<span id="L478"><a href="#L478">  478</a>             .to_report_data_with_hash(content, &quot;sha256&quot;)</span>
+<span id="L479"><a href="#L479">  479</a>             .unwrap();</span>
+<span id="L480"><a href="#L480">  480</a>         assert_eq!(result[32..], [0u8; 32]); // Check padding</span>
+<span id="L481"><a href="#L481">  481</a>         assert_ne!(result[..32], [0u8; 32]); // Check hash is non-zero</span>
+<span id="L482"><a href="#L482">  482</a> </span>
+<span id="L483"><a href="#L483">  483</a>         // Test SHA-384</span>
+<span id="L484"><a href="#L484">  484</a>         let result = content_type</span>
+<span id="L485"><a href="#L485">  485</a>             .to_report_data_with_hash(content, &quot;sha384&quot;)</span>
+<span id="L486"><a href="#L486">  486</a>             .unwrap();</span>
+<span id="L487"><a href="#L487">  487</a>         assert_eq!(result[48..], [0u8; 16]); // Check padding</span>
+<span id="L488"><a href="#L488">  488</a>         assert_ne!(result[..48], [0u8; 48]); // Check hash is non-zero</span>
+<span id="L489"><a href="#L489">  489</a> </span>
+<span id="L490"><a href="#L490">  490</a>         // Test default</span>
+<span id="L491"><a href="#L491">  491</a>         let result = content_type.to_report_data_with_hash(content, &quot;&quot;).unwrap();</span>
+<span id="L492"><a href="#L492">  492</a>         assert_ne!(result, [0u8; 64]); // Should fill entire buffer</span>
+<span id="L493"><a href="#L493">  493</a> </span>
+<span id="L494"><a href="#L494">  494</a>         // Test raw content</span>
+<span id="L495"><a href="#L495">  495</a>         let exact_content = [42u8; 64];</span>
+<span id="L496"><a href="#L496">  496</a>         let result = content_type</span>
+<span id="L497"><a href="#L497">  497</a>             .to_report_data_with_hash(&amp;exact_content, &quot;raw&quot;)</span>
+<span id="L498"><a href="#L498">  498</a>             .unwrap();</span>
+<span id="L499"><a href="#L499">  499</a>         assert_eq!(result, exact_content);</span>
+<span id="L500"><a href="#L500">  500</a> </span>
+<span id="L501"><a href="#L501">  501</a>         // Test invalid raw content length</span>
+<span id="L502"><a href="#L502">  502</a>         let invalid_content = [42u8; 65];</span>
+<span id="L503"><a href="#L503">  503</a>         assert!(content_type</span>
+<span id="L504"><a href="#L504">  504</a>             .to_report_data_with_hash(&amp;invalid_content, &quot;raw&quot;)</span>
+<span id="L505"><a href="#L505">  505</a>             .is_err());</span>
+<span id="L506"><a href="#L506">  506</a> </span>
+<span id="L507"><a href="#L507">  507</a>         // Test invalid hash algorithm</span>
+<span id="L508"><a href="#L508">  508</a>         assert!(content_type</span>
+<span id="L509"><a href="#L509">  509</a>             .to_report_data_with_hash(content, &quot;invalid&quot;)</span>
+<span id="L510"><a href="#L510">  510</a>             .is_err());</span>
+<span id="L511"><a href="#L511">  511</a>     }</span>
+<span id="L512"><a href="#L512">  512</a> }</span></pre>

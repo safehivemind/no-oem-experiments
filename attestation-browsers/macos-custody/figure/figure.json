@@ -1,0 +1,10 @@
+{
+  "number": "2",
+  "label": "fig:no-oem-protocol",
+  "title": "Proposed on-chain delivery of a shared key (no custody-run figure exists)",
+  "caption": "Proposed on-chain delivery of a shared key. The session key is a fresh recipient ECDH public key bound by attestation; fresh holder evidence binds the request and ciphertext. Both operations are bound to this chain and contract. Only ciphertext is published. A testnet receipt may demonstrate completion after step 5 but is not required for delivery. Solid arrows submit transactions; dashed arrows read chain data.",
+  "correspondence": "No paper figure depicts the Mac custody run; this gap is recorded. Fig. 2 is the proposed protocol that the prototype approximates. Step 1: the volatile probe binds a fresh receiver (session) key into App Attest; the code check is a CDHash predicate. Steps 2 to 4 collapse into one unattested Python coordinator that holds the category key, checks the evidence, encrypts to the receiver key and signs the parcel. There is no public contract, no holder evidence and no key-possession proof from a holder. Step 5: the probe decrypts the parcel, but there is no public key commitment to check it against. The category-key signature over the process nonce has no step in the figure, and the coordinator could also have produced it. The Keychain half of the run has no counterpart in the figure.",
+  "src": "figure/no-oem-protocol.png",
+  "manuscript": "Rendered from paper/reference-scaffold-2026-09-22.pdf page 7 (pdftocairo -x 128 -y 108 -W 358 -H 320 -paperw 358 -paperh 320 -nocenter, 300 dpi); caption from paper/figures/no-oem-protocol.tex, label fig:no-oem-protocol; numbered from paper/reference-scaffold-2026-09-22.aux (SHA-256 4395e61da8787fa3\u2026)",
+  "sha256": "f7d13e1e8182d71de0f3505343de4247eeb5224812374ce7771011c4884f7757"
+}

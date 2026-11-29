@@ -1,0 +1,80 @@
+{
+  "LoaderActivity-ff0613a.java": {
+    "origin": "tools/paper_review/attestation_browsers/pixel_loader/sources/LoaderActivity-ff0613a.java",
+    "sha256": "d0dc4a7b20834ed0c99174fa6840384053efbbf01bcc84a03cd031e29d249094",
+    "url": null,
+    "revision": "git show ff0613a:pixel-workspace/loader/app/src/com/edgetee/loader/LoaderActivity.java (edge-tee commit ff0613a5, 2026-07-24 09:10 EDT, \"loader: persistent workload keys + in-TCB ECIES bid decryption\"); the APK that ran was not retained"
+  },
+  "console_bridge-cbcb126.py": {
+    "origin": "tools/paper_review/attestation_browsers/pixel_loader/sources/console_bridge-cbcb126.py",
+    "sha256": "aedb3d5652c9db649ccb9eec21fdc97da9802d80fa4b2acfc5a300e4c436190b",
+    "url": null,
+    "revision": "git show cbcb126:tools/console/console_bridge.py (bridge-repo / interop-repo commit cbcb126b, 2026-07-24 09:10 EDT, \"sealed-bid 2nd-price auction ...\"); publication status of the commit not checked. Lines naming local home-directory paths replaced by \"withheld\" placeholders on 2026-09-23 (3 line(s)); the pin is of the redacted text.; repository directory name replaced by \"interop-repo\" for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "verify_workload.py": {
+    "origin": "pixel-workspace/loader/verifier/verify_workload.py",
+    "sha256": "9cf1dbbd026673da3e418ef23935957e299ab21153c15406d5697e6462f11947",
+    "url": null,
+    "revision": "working file, untracked in git; sha256 pinned at build"
+  },
+  "run_workload.sh": {
+    "origin": "pixel-workspace/loader/host/run_workload.sh",
+    "sha256": "cd87679c6e7bb9f87396f450fadf0d47e728826537e0b1fec067fc12c46bd65e",
+    "url": null,
+    "revision": "working file, untracked in git; sha256 pinned at build"
+  },
+  "loader-README.md": {
+    "origin": "pixel-workspace/loader/README.md",
+    "sha256": "dbcce24acd451506e5e4890c2b4d81f73ccbb19298a77604401c1fa4c1efbc15",
+    "url": null,
+    "revision": "working file, untracked in git; sha256 pinned at build; repository name replaced by \"bridge-repo\" for anonymous review; the pin is of the edited text"
+  },
+  "repro-MANIFEST.md": {
+    "origin": "pixel-workspace/repro/MANIFEST.md",
+    "sha256": "549811622ab747a9a5969fac5bdc6db679adb62e533101900433b8b5ba41c1bc",
+    "url": null,
+    "revision": "edge-tee commit ed387a5 (2026-07-24), unchanged in working copy"
+  },
+  "SupervisorService.java": {
+    "origin": "pixel-workspace/supervisor/src/com/edgetee/supervisor/SupervisorService.java",
+    "sha256": "847f6a2899dd2eb01cb12bfc96081d7e734f36a1538914fa0299d21548c6ddac",
+    "url": null,
+    "revision": "edge-tee commit 1de3cc3 (2026-09-03), unchanged in working copy; a source snapshot, not proof of the v7 binary"
+  },
+  "v7-capture-verify.txt": {
+    "origin": "pixel-workspace/ota/evidence/v7-capture-verify.txt",
+    "sha256": "35c795e6476a9f4827b7f1f28ffb82f9769a06ffe17ec3dd29f7602b2ee6837b",
+    "url": null,
+    "revision": "verify_capture.py output for capture cap-1789936300869 (2026-09-20), untracked working file. Lines naming local home-directory paths replaced by \"withheld\" placeholders on 2026-09-23 (1 line(s)); the pin is of the redacted text."
+  },
+  "exposition-pixel.tex": {
+    "origin": "paper/reference-scaffold-2026-09-22/exposition-pixel.tex",
+    "sha256": "fd9f093cf5cf6e862570e2b58248a8fc03dea32823d08afad04351c44405becc",
+    "url": null,
+    "revision": "active manuscript source (paper/ is not git-tracked); sha256 pinned at build; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "android-attestation.txt": {
+    "origin": "paper/refs/android-docs/attestation.txt",
+    "sha256": "ef49acb0122e9c2b63fa0586d3fab5eb30db84b2d8f3135e50c23f323fbefc01",
+    "url": "https://source.android.com/docs/security/features/keystore/attestation",
+    "revision": "source.android.com \"Key and ID attestation\", page pulled 2026-05-28 (paper/refs/INDEX.md); markup-stripped text"
+  },
+  "avb-README.txt": {
+    "origin": "paper/refs/aosp-pointers/avb-README.txt",
+    "sha256": "afe854a32ba8957bbc96d2a82d1d97d77ad0e6a35cccdf27e4502af3fa3fefc0",
+    "url": "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/README.md",
+    "revision": "AOSP external/avb README.md blob 06993a9e85e46e53d3892881bb75eff48ecadaa8 (paper/refs/INDEX.md); markup-stripped text, one line"
+  },
+  "SealedBidAuction-cbcb126.sol": {
+    "origin": "tools/paper_review/attestation_browsers/pixel_loader/sources/SealedBidAuction-cbcb126.sol",
+    "sha256": "fb343c0512dbc93b3de1c81138e4dfa91f08415f2056fb2cef4fb0d6b08c3d77",
+    "url": null,
+    "revision": "git show cbcb126:contracts/SealedBidAuction.sol (bridge-repo / interop-repo commit cbcb126b, 2026-07-24 09:10 EDT, the commit that names 0x1cdb41cd); the current file (13643c1) has a different resolve ABI; deployed bytecode not compared"
+  },
+  "android-key-attestation-dev.txt": {
+    "origin": "paper/refs/mobile-attestation/android-key-attestation.txt",
+    "sha256": "5f9cb2d22974c825f85628406c846178f73395f5eb786fa03b4c896d0ca39543",
+    "url": "https://developer.android.com/privacy-and-security/security-key-attestation",
+    "revision": "developer.android.com \"Verify hardware-backed key pairs with key attestation\", local copy dated 2026-09-03; markup-stripped text"
+  }
+}

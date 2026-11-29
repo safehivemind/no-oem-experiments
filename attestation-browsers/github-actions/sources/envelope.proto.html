@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>envelope.proto</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="envelope.proto">raw file</a></p><h1>envelope.proto</h1><p>sigstore/protobuf-specs v0.5.0, Go module cache copy (~/go/pkg/mod/github.com/sigstore/protobuf-specs@v0.5.0), 2026-09-23</p><p><a href="https://github.com/sigstore/protobuf-specs/blob/v0.5.0/protos/envelope.proto">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> // https://raw.githubusercontent.com/secure-systems-lab/dsse/9c813476bd36de70a5738c72e784f123ecea16af/envelope.proto</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> // Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span>
+<span id="L4"><a href="#L4">    4</a> // you may not use this file except in compliance with the License.</span>
+<span id="L5"><a href="#L5">    5</a> // You may obtain a copy of the License at</span>
+<span id="L6"><a href="#L6">    6</a> //</span>
+<span id="L7"><a href="#L7">    7</a> //     http://www.apache.org/licenses/LICENSE-2.0</span>
+<span id="L8"><a href="#L8">    8</a> //</span>
+<span id="L9"><a href="#L9">    9</a> // Unless required by applicable law or agreed to in writing, software</span>
+<span id="L10"><a href="#L10">   10</a> // distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span>
+<span id="L11"><a href="#L11">   11</a> // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span id="L12"><a href="#L12">   12</a> // See the License for the specific language governing permissions and</span>
+<span id="L13"><a href="#L13">   13</a> // limitations under the License.</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> syntax = &quot;proto3&quot;;</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> package io.intoto;</span>
+<span id="L18"><a href="#L18">   18</a> </span>
+<span id="L19"><a href="#L19">   19</a> option go_package = &quot;github.com/sigstore/protobuf-specs/gen/pb-go/dsse&quot;;</span>
+<span id="L20"><a href="#L20">   20</a> option ruby_package = &quot;Sigstore::DSSE&quot;;</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a> // An authenticated message of arbitrary type.</span>
+<span id="L23"><a href="#L23">   23</a> message Envelope {</span>
+<span id="L24"><a href="#L24">   24</a>   // Message to be signed. (In JSON, this is encoded as base64.)</span>
+<span id="L25"><a href="#L25">   25</a>   // REQUIRED.</span>
+<span id="L26"><a href="#L26">   26</a>   bytes payload = 1;</span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a>   // String unambiguously identifying how to interpret payload.</span>
+<span id="L29"><a href="#L29">   29</a>   // REQUIRED.</span>
+<span id="L30"><a href="#L30">   30</a>   string payloadType = 2;</span>
+<span id="L31"><a href="#L31">   31</a> </span>
+<span id="L32"><a href="#L32">   32</a>   // Signature over:</span>
+<span id="L33"><a href="#L33">   33</a>   //     PAE(type, payload)</span>
+<span id="L34"><a href="#L34">   34</a>   // Where PAE is defined as:</span>
+<span id="L35"><a href="#L35">   35</a>   // PAE(type, payload) = &quot;DSSEv1&quot; + SP + LEN(type) + SP + type + SP + LEN(payload) + SP + payload</span>
+<span id="L36"><a href="#L36">   36</a>   // +               = concatenation</span>
+<span id="L37"><a href="#L37">   37</a>   // SP              = ASCII space [0x20]</span>
+<span id="L38"><a href="#L38">   38</a>   // &quot;DSSEv1&quot;        = ASCII [0x44, 0x53, 0x53, 0x45, 0x76, 0x31]</span>
+<span id="L39"><a href="#L39">   39</a>   // LEN(s)          = ASCII decimal encoding of the byte length of s, with no leading zeros</span>
+<span id="L40"><a href="#L40">   40</a>   // REQUIRED (length &gt;= 1).</span>
+<span id="L41"><a href="#L41">   41</a>   repeated Signature signatures = 3;</span>
+<span id="L42"><a href="#L42">   42</a> }</span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a> message Signature {</span>
+<span id="L45"><a href="#L45">   45</a>   // Signature itself. (In JSON, this is encoded as base64.)</span>
+<span id="L46"><a href="#L46">   46</a>   // REQUIRED.</span>
+<span id="L47"><a href="#L47">   47</a>   bytes sig = 1;</span>
+<span id="L48"><a href="#L48">   48</a> </span>
+<span id="L49"><a href="#L49">   49</a>   // *Unauthenticated* hint identifying which public key was used.</span>
+<span id="L50"><a href="#L50">   50</a>   // OPTIONAL.</span>
+<span id="L51"><a href="#L51">   51</a>   string keyid = 2;</span>
+<span id="L52"><a href="#L52">   52</a> }</span></pre>

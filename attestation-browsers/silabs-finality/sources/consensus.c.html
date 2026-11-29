@@ -1,0 +1,117 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>consensus.c</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="consensus.c">raw file</a></p><h1>consensus.c</h1><p>Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run</p><p>No public URL. Origin: silabs-secure-vault/light-client/fw/consensus.c</p><pre><span id="L1"><a href="#L1">    1</a> /* SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a>  * Finalized-only Sepolia Fulu subset of Ethereum sync protocol. No force update,</span>
+<span id="L3"><a href="#L3">    3</a>  * optimistic state, checkpoint fallback, malloc, or host-supplied signing root.</span>
+<span id="L4"><a href="#L4">    4</a>  * Wire encoding is specified by host/pack.py. Parsing precedes pointer access.</span>
+<span id="L5"><a href="#L5">    5</a>  */</span>
+<span id="L6"><a href="#L6">    6</a> #include &quot;consensus.h&quot;</span>
+<span id="L7"><a href="#L7">    7</a> #include &lt;string.h&gt;</span>
+<span id="L8"><a href="#L8">    8</a> #ifdef LC_HOST</span>
+<span id="L9"><a href="#L9">    9</a> #include &lt;openssl/sha.h&gt;</span>
+<span id="L10"><a href="#L10">   10</a> static int sha(const void *p,size_t n,uint8_t out[32]) {return SHA256(p,n,out)!=0;}</span>
+<span id="L11"><a href="#L11">   11</a> #else</span>
+<span id="L12"><a href="#L12">   12</a> #include &quot;mbedtls/sha256.h&quot;</span>
+<span id="L13"><a href="#L13">   13</a> static int sha(const void *p,size_t n,uint8_t out[32]) {return mbedtls_sha256(p,n,out,0)==0;}</span>
+<span id="L14"><a href="#L14">   14</a> #endif</span>
+<span id="L15"><a href="#L15">   15</a> #define FULU_SLOT (272640ULL*32)</span>
+<span id="L16"><a href="#L16">   16</a> #define PERIOD 8192ULL</span>
+<span id="L17"><a href="#L17">   17</a> #define BOOT_SIZE (112+24624+192)</span>
+<span id="L18"><a href="#L18">   18</a> #define UPDATE_BASE (112+112+224+8+64+96+1)</span>
+<span id="L19"><a href="#L19">   19</a> #define NEXT_SIZE (24624+192)</span>
+<span id="L20"><a href="#L20">   20</a> #define EXEC_SIZE (32+128+32+160+8+160)</span>
+<span id="L21"><a href="#L21">   21</a> /* Single-threaded scratch: not part of committed state. */</span>
+<span id="L22"><a href="#L22">   22</a> static bls_committee candidate;</span>
+<span id="L23"><a href="#L23">   23</a> static uint64_t le64(const uint8_t *p) {uint64_t n=0;for(unsigned i=0;i&lt;8;i++)n|=(uint64_t)p[i]&lt;&lt;(8*i);return n;}</span>
+<span id="L24"><a href="#L24">   24</a> static int pair(const uint8_t a[32],const uint8_t b[32],uint8_t out[32]) {</span>
+<span id="L25"><a href="#L25">   25</a>   uint8_t both[64];memcpy(both,a,32);memcpy(both+32,b,32);return sha(both,64,out);</span>
+<span id="L26"><a href="#L26">   26</a> }</span>
+<span id="L27"><a href="#L27">   27</a> static int branch(const uint8_t leaf[32],const uint8_t *proof,unsigned index,const uint8_t root[32]) {</span>
+<span id="L28"><a href="#L28">   28</a>   uint8_t value[32];memcpy(value,leaf,32);</span>
+<span id="L29"><a href="#L29">   29</a>   while(index&gt;1) {</span>
+<span id="L30"><a href="#L30">   30</a>     if(!(index&amp;1) ? !pair(value,proof,value) : !pair(proof,value,value))return 0;</span>
+<span id="L31"><a href="#L31">   31</a>     proof+=32;index&gt;&gt;=1;</span>
+<span id="L32"><a href="#L32">   32</a>   }</span>
+<span id="L33"><a href="#L33">   33</a>   return memcmp(value,root,32)==0;</span>
+<span id="L34"><a href="#L34">   34</a> }</span>
+<span id="L35"><a href="#L35">   35</a> static int beacon_root(const uint8_t *b,uint8_t root[32]) {</span>
+<span id="L36"><a href="#L36">   36</a>   uint8_t nodes[8][32]={{0}};memcpy(nodes[0],b,8);memcpy(nodes[1],b+8,8);</span>
+<span id="L37"><a href="#L37">   37</a>   memcpy(nodes[2],b+16,96);</span>
+<span id="L38"><a href="#L38">   38</a>   for(unsigned width=8;width&gt;1;width/=2)</span>
+<span id="L39"><a href="#L39">   39</a>     for(unsigned i=0;i&lt;width;i+=2)if(!pair(nodes[i],nodes[i+1],nodes[i/2]))return 0;</span>
+<span id="L40"><a href="#L40">   40</a>   memcpy(root,nodes[0],32);return 1;</span>
+<span id="L41"><a href="#L41">   41</a> }</span>
+<span id="L42"><a href="#L42">   42</a> static int committee_root(const uint8_t *c,uint8_t root[32]) {</span>
+<span id="L43"><a href="#L43">   43</a>   /* Streaming binary Merkle accumulator: only 10 hashes, rather than 512. */</span>
+<span id="L44"><a href="#L44">   44</a>   uint8_t stack[10][32],v[32],padded[64]={0},aggregate[32];</span>
+<span id="L45"><a href="#L45">   45</a>   for(unsigned i=0;i&lt;512;i++) {</span>
+<span id="L46"><a href="#L46">   46</a>     memcpy(padded,c+48*i,48);if(!sha(padded,64,v))return 0;</span>
+<span id="L47"><a href="#L47">   47</a>     unsigned level=0,n=i;</span>
+<span id="L48"><a href="#L48">   48</a>     while(n&amp;1){if(!pair(stack[level],v,v))return 0;n&gt;&gt;=1;level++;}</span>
+<span id="L49"><a href="#L49">   49</a>     memcpy(stack[level],v,32);</span>
+<span id="L50"><a href="#L50">   50</a>   }</span>
+<span id="L51"><a href="#L51">   51</a>   memcpy(padded,c+24576,48);if(!sha(padded,64,aggregate))return 0;</span>
+<span id="L52"><a href="#L52">   52</a>   return pair(stack[9],aggregate,root);</span>
+<span id="L53"><a href="#L53">   53</a> }</span>
+<span id="L54"><a href="#L54">   54</a> int lc_bootstrap(lc_store *s,const lc_config *cfg,const uint8_t *p,size_t n,uint64_t now) {</span>
+<span id="L55"><a href="#L55">   55</a>   uint8_t root[32],croot[32];</span>
+<span id="L56"><a href="#L56">   56</a>   if(s-&gt;initialized)return 1;</span>
+<span id="L57"><a href="#L57">   57</a>   if(n!=BOOT_SIZE)return 2;</span>
+<span id="L58"><a href="#L58">   58</a>   uint64_t slot=le64(p);</span>
+<span id="L59"><a href="#L59">   59</a>   if(slot&lt;FULU_SLOT || slot&gt;now || now-slot&gt;100800)return 3;</span>
+<span id="L60"><a href="#L60">   60</a>   if(!beacon_root(p,root)||memcmp(root,cfg-&gt;checkpoint,32))return 4;</span>
+<span id="L61"><a href="#L61">   61</a>   if(!committee_root(p+112,croot)||!branch(croot,p+112+24624,86,p+48))return 5;</span>
+<span id="L62"><a href="#L62">   62</a>   if(!bls_load(&amp;candidate,p+112))return 6;</span>
+<span id="L63"><a href="#L63">   63</a>   /* Commit only after all validation succeeds. */</span>
+<span id="L64"><a href="#L64">   64</a>   memset(s,0,sizeof *s);memcpy(&amp;s-&gt;current,&amp;candidate,sizeof candidate);</span>
+<span id="L65"><a href="#L65">   65</a>   memcpy(s-&gt;finalized_root,root,32);s-&gt;finalized_slot=slot;s-&gt;initialized=1;return 0;</span>
+<span id="L66"><a href="#L66">   66</a> }</span>
+<span id="L67"><a href="#L67">   67</a> int lc_update(lc_store *s,const lc_config *cfg,const uint8_t *p,size_t n,uint64_t now) {</span>
+<span id="L68"><a href="#L68">   68</a>   uint8_t ar[32],fr[32],nr[32],signing[32],forkdata[64]={0},domain[32]={7},forkroot[32];</span>
+<span id="L69"><a href="#L69">   69</a>   if(!s-&gt;initialized)return 7;</span>
+<span id="L70"><a href="#L70">   70</a>   if(n&lt;UPDATE_BASE || p[616]&gt;1)return 2;</span>
+<span id="L71"><a href="#L71">   71</a>   int has_next=p[616];</span>
+<span id="L72"><a href="#L72">   72</a>   if(n!=UPDATE_BASE+(has_next?NEXT_SIZE:0)+EXEC_SIZE)return 2;</span>
+<span id="L73"><a href="#L73">   73</a>   const uint8_t *a=p,*f=p+112,*finbranch=p+224,*bits=p+456,*sig=p+520;</span>
+<span id="L74"><a href="#L74">   74</a>   const uint8_t *nc=p+617,*ex=nc+(has_next?NEXT_SIZE:0);</span>
+<span id="L75"><a href="#L75">   75</a>   uint64_t as=le64(a),fs=le64(f),ss=le64(p+448),period=s-&gt;finalized_slot/PERIOD;</span>
+<span id="L76"><a href="#L76">   76</a>   uint64_t ap=as/PERIOD,fp=fs/PERIOD,sp=ss/PERIOD;</span>
+<span id="L77"><a href="#L77">   77</a>   if(as&lt;FULU_SLOT || fs&lt;FULU_SLOT || ss&lt;=as || as&lt;fs || ss&gt;now)return 3;</span>
+<span id="L78"><a href="#L78">   78</a>   if(sp!=period &amp;&amp; !(s-&gt;next_known &amp;&amp; sp==period+1))return 8;</span>
+<span id="L79"><a href="#L79">   79</a>   if(fp&lt;period || fp&gt;period+1 || fs&lt;s-&gt;finalized_slot)return 9;</span>
+<span id="L80"><a href="#L80">   80</a>   if(as&lt;=s-&gt;finalized_slot &amp;&amp; !(has_next &amp;&amp; !s-&gt;next_known &amp;&amp; ap==period))return 9;</span>
+<span id="L81"><a href="#L81">   81</a>   unsigned votes=0;for(unsigned i=0;i&lt;64;i++)for(unsigned j=0;j&lt;8;j++)votes+=(bits[i]&gt;&gt;j)&amp;1;</span>
+<span id="L82"><a href="#L82">   82</a>   if(votes&lt;342)return 10;</span>
+<span id="L83"><a href="#L83">   83</a>   if(!beacon_root(a,ar)||!beacon_root(f,fr)||!branch(fr,finbranch,169,a+48))return 11;</span>
+<span id="L84"><a href="#L84">   84</a>   if(fs==s-&gt;finalized_slot &amp;&amp; memcmp(fr,s-&gt;finalized_root,32))return 11;</span>
+<span id="L85"><a href="#L85">   85</a>   if(has_next) {</span>
+<span id="L86"><a href="#L86">   86</a>     if(!committee_root(nc,nr)||!branch(nr,nc+24624,87,a+48))return 12;</span>
+<span id="L87"><a href="#L87">   87</a>     if(ap==period &amp;&amp; s-&gt;next_known &amp;&amp; memcmp(nr,s-&gt;next_root,32))return 12;</span>
+<span id="L88"><a href="#L88">   88</a>   }</span>
+<span id="L89"><a href="#L89">   89</a>   /* Authenticate selected execution payload fields against finalized body root.</span>
+<span id="L90"><a href="#L90">   90</a>    * Post-Deneb payload has 17 fields merkleized to 32 leaves. */</span>
+<span id="L91"><a href="#L91">   91</a>   if(!branch(ex,ex+32,25,f+80) || !branch(ex+160,ex+192,34,ex))return 13;</span>
+<span id="L92"><a href="#L92">   92</a>   uint8_t blockleaf[32]={0};memcpy(blockleaf,ex+352,8);</span>
+<span id="L93"><a href="#L93">   93</a>   if(!branch(blockleaf,ex+360,38,ex))return 13;</span>
+<span id="L94"><a href="#L94">   94</a>   /* Signature slot-1 determines domain. This build supports Fulu only. */</span>
+<span id="L95"><a href="#L95">   95</a>   if(ss-1&lt;FULU_SLOT)return 3;</span>
+<span id="L96"><a href="#L96">   96</a>   forkdata[0]=0x90;forkdata[3]=0x75;memcpy(forkdata+32,cfg-&gt;genesis,32);</span>
+<span id="L97"><a href="#L97">   97</a>   if(!sha(forkdata,64,forkroot))return 14;</span>
+<span id="L98"><a href="#L98">   98</a>   memcpy(domain+4,forkroot,28);if(!pair(ar,domain,signing))return 14;</span>
+<span id="L99"><a href="#L99">   99</a>   if(!bls_check(sp==period?&amp;s-&gt;current:&amp;s-&gt;next,bits,sig,signing))return 15;</span>
+<span id="L100"><a href="#L100">  100</a>   int install=has_next &amp;&amp; ap==fp &amp;&amp; (!s-&gt;next_known || fp==period+1);</span>
+<span id="L101"><a href="#L101">  101</a>   if(fp==period+1 &amp;&amp; !s-&gt;next_known)return 8;</span>
+<span id="L102"><a href="#L102">  102</a>   if(install &amp;&amp; !bls_load(&amp;candidate,nc))return 6;</span>
+<span id="L103"><a href="#L103">  103</a>   if(fs==s-&gt;finalized_slot &amp;&amp; !install)return 9;</span>
+<span id="L104"><a href="#L104">  104</a>   uint64_t block=le64(ex+352);</span>
+<span id="L105"><a href="#L105">  105</a>   if(s-&gt;execution_known &amp;&amp; (block&lt;s-&gt;execution_block ||</span>
+<span id="L106"><a href="#L106">  106</a>       (fs&gt;s-&gt;finalized_slot &amp;&amp; block&lt;=s-&gt;execution_block)))return 16;</span>
+<span id="L107"><a href="#L107">  107</a>   /* Atomic logical commit: no validation or allocation follows this point. */</span>
+<span id="L108"><a href="#L108">  108</a>   if(fp==period+1) {memcpy(&amp;s-&gt;current,&amp;s-&gt;next,sizeof s-&gt;current);s-&gt;next_known=0;}</span>
+<span id="L109"><a href="#L109">  109</a>   if(install){memcpy(&amp;s-&gt;next,&amp;candidate,sizeof candidate);memcpy(s-&gt;next_root,nr,32);s-&gt;next_known=1;}</span>
+<span id="L110"><a href="#L110">  110</a>   s-&gt;finalized_slot=fs;memcpy(s-&gt;finalized_root,fr,32);</span>
+<span id="L111"><a href="#L111">  111</a>   memcpy(s-&gt;execution_state_root,ex+160,32);s-&gt;execution_block=block;s-&gt;execution_known=1;</span>
+<span id="L112"><a href="#L112">  112</a>   return 0;</span>
+<span id="L113"><a href="#L113">  113</a> }</span>
+<span id="L114"><a href="#L114">  114</a> const char *lc_error(int e) {</span>
+<span id="L115"><a href="#L115">  115</a>   static const char *names[]={&quot;ok&quot;,&quot;already initialized&quot;,&quot;length&quot;,&quot;slot/fork/time&quot;,&quot;checkpoint&quot;,&quot;committee proof&quot;,&quot;committee key&quot;,&quot;not initialized&quot;,&quot;period&quot;,&quot;stale/replay&quot;,&quot;quorum&quot;,&quot;finality proof&quot;,&quot;next committee&quot;,&quot;execution proof&quot;,&quot;hash&quot;,&quot;BLS signature&quot;,&quot;execution rollback&quot;};</span>
+<span id="L116"><a href="#L116">  116</a>   return (e&gt;=0 &amp;&amp; (unsigned)e&lt;sizeof names/sizeof names[0])?names[e]:&quot;unknown&quot;;</span>
+<span id="L117"><a href="#L117">  117</a> }</span></pre>

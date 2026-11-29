@@ -1,0 +1,696 @@
+{
+  "report": {
+    "": {
+      "name": "DEVICE ATTESTATION response data ({{device}})",
+      "authority": "neutral",
+      "authority_label": "layout",
+      "role": "compared",
+      "meaning": "272 bytes: struct dev_info (92), struct dev_addn_info (68), a 16-byte nounce and a 96-byte signature. This is the buffer the ELE writes at rsp_data_addr; the MU message header and rsp_code are not part of the capture.",
+      "producer": "{{producer}}",
+      "operation": "ELE builds bytes [0,176) and signs them: ECDSA P-384 over SHA-384 of those bytes, output raw r || s.",
+      "reference": "Field order and sizes from struct sab_cmd_dev_attest_rsp_w_data_v2 in NXP's imx-secure-enclave headers. The repository decoder refuses any length other than 272, ver other than 2, or a length field that disagrees.",
+      "consumer": "decode.py (repository decoder, not an NXP tool) and check.py, which re-decodes the retained hex into this tree.",
+      "evidence": "executed",
+      "evidence_note": "check.py re-derives this tree from the retained capture.",
+      "sources": [
+        {
+          "source": "sab_dev_attest.h",
+          "quote": "struct sab_cmd_dev_attest_rsp_w_data_v2 {"
+        },
+        {
+          "source": "sab_dev_getinfo.h",
+          "quote": "struct dev_info {"
+        }
+      ]
+    },
+    "/d_info": {
+      "name": "struct dev_info: platform identity and state",
+      "authority": "neutral",
+      "authority_label": "signed bytes",
+      "role": "authenticated",
+      "meaning": "Bytes [0,92). Covered by the signature together with dev_addn_info and nounce.",
+      "producer": "ELE firmware on {{device}}, from fuses and its own boot state.",
+      "reference": "The signature is checked under the recovered key; individual fields have separate references, or none.",
+      "consumer": "check.py --crypto verifies the signature over bytes [0,176).",
+      "authority_note": "A valid signature shows that the holder of the recovered key produced these bytes. It does not show that NXP issued that key.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "The ELE-AP implements a challenge-response attestation of its genuineness building a payload including the"
+        }
+      ]
+    },
+    "/d_info/cmd": {
+      "name": "cmd: response command code",
+      "authority": "neutral",
+      "authority_label": "format",
+      "role": "compared",
+      "meaning": "0xdb, the DEVICE ATTESTATION command code, echoed at the start of dev_info.",
+      "producer": "ELE firmware.",
+      "reference": "The capture programs send command 0xDB (ELE_ATTEST_REQ in the U-Boot command; ELE_Attest in the MCUXpresso SDK).",
+      "consumer": "Read by the decoder; not otherwise checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "imx93-retained-ele_api.c",
+          "quote": "ELE device attestation (ELE_ATTEST_REQ 0xDB)"
+        }
+      ]
+    },
+    "/d_info/ver": {
+      "name": "ver: response layout version",
+      "authority": "neutral",
+      "authority_label": "format",
+      "role": "compared",
+      "meaning": "2: the v2 layout, which adds dev_addn_info and a 16-byte nounce.",
+      "producer": "ELE firmware.",
+      "reference": "sab_dev_attest.h defines v1 (4-byte nounce, no dev_addn_info), v2 and v3 (adds an OEM PQC SRK hash).",
+      "consumer": "decode.py rejects any other value.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "sab_dev_attest.h",
+          "quote": "#define DEV_ATTEST_NOUNCE_SIZE_V2     (16)"
+        }
+      ]
+    },
+    "/d_info/length": {
+      "name": "length: total response size",
+      "authority": "neutral",
+      "authority_label": "format",
+      "role": "compared",
+      "meaning": "0x0110 = 272 bytes, little-endian.",
+      "producer": "ELE firmware.",
+      "reference": "92 + 68 + 16 + 96 = 272.",
+      "consumer": "decode.py rejects a mismatch with the capture length.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "sab_dev_getinfo.h",
+          "quote": "uint16_t length;"
+        }
+      ]
+    },
+    "/d_info/soc_id": {
+      "name": "soc_id: SoC identity",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "{{soc_id}}, little-endian.",
+      "producer": "ELE firmware.",
+      "reference": "{{soc_id_reference}}",
+      "consumer": "Not compared in this path.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "hsm_dev_attest.h",
+          "quote": "//!< SoC ID"
+        }
+      ]
+    },
+    "/d_info/soc_rev": {
+      "name": "soc_rev: SoC revision",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "{{soc_rev}}, little-endian.",
+      "producer": "ELE firmware.",
+      "reference": "No expected value for this part is retained.",
+      "consumer": "Not compared in this path.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "hsm_dev_attest.h",
+          "quote": "//!< SoC Revision"
+        }
+      ]
+    },
+    "/d_info/lmda_val": {
+      "name": "lmda_val: lifecycle",
+      "authority": "application",
+      "authority_label": "lifecycle policy",
+      "role": "unchecked",
+      "meaning": "0x0010 = HSM_LMDA_OEM_OPEN: the OEM has not closed the part.",
+      "producer": "ELE firmware, from lifecycle fuses.",
+      "reference": "A verifier would choose which lifecycle states to accept. No such policy exists in this path.",
+      "consumer": "Not checked.",
+      "authority_note": "The device owner decides whether to close the lifecycle. All three boards report OEM open.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "hsm_dev_getinfo.h",
+          "quote": "HSM_LMDA_OEM_OPEN                 = 0x10,"
+        },
+        {
+          "source": "rm00284-rev4.3-p65-66.txt",
+          "quote": "Lmda Lifecycle value."
+        }
+      ]
+    },
+    "/d_info/ssm_state": {
+      "name": "ssm_state: security subsystem state",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "0x04. The public headers name the field but define no values for it.",
+      "producer": "ELE firmware.",
+      "reference": "None available.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "hsm_dev_attest.h",
+          "quote": "//!< Security Subsystem State Machine state"
+        }
+      ]
+    },
+    "/d_info/uid": {
+      "name": "uid: chip unique identifier",
+      "authority": "neutral",
+      "authority_label": "unbound UID",
+      "role": "unchecked",
+      "meaning": "{{uid}}. A fused instance identifier, covered by the signature.",
+      "producer": "Fused by NXP during manufacturing, reported by the ELE.",
+      "reference": "To identify a purchased chip, a verifier needs an NXP-authenticated binding from this UID to the signing key. None is retained. The UID is signed only under the recovered key, which anyone could replace with their own (see the demonstration in check.py --crypto).",
+      "consumer": "check.py confirms both captures of this device carry the same UID and that the three devices differ. Nothing compares it to an NXP record.",
+      "evidence": "unresolved",
+      "evidence_note": "Value observed; manufacturer binding not established.",
+      "sources": [
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "The unique identification of a i.MX RT1180 instance is based on the UUID generated and fused into ELE-AP"
+        },
+        {
+          "source": "exposition-nxp.tex",
+          "quote": "Authentication of that signed UUID for a newly purchased chip still requires a manufacturer-authenticated binding to the signing public key."
+        }
+      ]
+    },
+    "/d_info/sha_rom_patch": {
+      "name": "sha_rom_patch: ELE ROM patch hash",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "SHA-256 of the ELE's ROM patch fuses: {{sha_rom_patch}}.",
+      "producer": "ELE ROM.",
+      "reference": "No expected value for this part is retained.",
+      "consumer": "Not compared in this path.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "hsm_dev_attest.h",
+          "quote": "//!< pointer to the buffer containing SHA256 of Sentinel ROM patch fuses"
+        }
+      ]
+    },
+    "/d_info/sha_fw": {
+      "name": "sha_fw: ELE firmware hash",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "First 256 bits of the installed ELE firmware hash: {{sha_fw}}. This is NXP's firmware for the enclave, not code running on the application cores.",
+      "producer": "ELE ROM, over the ELE loadable firmware it authenticated.",
+      "reference": "{{sha_fw_reference}}",
+      "consumer": "{{sha_fw_consumer}}",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "hsm_dev_attest.h",
+          "quote": "//!< pointer to the buffer containing first 256 bits of installed FW SHA"
+        },
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "is made of four binaries for four different use cases which can be identified individually:"
+        }
+      ]
+    },
+    "/d_addn_info": {
+      "name": "struct dev_addn_info: OEM key hash and subsystem states",
+      "authority": "neutral",
+      "authority_label": "signed bytes",
+      "role": "authenticated",
+      "meaning": "Bytes [92,160), added in the v2 layout.",
+      "producer": "ELE firmware.",
+      "reference": "Covered by the same signature as dev_info.",
+      "consumer": "check.py --crypto verifies the signature; flipping a byte of oem_srkh on the RT1186 report makes it fail.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "sab_dev_getinfo.h",
+          "quote": "struct dev_addn_info {"
+        }
+      ]
+    },
+    "/d_addn_info/oem_srkh": {
+      "name": "oem_srkh: OEM super-root-key hash",
+      "authority": "application",
+      "authority_label": "owner key",
+      "role": "unchecked",
+      "meaning": "64 zero bytes: no OEM SRK hash is fused. When fused, it is the hash of the OEM public keys that AHAB accepts for boot images.",
+      "producer": "ELE, from OEM fuses.",
+      "reference": "An owner's allowed signing authority. It names who may sign images, not which image bytes ran, and one key can authorize many images.",
+      "consumer": "Not checked in this path.",
+      "authority_note": "The OEM chooses and fuses this value. NXP authenticates the ELE's own firmware with a separate NXP key.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "hsm_dev_attest.h",
+          "quote": "//!< pointer to the buffer of OEM SRKH (version 2)"
+        },
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "other domains firmware are also checked by the ELE-AP ROM or FW based on an OEM dedicated asymmetric"
+        },
+        {
+          "source": "exposition-nxp.tex",
+          "quote": "identifies an authority that may authorize multiple images."
+        }
+      ]
+    },
+    "/d_addn_info/trng_state": {
+      "name": "trng_state: random number generator state",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "0x03.",
+      "producer": "ELE firmware.",
+      "reference": "The public headers define no values.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "rm00284-rev4.3-p65-66.txt",
+          "quote": "TRNG state (version 2)."
+        }
+      ]
+    },
+    "/d_addn_info/csal_state": {
+      "name": "csal_state",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "0x02.",
+      "producer": "ELE firmware.",
+      "reference": "The public headers define no values.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "rm00284-rev4.3-p65-66.txt",
+          "quote": "CSAL state (version 2)."
+        }
+      ]
+    },
+    "/d_addn_info/imem_state": {
+      "name": "imem_state",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "{{imem_state}}.",
+      "producer": "ELE firmware.",
+      "reference": "The public headers define no values.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "rm00284-rev4.3-p65-66.txt",
+          "quote": "IMEM state (version 2)."
+        }
+      ]
+    },
+    "/nounce": {
+      "name": "nounce: challenge echo",
+      "authority": "neutral",
+      "authority_label": "nonce echo",
+      "role": "compared",
+      "meaning": "{{nonce}}: the 16-byte value sent with the request, returned inside the signed bytes. NXP's code spells it nounce.",
+      "producer": "Requested by {{requester}}; copied by the ELE.",
+      "reference": "{{nonce_reference}}",
+      "consumer": "{{nonce_consumer}}",
+      "authority_note": "Freshness depends on who chose the value and when. No verifier chose these values; they were fixed in capture commands.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "hsm_dev_attest.h",
+          "quote": "//!< pointer to the input/request nounce value buffer"
+        }
+      ]
+    },
+    "/signature": {
+      "name": "signature: ECDSA P-384 over bytes [0,176)",
+      "authority": "neutral",
+      "authority_label": "recovered key",
+      "role": "authenticated",
+      "meaning": "96 bytes, raw r || s. It verifies under the public key recovered from this device's two captures.",
+      "producer": "ELE, with the key the RT1180 Security Target calls NXP DIE ATTEST AUTH (a name in NXP documentation; no key or certificate accompanies it).",
+      "operation": "Verifier: SHA-384(bytes [0,176)) and (r, s) → ECDSA P-384 verification against a public key → accept or reject.",
+      "reference": "The public key obtained by ECDSA public-key recovery: each signature yields at most a few candidate keys; the one common to both captures is taken. It is not an NXP-supplied key.",
+      "consumer": "check.py --crypto: the existing nxp.py recovers the key, and cryptography verifies each signature independently. NXP's own library copies the signature out without verifying it.",
+      "authority_note": "BROKEN LINK. Report → recovered key: checked. Recovered key → NXP: not established. No certificate, issuer, or NXP-authenticated UID-to-key record is retained, and the response contains none. A self-generated key passes the same checks.",
+      "evidence": "executed",
+      "evidence_note": "Signature math executed; manufacturer endorsement of the key unresolved.",
+      "sources": [
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "payload is signed with ECDSA p384 NXP DIE ATTEST AUTH key. The payload preparation and signature are"
+        },
+        {
+          "source": "sab_dev_attest.c",
+          "quote": "signature_data_buf = rsp_w_data_v2->signature;"
+        },
+        {
+          "source": "nxp.py",
+          "quote": "Recover the signer of two local ELE captures; no manufacturer endorsement is inferred."
+        }
+      ]
+    }
+  },
+  "imx93": {
+    "/d_info/soc_id": {
+      "reference": "No i.MX 93 expected value is retained; the i.MX 93 SESIP target in the repository does not tabulate one."
+    },
+    "/d_info/sha_fw": {
+      "authority": "manufacturer",
+      "authority_label": "NXP ELE fw",
+      "role": "compared",
+      "reference": "iv_plaintext_sha256 in the retained NXP ELE firmware container mx93a1-ahab-container.img (firmware-sentinel-0.11): SPSDK defines that field as the SHA-256 of the plaintext image. Both captures equal it.",
+      "consumer": "check.py --crypto compares both captures with the 2026-09-17 comparison record. The container itself is not included, so the record, not the container, is what check.py compares against.",
+      "authority_note": "The expected value comes from NXP's firmware release. Its NXP signature was not verified and the image was not decrypted (the record says so). A match identifies the ELE firmware, not the application.",
+      "evidence": "documented",
+      "evidence_note": "Report-vs-record comparison executed; record-vs-container comparison is a retained repository result.",
+      "links": [
+        {
+          "label": "Container comparison record",
+          "object": "container",
+          "path": "/iv_plaintext_sha256"
+        }
+      ]
+    },
+    "/nounce": {},
+    "/signature": {
+      "links": [
+        {
+          "label": "Recovered i.MX 93 key",
+          "object": "signers",
+          "path": "/0/pub"
+        }
+      ]
+    }
+  },
+  "rt1189": {
+    "/d_info/soc_id": {
+      "authority": "manufacturer",
+      "authority_label": "NXP Table 10",
+      "role": "compared",
+      "reference": "0x1180, the value NXP's RT1180 Security Target (Table 10) says GET INFO returns.",
+      "consumer": "check.py --crypto extracts Table 10 from the pinned text and compares.",
+      "evidence": "executed",
+      "authority_note": "A published NXP document, not a signed statement. It identifies the silicon family (RT1180), not the RT1189 part number.",
+      "sources": [
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "Table 10. Get Info expected values"
+        }
+      ]
+    },
+    "/d_info/soc_rev": {
+      "authority": "manufacturer",
+      "authority_label": "NXP Table 10",
+      "role": "compared",
+      "reference": "0xC000 in Table 10.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "Table 10. Get Info expected values"
+        }
+      ]
+    },
+    "/d_info/sha_rom_patch": {
+      "authority": "manufacturer",
+      "authority_label": "NXP Table 10",
+      "role": "compared",
+      "reference": "Table 10 lists 2a2fb57e…0372 as the RT1180 ROM patch hash. This capture matches.",
+      "consumer": "check.py --crypto; an altered reference byte is rejected.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "Sha 256 ROM               Sha256 of Edge"
+        }
+      ]
+    },
+    "/d_info/sha_fw": {
+      "authority": "manufacturer",
+      "authority_label": "NXP Table 10",
+      "role": "compared",
+      "consumer": "check.py --crypto compares with the four Table 10 values: no match.",
+      "evidence": "executed",
+      "authority_note": "Table 10 lists the four RT1180 ELE firmware images for firmware 1.1.0. None is the application running on the Cortex-M7/M33.",
+      "sources": [
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "is made of four binaries for four different use cases which can be identified individually:"
+        },
+        {
+          "source": "first-light.md",
+          "quote": "`sha_fw` came back zero because our firmware was loaded into RAM by gdb,"
+        }
+      ]
+    },
+    "/signature": {
+      "links": [
+        {
+          "label": "Recovered RT1189 EVK key",
+          "object": "signers",
+          "path": "/1/pub"
+        }
+      ]
+    }
+  },
+  "signers": {
+    "": {
+      "name": "Three recovered keys, no endorsement",
+      "authority": "neutral",
+      "authority_label": "no endorsement",
+      "role": "unchecked",
+      "meaning": "Three bare P-384 public keys, one per device. Each is a SubjectPublicKeyInfo written by the recovery scripts: there is no certificate, no issuer, no validity period and no NXP signature. Each key is recovered from the same two signatures it is then checked against, so that check is tautological: it shows the two captures share one signer, nothing more.",
+      "producer": "Our recovery scripts, from two captures per device. Nothing here came from NXP or from the ELE as a key.",
+      "reference": "The missing reference is an NXP-authenticated statement binding each device's UID to its key: a certificate, a signed database record, or a documented NXP key-distribution channel. None was obtained. UG10189 (i.MX 91) names an \"NXP Database\" as the preferred source of this key; the retained reading gives no endpoint, access rule or authentication.",
+      "consumer": "No path checks these keys against NXP. check.py --crypto shows that a key generated in check.py passes the same recovery and verification.",
+      "authority_note": "BROKEN LINK: recovered key → NXP. The documentation gates on UG10192 (FAE or sales) and the i.MX 93 guides (MyNXP login) restrict documents; they are not evidence of how, or to whom, NXP delivers signer keys, and no NXP appraisal service is required by the report format.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "database-access-investigation.md",
+          "quote": "Status: No endpoint, enrollment procedure, database export, or authenticated response for these native ELE signers was acquired."
+        },
+        {
+          "source": "database-access-investigation.md",
+          "quote": "Access restrictions on manuals do not establish access restrictions on the database."
+        },
+        {
+          "source": "NXP-LOCAL-AUDIT.md",
+          "quote": "Public-key export can check signatures but cannot establish manufacturer provenance by itself."
+        },
+        {
+          "source": "exposition-nxp.tex",
+          "quote": "A peer receiving only a key from the operator could not distinguish a genuine chip from software that generated its own key and report"
+        }
+      ]
+    },
+    "/0/pub": {
+      "name": "i.MX 93 recovered signer (FRDM-IMX93)",
+      "authority": "neutral",
+      "authority_label": "recovered key",
+      "role": "unchecked",
+      "meaning": "Uncompressed P-384 point 04 || X || Y, recovered from imx93_deadbeef and imx93_cafe1234.",
+      "producer": "imx93-ele/recover_verify.py (2026-08-26) and nxp.py; both give this key.",
+      "operation": "For each capture: SHA-384(bytes [0,176)), (r, s) → public-key recovery → candidate set. Intersection of the two sets → one key.",
+      "reference": "No NXP value to compare with. The i.MX 93 SESIP target (Rev. 1.2, 2024) says its attestation payload is signed with a P-256 key, but this signature is P-384; that document does not describe the captured signer.",
+      "consumer": "check.py --crypto: recovery with nxp.py and recover_verify.py, both unchanged, then independent verification of both captures.",
+      "authority_note": "The same recovery works for any key that signs two reports, which is why it cannot stand in for an NXP endorsement.",
+      "evidence": "executed",
+      "evidence_note": "Recovery and signature checks executed (tautological: the signatures verify under a key recovered from them); NXP binding unresolved.",
+      "sources": [
+        {
+          "source": "recover_verify.py",
+          "quote": "intersect the candidate sets, verify every capture against it,"
+        },
+        {
+          "source": "imx93-sesip-security-target.txt",
+          "quote": "The payload is signed with ECDSA P256 key."
+        },
+        {
+          "source": "NXP-LOCAL-AUDIT.md",
+          "quote": "The i.MX 93 signer is P-384; do not transfer older i.MX 93 P-256 SESIP claims to it."
+        }
+      ],
+      "links": [
+        {
+          "label": "i.MX 93 report signature",
+          "object": "imx93",
+          "path": "/signature"
+        }
+      ]
+    },
+    "/1/pub": {
+      "name": "RT1189 recovered signer (MIMXRT1180-EVK)",
+      "authority": "neutral",
+      "authority_label": "recovered key",
+      "role": "unchecked",
+      "meaning": "Uncompressed P-384 point, recovered from the two 2026-05-17 captures. The same value appears as board1_evk_signing_key.txt and as a constant in recover_verify.py.",
+      "producer": "Recovered 2026-05-20 and again by nxp.py.",
+      "operation": "Public-key recovery from two signatures, as for the i.MX 93.",
+      "reference": "No NXP value to compare with. An earlier repository file stored this key under the name nxp_ele_attest_root_p384.pem; it is a report signer recovered from our captures, not a root, and that file is no longer present.",
+      "consumer": "check.py --crypto.",
+      "authority_note": "Different from the RT1186 key. The two boards are different part numbers (RT1189, RT1186), so the difference does not show whether keys are per die or per part.",
+      "evidence": "executed",
+      "evidence_note": "Recovery and signature checks executed (tautological: the signatures verify under a key recovered from them); NXP binding unresolved.",
+      "sources": [
+        {
+          "source": "EVIDENCE-nxp.md",
+          "quote": "MISNAMED — it holds the token-signer key. Also: UG10192 is **FAE/sales-gated** — NXP's"
+        },
+        {
+          "source": "documentation-first-correction.md",
+          "quote": "Different keys alone do not establish per-die uniqueness or any issuer hierarchy."
+        }
+      ],
+      "links": [
+        {
+          "label": "RT1189 report signature",
+          "object": "rt1189",
+          "path": "/signature"
+        }
+      ]
+    },
+    "/2/pub": {
+      "name": "RT1186 recovered signer (FRDM-IMXRT1186)",
+      "authority": "neutral",
+      "authority_label": "recovered key",
+      "role": "unchecked",
+      "meaning": "Uncompressed P-384 point, recovered from the two 2026-09-13 captures; also recorded in board2_frdm1186_signing_key.txt.",
+      "producer": "Recovered 2026-09-13, re-verified 2026-09-22, and again by nxp.py.",
+      "operation": "Public-key recovery from two signatures.",
+      "reference": "No NXP value to compare with.",
+      "consumer": "check.py --crypto; the RT1189 report fails under this key and vice versa.",
+      "authority_note": "Differs from the RT1189 key; see the note there on per-die versus per-part.",
+      "evidence": "executed",
+      "evidence_note": "Recovery and signature checks executed (tautological: the signatures verify under a key recovered from them); NXP binding unresolved.",
+      "sources": [
+        {
+          "source": "NXP-LOCAL-AUDIT.md",
+          "quote": "These establish local signature behavior and key differences, not an issuer chain or per-die uniqueness theorem."
+        }
+      ]
+    }
+  },
+  "container": {
+    "": {
+      "name": "i.MX 93 ELE firmware-container comparison record",
+      "authority": "neutral",
+      "authority_label": "repo record",
+      "role": "compared",
+      "meaning": "A JSON record written 2026-09-17 after a read-only inspection of NXP's ELE firmware container on the build host. The container is not included here and not on this machine.",
+      "producer": "compare-imx93-firmware.py, run at the repository root on build host A.",
+      "operation": "Parse the AHAB container, check the ciphertext SHA-256 against its descriptor, read the 32-byte IV field at offset 112, and compare it with bytes [60,92) of both captures.",
+      "reference": "The script's assertions: container length and SHA-256, the encrypted flag, ciphertext hash, and b[60:92] == iv for both captures.",
+      "consumer": "check.py --crypto compares iv_plaintext_sha256 with the retained captures. It cannot rerun the script.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "compare-imx93-firmware.py",
+          "quote": "iv=d[112:144];"
+        },
+        {
+          "source": "compare-imx93-firmware.py",
+          "quote": " assert b[60:92]==iv"
+        }
+      ]
+    },
+    "/container_sha256": {
+      "name": "container_sha256",
+      "authority": "neutral",
+      "authority_label": "no copy",
+      "role": "unchecked",
+      "meaning": "SHA-256 of mx93a1-ahab-container.img, 76080 bytes, as used by U-Boot on the build host.",
+      "producer": "compare-imx93-firmware.py.",
+      "reference": "Asserted by the script against the file it read. The file was not redistributed.",
+      "consumer": "Not checked here.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "compare-imx93-firmware.py",
+          "quote": "assert len(d)==76080"
+        }
+      ]
+    },
+    "/iv_plaintext_sha256": {
+      "name": "iv_plaintext_sha256: the container's plaintext digest field",
+      "authority": "manufacturer",
+      "authority_label": "NXP ELE fw",
+      "role": "compared",
+      "meaning": "The 32-byte image IV of NXP's encrypted ELE firmware image. SPSDK defines it as the SHA-256 of the plaintext image.",
+      "producer": "NXP, when it built and encrypted the ELE firmware container.",
+      "reference": "Equals sha_fw in both i.MX 93 captures.",
+      "consumer": "check.py --crypto; an altered reference byte is rejected.",
+      "authority_note": "Authority rests on the file being NXP's firmware release. The container's NXP signature was not verified and the plaintext was not decrypted, so the digest was read, not recomputed.",
+      "evidence": "executed",
+      "evidence_note": "Report-vs-record comparison executed here.",
+      "sources": [
+        {
+          "source": "ahab_iae.py",
+          "quote": ":param image_iv: SHA256 of plain text image (256 bits) in big endian used for encryption,"
+        },
+        {
+          "source": "exposition-nxp.tex",
+          "quote": "Our retained i.MX~93 ELE firmware-container comparison supports the same narrower reading on that captured configuration"
+        }
+      ],
+      "links": [
+        {
+          "label": "i.MX 93 sha_fw",
+          "object": "imx93",
+          "path": "/d_info/sha_fw"
+        }
+      ]
+    },
+    "/plaintext_decrypted": {
+      "name": "plaintext_decrypted: false",
+      "authority": "neutral",
+      "authority_label": "not done",
+      "role": "unchecked",
+      "meaning": "The firmware was not decrypted, so its plaintext was not hashed.",
+      "producer": "The 2026-09-17 record.",
+      "reference": "None.",
+      "consumer": "None.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "NXP-LOCAL-AUDIT.md",
+          "quote": "RT1180 `sha_fw` identifies ELE loadable firmware"
+        }
+      ]
+    },
+    "/vendor_signature_independently_verified": {
+      "name": "vendor_signature_independently_verified: false",
+      "authority": "manufacturer",
+      "authority_label": "NXP signature",
+      "role": "unchecked",
+      "meaning": "The container's NXP signature was not checked.",
+      "producer": "The 2026-09-17 record.",
+      "reference": "The ELE ROM checks ELE firmware with a dedicated NXP key at boot; this page did not repeat that check offline.",
+      "consumer": "None.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "rt1180-sesip-security-target.txt",
+          "quote": "ROM based on a signature verification with NXP dedicated ECDSA P256 bits key and SHA-256. After that, the"
+        }
+      ]
+    }
+  }
+}

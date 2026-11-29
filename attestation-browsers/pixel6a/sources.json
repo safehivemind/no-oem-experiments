@@ -1,0 +1,80 @@
+{
+  "android-attestation.txt": {
+    "origin": "paper/refs/android-docs/attestation.txt",
+    "sha256": "ef49acb0122e9c2b63fa0586d3fab5eb30db84b2d8f3135e50c23f323fbefc01",
+    "url": "https://source.android.com/docs/security/features/keystore/attestation",
+    "revision": "source.android.com \"Key and ID attestation\", page pulled 2026-05-28 (paper/refs/INDEX.md); markup-stripped text"
+  },
+  "android-key-attestation-dev.txt": {
+    "origin": "paper/refs/mobile-attestation/android-key-attestation.txt",
+    "sha256": "5f9cb2d22974c825f85628406c846178f73395f5eb786fa03b4c896d0ca39543",
+    "url": "https://developer.android.com/privacy-and-security/security-key-attestation",
+    "revision": "developer.android.com \"Verify hardware-backed key pairs with key attestation\", local copy dated 2026-09-03; markup-stripped text"
+  },
+  "avb-README.txt": {
+    "origin": "paper/refs/aosp-pointers/avb-README.txt",
+    "sha256": "afe854a32ba8957bbc96d2a82d1d97d77ad0e6a35cccdf27e4502af3fa3fefc0",
+    "url": "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/README.md",
+    "revision": "AOSP external/avb README.md blob 06993a9e85e46e53d3892881bb75eff48ecadaa8 (paper/refs/INDEX.md); markup-stripped text, one line"
+  },
+  "avbtool.py": {
+    "origin": "pixel-workspace/avbtool.py",
+    "sha256": "e5a664a38db623da00f080219bc0ee60a640a9dc4a872803616fae4938ac749b",
+    "url": "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/avbtool.py",
+    "revision": "AOSP avbtool 1.3.0 as vendored in this repository (commit 38f22a6)"
+  },
+  "verify.py": {
+    "origin": "pixel-workspace/verifier/verify.py",
+    "sha256": "f84e678d6119eaf8507aef4bc0a28b01b550286a75086ed82c318615a1b0ffd6",
+    "url": null,
+    "revision": "repository verifier, commit 38f22a6 (2026-06-16)"
+  },
+  "SupervisorService.java": {
+    "origin": "pixel-workspace/supervisor/src/com/edgetee/supervisor/SupervisorService.java",
+    "sha256": "847f6a2899dd2eb01cb12bfc96081d7e734f36a1538914fa0299d21548c6ddac",
+    "url": null,
+    "revision": "repository source, commit 1de3cc3 (2026-09-03 23:10 UTC, after the capture); the APK in the v4 image was built earlier and is not retained"
+  },
+  "Transcript.java": {
+    "origin": "pixel-workspace/supervisor/src/com/edgetee/supervisor/Transcript.java",
+    "sha256": "628811b4e6fa587d733eb1c9233b8ae0081c14752e721f68933211ae1adc9f1a",
+    "url": null,
+    "revision": "repository source, commit 1de3cc3; frame entries there add signer and source fields (v5), which the v4-image capture predates"
+  },
+  "AndroidKeyAttestationVerifier-2b176f2.sol": {
+    "origin": "tools/paper_review/attestation_browsers/pixel6a/sources/AndroidKeyAttestationVerifier-2b176f2.sol",
+    "sha256": "d63e424d64ee085d3a85caf8bc838fb8829021282c7647f17881d7568dc32ed5",
+    "url": null,
+    "revision": "git show 2b176f2:contracts/AndroidKeyAttestationVerifier.sol in the companion development repository (2026-06-16 21:22 -0400, the commit that added allowedBootHashes); deployed bytecode at 0x78c8c36E… was not compared"
+  },
+  "ota-evidence-README.md": {
+    "origin": "pixel-workspace/ota/evidence/README.md",
+    "sha256": "fb316a8bb0599938af1feaed00a417deb5ae712f858bde6ac69ebf472d9b7499",
+    "url": null,
+    "revision": "repository file, commit 841a05e (2026-08-31); 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "ota-README.md": {
+    "origin": "pixel-workspace/ota/README.md",
+    "sha256": "5f2b480f01c1166c86fc9c7446124c4555e2ef79fd1ede7ff9f86dcff4dd2aa6",
+    "url": null,
+    "revision": "repository file, commit 8b31746 plus uncommitted working-tree edits (snapshot hash pinned); issue link and repository name replaced by \"interop-repo\" for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "session-2026-09-03-excerpt.txt": {
+    "origin": "tools/paper_review/attestation_browsers/pixel6a/sources/session-2026-09-03-excerpt.txt",
+    "sha256": "9c762443c23edd664639aa74a3d370a66202a4b42c08b3d6ac1bd532ff6c6649",
+    "url": null,
+    "revision": "excerpt made 2026-09-23 from the private 2026-09-03 session log (log SHA-256 recorded inside). Two lines naming local home paths (log path, cast binary path) replaced by \"withheld\" notes on 2026-09-23."
+  },
+  "exposition-pixel.tex": {
+    "origin": "paper/reference-scaffold-2026-09-22/exposition-pixel.tex",
+    "sha256": "fd9f093cf5cf6e862570e2b58248a8fc03dea32823d08afad04351c44405becc",
+    "url": null,
+    "revision": "active manuscript source, 2026-09-23 working copy (paper/ is not git-tracked); 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "locked_after.txt": {
+    "origin": "pixel-workspace/ota/evidence/locked_after.txt",
+    "sha256": "5954ff0d2a93671261ca5339af6f023253c2896cea0c6afe5f7a6b2cccd27146",
+    "url": null,
+    "revision": "repository file, commit 841a05e: getprop and ls on the locked phone after the v4 sideload, 2026-08-31 15:09:27 local"
+  }
+}

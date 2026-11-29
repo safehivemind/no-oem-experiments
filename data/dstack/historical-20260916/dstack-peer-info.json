@@ -1,0 +1,11 @@
+{
+  "appId": "0x2a45f45c1a504d2e5245b8fb322f9dd718597210",
+  "chainStateTrust": "HTTPS sepolia.base.org; no light client",
+  "kmsRoot": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+  "memberSigner": "0x9C3De7CD606A368c101a3b38E28B90746759bb29",
+  "owner": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+  "purpose": "ethereum",
+  "registry": "0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6",
+  "sessionPublic": "0x04d143ce42df4722f5e6b3ee77ddaa39f8d6337f18f51f55bf0e50e667d819991198664ef463394a067effb8321b9263026f4bc6123fcc905995a3e3944147726d",
+  "subject": "0x2ca8672cebc789760b91ff8497305f2386820f6a2e910fdd566faceae5897685"
+}

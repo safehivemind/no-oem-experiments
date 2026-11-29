@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>imx93-ele-README.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="imx93-ele-README.md">raw file</a></p><h1>imx93-ele-README.md</h1><p>edge-tee commit dbdf178 (2026-08-26); capture record. Its chain-depth conclusions are superseded by NXP-LOCAL-AUDIT.md; build-directory path replaced by &lt;build-dir&gt; for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text</p><p>No public URL. Origin: imx93-ele/README.md</p><pre><span id="L1"><a href="#L1">    1</a> # i.MX93 ELE device attestation — live capture</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> FRDM-IMX93 (i.MX93 rev A1). Mainline U-Boot v2026.04 + our `ele_info`/`ele_attest`</span>
+<span id="L4"><a href="#L4">    4</a> commands (`drivers/misc/imx_ele/ele_api.c` on build host A `&lt;build-dir&gt;/u-boot`).</span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> ## Captured 2026-08-26 on real silicon</span>
+<span id="L7"><a href="#L7">    7</a> - `imx93_deadbeef.hex`, `imx93_cafe1234.hex` — two 272-byte ELE device-attestation</span>
+<span id="L8"><a href="#L8">    8</a>   blobs (v2 wire format: `db 02 10 01`, dev_info 92 + dev_addn_info 68 + nonce 16 +</span>
+<span id="L9"><a href="#L9">    9</a>   P-384 sig 96). Same payload, different nonce, different signature. ELE status 0xd6.</span>
+<span id="L10"><a href="#L10">   10</a> - Device: soc_id 0x9300, soc_rev 0xa1, UID 495b294a60864d24… (== ROM SDPS serial),</span>
+<span id="L11"><a href="#L11">   11</a>   oem_srkh all-zero (NXP-open lifecycle), sha_fw non-zero (ELE firmware measured).</span>
+<span id="L12"><a href="#L12">   12</a> - `imx93_ele_signer_p384.pem` — attestation signer pubkey, recovered by ECDSA</span>
+<span id="L13"><a href="#L13">   13</a>   public-key recovery from the two blobs; BOTH signatures verify against it.</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> ## Result: i.MX93 signer != RT1180 signer</span>
+<span id="L16"><a href="#L16">   16</a> The recovered i.MX93 key differs from the RT1180-EVK key</span>
+<span id="L17"><a href="#L17">   17</a> (`rt1180-se051/refs/ca-roots/nxp_ele_attest_root_p384.pem`). Two different NXP ELE</span>
+<span id="L18"><a href="#L18">   18</a> parts → two different token-signing keys ⇒ the key that signs the token is</span>
+<span id="L19"><a href="#L19">   19</a> per-die (or per-family), NOT a single universal root. Chain depth ≥ 2: the</span>
+<span id="L20"><a href="#L20">   20</a> NXP root signs a per-die cert delivered out-of-band (E2GO/product DB), which a</span>
+<span id="L21"><a href="#L21">   21</a> permissionless verifier cannot fetch. Matches the depth-≥2 lean from the</span>
+<span id="L22"><a href="#L22">   22</a> 2026-05-20 RT1180 analysis and NXP&#x27;s own tech-day architecture slide.</span>
+<span id="L23"><a href="#L23">   23</a> </span>
+<span id="L24"><a href="#L24">   24</a> ## Reproduce</span>
+<span id="L25"><a href="#L25">   25</a> `./recover_verify.py &lt;harness_log_with_two_blobs&gt;` — parses the blobs, recovers</span>
+<span id="L26"><a href="#L26">   26</a> the signer, verifies, compares to RT1180. Validated against the RT1180 captures</span>
+<span id="L27"><a href="#L27">   27</a> in `rt1180-se051/refs/scratch/ele_attest_nonce01_*.hex`.</span></pre>

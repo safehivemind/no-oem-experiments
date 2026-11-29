@@ -1,0 +1,25 @@
+{
+  "source": {
+    "file": "private Claude Code session log 64b96610-a655-4b27-9e0a-8a939b55e74d.jsonl (local path withheld)",
+    "sha256": "60619ad8a4d1e8d4860c12a423f5b6357c0fd0c963fa7195c13d3c15ecc9ef3b",
+    "lines": [
+      1151,
+      1152
+    ],
+    "fields": [
+      "line 1151 message.content[0].input.command",
+      "line 1152 message.content[0].content"
+    ],
+    "note": "private Claude Code session log (not packaged); only these two fields are copied, unchanged"
+  },
+  "request": {
+    "timestamp": "2026-07-24T13:02:46.251Z",
+    "command": "sleep 8; curl -s -m 300 -X POST http://127.0.0.1:8190/api/auction/verify -d '{\"id\":0}' | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(k,'=',v) for k,v in d.items() if k!='transcript_report']; print('--- transcript report ---'); print(d.get('transcript_report',''))\"",
+    "sha256": "06b0fa7c741ad493350515af220360aa5709f348573fa3fdd592f4c9d7d71bb9"
+  },
+  "result": {
+    "timestamp": "2026-07-24T13:02:56.910Z",
+    "output": "resolved = True\nworkloadId_matches_sha256_of_js = True\nrecord_key_matches_announced_key = True\ntranscript_input_is_exactly_the_onchain_ciphertexts = True\noutput_matches_onchain_result = True\nwinner = 1\nprice = 35\nn_bids = 3\nhidden = all bid amounts (including the winner's) — only index+price revealed\n--- transcript report ---\nloader  (verifiedBootHash) : fa7ba3c6e6680c9970a7a826cfa54c35d8d6da821f8b07537d5dc86b251c8a5e\nworkload(sha256 of W)      : c63ce4f3178e838bb10db4218577fadb27b8cd7974883e95b5c50b36c5511bf9\ndeviceLocked / bootState   : True / SelfSigned\nchallenge                  : c63ce4f3178e838bb10db4218577fadb27b8cd7974883e95b5c50b36c5511bf907\ntranscript input           : '{\"phase\": \"resolve\", \"bids_ct\": [{\"eph_spki_hex\": \"3059301306072a8648ce3d020106082a8648ce3d03010703420004c6784e5de2a0f33f16fc1c7da23e97d8f3e2ef1263bfcc6d1e7340b1804dea75ae65232e5b45043e7e05364f7e0df980f583a529b5ed28a698cc7494c2537cb0\", \"nonce_hex\": \"25bcbb1c6fe8dc854016ba08\", \"ct_hex\": \"bd474e7a961b2e8a07b62d06668d0ec921\"}, {\"eph_spki_hex\": \"3059301306072a8648ce3d020106082a8648ce3d0301070342000456ed1719813144c2178e43b2b48a2074fbb0abac7e174491dc602f3b5c5cbd21f229c53663ce927504d7f5c0cb362915a43842481aa2c8a801dbaa2cc97c6b3f\", \"nonce_hex\": \"43655b37ec8234950eee9e45\", \"ct_hex\": \"798c526b73d94587cd8e900ab526200ea77e\"}, {\"eph_spki_hex\": \"3059301306072a8648ce3d020106082a8648ce3d03010703420004d01c17188a47896b35ea24dae100b4e2fe6c73695b6001e3871b7abd7b8c0fa7f799c4d91c6607449fb103acfadadfb89717c0b7a72c039c254374174e3f7a27\", \"nonce_hex\": \"5cf0631d3da460d2c93952f3\", \"ct_hex\": \"5ca36bf8456f7da34b0993b043c6e59acfbc\"}]}'\ntranscript output          : '{\"phase\":\"resolve\",\"winner\":1,\"price\":35,\"n_bids\":3}\\n'  [signature OK]\nOK: workload c63ce4f3178e838bb10db4218577fadb27b8cd7974883e95b5c50b36c5511bf9 ran under loader fa7ba3c6e6680c9970a7a826cfa54c35d8d6da821f8b07537d5dc86b251c8a5e",
+    "sha256": "a5db5b16407384e1704a76c7ef4df01a8a73ec7c4fc98d2b19d726640b5dc10f"
+  }
+}

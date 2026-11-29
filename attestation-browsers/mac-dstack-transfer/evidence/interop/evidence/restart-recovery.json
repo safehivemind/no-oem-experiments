@@ -1,0 +1,20 @@
+{
+  "killedRun": "run-a",
+  "newRun": "run-c",
+  "freshSession": true,
+  "freshAppAttestKey": true,
+  "staleParcelRejected": true,
+  "freshJoin": "0x54e821ece9187300a0e9158a859473925d60138daf7e578a399f9f2b8b2be3b7",
+  "donorExport": "0x4317c40d34bf04413f2509cb8417c461faa3d759b462f85de370b116c146df86",
+  "recipientImport": "0x2d962de1954997ad5abe79285cb85e13274d56a165b61e5d869f68a3ac7daa5a",
+  "sameOverallPublicKey": true,
+  "donorPlatform": "dstack",
+  "recipientPlatform": "Mac",
+  "categoryRecovery": {
+    "donorRun": "run-b",
+    "recipientRun": "run-c",
+    "export": "0x0964a1b7332684063f70e006ce56298d388a276c3716d947376a403648b7e22c",
+    "import": "0xadb8935d907c73e551a56c0543bff9674f96146b5126695fc2e28eae73bbc82a",
+    "sameCategoryPublicKey": true
+  }
+}

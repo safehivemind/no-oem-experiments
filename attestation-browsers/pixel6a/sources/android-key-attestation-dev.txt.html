@@ -1,0 +1,887 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>android-key-attestation-dev.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="android-key-attestation-dev.txt">raw file</a></p><h1>android-key-attestation-dev.txt</h1><p>developer.android.com &quot;Verify hardware-backed key pairs with key attestation&quot;, local copy dated 2026-09-03; markup-stripped text</p><p><a href="https://developer.android.com/privacy-and-security/security-key-attestation">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> Verify hardware-backed key pairs with key attestation  |  Security  |  Android Developers</span>
+<span id="L2"><a href="#L2">    2</a> Skip to main content</span>
+<span id="L3"><a href="#L3">    3</a> Essentials</span>
+<span id="L4"><a href="#L4">    4</a> Build AI experiences</span>
+<span id="L5"><a href="#L5">    5</a> Build AI-powered Android apps with Gemini APIs and more.</span>
+<span id="L6"><a href="#L6">    6</a> Get started</span>
+<span id="L7"><a href="#L7">    7</a> Get started</span>
+<span id="L8"><a href="#L8">    8</a> Create your first app. Use Compose for UI and adaptive app development to support multiple device form factors.</span>
+<span id="L9"><a href="#L9">    9</a> Hello, world!</span>
+<span id="L10"><a href="#L10">   10</a> Developer Verification</span>
+<span id="L11"><a href="#L11">   11</a> Adaptive apps</span>
+<span id="L12"><a href="#L12">   12</a> Compose for UI</span>
+<span id="L13"><a href="#L13">   13</a> AI-powered IDE</span>
+<span id="L14"><a href="#L14">   14</a> Training</span>
+<span id="L15"><a href="#L15">   15</a> Monetization with Play ↗️</span>
+<span id="L16"><a href="#L16">   16</a> Optimize by form factor</span>
+<span id="L17"><a href="#L17">   17</a> Build apps that optimize the user experience on phones, tablets, foldables, cars, XR, and more.</span>
+<span id="L18"><a href="#L18">   18</a> Phones, tablets, foldables</span>
+<span id="L19"><a href="#L19">   19</a> Android for Cars</span>
+<span id="L20"><a href="#L20">   20</a> Android TV</span>
+<span id="L21"><a href="#L21">   21</a> Android XR</span>
+<span id="L22"><a href="#L22">   22</a> Googlebook</span>
+<span id="L23"><a href="#L23">   23</a> ChromeOS</span>
+<span id="L24"><a href="#L24">   24</a> Wear OS</span>
+<span id="L25"><a href="#L25">   25</a> Build by category</span>
+<span id="L26"><a href="#L26">   26</a> Learn to build for your use case by following Google&#x27;s prescriptive and opinionated guidance.</span>
+<span id="L27"><a href="#L27">   27</a> Games</span>
+<span id="L28"><a href="#L28">   28</a> Camera &amp; media</span>
+<span id="L29"><a href="#L29">   29</a> Social &amp; messaging</span>
+<span id="L30"><a href="#L30">   30</a> Health &amp; fitness</span>
+<span id="L31"><a href="#L31">   31</a> Productivity</span>
+<span id="L32"><a href="#L32">   32</a> Enterprise apps</span>
+<span id="L33"><a href="#L33">   33</a> Get the latest</span>
+<span id="L34"><a href="#L34">   34</a> Stay in touch with the latest releases throughout the year, join our preview programs, and give us your feedback.</span>
+<span id="L35"><a href="#L35">   35</a> Latest updates</span>
+<span id="L36"><a href="#L36">   36</a> Experimental updates</span>
+<span id="L37"><a href="#L37">   37</a> Android Studio preview</span>
+<span id="L38"><a href="#L38">   38</a> Jetpack &amp; Compose libraries</span>
+<span id="L39"><a href="#L39">   39</a> Wear OS releases</span>
+<span id="L40"><a href="#L40">   40</a> Privacy Sandbox ↗️</span>
+<span id="L41"><a href="#L41">   41</a> Design &amp; Plan</span>
+<span id="L42"><a href="#L42">   42</a> Excellent Experiences</span>
+<span id="L43"><a href="#L43">   43</a> Build the best experiences for your best users.</span>
+<span id="L44"><a href="#L44">   44</a> Learn more</span>
+<span id="L45"><a href="#L45">   45</a> UI Design</span>
+<span id="L46"><a href="#L46">   46</a> Design a beautiful user interface using Android best practices.</span>
+<span id="L47"><a href="#L47">   47</a> Design for Android</span>
+<span id="L48"><a href="#L48">   48</a> Mobile</span>
+<span id="L49"><a href="#L49">   49</a> Desktop experiences</span>
+<span id="L50"><a href="#L50">   50</a> XR Headsets &amp; XR Glasses</span>
+<span id="L51"><a href="#L51">   51</a> AI Glasses</span>
+<span id="L52"><a href="#L52">   52</a> Widgets</span>
+<span id="L53"><a href="#L53">   53</a> Wear OS</span>
+<span id="L54"><a href="#L54">   54</a> Android TV</span>
+<span id="L55"><a href="#L55">   55</a> Android for Cars</span>
+<span id="L56"><a href="#L56">   56</a> Architecture</span>
+<span id="L57"><a href="#L57">   57</a> Design robust, testable, and maintainable app logic and services.</span>
+<span id="L58"><a href="#L58">   58</a> Introduction</span>
+<span id="L59"><a href="#L59">   59</a> Libraries</span>
+<span id="L60"><a href="#L60">   60</a> Navigation</span>
+<span id="L61"><a href="#L61">   61</a> Modularization</span>
+<span id="L62"><a href="#L62">   62</a> Testing</span>
+<span id="L63"><a href="#L63">   63</a> Kotlin Multiplatform</span>
+<span id="L64"><a href="#L64">   64</a> Quality</span>
+<span id="L65"><a href="#L65">   65</a> Plan for app quality and align with Play store guidelines.</span>
+<span id="L66"><a href="#L66">   66</a> Overview</span>
+<span id="L67"><a href="#L67">   67</a> Core value</span>
+<span id="L68"><a href="#L68">   68</a> User experience</span>
+<span id="L69"><a href="#L69">   69</a> Accessibility</span>
+<span id="L70"><a href="#L70">   70</a> Technical quality</span>
+<span id="L71"><a href="#L71">   71</a> Excellent Experiences</span>
+<span id="L72"><a href="#L72">   72</a> Security</span>
+<span id="L73"><a href="#L73">   73</a> Safeguard users against threats and ensure a secure Android experience.</span>
+<span id="L74"><a href="#L74">   74</a> Overview</span>
+<span id="L75"><a href="#L75">   75</a> Privacy</span>
+<span id="L76"><a href="#L76">   76</a> Permissions</span>
+<span id="L77"><a href="#L77">   77</a> Identity</span>
+<span id="L78"><a href="#L78">   78</a> Fraud prevention</span>
+<span id="L79"><a href="#L79">   79</a> Develop</span>
+<span id="L80"><a href="#L80">   80</a> Gemini in Android Studio</span>
+<span id="L81"><a href="#L81">   81</a> Your AI development companion for Android development.</span>
+<span id="L82"><a href="#L82">   82</a> Learn more</span>
+<span id="L83"><a href="#L83">   83</a> Get Android Studio</span>
+<span id="L84"><a href="#L84">   84</a> Core areas</span>
+<span id="L85"><a href="#L85">   85</a> Get the samples and docs for the features you need.</span>
+<span id="L86"><a href="#L86">   86</a> Samples</span>
+<span id="L87"><a href="#L87">   87</a> Multidevice support</span>
+<span id="L88"><a href="#L88">   88</a> User interfaces</span>
+<span id="L89"><a href="#L89">   89</a> Background work</span>
+<span id="L90"><a href="#L90">   90</a> Data and files</span>
+<span id="L91"><a href="#L91">   91</a> Connectivity</span>
+<span id="L92"><a href="#L92">   92</a> All core areas ⤵️</span>
+<span id="L93"><a href="#L93">   93</a> Tools and workflow</span>
+<span id="L94"><a href="#L94">   94</a> Use the IDE to write and build your app, or create your own pipeline.</span>
+<span id="L95"><a href="#L95">   95</a> Write and debug code</span>
+<span id="L96"><a href="#L96">   96</a> Build projects</span>
+<span id="L97"><a href="#L97">   97</a> Test your app</span>
+<span id="L98"><a href="#L98">   98</a> Performance</span>
+<span id="L99"><a href="#L99">   99</a> Command-line tools</span>
+<span id="L100"><a href="#L100">  100</a> Gradle plugin API</span>
+<span id="L101"><a href="#L101">  101</a> Android Bench</span>
+<span id="L102"><a href="#L102">  102</a> Device tech</span>
+<span id="L103"><a href="#L103">  103</a> Write code for form factors. Connect devices and share data.</span>
+<span id="L104"><a href="#L104">  104</a> Phones, tablets, foldables</span>
+<span id="L105"><a href="#L105">  105</a> ChromeOS</span>
+<span id="L106"><a href="#L106">  106</a> Android for Cars</span>
+<span id="L107"><a href="#L107">  107</a> Android TV</span>
+<span id="L108"><a href="#L108">  108</a> Android XR</span>
+<span id="L109"><a href="#L109">  109</a> Wear OS</span>
+<span id="L110"><a href="#L110">  110</a> Android Health</span>
+<span id="L111"><a href="#L111">  111</a> Better Together</span>
+<span id="L112"><a href="#L112">  112</a> All devices ⤵️</span>
+<span id="L113"><a href="#L113">  113</a> Libraries</span>
+<span id="L114"><a href="#L114">  114</a> Browse API reference documentation with all the details.</span>
+<span id="L115"><a href="#L115">  115</a> Android platform</span>
+<span id="L116"><a href="#L116">  116</a> Jetpack libraries</span>
+<span id="L117"><a href="#L117">  117</a> Compose libraries</span>
+<span id="L118"><a href="#L118">  118</a> Google Play services ↗️</span>
+<span id="L119"><a href="#L119">  119</a> Google Play SDK index ↗️</span>
+<span id="L120"><a href="#L120">  120</a> Google Play</span>
+<span id="L121"><a href="#L121">  121</a> Play Console</span>
+<span id="L122"><a href="#L122">  122</a> Publish your app or game and grow your business on Google Play.</span>
+<span id="L123"><a href="#L123">  123</a> Go to Play Console</span>
+<span id="L124"><a href="#L124">  124</a> Learn more ↗️</span>
+<span id="L125"><a href="#L125">  125</a> Fundamentals</span>
+<span id="L126"><a href="#L126">  126</a> Learn how to engage users, monitize, and secure your app.</span>
+<span id="L127"><a href="#L127">  127</a> Play Monetization</span>
+<span id="L128"><a href="#L128">  128</a> Play Integrity</span>
+<span id="L129"><a href="#L129">  129</a> Play Policies</span>
+<span id="L130"><a href="#L130">  130</a> Play Programs ↗️</span>
+<span id="L131"><a href="#L131">  131</a> Games Dev Center</span>
+<span id="L132"><a href="#L132">  132</a> Develop and deliver games. Get tools, downloads, and samples.</span>
+<span id="L133"><a href="#L133">  133</a> Overview</span>
+<span id="L134"><a href="#L134">  134</a> Play Asset Delivery</span>
+<span id="L135"><a href="#L135">  135</a> Play Games Services</span>
+<span id="L136"><a href="#L136">  136</a> Play Games on PC</span>
+<span id="L137"><a href="#L137">  137</a> Level Up guidelines</span>
+<span id="L138"><a href="#L138">  138</a> All Play guides ⤵️</span>
+<span id="L139"><a href="#L139">  139</a> Libraries</span>
+<span id="L140"><a href="#L140">  140</a> Browse API reference documentation with all the details.</span>
+<span id="L141"><a href="#L141">  141</a> Play Feature Delivery</span>
+<span id="L142"><a href="#L142">  142</a> Play In-app Updates</span>
+<span id="L143"><a href="#L143">  143</a> Play In-app Reviews</span>
+<span id="L144"><a href="#L144">  144</a> Play Install Referrer</span>
+<span id="L145"><a href="#L145">  145</a> Google Play services ↗️</span>
+<span id="L146"><a href="#L146">  146</a> Google Play SDK index ↗️</span>
+<span id="L147"><a href="#L147">  147</a> All Play libraries ⤵️</span>
+<span id="L148"><a href="#L148">  148</a> Tools &amp; resources</span>
+<span id="L149"><a href="#L149">  149</a> Tools for publishing, promoting, and managing your app.</span>
+<span id="L150"><a href="#L150">  150</a> Android App Bundles</span>
+<span id="L151"><a href="#L151">  151</a> Brand &amp; marketing</span>
+<span id="L152"><a href="#L152">  152</a> Play Console APIs ↗️</span>
+<span id="L153"><a href="#L153">  153</a> Blog</span>
+<span id="L154"><a href="#L154">  154</a> the Android Developer&#x27;s Blog</span>
+<span id="L155"><a href="#L155">  155</a> Read the latest</span>
+<span id="L156"><a href="#L156">  156</a> Explore the authors →</span>
+<span id="L157"><a href="#L157">  157</a> Explore categories</span>
+<span id="L158"><a href="#L158">  158</a> Product News</span>
+<span id="L159"><a href="#L159">  159</a> Stay in the loop with the latest updates, feature releases, and behind-the-scenes looks at how we’re evolving.</span>
+<span id="L160"><a href="#L160">  160</a> Community</span>
+<span id="L161"><a href="#L161">  161</a> Discover stories from our users, spotlight features, and the collaborative projects that bring us all together.</span>
+<span id="L162"><a href="#L162">  162</a> How-tos</span>
+<span id="L163"><a href="#L163">  163</a> From quick tips to deep-dive tutorials, these step-by-step guides are designed to help you work smarter and faster.</span>
+<span id="L164"><a href="#L164">  164</a> Case Studies</span>
+<span id="L165"><a href="#L165">  165</a> Real-world results from real-world users. Explore how different teams use our tools to achieve their goals.</span>
+<span id="L166"><a href="#L166">  166</a> Events &amp; Programs</span>
+<span id="L167"><a href="#L167">  167</a> Get the details on upcoming webinars, workshops, meetups, and special initiatives designed to help you grow.</span>
+<span id="L168"><a href="#L168">  168</a> Documentation</span>
+<span id="L169"><a href="#L169">  169</a> Access detailed manuals, API references, and technical specifications to help you build and integrate with confidence.</span>
+<span id="L170"><a href="#L170">  170</a> /</span>
+<span id="L171"><a href="#L171">  171</a> English</span>
+<span id="L172"><a href="#L172">  172</a> Deutsch</span>
+<span id="L173"><a href="#L173">  173</a> Español – América Latina</span>
+<span id="L174"><a href="#L174">  174</a> Français</span>
+<span id="L175"><a href="#L175">  175</a> Indonesia</span>
+<span id="L176"><a href="#L176">  176</a> Italiano</span>
+<span id="L177"><a href="#L177">  177</a> Polski</span>
+<span id="L178"><a href="#L178">  178</a> Português – Brasil</span>
+<span id="L179"><a href="#L179">  179</a> Tiếng Việt</span>
+<span id="L180"><a href="#L180">  180</a> Türkçe</span>
+<span id="L181"><a href="#L181">  181</a> Русский</span>
+<span id="L182"><a href="#L182">  182</a> עברית</span>
+<span id="L183"><a href="#L183">  183</a> العربيّة</span>
+<span id="L184"><a href="#L184">  184</a> فارسی</span>
+<span id="L185"><a href="#L185">  185</a> हिंदी</span>
+<span id="L186"><a href="#L186">  186</a> বাংলা</span>
+<span id="L187"><a href="#L187">  187</a> ภาษาไทย</span>
+<span id="L188"><a href="#L188">  188</a> 中文 – 简体</span>
+<span id="L189"><a href="#L189">  189</a> 中文 – 繁體</span>
+<span id="L190"><a href="#L190">  190</a> 日本語</span>
+<span id="L191"><a href="#L191">  191</a> 한국어</span>
+<span id="L192"><a href="#L192">  192</a> Android Studio</span>
+<span id="L193"><a href="#L193">  193</a> Sign in</span>
+<span id="L194"><a href="#L194">  194</a> Security</span>
+<span id="L195"><a href="#L195">  195</a> Overview</span>
+<span id="L196"><a href="#L196">  196</a> Guides</span>
+<span id="L197"><a href="#L197">  197</a> Essentials</span>
+<span id="L198"><a href="#L198">  198</a> More</span>
+<span id="L199"><a href="#L199">  199</a> Design &amp; Plan</span>
+<span id="L200"><a href="#L200">  200</a> More</span>
+<span id="L201"><a href="#L201">  201</a> Overview</span>
+<span id="L202"><a href="#L202">  202</a> Guides</span>
+<span id="L203"><a href="#L203">  203</a> Develop</span>
+<span id="L204"><a href="#L204">  204</a> More</span>
+<span id="L205"><a href="#L205">  205</a> Google Play</span>
+<span id="L206"><a href="#L206">  206</a> More</span>
+<span id="L207"><a href="#L207">  207</a> Blog</span>
+<span id="L208"><a href="#L208">  208</a> More</span>
+<span id="L209"><a href="#L209">  209</a> Android Studio</span>
+<span id="L210"><a href="#L210">  210</a> Security checklist</span>
+<span id="L211"><a href="#L211">  211</a> About user safety and SDKs</span>
+<span id="L212"><a href="#L212">  212</a> Improve your app&#x27;s security</span>
+<span id="L213"><a href="#L213">  213</a> About the app security improvement program</span>
+<span id="L214"><a href="#L214">  214</a> AI Risks</span>
+<span id="L215"><a href="#L215">  215</a> AI risks and mitigations</span>
+<span id="L216"><a href="#L216">  216</a> Prompt injection</span>
+<span id="L217"><a href="#L217">  217</a> Sensitive information disclosure</span>
+<span id="L218"><a href="#L218">  218</a> Excessive agency</span>
+<span id="L219"><a href="#L219">  219</a> Understand common security risks</span>
+<span id="L220"><a href="#L220">  220</a> Common risks</span>
+<span id="L221"><a href="#L221">  221</a> android:debuggable</span>
+<span id="L222"><a href="#L222">  222</a> android:exported</span>
+<span id="L223"><a href="#L223">  223</a> Broken or risky cryptographic algorithm</span>
+<span id="L224"><a href="#L224">  224</a> Cleartext communications</span>
+<span id="L225"><a href="#L225">  225</a> Cross-App Scripting</span>
+<span id="L226"><a href="#L226">  226</a> Content resolvers</span>
+<span id="L227"><a href="#L227">  227</a> Custom Permissions</span>
+<span id="L228"><a href="#L228">  228</a> createPackageContext</span>
+<span id="L229"><a href="#L229">  229</a> Dynamic code loading</span>
+<span id="L230"><a href="#L230">  230</a> Hardcoded Cryptographic Secrets</span>
+<span id="L231"><a href="#L231">  231</a> Implicit Intent hijacking</span>
+<span id="L232"><a href="#L232">  232</a> Improperly Exposed Directories to FileProvider</span>
+<span id="L233"><a href="#L233">  233</a> Improperly trusting ContentProvider-provided filename</span>
+<span id="L234"><a href="#L234">  234</a> Insecure API usage</span>
+<span id="L235"><a href="#L235">  235</a> Insecure API or Library</span>
+<span id="L236"><a href="#L236">  236</a> Insecure broadcast receivers</span>
+<span id="L237"><a href="#L237">  237</a> Insecure DNS Setup</span>
+<span id="L238"><a href="#L238">  238</a> Insecure Machine-to-Machine communication setup</span>
+<span id="L239"><a href="#L239">  239</a> Intent redirection</span>
+<span id="L240"><a href="#L240">  240</a> Log Info Disclosure</span>
+<span id="L241"><a href="#L241">  241</a> Path traversal</span>
+<span id="L242"><a href="#L242">  242</a> Permission-based access control to exported components</span>
+<span id="L243"><a href="#L243">  243</a> Pending Intents</span>
+<span id="L244"><a href="#L244">  244</a> Security best practices for backups</span>
+<span id="L245"><a href="#L245">  245</a> Sender of Pending Intents</span>
+<span id="L246"><a href="#L246">  246</a> Secure Clipboard Handling</span>
+<span id="L247"><a href="#L247">  247</a> Sensitive Data Stored in External Storage</span>
+<span id="L248"><a href="#L248">  248</a> SQL injection</span>
+<span id="L249"><a href="#L249">  249</a> Sticky Broadcasts</span>
+<span id="L250"><a href="#L250">  250</a> StrandHogg Attack / Task Affinity Vulnerability</span>
+<span id="L251"><a href="#L251">  251</a> Tapjacking</span>
+<span id="L252"><a href="#L252">  252</a> Test and debug features</span>
+<span id="L253"><a href="#L253">  253</a> Unsafe Deserialization</span>
+<span id="L254"><a href="#L254">  254</a> Unsafe Download Manager</span>
+<span id="L255"><a href="#L255">  255</a> Unsafe HostnameVerifier</span>
+<span id="L256"><a href="#L256">  256</a> Unsafe TrustManager</span>
+<span id="L257"><a href="#L257">  257</a> Unsafe use of deep links</span>
+<span id="L258"><a href="#L258">  258</a> Use of native code</span>
+<span id="L259"><a href="#L259">  259</a> WebView – Native bridges</span>
+<span id="L260"><a href="#L260">  260</a> WebViews – Unsafe File Inclusion</span>
+<span id="L261"><a href="#L261">  261</a> XML External Entities Injection</span>
+<span id="L262"><a href="#L262">  262</a> Weak PRNG</span>
+<span id="L263"><a href="#L263">  263</a> Webviews - Unsafe URI Loading</span>
+<span id="L264"><a href="#L264">  264</a> Zip Path Traversal</span>
+<span id="L265"><a href="#L265">  265</a> Protect your app with the Play Integrity API ⍈</span>
+<span id="L266"><a href="#L266">  266</a> Advanced protection mode</span>
+<span id="L267"><a href="#L267">  267</a> Avoid known threat URLs</span>
+<span id="L268"><a href="#L268">  268</a> Challenge malicious traffic with reCAPTCHA</span>
+<span id="L269"><a href="#L269">  269</a> Verify hardware-backed key pairs</span>
+<span id="L270"><a href="#L270">  270</a> Work with cryptography</span>
+<span id="L271"><a href="#L271">  271</a> Work with the Android Keystore System</span>
+<span id="L272"><a href="#L272">  272</a> Run embedded DEX code directly from APK</span>
+<span id="L273"><a href="#L273">  273</a> Protect data sent over a network</span>
+<span id="L274"><a href="#L274">  274</a> About security with network protocols</span>
+<span id="L275"><a href="#L275">  275</a> Customize your network security settings</span>
+<span id="L276"><a href="#L276">  276</a> Update your security provider to protect against SSL exploits</span>
+<span id="L277"><a href="#L277">  277</a> Android Certificate Transparency Policy</span>
+<span id="L278"><a href="#L278">  278</a> Adopting Encrypted Client Hello (ECH)</span>
+<span id="L279"><a href="#L279">  279</a> Perform actions before initial device unlock</span>
+<span id="L280"><a href="#L280">  280</a> Confirm user intentions for sensitive transactions</span>
+<span id="L281"><a href="#L281">  281</a> Build AI experiences</span>
+<span id="L282"><a href="#L282">  282</a> Get started</span>
+<span id="L283"><a href="#L283">  283</a> Get started</span>
+<span id="L284"><a href="#L284">  284</a> Hello, world!</span>
+<span id="L285"><a href="#L285">  285</a> Developer Verification</span>
+<span id="L286"><a href="#L286">  286</a> Adaptive apps</span>
+<span id="L287"><a href="#L287">  287</a> Compose for UI</span>
+<span id="L288"><a href="#L288">  288</a> AI-powered IDE</span>
+<span id="L289"><a href="#L289">  289</a> Training</span>
+<span id="L290"><a href="#L290">  290</a> Monetization with Play ↗️</span>
+<span id="L291"><a href="#L291">  291</a> Optimize by form factor</span>
+<span id="L292"><a href="#L292">  292</a> Phones, tablets, foldables</span>
+<span id="L293"><a href="#L293">  293</a> Android for Cars</span>
+<span id="L294"><a href="#L294">  294</a> Android TV</span>
+<span id="L295"><a href="#L295">  295</a> Android XR</span>
+<span id="L296"><a href="#L296">  296</a> Googlebook</span>
+<span id="L297"><a href="#L297">  297</a> ChromeOS</span>
+<span id="L298"><a href="#L298">  298</a> Wear OS</span>
+<span id="L299"><a href="#L299">  299</a> Build by category</span>
+<span id="L300"><a href="#L300">  300</a> Games</span>
+<span id="L301"><a href="#L301">  301</a> Camera &amp; media</span>
+<span id="L302"><a href="#L302">  302</a> Social &amp; messaging</span>
+<span id="L303"><a href="#L303">  303</a> Health &amp; fitness</span>
+<span id="L304"><a href="#L304">  304</a> Productivity</span>
+<span id="L305"><a href="#L305">  305</a> Enterprise apps</span>
+<span id="L306"><a href="#L306">  306</a> Get the latest</span>
+<span id="L307"><a href="#L307">  307</a> Latest updates</span>
+<span id="L308"><a href="#L308">  308</a> Experimental updates</span>
+<span id="L309"><a href="#L309">  309</a> Android Studio preview</span>
+<span id="L310"><a href="#L310">  310</a> Jetpack &amp; Compose libraries</span>
+<span id="L311"><a href="#L311">  311</a> Wear OS releases</span>
+<span id="L312"><a href="#L312">  312</a> Privacy Sandbox ↗️</span>
+<span id="L313"><a href="#L313">  313</a> Excellent Experiences</span>
+<span id="L314"><a href="#L314">  314</a> Learn more</span>
+<span id="L315"><a href="#L315">  315</a> UI Design</span>
+<span id="L316"><a href="#L316">  316</a> Design for Android</span>
+<span id="L317"><a href="#L317">  317</a> Mobile</span>
+<span id="L318"><a href="#L318">  318</a> Desktop experiences</span>
+<span id="L319"><a href="#L319">  319</a> XR Headsets &amp; XR Glasses</span>
+<span id="L320"><a href="#L320">  320</a> AI Glasses</span>
+<span id="L321"><a href="#L321">  321</a> Widgets</span>
+<span id="L322"><a href="#L322">  322</a> Wear OS</span>
+<span id="L323"><a href="#L323">  323</a> Android TV</span>
+<span id="L324"><a href="#L324">  324</a> Android for Cars</span>
+<span id="L325"><a href="#L325">  325</a> Architecture</span>
+<span id="L326"><a href="#L326">  326</a> Introduction</span>
+<span id="L327"><a href="#L327">  327</a> Libraries</span>
+<span id="L328"><a href="#L328">  328</a> Navigation</span>
+<span id="L329"><a href="#L329">  329</a> Modularization</span>
+<span id="L330"><a href="#L330">  330</a> Testing</span>
+<span id="L331"><a href="#L331">  331</a> Kotlin Multiplatform</span>
+<span id="L332"><a href="#L332">  332</a> Quality</span>
+<span id="L333"><a href="#L333">  333</a> Overview</span>
+<span id="L334"><a href="#L334">  334</a> Core value</span>
+<span id="L335"><a href="#L335">  335</a> User experience</span>
+<span id="L336"><a href="#L336">  336</a> Accessibility</span>
+<span id="L337"><a href="#L337">  337</a> Technical quality</span>
+<span id="L338"><a href="#L338">  338</a> Excellent Experiences</span>
+<span id="L339"><a href="#L339">  339</a> Security</span>
+<span id="L340"><a href="#L340">  340</a> Overview</span>
+<span id="L341"><a href="#L341">  341</a> Privacy</span>
+<span id="L342"><a href="#L342">  342</a> Permissions</span>
+<span id="L343"><a href="#L343">  343</a> Identity</span>
+<span id="L344"><a href="#L344">  344</a> Fraud prevention</span>
+<span id="L345"><a href="#L345">  345</a> Gemini in Android Studio</span>
+<span id="L346"><a href="#L346">  346</a> Learn more</span>
+<span id="L347"><a href="#L347">  347</a> Get Android Studio</span>
+<span id="L348"><a href="#L348">  348</a> Core areas</span>
+<span id="L349"><a href="#L349">  349</a> Samples</span>
+<span id="L350"><a href="#L350">  350</a> Multidevice support</span>
+<span id="L351"><a href="#L351">  351</a> User interfaces</span>
+<span id="L352"><a href="#L352">  352</a> Background work</span>
+<span id="L353"><a href="#L353">  353</a> Data and files</span>
+<span id="L354"><a href="#L354">  354</a> Connectivity</span>
+<span id="L355"><a href="#L355">  355</a> All core areas ⤵️</span>
+<span id="L356"><a href="#L356">  356</a> Tools and workflow</span>
+<span id="L357"><a href="#L357">  357</a> Write and debug code</span>
+<span id="L358"><a href="#L358">  358</a> Build projects</span>
+<span id="L359"><a href="#L359">  359</a> Test your app</span>
+<span id="L360"><a href="#L360">  360</a> Performance</span>
+<span id="L361"><a href="#L361">  361</a> Command-line tools</span>
+<span id="L362"><a href="#L362">  362</a> Gradle plugin API</span>
+<span id="L363"><a href="#L363">  363</a> Android Bench</span>
+<span id="L364"><a href="#L364">  364</a> Device tech</span>
+<span id="L365"><a href="#L365">  365</a> Phones, tablets, foldables</span>
+<span id="L366"><a href="#L366">  366</a> ChromeOS</span>
+<span id="L367"><a href="#L367">  367</a> Android for Cars</span>
+<span id="L368"><a href="#L368">  368</a> Android TV</span>
+<span id="L369"><a href="#L369">  369</a> Android XR</span>
+<span id="L370"><a href="#L370">  370</a> Wear OS</span>
+<span id="L371"><a href="#L371">  371</a> Android Health</span>
+<span id="L372"><a href="#L372">  372</a> Better Together</span>
+<span id="L373"><a href="#L373">  373</a> All devices ⤵️</span>
+<span id="L374"><a href="#L374">  374</a> Libraries</span>
+<span id="L375"><a href="#L375">  375</a> Android platform</span>
+<span id="L376"><a href="#L376">  376</a> Jetpack libraries</span>
+<span id="L377"><a href="#L377">  377</a> Compose libraries</span>
+<span id="L378"><a href="#L378">  378</a> Google Play services ↗️</span>
+<span id="L379"><a href="#L379">  379</a> Google Play SDK index ↗️</span>
+<span id="L380"><a href="#L380">  380</a> Play Console</span>
+<span id="L381"><a href="#L381">  381</a> Go to Play Console</span>
+<span id="L382"><a href="#L382">  382</a> Learn more ↗️</span>
+<span id="L383"><a href="#L383">  383</a> Fundamentals</span>
+<span id="L384"><a href="#L384">  384</a> Play Monetization</span>
+<span id="L385"><a href="#L385">  385</a> Play Integrity</span>
+<span id="L386"><a href="#L386">  386</a> Play Policies</span>
+<span id="L387"><a href="#L387">  387</a> Play Programs ↗️</span>
+<span id="L388"><a href="#L388">  388</a> Games Dev Center</span>
+<span id="L389"><a href="#L389">  389</a> Overview</span>
+<span id="L390"><a href="#L390">  390</a> Play Asset Delivery</span>
+<span id="L391"><a href="#L391">  391</a> Play Games Services</span>
+<span id="L392"><a href="#L392">  392</a> Play Games on PC</span>
+<span id="L393"><a href="#L393">  393</a> Level Up guidelines</span>
+<span id="L394"><a href="#L394">  394</a> All Play guides ⤵️</span>
+<span id="L395"><a href="#L395">  395</a> Libraries</span>
+<span id="L396"><a href="#L396">  396</a> Play Feature Delivery</span>
+<span id="L397"><a href="#L397">  397</a> Play In-app Updates</span>
+<span id="L398"><a href="#L398">  398</a> Play In-app Reviews</span>
+<span id="L399"><a href="#L399">  399</a> Play Install Referrer</span>
+<span id="L400"><a href="#L400">  400</a> Google Play services ↗️</span>
+<span id="L401"><a href="#L401">  401</a> Google Play SDK index ↗️</span>
+<span id="L402"><a href="#L402">  402</a> All Play libraries ⤵️</span>
+<span id="L403"><a href="#L403">  403</a> Tools &amp; resources</span>
+<span id="L404"><a href="#L404">  404</a> Android App Bundles</span>
+<span id="L405"><a href="#L405">  405</a> Brand &amp; marketing</span>
+<span id="L406"><a href="#L406">  406</a> Play Console APIs ↗️</span>
+<span id="L407"><a href="#L407">  407</a> the Android Developer&#x27;s Blog</span>
+<span id="L408"><a href="#L408">  408</a> Read the latest</span>
+<span id="L409"><a href="#L409">  409</a> Explore the authors →</span>
+<span id="L410"><a href="#L410">  410</a> Explore categories</span>
+<span id="L411"><a href="#L411">  411</a> Product News</span>
+<span id="L412"><a href="#L412">  412</a> Community</span>
+<span id="L413"><a href="#L413">  413</a> How-tos</span>
+<span id="L414"><a href="#L414">  414</a> Case Studies</span>
+<span id="L415"><a href="#L415">  415</a> Events &amp; Programs</span>
+<span id="L416"><a href="#L416">  416</a> Documentation</span>
+<span id="L417"><a href="#L417">  417</a> Android Developers</span>
+<span id="L418"><a href="#L418">  418</a> Design &amp; Plan</span>
+<span id="L419"><a href="#L419">  419</a> Security</span>
+<span id="L420"><a href="#L420">  420</a> Guides</span>
+<span id="L421"><a href="#L421">  421</a> Verify hardware-backed key pairs with key attestation</span>
+<span id="L422"><a href="#L422">  422</a> Stay organized with collections</span>
+<span id="L423"><a href="#L423">  423</a> Save and categorize content based on your preferences.</span>
+<span id="L424"><a href="#L424">  424</a> Key attestation gives you more confidence that the keys you use in your app</span>
+<span id="L425"><a href="#L425">  425</a> are stored in a device&#x27;s hardware-backed keystore. The following sections</span>
+<span id="L426"><a href="#L426">  426</a> describe how to verify the properties of hardware-backed keys and how to</span>
+<span id="L427"><a href="#L427">  427</a> interpret the attestation certificates&#x27; extension data.</span>
+<span id="L428"><a href="#L428">  428</a> Before you begin: ensure your device supports hardware-level key attestation</span>
+<span id="L429"><a href="#L429">  429</a> Before you verify the properties of a device&#x27;s hardware-backed keys in a</span>
+<span id="L430"><a href="#L430">  430</a> production-level environment, make sure that the device supports</span>
+<span id="L431"><a href="#L431">  431</a> hardware-level key attestation. To do so, check that the attestation certificate</span>
+<span id="L432"><a href="#L432">  432</a> chain contains a root certificate that is signed with the Google attestation root</span>
+<span id="L433"><a href="#L433">  433</a> key and that the</span>
+<span id="L434"><a href="#L434">  434</a> attestationSecurityLevel</span>
+<span id="L435"><a href="#L435">  435</a> element within the</span>
+<span id="L436"><a href="#L436">  436</a> key description</span>
+<span id="L437"><a href="#L437">  437</a> data structure is set to the</span>
+<span id="L438"><a href="#L438">  438</a> TrustedEnvironment</span>
+<span id="L439"><a href="#L439">  439</a> security level or</span>
+<span id="L440"><a href="#L440">  440</a> to the</span>
+<span id="L441"><a href="#L441">  441</a> StrongBox</span>
+<span id="L442"><a href="#L442">  442</a> security level.</span>
+<span id="L443"><a href="#L443">  443</a> In addition, it&#x27;s important to verify the signatures in the certificate chain</span>
+<span id="L444"><a href="#L444">  444</a> and to confirm that none of the keys in the chain have been revoked by checking</span>
+<span id="L445"><a href="#L445">  445</a> the</span>
+<span id="L446"><a href="#L446">  446</a> certificate revocation status list.</span>
+<span id="L447"><a href="#L447">  447</a> Unless all are valid and the root is the Google root key, don&#x27;t</span>
+<span id="L448"><a href="#L448">  448</a> fully trust the attestation.</span>
+<span id="L449"><a href="#L449">  449</a> Retrieve and verify a hardware-backed key pair</span>
+<span id="L450"><a href="#L450">  450</a> During key attestation, you specify the alias of a key pair and retrieve its</span>
+<span id="L451"><a href="#L451">  451</a> certificate chain, which you can use to verify the properties of that key pair.</span>
+<span id="L452"><a href="#L452">  452</a> If the device supports hardware-level key attestation, the root certificate</span>
+<span id="L453"><a href="#L453">  453</a> within this chain is signed using an attestation root key that is securely</span>
+<span id="L454"><a href="#L454">  454</a> provisioned to the device&#x27;s hardware-backed keystore.</span>
+<span id="L455"><a href="#L455">  455</a> Note: On devices that ship with hardware-level key</span>
+<span id="L456"><a href="#L456">  456</a> attestation, Android 7.0 (API level 24) or higher, and Google Play services,</span>
+<span id="L457"><a href="#L457">  457</a> the root certificate is signed with the Google attestation root key.</span>
+<span id="L458"><a href="#L458">  458</a> Verify that this root certificate is among those listed in the section on</span>
+<span id="L459"><a href="#L459">  459</a> root certificates.</span>
+<span id="L460"><a href="#L460">  460</a> To implement key attestation, complete the following steps: Use a</span>
+<span id="L461"><a href="#L461">  461</a> KeyStore</span>
+<span id="L462"><a href="#L462">  462</a> object&#x27;s</span>
+<span id="L463"><a href="#L463">  463</a> getCertificateChain()</span>
+<span id="L464"><a href="#L464">  464</a> method to get a reference to the chain of X.509 certificates associated with</span>
+<span id="L465"><a href="#L465">  465</a> the hardware-backed keystore.</span>
+<span id="L466"><a href="#L466">  466</a> Send the certificates to a separate server that you trust for validation.</span>
+<span id="L467"><a href="#L467">  467</a> Caution: Don&#x27;t complete the following validation process</span>
+<span id="L468"><a href="#L468">  468</a> on the same device. If the Android system on that device</span>
+<span id="L469"><a href="#L469">  469</a> is compromised, that could cause the validation process to</span>
+<span id="L470"><a href="#L470">  470</a> trust something that is untrustworthy.</span>
+<span id="L471"><a href="#L471">  471</a> Obtain a reference to the X.509 certificate chain parsing and validation</span>
+<span id="L472"><a href="#L472">  472</a> library that is most appropriate for your toolset. Verify that the root</span>
+<span id="L473"><a href="#L473">  473</a> public certificate is trustworthy and that each certificate signs</span>
+<span id="L474"><a href="#L474">  474</a> the next certificate in the chain.</span>
+<span id="L475"><a href="#L475">  475</a> Check each certificate&#x27;s</span>
+<span id="L476"><a href="#L476">  476</a> revocation status</span>
+<span id="L477"><a href="#L477">  477</a> to ensure that none of the certificates have been revoked.</span>
+<span id="L478"><a href="#L478">  478</a> Optionally, inspect the provisioning information certificate extension that</span>
+<span id="L479"><a href="#L479">  479</a> is only present in newer certificate chains.</span>
+<span id="L480"><a href="#L480">  480</a> Obtain a reference to the CBOR parser library that is most appropriate for</span>
+<span id="L481"><a href="#L481">  481</a> your toolset. Find the nearest certificate to the root that contains the</span>
+<span id="L482"><a href="#L482">  482</a> provisioning information certificate extension. Use the parser to extract the provisioning</span>
+<span id="L483"><a href="#L483">  483</a> information certificate extension data from that certificate.</span>
+<span id="L484"><a href="#L484">  484</a> See the section about the</span>
+<span id="L485"><a href="#L485">  485</a> provisioning information extension</span>
+<span id="L486"><a href="#L486">  486</a> for more details.</span>
+<span id="L487"><a href="#L487">  487</a> Obtain a reference to the ASN.1 parser library that is most appropriate</span>
+<span id="L488"><a href="#L488">  488</a> for your toolset. Find the nearest certificate to the root that contains</span>
+<span id="L489"><a href="#L489">  489</a> the</span>
+<span id="L490"><a href="#L490">  490</a> key attestation certificate extension. If the provisioning information</span>
+<span id="L491"><a href="#L491">  491</a> certificate extension was present, the key attestation certificate</span>
+<span id="L492"><a href="#L492">  492</a> extension must be in the immediately subsequent certificate. Use the</span>
+<span id="L493"><a href="#L493">  493</a> parser to extract the key attestation certificate extension data from</span>
+<span id="L494"><a href="#L494">  494</a> that certificate.</span>
+<span id="L495"><a href="#L495">  495</a> Caution: Don&#x27;t assume that the key attestation</span>
+<span id="L496"><a href="#L496">  496</a> certificate extension is in the leaf certificate of the chain. Only the</span>
+<span id="L497"><a href="#L497">  497</a> first occurrence of the extension in the chain can be trusted. Any further</span>
+<span id="L498"><a href="#L498">  498</a> instances of the extension have not been issued by the secure hardware and</span>
+<span id="L499"><a href="#L499">  499</a> might have been issued by an attacker extending the chain while attempting</span>
+<span id="L500"><a href="#L500">  500</a> to create fake attestations for untrusted keys.</span>
+<span id="L501"><a href="#L501">  501</a> The</span>
+<span id="L502"><a href="#L502">  502</a> Key</span>
+<span id="L503"><a href="#L503">  503</a> Attestation sample</span>
+<span id="L504"><a href="#L504">  504</a> uses the ASN.1 parser from</span>
+<span id="L505"><a href="#L505">  505</a> Bouncy Castle</span>
+<span id="L506"><a href="#L506">  506</a> to extract an</span>
+<span id="L507"><a href="#L507">  507</a> attestation certificate&#x27;s extension data. You can use this sample as a</span>
+<span id="L508"><a href="#L508">  508</a> reference for creating your own parser.</span>
+<span id="L509"><a href="#L509">  509</a> See the section about the</span>
+<span id="L510"><a href="#L510">  510</a> key attestation extension data schema</span>
+<span id="L511"><a href="#L511">  511</a> for more details.</span>
+<span id="L512"><a href="#L512">  512</a> Check the extension data that you&#x27;ve retrieved in the previous steps for</span>
+<span id="L513"><a href="#L513">  513</a> consistency and compare with the set of values that you expect the</span>
+<span id="L514"><a href="#L514">  514</a> hardware-backed key to contain.</span>
+<span id="L515"><a href="#L515">  515</a> Root certificates</span>
+<span id="L516"><a href="#L516">  516</a> The trustworthiness of the attestation depends on the root certificate of the chain.  Android</span>
+<span id="L517"><a href="#L517">  517</a> devices that have passed the testing required to have the Google suite of apps, including</span>
+<span id="L518"><a href="#L518">  518</a> Google Play, and which launched with Android 7.0 (API level 24) or higher should use attestation</span>
+<span id="L519"><a href="#L519">  519</a> keys signed by the Google Hardware Attestation Root certificate. Note that attestation was not</span>
+<span id="L520"><a href="#L520">  520</a> required until Android 8.0 (API level 26).</span>
+<span id="L521"><a href="#L521">  521</a> The set of valid root certificates may be downloaded as a</span>
+<span id="L522"><a href="#L522">  522</a> JSON-formatted array.</span>
+<span id="L523"><a href="#L523">  523</a> Root Certificates</span>
+<span id="L524"><a href="#L524">  524</a> The following two root certificates should be used as trust anchors when verifying a key</span>
+<span id="L525"><a href="#L525">  525</a> attestation certificate chain.</span>
+<span id="L526"><a href="#L526">  526</a> -----BEGIN CERTIFICATE-----</span>
+<span id="L527"><a href="#L527">  527</a> MIIFHDCCAwSgAwIBAgIJAPHBcqaZ6vUdMA0GCSqGSIb3DQEBCwUAMBsxGTAXBgNV</span>
+<span id="L528"><a href="#L528">  528</a> BAUTEGY5MjAwOWU4NTNiNmIwNDUwHhcNMjIwMzIwMTgwNzQ4WhcNNDIwMzE1MTgw</span>
+<span id="L529"><a href="#L529">  529</a> NzQ4WjAbMRkwFwYDVQQFExBmOTIwMDllODUzYjZiMDQ1MIICIjANBgkqhkiG9w0B</span>
+<span id="L530"><a href="#L530">  530</a> AQEFAAOCAg8AMIICCgKCAgEAr7bHgiuxpwHsK7Qui8xUFmOr75gvMsd/dTEDDJdS</span>
+<span id="L531"><a href="#L531">  531</a> Sxtf6An7xyqpRR90PL2abxM1dEqlXnf2tqw1Ne4Xwl5jlRfdnJLmN0pTy/4lj4/7</span>
+<span id="L532"><a href="#L532">  532</a> tv0Sk3iiKkypnEUtR6WfMgH0QZfKHM1+di+y9TFRtv6y//0rb+T+W8a9nsNL/ggj</span>
+<span id="L533"><a href="#L533">  533</a> nar86461qO0rOs2cXjp3kOG1FEJ5MVmFmBGtnrKpa73XpXyTqRxB/M0n1n/W9nGq</span>
+<span id="L534"><a href="#L534">  534</a> C4FSYa04T6N5RIZGBN2z2MT5IKGbFlbC8UrW0DxW7AYImQQcHtGl/m00QLVWutHQ</span>
+<span id="L535"><a href="#L535">  535</a> oVJYnFPlXTcHYvASLu+RhhsbDmxMgJJ0mcDpvsC4PjvB+TxywElgS70vE0XmLD+O</span>
+<span id="L536"><a href="#L536">  536</a> JtvsBslHZvPBKCOdT0MS+tgSOIfga+z1Z1g7+DVagf7quvmag8jfPioyKvxnK/Eg</span>
+<span id="L537"><a href="#L537">  537</a> sTUVi2ghzq8wm27ud/mIM7AY2qEORR8Go3TVB4HzWQgpZrt3i5MIlCaY504LzSRi</span>
+<span id="L538"><a href="#L538">  538</a> igHCzAPlHws+W0rB5N+er5/2pJKnfBSDiCiFAVtCLOZ7gLiMm0jhO2B6tUXHI/+M</span>
+<span id="L539"><a href="#L539">  539</a> RPjy02i59lINMRRev56GKtcd9qO/0kUJWdZTdA2XoS82ixPvZtXQpUpuL12ab+9E</span>
+<span id="L540"><a href="#L540">  540</a> aDK8Z4RHJYYfCT3Q5vNAXaiWQ+8PTWm2QgBR/bkwSWc+NpUFgNPN9PvQi8WEg5Um</span>
+<span id="L541"><a href="#L541">  541</a> AGMCAwEAAaNjMGEwHQYDVR0OBBYEFDZh4QB8iAUJUYtEbEf/GkzJ6k8SMB8GA1Ud</span>
+<span id="L542"><a href="#L542">  542</a> IwQYMBaAFDZh4QB8iAUJUYtEbEf/GkzJ6k8SMA8GA1UdEwEB/wQFMAMBAf8wDgYD</span>
+<span id="L543"><a href="#L543">  543</a> VR0PAQH/BAQDAgIEMA0GCSqGSIb3DQEBCwUAA4ICAQB8cMqTllHc8U+qCrOlg3H7</span>
+<span id="L544"><a href="#L544">  544</a> 174lmaCsbo/bJ0C17JEgMLb4kvrqsXZs01U3mB/qABg/1t5Pd5AORHARs1hhqGIC</span>
+<span id="L545"><a href="#L545">  545</a> W/nKMav574f9rZN4PC2ZlufGXb7sIdJpGiO9ctRhiLuYuly10JccUZGEHpHSYM2G</span>
+<span id="L546"><a href="#L546">  546</a> tkgYbZba6lsCPYAAP83cyDV+1aOkTf1RCp/lM0PKvmxYN10RYsK631jrleGdcdkx</span>
+<span id="L547"><a href="#L547">  547</a> oSK//mSQbgcWnmAEZrzHoF1/0gso1HZgIn0YLzVhLSA/iXCX4QT2h3J5z3znluKG</span>
+<span id="L548"><a href="#L548">  548</a> 1nv8NQdxei2DIIhASWfu804CA96cQKTTlaae2fweqXjdN1/v2nqOhngNyz1361mF</span>
+<span id="L549"><a href="#L549">  549</a> mr4XmaKH/ItTwOe72NI9ZcwS1lVaCvsIkTDCEXdm9rCNPAY10iTunIHFXRh+7KPz</span>
+<span id="L550"><a href="#L550">  550</a> lHGewCq/8TOohBRn0/NNfh7uRslOSZ/xKbN9tMBtw37Z8d2vvnXq/YWdsm1+JLVw</span>
+<span id="L551"><a href="#L551">  551</a> n6yYD/yacNJBlwpddla8eaVMjsF6nBnIgQOf9zKSe06nSTqvgwUHosgOECZJZ1Eu</span>
+<span id="L552"><a href="#L552">  552</a> zbH4yswbt02tKtKEFhx+v+OTge/06V+jGsqTWLsfrOCNLuA8H++z+pUENmpqnnHo</span>
+<span id="L553"><a href="#L553">  553</a> vaI47gC+TNpkgYGkkBT6B/m/U01BuOBBTzhIlMEZq9qkDWuM2cA5kW5V3FJUcfHn</span>
+<span id="L554"><a href="#L554">  554</a> w1IdYIg2Wxg7yHcQZemFQg==</span>
+<span id="L555"><a href="#L555">  555</a> -----END CERTIFICATE-----</span>
+<span id="L556"><a href="#L556">  556</a> Important: The following root certificate will begin signing attestation certificate chains on February</span>
+<span id="L557"><a href="#L557">  557</a> 1, 2026.</span>
+<span id="L558"><a href="#L558">  558</a> -----BEGIN CERTIFICATE-----</span>
+<span id="L559"><a href="#L559">  559</a> MIICIjCCAaigAwIBAgIRAISp0Cl7DrWK5/8OgN52BgUwCgYIKoZIzj0EAwMwUjEc</span>
+<span id="L560"><a href="#L560">  560</a> MBoGA1UEAwwTS2V5IEF0dGVzdGF0aW9uIENBMTEQMA4GA1UECwwHQW5kcm9pZDET</span>
+<span id="L561"><a href="#L561">  561</a> MBEGA1UECgwKR29vZ2xlIExMQzELMAkGA1UEBhMCVVMwHhcNMjUwNzE3MjIzMjE4</span>
+<span id="L562"><a href="#L562">  562</a> WhcNMzUwNzE1MjIzMjE4WjBSMRwwGgYDVQQDDBNLZXkgQXR0ZXN0YXRpb24gQ0Ex</span>
+<span id="L563"><a href="#L563">  563</a> MRAwDgYDVQQLDAdBbmRyb2lkMRMwEQYDVQQKDApHb29nbGUgTExDMQswCQYDVQQG</span>
+<span id="L564"><a href="#L564">  564</a> EwJVUzB2MBAGByqGSM49AgEGBSuBBAAiA2IABCPaI3FO3z5bBQo8cuiEas4HjqCt</span>
+<span id="L565"><a href="#L565">  565</a> G/mLFfRT0MsIssPBEEU5Cfbt6sH5yOAxqEi5QagpU1yX4HwnGb7OtBYpDTB57uH5</span>
+<span id="L566"><a href="#L566">  566</a> Eczm34A5FNijV3s0/f0UPl7zbJcTx6xwqMIRq6NCMEAwDwYDVR0TAQH/BAUwAwEB</span>
+<span id="L567"><a href="#L567">  567</a> /zAOBgNVHQ8BAf8EBAMCAQYwHQYDVR0OBBYEFFIyuyz7RkOb3NaBqQ5lZuA0QepA</span>
+<span id="L568"><a href="#L568">  568</a> MAoGCCqGSM49BAMDA2gAMGUCMETfjPO/HwqReR2CS7p0ZWoD/LHs6hDi422opifH</span>
+<span id="L569"><a href="#L569">  569</a> EUaYLxwGlT9SLdjkVpz0UUOR5wIxAIoGyxGKRHVTpqpGRFiJtQEOOTp/+s1GcxeY</span>
+<span id="L570"><a href="#L570">  570</a> uR2zh/80lQyu9vAFCj6E4AXc+osmRg==</span>
+<span id="L571"><a href="#L571">  571</a> -----END CERTIFICATE-----</span>
+<span id="L572"><a href="#L572">  572</a> Previously Issued Root Certificates</span>
+<span id="L573"><a href="#L573">  573</a> -----BEGIN CERTIFICATE-----</span>
+<span id="L574"><a href="#L574">  574</a> MIIFYDCCA0igAwIBAgIJAOj6GWMU0voYMA0GCSqGSIb3DQEBCwUAMBsxGTAXBgNV</span>
+<span id="L575"><a href="#L575">  575</a> BAUTEGY5MjAwOWU4NTNiNmIwNDUwHhcNMTYwNTI2MTYyODUyWhcNMjYwNTI0MTYy</span>
+<span id="L576"><a href="#L576">  576</a> ODUyWjAbMRkwFwYDVQQFExBmOTIwMDllODUzYjZiMDQ1MIICIjANBgkqhkiG9w0B</span>
+<span id="L577"><a href="#L577">  577</a> AQEFAAOCAg8AMIICCgKCAgEAr7bHgiuxpwHsK7Qui8xUFmOr75gvMsd/dTEDDJdS</span>
+<span id="L578"><a href="#L578">  578</a> Sxtf6An7xyqpRR90PL2abxM1dEqlXnf2tqw1Ne4Xwl5jlRfdnJLmN0pTy/4lj4/7</span>
+<span id="L579"><a href="#L579">  579</a> tv0Sk3iiKkypnEUtR6WfMgH0QZfKHM1+di+y9TFRtv6y//0rb+T+W8a9nsNL/ggj</span>
+<span id="L580"><a href="#L580">  580</a> nar86461qO0rOs2cXjp3kOG1FEJ5MVmFmBGtnrKpa73XpXyTqRxB/M0n1n/W9nGq</span>
+<span id="L581"><a href="#L581">  581</a> C4FSYa04T6N5RIZGBN2z2MT5IKGbFlbC8UrW0DxW7AYImQQcHtGl/m00QLVWutHQ</span>
+<span id="L582"><a href="#L582">  582</a> oVJYnFPlXTcHYvASLu+RhhsbDmxMgJJ0mcDpvsC4PjvB+TxywElgS70vE0XmLD+O</span>
+<span id="L583"><a href="#L583">  583</a> JtvsBslHZvPBKCOdT0MS+tgSOIfga+z1Z1g7+DVagf7quvmag8jfPioyKvxnK/Eg</span>
+<span id="L584"><a href="#L584">  584</a> sTUVi2ghzq8wm27ud/mIM7AY2qEORR8Go3TVB4HzWQgpZrt3i5MIlCaY504LzSRi</span>
+<span id="L585"><a href="#L585">  585</a> igHCzAPlHws+W0rB5N+er5/2pJKnfBSDiCiFAVtCLOZ7gLiMm0jhO2B6tUXHI/+M</span>
+<span id="L586"><a href="#L586">  586</a> RPjy02i59lINMRRev56GKtcd9qO/0kUJWdZTdA2XoS82ixPvZtXQpUpuL12ab+9E</span>
+<span id="L587"><a href="#L587">  587</a> aDK8Z4RHJYYfCT3Q5vNAXaiWQ+8PTWm2QgBR/bkwSWc+NpUFgNPN9PvQi8WEg5Um</span>
+<span id="L588"><a href="#L588">  588</a> AGMCAwEAAaOBpjCBozAdBgNVHQ4EFgQUNmHhAHyIBQlRi0RsR/8aTMnqTxIwHwYD</span>
+<span id="L589"><a href="#L589">  589</a> VR0jBBgwFoAUNmHhAHyIBQlRi0RsR/8aTMnqTxIwDwYDVR0TAQH/BAUwAwEB/zAO</span>
+<span id="L590"><a href="#L590">  590</a> BgNVHQ8BAf8EBAMCAYYwQAYDVR0fBDkwNzA1oDOgMYYvaHR0cHM6Ly9hbmRyb2lk</span>
+<span id="L591"><a href="#L591">  591</a> Lmdvb2dsZWFwaXMuY29tL2F0dGVzdGF0aW9uL2NybC8wDQYJKoZIhvcNAQELBQAD</span>
+<span id="L592"><a href="#L592">  592</a> ggIBACDIw41L3KlXG0aMiS//cqrG+EShHUGo8HNsw30W1kJtjn6UBwRM6jnmiwfB</span>
+<span id="L593"><a href="#L593">  593</a> Pb8VA91chb2vssAtX2zbTvqBJ9+LBPGCdw/E53Rbf86qhxKaiAHOjpvAy5Y3m00m</span>
+<span id="L594"><a href="#L594">  594</a> qC0w/Zwvju1twb4vhLaJ5NkUJYsUS7rmJKHHBnETLi8GFqiEsqTWpG/6ibYCv7rY</span>
+<span id="L595"><a href="#L595">  595</a> DBJDcR9W62BW9jfIoBQcxUCUJouMPH25lLNcDc1ssqvC2v7iUgI9LeoM1sNovqPm</span>
+<span id="L596"><a href="#L596">  596</a> QUiG9rHli1vXxzCyaMTjwftkJLkf6724DFhuKug2jITV0QkXvaJWF4nUaHOTNA4u</span>
+<span id="L597"><a href="#L597">  597</a> JU9WDvZLI1j83A+/xnAJUucIv/zGJ1AMH2boHqF8CY16LpsYgBt6tKxxWH00XcyD</span>
+<span id="L598"><a href="#L598">  598</a> CdW2KlBCeqbQPcsFmWyWugxdcekhYsAWyoSf818NUsZdBWBaR/OukXrNLfkQ79Iy</span>
+<span id="L599"><a href="#L599">  599</a> ZohZbvabO/X+MVT3rriAoKc8oE2Uws6DF+60PV7/WIPjNvXySdqspImSN78mflxD</span>
+<span id="L600"><a href="#L600">  600</a> qwLqRBYkA3I75qppLGG9rp7UCdRjxMl8ZDBld+7yvHVgt1cVzJx9xnyGCC23Uaic</span>
+<span id="L601"><a href="#L601">  601</a> MDSXYrB4I4WHXPGjxhZuCuPBLTdOLU8YRvMYdEvYebWHMpvwGCF6bAx3JBpIeOQ1</span>
+<span id="L602"><a href="#L602">  602</a> wDB5y0USicV3YgYGmi+NZfhA4URSh77Yd6uuJOJENRaNVTzk</span>
+<span id="L603"><a href="#L603">  603</a> -----END CERTIFICATE-----</span>
+<span id="L604"><a href="#L604">  604</a> -----BEGIN CERTIFICATE-----</span>
+<span id="L605"><a href="#L605">  605</a> MIIFHDCCAwSgAwIBAgIJANUP8luj8tazMA0GCSqGSIb3DQEBCwUAMBsxGTAXBgNV</span>
+<span id="L606"><a href="#L606">  606</a> BAUTEGY5MjAwOWU4NTNiNmIwNDUwHhcNMTkxMTIyMjAzNzU4WhcNMzQxMTE4MjAz</span>
+<span id="L607"><a href="#L607">  607</a> NzU4WjAbMRkwFwYDVQQFExBmOTIwMDllODUzYjZiMDQ1MIICIjANBgkqhkiG9w0B</span>
+<span id="L608"><a href="#L608">  608</a> AQEFAAOCAg8AMIICCgKCAgEAr7bHgiuxpwHsK7Qui8xUFmOr75gvMsd/dTEDDJdS</span>
+<span id="L609"><a href="#L609">  609</a> Sxtf6An7xyqpRR90PL2abxM1dEqlXnf2tqw1Ne4Xwl5jlRfdnJLmN0pTy/4lj4/7</span>
+<span id="L610"><a href="#L610">  610</a> tv0Sk3iiKkypnEUtR6WfMgH0QZfKHM1+di+y9TFRtv6y//0rb+T+W8a9nsNL/ggj</span>
+<span id="L611"><a href="#L611">  611</a> nar86461qO0rOs2cXjp3kOG1FEJ5MVmFmBGtnrKpa73XpXyTqRxB/M0n1n/W9nGq</span>
+<span id="L612"><a href="#L612">  612</a> C4FSYa04T6N5RIZGBN2z2MT5IKGbFlbC8UrW0DxW7AYImQQcHtGl/m00QLVWutHQ</span>
+<span id="L613"><a href="#L613">  613</a> oVJYnFPlXTcHYvASLu+RhhsbDmxMgJJ0mcDpvsC4PjvB+TxywElgS70vE0XmLD+O</span>
+<span id="L614"><a href="#L614">  614</a> JtvsBslHZvPBKCOdT0MS+tgSOIfga+z1Z1g7+DVagf7quvmag8jfPioyKvxnK/Eg</span>
+<span id="L615"><a href="#L615">  615</a> sTUVi2ghzq8wm27ud/mIM7AY2qEORR8Go3TVB4HzWQgpZrt3i5MIlCaY504LzSRi</span>
+<span id="L616"><a href="#L616">  616</a> igHCzAPlHws+W0rB5N+er5/2pJKnfBSDiCiFAVtCLOZ7gLiMm0jhO2B6tUXHI/+M</span>
+<span id="L617"><a href="#L617">  617</a> RPjy02i59lINMRRev56GKtcd9qO/0kUJWdZTdA2XoS82ixPvZtXQpUpuL12ab+9E</span>
+<span id="L618"><a href="#L618">  618</a> aDK8Z4RHJYYfCT3Q5vNAXaiWQ+8PTWm2QgBR/bkwSWc+NpUFgNPN9PvQi8WEg5Um</span>
+<span id="L619"><a href="#L619">  619</a> AGMCAwEAAaNjMGEwHQYDVR0OBBYEFDZh4QB8iAUJUYtEbEf/GkzJ6k8SMB8GA1Ud</span>
+<span id="L620"><a href="#L620">  620</a> IwQYMBaAFDZh4QB8iAUJUYtEbEf/GkzJ6k8SMA8GA1UdEwEB/wQFMAMBAf8wDgYD</span>
+<span id="L621"><a href="#L621">  621</a> VR0PAQH/BAQDAgIEMA0GCSqGSIb3DQEBCwUAA4ICAQBOMaBc8oumXb2voc7XCWnu</span>
+<span id="L622"><a href="#L622">  622</a> XKhBBK3e2KMGz39t7lA3XXRe2ZLLAkLM5y3J7tURkf5a1SutfdOyXAmeE6SRo83U</span>
+<span id="L623"><a href="#L623">  623</a> h6WszodmMkxK5GM4JGrnt4pBisu5igXEydaW7qq2CdC6DOGjG+mEkN8/TA6p3cno</span>
+<span id="L624"><a href="#L624">  624</a> L/sPyz6evdjLlSeJ8rFBH6xWyIZCbrcpYEJzXaUOEaxxXxgYz5/cTiVKN2M1G2ok</span>
+<span id="L625"><a href="#L625">  625</a> QBUIYSY6bjEL4aUN5cfo7ogP3UvliEo3Eo0YgwuzR2v0KR6C1cZqZJSTnghIC/vA</span>
+<span id="L626"><a href="#L626">  626</a> D32KdNQ+c3N+vl2OTsUVMC1GiWkngNx1OO1+kXW+YTnnTUOtOIswUP/Vqd5SYgAI</span>
+<span id="L627"><a href="#L627">  627</a> mMAfY8U9/iIgkQj6T2W6FsScy94IN9fFhE1UtzmLoBIuUFsVXJMTz+Jucth+IqoW</span>
+<span id="L628"><a href="#L628">  628</a> Fua9v1R93/k98p41pjtFX+H8DslVgfP097vju4KDlqN64xV1grw3ZLl4CiOe/A91</span>
+<span id="L629"><a href="#L629">  629</a> oeLm2UHOq6wn3esB4r2EIQKb6jTVGu5sYCcdWpXr0AUVqcABPdgL+H7qJguBw09o</span>
+<span id="L630"><a href="#L630">  630</a> jm6xNIrw2OocrDKsudk/okr/AwqEyPKw9WnMlQgLIKw1rODG2NvU9oR3GVGdMkUB</span>
+<span id="L631"><a href="#L631">  631</a> ZutL8VuFkERQGt6vQ2OCw0sV47VMkuYbacK/xyZFiRcrPJPb41zgbQj9XAEyLKCH</span>
+<span id="L632"><a href="#L632">  632</a> ex0SdDrx+tWUDqG8At2JHA==</span>
+<span id="L633"><a href="#L633">  633</a> -----END CERTIFICATE-----</span>
+<span id="L634"><a href="#L634">  634</a> -----BEGIN CERTIFICATE-----</span>
+<span id="L635"><a href="#L635">  635</a> MIIFHDCCAwSgAwIBAgIJAMNrfES5rhgxMA0GCSqGSIb3DQEBCwUAMBsxGTAXBgNV</span>
+<span id="L636"><a href="#L636">  636</a> BAUTEGY5MjAwOWU4NTNiNmIwNDUwHhcNMjExMTE3MjMxMDQyWhcNMzYxMTEzMjMx</span>
+<span id="L637"><a href="#L637">  637</a> MDQyWjAbMRkwFwYDVQQFExBmOTIwMDllODUzYjZiMDQ1MIICIjANBgkqhkiG9w0B</span>
+<span id="L638"><a href="#L638">  638</a> AQEFAAOCAg8AMIICCgKCAgEAr7bHgiuxpwHsK7Qui8xUFmOr75gvMsd/dTEDDJdS</span>
+<span id="L639"><a href="#L639">  639</a> Sxtf6An7xyqpRR90PL2abxM1dEqlXnf2tqw1Ne4Xwl5jlRfdnJLmN0pTy/4lj4/7</span>
+<span id="L640"><a href="#L640">  640</a> tv0Sk3iiKkypnEUtR6WfMgH0QZfKHM1+di+y9TFRtv6y//0rb+T+W8a9nsNL/ggj</span>
+<span id="L641"><a href="#L641">  641</a> nar86461qO0rOs2cXjp3kOG1FEJ5MVmFmBGtnrKpa73XpXyTqRxB/M0n1n/W9nGq</span>
+<span id="L642"><a href="#L642">  642</a> C4FSYa04T6N5RIZGBN2z2MT5IKGbFlbC8UrW0DxW7AYImQQcHtGl/m00QLVWutHQ</span>
+<span id="L643"><a href="#L643">  643</a> oVJYnFPlXTcHYvASLu+RhhsbDmxMgJJ0mcDpvsC4PjvB+TxywElgS70vE0XmLD+O</span>
+<span id="L644"><a href="#L644">  644</a> JtvsBslHZvPBKCOdT0MS+tgSOIfga+z1Z1g7+DVagf7quvmag8jfPioyKvxnK/Eg</span>
+<span id="L645"><a href="#L645">  645</a> sTUVi2ghzq8wm27ud/mIM7AY2qEORR8Go3TVB4HzWQgpZrt3i5MIlCaY504LzSRi</span>
+<span id="L646"><a href="#L646">  646</a> igHCzAPlHws+W0rB5N+er5/2pJKnfBSDiCiFAVtCLOZ7gLiMm0jhO2B6tUXHI/+M</span>
+<span id="L647"><a href="#L647">  647</a> RPjy02i59lINMRRev56GKtcd9qO/0kUJWdZTdA2XoS82ixPvZtXQpUpuL12ab+9E</span>
+<span id="L648"><a href="#L648">  648</a> aDK8Z4RHJYYfCT3Q5vNAXaiWQ+8PTWm2QgBR/bkwSWc+NpUFgNPN9PvQi8WEg5Um</span>
+<span id="L649"><a href="#L649">  649</a> AGMCAwEAAaNjMGEwHQYDVR0OBBYEFDZh4QB8iAUJUYtEbEf/GkzJ6k8SMB8GA1Ud</span>
+<span id="L650"><a href="#L650">  650</a> IwQYMBaAFDZh4QB8iAUJUYtEbEf/GkzJ6k8SMA8GA1UdEwEB/wQFMAMBAf8wDgYD</span>
+<span id="L651"><a href="#L651">  651</a> VR0PAQH/BAQDAgIEMA0GCSqGSIb3DQEBCwUAA4ICAQBTNNZe5cuf8oiq+jV0itTG</span>
+<span id="L652"><a href="#L652">  652</a> zWVhSTjOBEk2FQvh11J3o3lna0o7rd8RFHnN00q4hi6TapFhh4qaw/iG6Xg+xOan</span>
+<span id="L653"><a href="#L653">  653</a> 63niLWIC5GOPFgPeYXM9+nBb3zZzC8ABypYuCusWCmt6Tn3+Pjbz3MTVhRGXuT/T</span>
+<span id="L654"><a href="#L654">  654</a> QH4KGFY4PhvzAyXwdjTOCXID+aHud4RLcSySr0Fq/L+R8TWalvM1wJJPhyRjqRCJ</span>
+<span id="L655"><a href="#L655">  655</a> erGtfBagiALzvhnmY7U1qFcS0NCnKjoO7oFedKdWlZz0YAfu3aGCJd4KHT0MsGiL</span>
+<span id="L656"><a href="#L656">  656</a> Zez9WP81xYSrKMNEsDK+zK5fVzw6jA7cxmpXcARTnmAuGUeI7VVDhDzKeVOctf3a</span>
+<span id="L657"><a href="#L657">  657</a> 0qQLwC+d0+xrETZ4r2fRGNw2YEs2W8Qj6oDcfPvq9JySe7pJ6wcHnl5EZ0lwc4xH</span>
+<span id="L658"><a href="#L658">  658</a> 7Y4Dx9RA1JlfooLMw3tOdJZH0enxPXaydfAD3YifeZpFaUzicHeLzVJLt9dvGB0b</span>
+<span id="L659"><a href="#L659">  659</a> HQLE4+EqKFgOZv2EoP686DQqbVS1u+9k0p2xbMA105TBIk7npraa8VM0fnrRKi7w</span>
+<span id="L660"><a href="#L660">  660</a> lZKwdH+aNAyhbXRW9xsnODJ+g8eF452zvbiKKngEKirK5LGieoXBX7tZ9D1GNBH2</span>
+<span id="L661"><a href="#L661">  661</a> Ob3bKOwwIWdEFle/YF/h6zWgdeoaNGDqVBrLr2+0DtWoiB1aDEjLWl9FmyIUyUm7</span>
+<span id="L662"><a href="#L662">  662</a> mD/vFDkzF+wm7cyWpQpCVQ==</span>
+<span id="L663"><a href="#L663">  663</a> -----END CERTIFICATE-----</span>
+<span id="L664"><a href="#L664">  664</a> If the root certificate in the attestation chain you receive contains this public key and</span>
+<span id="L665"><a href="#L665">  665</a> none of the certificates in the chain have been</span>
+<span id="L666"><a href="#L666">  666</a> revoked, you</span>
+<span id="L667"><a href="#L667">  667</a> know that: Your key is in hardware that Google believes to be secure; and</span>
+<span id="L668"><a href="#L668">  668</a> It has the properties described in the attestation certificate.</span>
+<span id="L669"><a href="#L669">  669</a> If the attestation chain has any other root public key, then Google does not make any claims</span>
+<span id="L670"><a href="#L670">  670</a> about the security of the hardware. This doesn&#x27;t mean that your key is compromised, only that the</span>
+<span id="L671"><a href="#L671">  671</a> attestation doesn&#x27;t prove that the key is in secure hardware. Adjust your</span>
+<span id="L672"><a href="#L672">  672</a> security assumptions accordingly.</span>
+<span id="L673"><a href="#L673">  673</a> If the root certificate doesn&#x27;t contain the public key on this page, there are two likely reasons: Most likely, the device launched with an Android version less than 7.0 and it doesn&#x27;t support</span>
+<span id="L674"><a href="#L674">  674</a> hardware attestation. In this case, Android has a software implementation of attestation that</span>
+<span id="L675"><a href="#L675">  675</a> produces the same sort of attestation certificate, but signed with a key</span>
+<span id="L676"><a href="#L676">  676</a> hardcoded in Android source code.  Because this signing key isn&#x27;t a secret, the</span>
+<span id="L677"><a href="#L677">  677</a> attestation might have been created by an attacker pretending to provide secure hardware.</span>
+<span id="L678"><a href="#L678">  678</a> The other likely reason is that the device isn&#x27;t a Google Play device. In that case, the device</span>
+<span id="L679"><a href="#L679">  679</a> maker is free to create their own root certificate and to define the meaning of their</span>
+<span id="L680"><a href="#L680">  680</a> attestation data. Refer to the device maker&#x27;s documentation. Note that Google isn&#x27;t aware of</span>
+<span id="L681"><a href="#L681">  681</a> any device makers who have done this.</span>
+<span id="L682"><a href="#L682">  682</a> Phase out factory keys: Remote Key Provisioning (RKP)</span>
+<span id="L683"><a href="#L683">  683</a> For devices that launch with Android 16, the system supports only RKP. This policy phases out</span>
+<span id="L684"><a href="#L684">  684</a> factory keys. It improves how you provision and manage attestation keys, expanding on the Android</span>
+<span id="L685"><a href="#L685">  685</a> 15 policy where RKP support was optional.</span>
+<span id="L686"><a href="#L686">  686</a> RKP prevents key leakage because the system does not program keys directly onto the device.</span>
+<span id="L687"><a href="#L687">  687</a> You cannot delete these keys from the device. If you must revoke a key, you can target the</span>
+<span id="L688"><a href="#L688">  688</a> revocation to a single device.</span>
+<span id="L689"><a href="#L689">  689</a> Attestation verification libraries</span>
+<span id="L690"><a href="#L690">  690</a> Use the</span>
+<span id="L691"><a href="#L691">  691</a> attestation verification Kotlin</span>
+<span id="L692"><a href="#L692">  692</a> library</span>
+<span id="L693"><a href="#L693">  693</a> to verify Key Attestation certificate chains.</span>
+<span id="L694"><a href="#L694">  694</a> If you are using a different verifier, we recommend moving to the Kotlin library instead.</span>
+<span id="L695"><a href="#L695">  695</a> It&#x27;s well-tested, and covers edge cases that are often missed by custom verifiers.</span>
+<span id="L696"><a href="#L696">  696</a> Certificate revocation status list</span>
+<span id="L697"><a href="#L697">  697</a> Attestation keys can be revoked for a number of reasons, including mishandling or suspected</span>
+<span id="L698"><a href="#L698">  698</a> extraction by an attacker. Therefore, it&#x27;s critical that the status of each certificate in</span>
+<span id="L699"><a href="#L699">  699</a> an attestation chain be checked against the official certificate revocation status list (CRL).</span>
+<span id="L700"><a href="#L700">  700</a> This list is maintained by Google and published at: https://android.googleapis.com/attestation/status. The</span>
+<span id="L701"><a href="#L701">  701</a> Cache-Control</span>
+<span id="L702"><a href="#L702">  702</a> header in</span>
+<span id="L703"><a href="#L703">  703</a> the HTTP response determines how often to check for updates so a network request is not required</span>
+<span id="L704"><a href="#L704">  704</a> for every certificate being verified.</span>
+<span id="L705"><a href="#L705">  705</a> This URL returns a JSON file containing the revocation status for any certificates that don&#x27;t</span>
+<span id="L706"><a href="#L706">  706</a> have a normal valid status. The format of the JSON file adheres to the following</span>
+<span id="L707"><a href="#L707">  707</a> JSON Schema draft 07</span>
+<span id="L708"><a href="#L708">  708</a> definition: {</span>
+<span id="L709"><a href="#L709">  709</a> &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;,</span>
+<span id="L710"><a href="#L710">  710</a> &quot;type&quot;: &quot;object&quot;,</span>
+<span id="L711"><a href="#L711">  711</a> &quot;properties&quot;: {</span>
+<span id="L712"><a href="#L712">  712</a> &quot;entries&quot;: {</span>
+<span id="L713"><a href="#L713">  713</a> &quot;description&quot; : &quot;Each entry represents the status of an attestation key. The dictionary-key is the certificate serial number in lowercase hex.&quot;,</span>
+<span id="L714"><a href="#L714">  714</a> &quot;type&quot;: &quot;object&quot;,</span>
+<span id="L715"><a href="#L715">  715</a> &quot;propertyNames&quot;: {</span>
+<span id="L716"><a href="#L716">  716</a> &quot;pattern&quot;: &quot;^[a-f1-9][a-f0-9]*$&quot;</span>
+<span id="L717"><a href="#L717">  717</a> },</span>
+<span id="L718"><a href="#L718">  718</a> &quot;additionalProperties&quot;: {</span>
+<span id="L719"><a href="#L719">  719</a> &quot;type&quot;: &quot;object&quot;,</span>
+<span id="L720"><a href="#L720">  720</a> &quot;properties&quot;: {</span>
+<span id="L721"><a href="#L721">  721</a> &quot;status&quot;: {</span>
+<span id="L722"><a href="#L722">  722</a> &quot;description&quot;: &quot;[REQUIRED] Current status of the key.&quot;,</span>
+<span id="L723"><a href="#L723">  723</a> &quot;type&quot;: &quot;string&quot;,</span>
+<span id="L724"><a href="#L724">  724</a> &quot;enum&quot;: [&quot;REVOKED&quot;, &quot;SUSPENDED&quot;]</span>
+<span id="L725"><a href="#L725">  725</a> },</span>
+<span id="L726"><a href="#L726">  726</a> &quot;expires&quot;: {</span>
+<span id="L727"><a href="#L727">  727</a> &quot;description&quot;: &quot;[OPTIONAL] UTC date when certificate expires in ISO8601 format (YYYY-MM-DD). Can be used to clear expired certificates from the status list.&quot;,</span>
+<span id="L728"><a href="#L728">  728</a> &quot;type&quot;: &quot;string&quot;,</span>
+<span id="L729"><a href="#L729">  729</a> &quot;format&quot;: &quot;date&quot;</span>
+<span id="L730"><a href="#L730">  730</a> },</span>
+<span id="L731"><a href="#L731">  731</a> &quot;reason&quot;: {</span>
+<span id="L732"><a href="#L732">  732</a> &quot;description&quot;: &quot;[OPTIONAL] Reason for the current status.&quot;,</span>
+<span id="L733"><a href="#L733">  733</a> &quot;type&quot;: &quot;string&quot;,</span>
+<span id="L734"><a href="#L734">  734</a> &quot;enum&quot;: [&quot;UNSPECIFIED&quot;, &quot;KEY_COMPROMISE&quot;, &quot;CA_COMPROMISE&quot;, &quot;SUPERSEDED&quot;, &quot;SOFTWARE_FLAW&quot;]</span>
+<span id="L735"><a href="#L735">  735</a> },</span>
+<span id="L736"><a href="#L736">  736</a> &quot;comment&quot;: {</span>
+<span id="L737"><a href="#L737">  737</a> &quot;description&quot;: &quot;[OPTIONAL] Free form comment about the key status.&quot;,</span>
+<span id="L738"><a href="#L738">  738</a> &quot;type&quot;: &quot;string&quot;,</span>
+<span id="L739"><a href="#L739">  739</a> &quot;maxLength&quot;: 140</span>
+<span id="L740"><a href="#L740">  740</a> }</span>
+<span id="L741"><a href="#L741">  741</a> },</span>
+<span id="L742"><a href="#L742">  742</a> &quot;required&quot;: [&quot;status&quot;],</span>
+<span id="L743"><a href="#L743">  743</a> &quot;additionalProperties&quot;: false</span>
+<span id="L744"><a href="#L744">  744</a> }</span>
+<span id="L745"><a href="#L745">  745</a> }</span>
+<span id="L746"><a href="#L746">  746</a> },</span>
+<span id="L747"><a href="#L747">  747</a> &quot;required&quot;: [&quot;entries&quot;],</span>
+<span id="L748"><a href="#L748">  748</a> &quot;additionalProperties&quot;: false</span>
+<span id="L749"><a href="#L749">  749</a> }</span>
+<span id="L750"><a href="#L750">  750</a> Example CRL: {</span>
+<span id="L751"><a href="#L751">  751</a> &quot;entries&quot;: {</span>
+<span id="L752"><a href="#L752">  752</a> &quot;2c8cdddfd5e03bfc&quot;: {</span>
+<span id="L753"><a href="#L753">  753</a> &quot;status&quot;: &quot;REVOKED&quot;,</span>
+<span id="L754"><a href="#L754">  754</a> &quot;expires&quot;: &quot;2020-11-13&quot;,</span>
+<span id="L755"><a href="#L755">  755</a> &quot;reason&quot;: &quot;KEY_COMPROMISE&quot;,</span>
+<span id="L756"><a href="#L756">  756</a> &quot;comment&quot;: &quot;Key stored on unsecure system&quot;</span>
+<span id="L757"><a href="#L757">  757</a> },</span>
+<span id="L758"><a href="#L758">  758</a> &quot;c8966fcb2fbb0d7a&quot;: {</span>
+<span id="L759"><a href="#L759">  759</a> &quot;status&quot;: &quot;SUSPENDED&quot;,</span>
+<span id="L760"><a href="#L760">  760</a> &quot;reason&quot;: &quot;SOFTWARE_FLAW&quot;,</span>
+<span id="L761"><a href="#L761">  761</a> &quot;comment&quot;: &quot;Bug in keystore causes this key malfunction b/555555&quot;</span>
+<span id="L762"><a href="#L762">  762</a> }</span>
+<span id="L763"><a href="#L763">  763</a> }</span>
+<span id="L764"><a href="#L764">  764</a> }</span>
+<span id="L765"><a href="#L765">  765</a> Expired factory keys: Still trustworthy</span>
+<span id="L766"><a href="#L766">  766</a> Devices launched before 2021 have attestation keys with expired certificates. These keys</span>
+<span id="L767"><a href="#L767">  767</a> are still trustworthy unless they appear in the</span>
+<span id="L768"><a href="#L768">  768</a> certificate revocation list. We</span>
+<span id="L769"><a href="#L769">  769</a> recommend that you continue trusting certificates that chain to the root with the subject</span>
+<span id="L770"><a href="#L770">  770</a> SERIALNUMBER=f92009e853b6b045, regardless of certificate validity period.</span>
+<span id="L771"><a href="#L771">  771</a> It&#x27;s critical, however, to ensure that Remote Key Provisioning (RKP) certificates continue to</span>
+<span id="L772"><a href="#L772">  772</a> have their validity period checked. The shorter expiration period for RKP certificates is an</span>
+<span id="L773"><a href="#L773">  773</a> important consideration of the threat model, and is intended to allow for quicker responses to</span>
+<span id="L774"><a href="#L774">  774</a> compromises.</span>
+<span id="L775"><a href="#L775">  775</a> The</span>
+<span id="L776"><a href="#L776">  776</a> Kotlin library for key attestation</span>
+<span id="L777"><a href="#L777">  777</a> verification</span>
+<span id="L778"><a href="#L778">  778</a> handles expiration correctly in all cases.</span>
+<span id="L779"><a href="#L779">  779</a> Certificate revocation policy</span>
+<span id="L780"><a href="#L780">  780</a> Attestation forms the backbone of counterabuse and trust in the Android ecosystem. It provides a</span>
+<span id="L781"><a href="#L781">  781</a> cryptographically verifiable statement to off-device parties about the booted state of the device.</span>
+<span id="L782"><a href="#L782">  782</a> The certificates for Android attestation keys will be revoked when the keys are compromised, due</span>
+<span id="L783"><a href="#L783">  783</a> to the critical nature of attestation validity. This section outlines a policy for when</span>
+<span id="L784"><a href="#L784">  784</a> certificates are revoked. This policy is likely to evolve and enumerate additional cases over</span>
+<span id="L785"><a href="#L785">  785</a> time.</span>
+<span id="L786"><a href="#L786">  786</a> What qualifies for revocation?</span>
+<span id="L787"><a href="#L787">  787</a> Note: Attestation key leaks only affect the older provisioning mechanism supported in Android and don&#x27;t</span>
+<span id="L788"><a href="#L788">  788</a> apply to attestation keys certified by the newer Remote Key Provisioning (RKP) mechanism.</span>
+<span id="L789"><a href="#L789">  789</a> Attestation keys that have been leaked are always eligible to have their certificates revoked.</span>
+<span id="L790"><a href="#L790">  790</a> Leaks are discoverable in a number of ways, including: Analysis of attestation data in the wild.</span>
+<span id="L791"><a href="#L791">  791</a> Discovery of attestation keys on social media or other public sites.</span>
+<span id="L792"><a href="#L792">  792</a> Reports directly from security researchers.</span>
+<span id="L793"><a href="#L793">  793</a> Upon discovery, attestation certificates will be revoked by having their serial numbers added to</span>
+<span id="L794"><a href="#L794">  794</a> the</span>
+<span id="L795"><a href="#L795">  795</a> certificate revocation list. Typically</span>
+<span id="L796"><a href="#L796">  796</a> this will happen within several days of discovery, but may take longer in rare cases. For example,</span>
+<span id="L797"><a href="#L797">  797</a> the revocation of certificates for leaked attestation keys is usually delayed if the devices</span>
+<span id="L798"><a href="#L798">  798</a> affected by the revocation can be securely re-provisioned. Scale of the impact of the revocation</span>
+<span id="L799"><a href="#L799">  799</a> is also an important factor in revocation timelines.</span>
+<span id="L800"><a href="#L800">  800</a> Key attestation extension data schema</span>
+<span id="L801"><a href="#L801">  801</a> Note: Documentation about this attestation extension&#x27;s data schema has been moved to</span>
+<span id="L802"><a href="#L802">  802</a> https://source.android.com/docs/security/features/keystore/attestation#schema.</span>
+<span id="L803"><a href="#L803">  803</a> Provisioning information extension data schema</span>
+<span id="L804"><a href="#L804">  804</a> Note: Documentation about this attestation extension&#x27;s data schema has been moved to</span>
+<span id="L805"><a href="#L805">  805</a> https://source.android.com/docs/security/features/keystore/attestation#provisioninginfo_extension_schema.</span>
+<span id="L806"><a href="#L806">  806</a> Content and code samples on this page are subject to the licenses described in the</span>
+<span id="L807"><a href="#L807">  807</a> Content License. Java and OpenJDK are trademarks or registered trademarks of Oracle and/or its affiliates.</span>
+<span id="L808"><a href="#L808">  808</a> Last updated 2026-07-09 UTC.</span>
+<span id="L809"><a href="#L809">  809</a> [[[&quot;Easy to understand&quot;,&quot;easyToUnderstand&quot;,&quot;thumb-up&quot;],[&quot;Solved my problem&quot;,&quot;solvedMyProblem&quot;,&quot;thumb-up&quot;],[&quot;Other&quot;,&quot;otherUp&quot;,&quot;thumb-up&quot;]],[[&quot;Missing the information I need&quot;,&quot;missingTheInformationINeed&quot;,&quot;thumb-down&quot;],[&quot;Too complicated / too many steps&quot;,&quot;tooComplicatedTooManySteps&quot;,&quot;thumb-down&quot;],[&quot;Out of date&quot;,&quot;outOfDate&quot;,&quot;thumb-down&quot;],[&quot;Samples / code issue&quot;,&quot;samplesCodeIssue&quot;,&quot;thumb-down&quot;],[&quot;Other&quot;,&quot;otherDown&quot;,&quot;thumb-down&quot;]],[&quot;Last updated 2026-07-09 UTC.&quot;],[],[]]</span>
+<span id="L810"><a href="#L810">  810</a> X</span>
+<span id="L811"><a href="#L811">  811</a> Follow @AndroidDev on X</span>
+<span id="L812"><a href="#L812">  812</a> YouTube</span>
+<span id="L813"><a href="#L813">  813</a> Check out Android Developers on YouTube</span>
+<span id="L814"><a href="#L814">  814</a> LinkedIn</span>
+<span id="L815"><a href="#L815">  815</a> Connect with the Android Developers community on LinkedIn</span>
+<span id="L816"><a href="#L816">  816</a> More Android</span>
+<span id="L817"><a href="#L817">  817</a> Android</span>
+<span id="L818"><a href="#L818">  818</a> Android for Enterprise</span>
+<span id="L819"><a href="#L819">  819</a> Security</span>
+<span id="L820"><a href="#L820">  820</a> Source</span>
+<span id="L821"><a href="#L821">  821</a> News</span>
+<span id="L822"><a href="#L822">  822</a> Blog</span>
+<span id="L823"><a href="#L823">  823</a> Podcasts</span>
+<span id="L824"><a href="#L824">  824</a> Discover</span>
+<span id="L825"><a href="#L825">  825</a> Gaming</span>
+<span id="L826"><a href="#L826">  826</a> Machine Learning</span>
+<span id="L827"><a href="#L827">  827</a> Health &amp; Fitness</span>
+<span id="L828"><a href="#L828">  828</a> Camera &amp; Media</span>
+<span id="L829"><a href="#L829">  829</a> Privacy</span>
+<span id="L830"><a href="#L830">  830</a> 5G</span>
+<span id="L831"><a href="#L831">  831</a> Android Devices</span>
+<span id="L832"><a href="#L832">  832</a> Large screens</span>
+<span id="L833"><a href="#L833">  833</a> Wear OS</span>
+<span id="L834"><a href="#L834">  834</a> ChromeOS devices</span>
+<span id="L835"><a href="#L835">  835</a> Android for cars</span>
+<span id="L836"><a href="#L836">  836</a> Android TV</span>
+<span id="L837"><a href="#L837">  837</a> Releases</span>
+<span id="L838"><a href="#L838">  838</a> Android 17</span>
+<span id="L839"><a href="#L839">  839</a> Android 16</span>
+<span id="L840"><a href="#L840">  840</a> Android 15</span>
+<span id="L841"><a href="#L841">  841</a> Android 14</span>
+<span id="L842"><a href="#L842">  842</a> Android 13</span>
+<span id="L843"><a href="#L843">  843</a> Android 12</span>
+<span id="L844"><a href="#L844">  844</a> Android 11</span>
+<span id="L845"><a href="#L845">  845</a> Documentation and Downloads</span>
+<span id="L846"><a href="#L846">  846</a> Android Studio guide</span>
+<span id="L847"><a href="#L847">  847</a> Developers guides</span>
+<span id="L848"><a href="#L848">  848</a> API reference</span>
+<span id="L849"><a href="#L849">  849</a> Download Studio</span>
+<span id="L850"><a href="#L850">  850</a> Android NDK</span>
+<span id="L851"><a href="#L851">  851</a> Support</span>
+<span id="L852"><a href="#L852">  852</a> Report platform bug</span>
+<span id="L853"><a href="#L853">  853</a> Report documentation bug</span>
+<span id="L854"><a href="#L854">  854</a> Google Play support</span>
+<span id="L855"><a href="#L855">  855</a> Join research studies</span>
+<span id="L856"><a href="#L856">  856</a> Android</span>
+<span id="L857"><a href="#L857">  857</a> Chrome</span>
+<span id="L858"><a href="#L858">  858</a> Firebase</span>
+<span id="L859"><a href="#L859">  859</a> Google Cloud Platform</span>
+<span id="L860"><a href="#L860">  860</a> All products</span>
+<span id="L861"><a href="#L861">  861</a> Privacy</span>
+<span id="L862"><a href="#L862">  862</a> License</span>
+<span id="L863"><a href="#L863">  863</a> Brand guidelines</span>
+<span id="L864"><a href="#L864">  864</a> Manage cookies</span>
+<span id="L865"><a href="#L865">  865</a> Get news and tips by email</span>
+<span id="L866"><a href="#L866">  866</a> Subscribe</span>
+<span id="L867"><a href="#L867">  867</a> English</span>
+<span id="L868"><a href="#L868">  868</a> Deutsch</span>
+<span id="L869"><a href="#L869">  869</a> Español – América Latina</span>
+<span id="L870"><a href="#L870">  870</a> Français</span>
+<span id="L871"><a href="#L871">  871</a> Indonesia</span>
+<span id="L872"><a href="#L872">  872</a> Italiano</span>
+<span id="L873"><a href="#L873">  873</a> Polski</span>
+<span id="L874"><a href="#L874">  874</a> Português – Brasil</span>
+<span id="L875"><a href="#L875">  875</a> Tiếng Việt</span>
+<span id="L876"><a href="#L876">  876</a> Türkçe</span>
+<span id="L877"><a href="#L877">  877</a> Русский</span>
+<span id="L878"><a href="#L878">  878</a> עברית</span>
+<span id="L879"><a href="#L879">  879</a> العربيّة</span>
+<span id="L880"><a href="#L880">  880</a> فارسی</span>
+<span id="L881"><a href="#L881">  881</a> हिंदी</span>
+<span id="L882"><a href="#L882">  882</a> বাংলা</span>
+<span id="L883"><a href="#L883">  883</a> ภาษาไทย</span>
+<span id="L884"><a href="#L884">  884</a> 中文 – 简体</span>
+<span id="L885"><a href="#L885">  885</a> 中文 – 繁體</span>
+<span id="L886"><a href="#L886">  886</a> 日本語</span>
+<span id="L887"><a href="#L887">  887</a> 한국어</span></pre>

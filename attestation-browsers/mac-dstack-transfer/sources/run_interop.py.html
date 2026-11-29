@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>run_interop.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="run_interop.py">raw file</a></p><h1>run_interop.py</h1><p>edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy</p><p>No public URL. Origin: demo-integration/run_interop.py</p><pre><span id="L1"><a href="#L1">    1</a> &quot;&quot;&quot;Real Mac/dstack demo flow; policy lock is an activation precondition.&quot;&quot;&quot;</span>
+<span id="L2"><a href="#L2">    2</a> import sys,json</span>
+<span id="L3"><a href="#L3">    3</a> from pathlib import Path</span>
+<span id="L4"><a href="#L4">    4</a> sys.path.insert(0,&#x27;demo-integration&#x27;)</span>
+<span id="L5"><a href="#L5">    5</a> from control import *</span>
+<span id="L6"><a href="#L6">    6</a> from dstack_ipc import operation as doperation,info</span>
+<span id="L7"><a href="#L7">    7</a> from mac_ipc import operation as moperation</span>
+<span id="L8"><a href="#L8">    8</a> w,a=client();r=registry(w);d=json.loads((EVIDENCE/&#x27;dstack-category.json&#x27;).read_text());m=json.loads((EVIDENCE/&#x27;mac-category.json&#x27;).read_text());dc=d[&#x27;category&#x27;];mc=m[&#x27;category&#x27;];zero=&#x27;0x&#x27;+&#x27;00&#x27;*32</span>
+<span id="L9"><a href="#L9">    9</a> review=json.loads((EVIDENCE/&#x27;dstack-policy-review.json&#x27;).read_text());main=Web3(Web3.HTTPProvider(&#x27;https://mainnet.base.org&#x27;));assert main.eth.chain_id==8453</span>
+<span id="L10"><a href="#L10">   10</a> app=main.eth.contract(address=review[&#x27;app&#x27;],abi=json.loads(json.loads((EVIDENCE/&#x27;dstack-app-implementation-source.json&#x27;).read_text())[&#x27;ABI&#x27;]))</span>
+<span id="L11"><a href="#L11">   11</a> assert app.functions.owner().call()==&#x27;0x0000000000000000000000000000000000000000&#x27;</span>
+<span id="L12"><a href="#L12">   12</a> assert app.functions.allowedComposeHashes(bytes.fromhex(review[&#x27;composeHash&#x27;])).call()</span>
+<span id="L13"><a href="#L13">   13</a> assert not app.functions.allowedComposeHashes(bytes.fromhex(&#x27;f03381d2338c21abebc4b1cf921b3f6948c72e8dc9caf13ff4fff77edf3f8ab9&#x27;)).call()</span>
+<span id="L14"><a href="#L14">   14</a> assert (EVIDENCE/&#x27;dstack-policy-locked.json&#x27;).exists()</span>
+<span id="L15"><a href="#L15">   15</a> if not r.functions.categories(bytes.fromhex(dc[2:])).call()[-1]:send(w,a,r.functions.setCategoryEnabled(bytes.fromhex(dc[2:]),True),&#x27;dstack-category-enable&#x27;)</span>
+<span id="L16"><a href="#L16">   16</a> assert not r.functions.paused().call()</span>
+<span id="L17"><a href="#L17">   17</a> for label,action,scope in [(&#x27;dstack-join&#x27;,&#x27;join&#x27;,None),(&#x27;dstack-claim&#x27;,&#x27;claim&#x27;,None),(&#x27;dstack-bootstrap-category&#x27;,&#x27;bootstrap&#x27;,dc)]:</span>
+<span id="L18"><a href="#L18">   18</a>  if (EVIDENCE/(label+&#x27;.receipt.json&#x27;)).exists():continue</span>
+<span id="L19"><a href="#L19">   19</a>  request={&#x27;action&#x27;:action,&#x27;category&#x27;:dc}</span>
+<span id="L20"><a href="#L20">   20</a>  if scope:request[&#x27;scope&#x27;]=scope</span>
+<span id="L21"><a href="#L21">   21</a>  execute(w,a,doperation(request),label)</span>
+<span id="L22"><a href="#L22">   22</a> # Fresh checks on both ends, then authenticated encrypted overall-key transfer.</span>
+<span id="L23"><a href="#L23">   23</a> mr=moperation({&#x27;action&#x27;:&#x27;join&#x27;,&#x27;category&#x27;:mc});mtx=execute(w,a,mr,&#x27;interop-mac-refresh&#x27;)</span>
+<span id="L24"><a href="#L24">   24</a> dr=doperation({&#x27;action&#x27;:&#x27;join&#x27;,&#x27;category&#x27;:dc});dtx=execute(w,a,dr,&#x27;interop-dstack-refresh&#x27;)</span>
+<span id="L25"><a href="#L25">   25</a> # Same fresh dstack check-in cannot authorize a Mac-category key release.</span>
+<span id="L26"><a href="#L26">   26</a> negative=moperation({&#x27;action&#x27;:&#x27;export&#x27;,&#x27;category&#x27;:mc,&#x27;scope&#x27;:mc,&#x27;recipientPublic&#x27;:dr[&#x27;sessionPublic&#x27;],&#x27;recipientTransaction&#x27;:dtx})</span>
+<span id="L27"><a href="#L27">   27</a> assert &#x27;wrong recipient category&#x27; in negative.get(&#x27;error&#x27;,&#x27;&#x27;),negative</span>
+<span id="L28"><a href="#L28">   28</a> (EVIDENCE/&#x27;interop-cross-category-rejected.json&#x27;).write_text(json.dumps(negative,indent=2)+&#x27;\n&#x27;)</span>
+<span id="L29"><a href="#L29">   29</a> export=moperation({&#x27;action&#x27;:&#x27;export&#x27;,&#x27;category&#x27;:mc,&#x27;scope&#x27;:zero,&#x27;recipientPublic&#x27;:dr[&#x27;sessionPublic&#x27;],&#x27;recipientTransaction&#x27;:dtx});etx=execute(w,a,export,&#x27;interop-mac-export-overall&#x27;)</span>
+<span id="L30"><a href="#L30">   30</a> received=doperation({&#x27;action&#x27;:&#x27;import&#x27;,&#x27;category&#x27;:dc,&#x27;scope&#x27;:zero,&#x27;parcel&#x27;:export[&#x27;parcel&#x27;],&#x27;senderTransaction&#x27;:etx});itx=execute(w,a,received,&#x27;interop-dstack-import-overall&#x27;)</span>
+<span id="L31"><a href="#L31">   31</a> assert int(export[&#x27;request&#x27;][&#x27;keyX&#x27;],16)==received[&#x27;request&#x27;][&#x27;keyX&#x27;];assert int(export[&#x27;request&#x27;][&#x27;keyY&#x27;],16)==received[&#x27;request&#x27;][&#x27;keyY&#x27;]</span>
+<span id="L32"><a href="#L32">   32</a> (EVIDENCE/&#x27;interop-live-flow.json&#x27;).write_text(json.dumps({&#x27;macExport&#x27;:etx,&#x27;dstackImport&#x27;:itx,&#x27;sameOverallPublicKey&#x27;:True,&#x27;crossCategoryReleaseRejected&#x27;:True,&#x27;macCategory&#x27;:mc,&#x27;dstackCategory&#x27;:dc},indent=2)+&#x27;\n&#x27;);print(&#x27;Real Mac→dstack overall key transfer and possession proof complete; cross-category release rejected&#x27;)</span></pre>

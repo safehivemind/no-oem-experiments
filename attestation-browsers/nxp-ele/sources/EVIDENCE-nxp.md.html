@@ -1,0 +1,212 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>EVIDENCE-nxp.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="EVIDENCE-nxp.md">raw file</a></p><h1>EVIDENCE-nxp.md</h1><p>Repository evidence ledger (paper/ is not git-tracked); UG10192 access record corrected 2026-06-07; local paths rewritten to &lt;workspace&gt;/ and &lt;private lab notes&gt;/ for publication; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text</p><p>No public URL. Origin: paper/sections/evidence/EVIDENCE-nxp.md</p><pre><span id="L1"><a href="#L1">    1</a> # EVIDENCE — `sections/bg-nxp.tex` (NXP EdgeLock Secure Enclave)</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> Edit-time evidence ledger. Every factual claim in `bg-nxp.tex` mapped to an on-disk</span>
+<span id="L4"><a href="#L4">    4</a> source + verbatim quote. Quotes are exact substrings of the cited `.txt` (pdftotext</span>
+<span id="L5"><a href="#L5">    5</a> output) or source file. Internal double-check doc — not part of the paper.</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> Root PDFs converted at edit time:</span>
+<span id="L8"><a href="#L8">    8</a> `pdftotext -layout &lt;workspace&gt;/RM00284.pdf /tmp/RM00284.txt`,</span>
+<span id="L9"><a href="#L9">    9</a> same for `UM12021.pdf` and `rt1180-se051/refs/datasheets-appnotes/IMXRT1180RM.pdf`.</span>
+<span id="L10"><a href="#L10">   10</a> NOTE: the draft attributes the RoT / not-customer-programmable language to &quot;the RT1180</span>
+<span id="L11"><a href="#L11">   11</a> reference manual&quot;; the verbatim hits are in **IMXRT1180RM.pdf** (the public RT1180 RM),</span>
+<span id="L12"><a href="#L12">   12</a> NOT in RM00284.pdf (which is the family-level ELE HSM *API* reference, Rev 4.3, and does</span>
+<span id="L13"><a href="#L13">   13</a> not contain that prose). Consider changing the citation to IMXRT1180RM.</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> ---</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> ## Claim: ELE is an on-die security subsystem in i.MX 8ULP / i.MX 93 / i.MX RT1180</span>
+<span id="L18"><a href="#L18">   18</a> - **Draft**: &quot;The EdgeLock Secure Enclave (ELE) is an on-die security subsystem in NXP&#x27;s i.MX~8ULP, i.MX~93, and i.MX~RT1180 parts.&quot;</span>
+<span id="L19"><a href="#L19">   19</a> - **Status**: verified</span>
+<span id="L20"><a href="#L20">   20</a> - **Source**: &lt;workspace&gt;/paper/refs/nxp-ele/techday/Security_Beyond_Cryptography_-_What_is_the_EdgeLock_Secure_Enclave.txt — NXP Tech Days, &quot;Security Beyond Cryptography – What is the EdgeLock Secure Enclave&quot;, © 2021, line 17 · URL: https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/tech-days/429/1/Security%20Beyond%20Cryptography%20-%20What%20is%20the%20EdgeLock%20Secure%20Enclave.pdf</span>
+<span id="L21"><a href="#L21">   21</a>   - **Quote**: &gt; &quot;Evolved on-die security with run-time attestation, silicon root of trust,&quot;</span>
+<span id="L22"><a href="#L22">   22</a> - **Source (part membership)**: &lt;workspace&gt;/paper/refs/nxp-ele/imx-secure-enclave/repo/include/hsm/internal/... and RM00284 abstract — /tmp/RM00284.txt line 12 · URL: https://www.nxp.com/docs/en/user-guide/RM00284.pdf</span>
+<span id="L23"><a href="#L23">   23</a>   - **Quote**: &gt; &quot;91, i.MX 93, i.MX 95, and i.MX 943 Hardware Security Module (HSM) solutions for the EdgeLock&quot;</span>
+<span id="L24"><a href="#L24">   24</a> - **Notes**: &quot;on-die&quot; is verbatim from the deck title slide. i.MX 8ULP and i.MX 93 membership confirmed by PSA Certified entries (S400 on i.MX8ULP, i.MX93 EdgeLock Secure Enclave) and RM00284 abstract; RT1180 membership confirmed by IMXRT1180RM + our captures. RM00284 abstract lists 8ULP/91/93/95/943 but (oddly) not RT1180 — RT1180 ELE coverage is in IMXRT1180RM instead.</span>
+<span id="L25"><a href="#L25">   25</a> </span>
+<span id="L26"><a href="#L26">   26</a> ## Claim: ELE runs its own firmware on a sealed block with private ROM, RAM, and a PUF</span>
+<span id="L27"><a href="#L27">   27</a> - **Draft**: &quot;It runs its own firmware (the \texttt{S400}/\texttt{S401} security core) on a sealed block with private ROM, RAM, and a physically unclonable function (PUF)&quot;</span>
+<span id="L28"><a href="#L28">   28</a> - **Status**: verified (with naming caveat)</span>
+<span id="L29"><a href="#L29">   29</a> - **Source**: &lt;workspace&gt;/paper/refs/nxp-ele/techday/EdgeLock-Secure-Enclave-Technology-Six-Pack.txt — NXP &quot;EdgeLock Secure Enclave Technology Six-Pack&quot; training presentation, lines ~139-145 · URL: https://www.nxp.com/docs/en/training-presentation/EdgeLock-Secure-Enclave-Technology-Six-Pack.pdf</span>
+<span id="L30"><a href="#L30">   30</a>   - **Quote**: &gt; &quot;NXP introduces / EdgeLock Secure Enclave — / a root of trust integrated on / NXP edge processing platforms / • Dedicated security unit, with its own CPU core, / immutable memory (ROM) and other memories, / physically isolated from the rest of SoC&quot;</span>
+<span id="L31"><a href="#L31">   31</a> - **Source (PUF)**: &lt;workspace&gt;/paper/refs/nxp-ele/techday/Security_Beyond_Cryptography_-_What_is_the_EdgeLock_Secure_Enclave.txt — lines ~402, 420 (block diagram labels)</span>
+<span id="L32"><a href="#L32">   32</a>   - **Quote**: &gt; &quot;PUF&quot;  (appears as a labeled block alongside &quot;Roots of Trust&quot;, &quot;RNG&quot;, &quot;RAM&quot; in the Secure Enclave architecture diagram, lines 401-420)</span>
+<span id="L33"><a href="#L33">   33</a> - **Source (S400/S401 naming)**: S401 = the Sentinel core instance on RT1180 — /tmp/IMXRT1180RM.txt lines 35110, 37186 (`s401_ipi_noclk_ref1`, `S401 AXI` in bus diagrams); S400 = Sentinel400 on i.MX8ULP — &lt;workspace&gt;/paper/refs/nxp-ele/certifications/psacertified_s400-on-i-mx8ulp.txt line 1; &quot;Sentinel&quot; naming in &lt;workspace&gt;/paper/refs/nxp-ele/imx-secure-enclave/repo/include/hsm/internal/hsm_dev_attest.h line 43.</span>
+<span id="L34"><a href="#L34">   34</a>   - **Quote** (RM): &gt; &quot;S401 AXI&quot;</span>
+<span id="L35"><a href="#L35">   35</a>   - **Quote** (PSA): &gt; &quot;Silicon S400 on i.MX8ULP&quot;</span>
+<span id="L36"><a href="#L36">   36</a>   - **Quote** (header): &gt; &quot;buffer size in bytes for SHA256 of Sentinel ROM patch fuses&quot;</span>
+<span id="L37"><a href="#L37">   37</a> - **Notes**: &quot;Dedicated security unit, with its own CPU core, immutable memory (ROM) and other memories, physically isolated&quot; is the verbatim backing for &quot;own firmware … sealed block with private ROM, RAM&quot;. The PUF is a labeled diagram block (not prose). S400/S401 are NXP&#x27;s internal &quot;Sentinel&quot; core generation tags — S400=8ULP/93, S401=RT1180; the public docs use &quot;Sentinel&quot; / &quot;ELE-AP&quot; in prose and &quot;S401&quot; only in register/bus names. &quot;sealed block&quot; is the author&#x27;s paraphrase of &quot;physically isolated from the rest of SoC&quot;.</span>
+<span id="L38"><a href="#L38">   38</a> </span>
+<span id="L39"><a href="#L39">   39</a> ## Claim: RT1180 RM calls ELE-AP the &quot;root of trust for platform security&quot; and not customer-programmable</span>
+<span id="L40"><a href="#L40">   40</a> - **Draft**: &quot;the RT1180 reference manual describes the ELE-AP as the ``root of trust for platform security&#x27;&#x27; and states it is not customer-programmable.&quot;</span>
+<span id="L41"><a href="#L41">   41</a> - **Status**: verified</span>
+<span id="L42"><a href="#L42">   42</a> - **Source**: &lt;workspace&gt;/rt1180-se051/refs/datasheets-appnotes/IMXRT1180RM.pdf (→ /tmp/IMXRT1180RM.txt), i.MX RT1180 Reference Manual, lines 17078 and 17172 · URL: https://www.nxp.com/docs/en/reference-manual/IMXRT1180RM.pdf</span>
+<span id="L43"><a href="#L43">   43</a>   - **Quote** (RoT): &gt; &quot;EdgeLock Secure Enclave (Advanced Profile) (ELE-AP) acts as a Root of Trust for platform security. It manages the SoC / life cycle, enforces secure boot, controls debug access, and provides full key management and key isolation from the rest / of SoC.&quot;</span>
+<span id="L44"><a href="#L44">   44</a>   - **Quote** (not customer-programmable): &gt; &quot;The ELE is not customer programmable. To use the ELE provided services, the ELE and SoC domains requesting / (requestor) ELE services communicate using one of the available Messaging Units (S3MU).&quot;</span>
+<span id="L45"><a href="#L45">   45</a> - **Notes**: Exact phrase is &quot;Root of Trust for platform security&quot; (capitalized) and &quot;not customer programmable&quot; (no hyphen). Draft hyphenates &quot;customer-programmable&quot; — harmless paraphrase. SOURCE FIX: this is IMXRT1180RM, not RM00284; &quot;RT1180 reference manual&quot; in the draft is correct if it refers to IMXRT1180RM.</span>
+<span id="L46"><a href="#L46">   46</a> </span>
+<span id="L47"><a href="#L47">   47</a> ## Claim: ELE is fabricated with and bound to the cores it serves</span>
+<span id="L48"><a href="#L48">   48</a> - **Draft**: &quot;The ELE is fabricated together with, and bound to, the Cortex-A/-M cores it serves.&quot;</span>
+<span id="L49"><a href="#L49">   49</a> - **Status**: verified</span>
+<span id="L50"><a href="#L50">   50</a> - **Source**: &lt;workspace&gt;/paper/refs/nxp-ele/techday/EdgeLock-Secure-Enclave-Technology-Six-Pack.txt — lines ~136-141 · URL: https://www.nxp.com/docs/en/training-presentation/EdgeLock-Secure-Enclave-Technology-Six-Pack.pdf</span>
+<span id="L51"><a href="#L51">   51</a>   - **Quote**: &gt; &quot;EdgeLock Secure Enclave (integrated on MCU/MPUs)&quot;</span>
+<span id="L52"><a href="#L52">   52</a>   - **Quote**: &gt; &quot;a root of trust integrated on / NXP edge processing platforms&quot;</span>
+<span id="L53"><a href="#L53">   53</a> - **Notes**: &quot;integrated on MCU/MPUs&quot; / &quot;physically isolated from the rest of SoC&quot; support on-die integration. &quot;fabricated together with&quot; is an inference from on-die integration, not a verbatim phrase. Defensible but soft — could soften to &quot;integrated on-die with&quot;.</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a> ## Claim: ELE runs AHAB secure boot, successor to HAB, recording the boot chain</span>
+<span id="L56"><a href="#L56">   56</a> - **Draft**: &quot;It runs secure boot --- Advanced High Assurance Boot (AHAB), the successor to the older i.MX High Assurance Boot (HAB) --- authenticating and recording the boot chain before application code executes.&quot;</span>
+<span id="L57"><a href="#L57">   57</a> - **Status**: verified (AHAB) / verified-by-inference (successor-to-HAB)</span>
+<span id="L58"><a href="#L58">   58</a> - **Source**: /tmp/IMXRT1180RM.txt — i.MX RT1180 Reference Manual, ch.12 boot ROM, lines 19930-19936; HAB-as-legacy at lines 1571, 24647, 24897 · URL: https://www.nxp.com/docs/en/reference-manual/IMXRT1180RM.pdf</span>
+<span id="L59"><a href="#L59">   59</a>   - **Quote** (AHAB): &gt; &quot;A key feature of the boot ROM is the ability to perform a secure boot. The boot ROM is also called Advanced High-Assurance / Boot (AHAB) which protects the system from executing unauthorized program images. Before the AHAB allows the user image to / execute, the image must be signed.&quot;</span>
+<span id="L60"><a href="#L60">   60</a>   - **Quote** (HAB legacy): &gt; &quot;The first word of each structure matches the format as used in HAB and other legacy (i.MX 6/7) used data structures&quot;</span>
+<span id="L61"><a href="#L61">   61</a>   - **Quote** (inheritance): &gt; &quot;format of the SRK table is inherited from HAB v4.x&quot;</span>
+<span id="L62"><a href="#L62">   62</a> - **Notes**: RM spells it &quot;Advanced High-Assurance Boot&quot; (hyphen); draft drops the hyphen. RM does not literally say AHAB is &quot;the successor to&quot; HAB; it calls HAB &quot;legacy (i.MX 6/7)&quot; and says AHAB inherits HAB v4.x structures — strongly implies succession but is an inference. &quot;recording the boot chain&quot; is NOT in this quote (RM describes authenticate/verify); the measurement-recording aspect is backed by the attestation token&#x27;s `sha_rom_patch`/`sha_fw` fields below, not by the AHAB boot-ROM text. Consider rewording &quot;recording&quot; or cross-citing the token fields.</span>
+<span id="L63"><a href="#L63">   63</a> </span>
+<span id="L64"><a href="#L64">   64</a> ## Claim: EdgeLock 2GO injects per-device key material and issues device-attestation certificates (DAC)</span>
+<span id="L65"><a href="#L65">   65</a> - **Draft**: &quot;NXP&#x27;s EdgeLock~2GO provisioning service injects per-device key material and issues device-attestation certificates (DAC).&quot;</span>
+<span id="L66"><a href="#L66">   66</a> - **Status**: verified</span>
+<span id="L67"><a href="#L67">   67</a> - **Source**: &lt;workspace&gt;/paper/refs/nxp-ele/edgelock2go/NXP-EDGELOCK-2GO-factsheet.txt — NXP EdgeLock 2GO fact sheet, lines 81-84, 35-36 · URL: https://www.nxp.com/docs/en/fact-sheet/NXP-EDGELOCK-2GO.pdf</span>
+<span id="L68"><a href="#L68">   68</a>   - **Quote**: &gt; &quot;Secure injection of device attestation keys into&quot; … &quot;Flexible options for delivery of device attestation / certificates&quot;</span>
+<span id="L69"><a href="#L69">   69</a>   - **Quote**: &gt; &quot;Provisioning services for credential injection / and maintenance&quot;</span>
+<span id="L70"><a href="#L70">   70</a> - **Source (per-device)**: &lt;workspace&gt;/paper/refs/nxp-ele/edgelock2go/AN14544.txt — AN14544 &quot;EdgeLock 2GO Services for MPU and MCU&quot; Rev 1.1, 2025-03-27, lines 49-51 · URL: https://www.nxp.com/docs/en/application-note/AN14544-test.pdf</span>
+<span id="L71"><a href="#L71">   71</a>   - **Quote**: &gt; &quot;These roots of trust allow EdgeLock 2GO to customize / the devices and provision them with your device-specific certificates and keys.&quot;</span>
+<span id="L72"><a href="#L72">   72</a> - **Notes**: Fact sheet uses &quot;device attestation keys&quot; and &quot;device attestation certificates&quot; verbatim; the &quot;(DAC)&quot; acronym itself is not spelled out in these files (it is standard Matter/CSA terminology). Strong support.</span>
+<span id="L73"><a href="#L73">   73</a> </span>
+<span id="L74"><a href="#L74">   74</a> ## Claim: EL2GO trust anchor is a customer-controlled CA, not an NXP fab root</span>
+<span id="L75"><a href="#L75">   75</a> - **Draft**: &quot;In the EdgeLock~2GO flow the trust anchor is a \emph{customer}-controlled CA, not an NXP fab root.&quot;</span>
+<span id="L76"><a href="#L76">   76</a> - **Status**: verified (with nuance)</span>
+<span id="L77"><a href="#L77">   77</a> - **Source**: &lt;workspace&gt;/paper/refs/nxp-ele/edgelock2go/AN14544.txt — AN14544 Rev 1.1, §3.1 Proxy flow, lines 170-178 (Figure 2 + steps); device-specific certs at lines 49-51 · URL: https://www.nxp.com/docs/en/application-note/AN14544-test.pdf</span>
+<span id="L78"><a href="#L78">   78</a>   - **Quote** (OEM owns the cert material): &gt; &quot;OEM keys and certificate&quot;</span>
+<span id="L79"><a href="#L79">   79</a>   - **Quote** (OEM configures): &gt; &quot;1. OEM configures secure objects via the EdgeLock 2GO portal or API.&quot;</span>
+<span id="L80"><a href="#L80">   80</a>   - **Quote** (OEM RoTKH): &gt; &quot;OEM firmware authentication key hash (ROTKH/SRKH)&quot;</span>
+<span id="L81"><a href="#L81">   81</a> - **Notes**: AN14544 distinguishes the **EdgeLock 2GO Root of Trust** (the encryption RoT injected at NXP manufacturing, line 175: &quot;encrypts with EdgeLock 2GO root of trust&quot;) from the **OEM keys and certificate** that EL2GO provisions onto the device. So the *device-identity* CA is OEM/customer-controlled while the *provisioning-channel* RoT is NXP&#x27;s — the draft&#x27;s claim is correct for the identity/attestation anchor but the doc has two distinct &quot;roots&quot;. The factsheet (line 152) also offers &quot;Use NXP-approved root for Matter and Qi&quot; as an option, so customer-controlled-CA is the general flow but not the only one. Caveat: no public CA-hierarchy diagram or fingerprints in any pulled doc (INDEX.md &quot;Still missing&quot;: AN14586 and the intermediate-CA list are DocStore-gated).</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a> ## Claim: Matter DCL publishes vendor product-attestation-authority roots</span>
+<span id="L84"><a href="#L84">   84</a> - **Draft**: &quot;For the Matter use case, the Matter Distributed Compliance Ledger (DCL) publishes vendor product-attestation-authority roots so that device-identity certificates can be verified.&quot;</span>
+<span id="L85"><a href="#L85">   85</a> - **Status**: verified (DCL mechanism sourced from CSA; NXP-as-PAA sourced from NXP factsheet)</span>
+<span id="L86"><a href="#L86">   86</a> - **Source (DCL mechanism)**: &lt;workspace&gt;/paper/refs/matter/csa-DCL_Whitepaper.txt — Connectivity Standards Alliance, &quot;Distributed Compliance Ledger and the IoT,&quot; §II, lines 103-111 · bib key `csa_dcl_whitepaper`</span>
+<span id="L87"><a href="#L87">   87</a>   - **Quote**: &gt; &quot;The Distributed Compliance Ledger (DCL), which was created by Connectivity Standards [Alliance] ... allow[s] parties [vendors, official test houses, and Certification Centers] to publish public information about a given device or class of devices. ... a cryptographically secure distributed ledger of certified IoT devices and their roots of trust, without one company or an entity in charge of the ledger.&quot;</span>
+<span id="L88"><a href="#L88">   88</a> - **Source (NXP is a PAA)**: &lt;workspace&gt;/paper/refs/nxp-ele/edgelock2go/NXP-EDGELOCK-2GO-factsheet.txt — lines 39-40, 152 · URL: https://www.nxp.com/docs/en/fact-sheet/NXP-EDGELOCK-2GO.pdf</span>
+<span id="L89"><a href="#L89">   89</a>   - **Quote**: &gt; &quot;Approved Product Attestation Authority (PAA) / for Matter device certificates&quot;</span>
+<span id="L90"><a href="#L90">   90</a> - **Notes**: FIXED — the DCL-publishes-roots mechanism is now sourced to the CSA DCL white paper (in `refs/matter/`, not `refs/nxp-ele/` where the term does not appear), and NXP-as-PAA to the NXP factsheet. Both halves of the draft sentence are grounded. Bib entry `csa_dcl_whitepaper` added.</span>
+<span id="L91"><a href="#L91">   91</a> </span>
+<span id="L92"><a href="#L92">   92</a> ## Claim: captured ELE token is 272 bytes, V2 layout, soc_id = 0x1180</span>
+<span id="L93"><a href="#L93">   93</a> - **Draft**: &quot;The response is a \texttt{272}-byte structure (V2 layout, \texttt{soc\_id}~$=$~\texttt{0x1180});&quot;</span>
+<span id="L94"><a href="#L94">   94</a> - **Status**: empirical (our measurement)</span>
+<span id="L95"><a href="#L95">   95</a> - **Source**: &lt;workspace&gt;/rt1180-se051/refs/attestation-samples/first-light.md — &quot;First-light ELE_Attest capture — MIMXRT1180-EVK&quot;, 2026-05-17 (field-by-field table). Raw bytes: &lt;workspace&gt;/rt1180-se051/refs/scratch/ele_attest_nonce01_a.hex (and _b, nonceFF).</span>
+<span id="L96"><a href="#L96">   96</a>   - **Quote**: &gt; &quot;| 2 | 2 | `length` (LE) | `0x0110` = 272 |&quot;</span>
+<span id="L97"><a href="#L97">   97</a>   - **Quote**: &gt; &quot;| 1 | 1 | `ver` | `0x02` (V2 layout — has dev_addn_info) |&quot;</span>
+<span id="L98"><a href="#L98">   98</a>   - **Quote**: &gt; &quot;| 4 | 2 | `soc_id` (LE) | **`0x1180`** ← confirms RT1180 silicon |&quot;</span>
+<span id="L99"><a href="#L99">   99</a> - **Source (layout authority)**: &lt;workspace&gt;/paper/refs/nxp-ele/imx-secure-enclave/repo/include/hsm/internal/hsm_dev_attest.h (`op_dev_attest_args_t`) — confirms field order matches.</span>
+<span id="L100"><a href="#L100">  100</a> - **Notes**: Layout independently matches the public NXP header byte-for-byte (&quot;No NXP DocStore docs needed for parsing&quot;). Solid.</span>
+<span id="L101"><a href="#L101">  101</a> </span>
+<span id="L102"><a href="#L102">  102</a> ## Claim: signature is 96 bytes raw ECDSA P-384 r||s over SHA-384, randomized (not RFC 6979)</span>
+<span id="L103"><a href="#L103">  103</a> - **Draft**: &quot;its \texttt{signature} field is \texttt{96}~bytes of raw ECDSA P-384 $r\|s$ over SHA-384, randomized (not RFC~6979 deterministic).&quot;</span>
+<span id="L104"><a href="#L104">  104</a> - **Status**: empirical (our measurement)</span>
+<span id="L105"><a href="#L105">  105</a> - **Source**: &lt;workspace&gt;/rt1180-se051/refs/attestation-samples/first-light.md — §&quot;Signature properties (confirmed)&quot; and field table row offset 176.</span>
+<span id="L106"><a href="#L106">  106</a>   - **Quote**: &gt; &quot;| 176 | 96 | `signature` | **ECDSA P-384 raw r‖s** (48+48 bytes) |&quot;</span>
+<span id="L107"><a href="#L107">  107</a>   - **Quote**: &gt; &quot;Two consecutive captures with **identical** nonce produced **byte-identical bytes 0–175** and **different bytes 176–271** (90 of 96 bytes differ).&quot;</span>
+<span id="L108"><a href="#L108">  108</a>   - **Quote**: &gt; &quot;Signature is randomized ECDSA-P384 (not RFC 6979 deterministic). Normal.&quot;</span>
+<span id="L109"><a href="#L109">  109</a> - **Source (SHA-384 confirmed by verify)**: &lt;workspace&gt;/rt1180-se051/refs/attestation-samples/verify_with_recovered_root.py line 27.</span>
+<span id="L110"><a href="#L110">  110</a>   - **Quote**: &gt; &quot;ok = vk.verify(sig, payload, hashfunc=hashlib.sha384, sigdecode=sigdecode_string)&quot;</span>
+<span id="L111"><a href="#L111">  111</a> - **Notes**: SHA-384 is confirmed empirically — recovery succeeded under sha384 (recover script tries sha384 first, then sha256/sha512), and verify uses sha384 and returns True for both captures. Fully grounded.</span>
+<span id="L112"><a href="#L112">  112</a> </span>
+<span id="L113"><a href="#L113">  113</a> ## Claim: we recovered the TOKEN-SIGNING key (not a root); chain length unknown; UG10192 FAE/sales-gated</span>
+<span id="L114"><a href="#L114">  114</a> - **CORRECTED 2026-06-07** (was: &quot;recovered the attestation ROOT public key&quot;). ECDSA</span>
+<span id="L115"><a href="#L115">  115</a>   public-key recovery from the token signature yields the public key of the key that</span>
+<span id="L116"><a href="#L116">  116</a>   *directly signs the attestation token* = the chip&#x27;s attestation signing key (leaf, or</span>
+<span id="L117"><a href="#L117">  117</a>   a sole/shared key). A root/intermediate signs *certificates*, not the token; our single</span>
+<span id="L118"><a href="#L118">  118</a>   capture has the token + signature but **no certificate**, so we have NOT recovered a</span>
+<span id="L119"><a href="#L119">  119</a>   root/intermediate and the chain length is unknown. Leaf-vs-root unresolved (needs a 2nd</span>
+<span id="L120"><a href="#L120">  120</a>   device or an FAE copy of UG10192). The file `nxp_ele_attest_root_p384.pem` is</span>
+<span id="L121"><a href="#L121">  121</a>   MISNAMED — it holds the token-signer key. Also: UG10192 is **FAE/sales-gated** — NXP&#x27;s</span>
+<span id="L122"><a href="#L122">  122</a>   own &quot;Related documentation/resources&quot; table lists its access as &quot;Contact your local NXP</span>
+<span id="L123"><a href="#L123">  123</a>   FAE or sales representative&quot; (screenshot 2026-06-07; sibling AN14227 + SPSDK are openly</span>
+<span id="L124"><a href="#L124">  124</a>   linked), NOT a free DocStore download (an earlier &quot;free account&quot; note was wrong). This is</span>
+<span id="L125"><a href="#L125">  125</a>   a relationship gate a pseudonymous verifier cannot satisfy, so the §2.5.3 category for</span>
+<span id="L126"><a href="#L126">  126</a>   RT1180 is *relationship-gated* (contract side), not login-gated/mirrorable. Draft prose +</span>
+<span id="L127"><a href="#L127">  127</a>   Table 1 cell + §5 case-analysis in the paper updated to match.</span>
+<span id="L128"><a href="#L128">  128</a> - **Draft (superseded)**: &quot;NXP does not publish the attestation root public key (it is gated in UG10192); we \emph{recovered} it from two same-payload leaf signatures via ECDSA public-key recovery, intersecting the candidate sets --- not from any vendor publication.&quot;</span>
+<span id="L129"><a href="#L129">  129</a> - **Status**: empirical (our measurement) + verified (gating) — but the ROOT/chain claim was unjustified; corrected above</span>
+<span id="L130"><a href="#L130">  130</a> - **Source (recovery method)**: &lt;workspace&gt;/rt1180-se051/refs/attestation-samples/recover_nxp_root.py lines 3-12, 43-58. Recovered key: &lt;workspace&gt;/rt1180-se051/refs/ca-roots/nxp_ele_attest_root_p384.pem.</span>
+<span id="L131"><a href="#L131">  131</a>   - **Quote**: &gt; &quot;Recover the NXP P-384 attestation public key from our two first-light captures / using ECDSA public-key recovery.&quot;</span>
+<span id="L132"><a href="#L132">  132</a>   - **Quote**: &gt; &quot;For each (msg, sig) pair recovery yields up to 2 candidate / pubkeys; the true key is the one that appears in BOTH capture&#x27;s candidate sets.&quot;</span>
+<span id="L133"><a href="#L133">  133</a> - **Source (gating)**: &lt;private lab notes&gt;/project_ele_attest_first_light.md lines 42-49; INDEX.md &quot;Still missing&quot; rows for UG10192 and &quot;NXP root CA PEM&quot;.</span>
+<span id="L134"><a href="#L134">  134</a>   - **Quote** (memory): &gt; &quot;UG10192 is gated behind \&quot;contact your FAE\&quot; and NXP does not publish the&quot;</span>
+<span id="L135"><a href="#L135">  135</a>   - **Quote** (INDEX): &gt; &quot;NXP root CA fingerprints are not published on any public NXP URL.&quot;</span>
+<span id="L136"><a href="#L136">  136</a> - **Notes**: &quot;intersecting the candidate sets&quot; matches the script exactly. UG10192 confirmed DocStore-gated in two independent places (INDEX.md + RT1180 INDEX). Fully grounded.</span>
+<span id="L137"><a href="#L137">  137</a> </span>
+<span id="L138"><a href="#L138">  138</a> ## Claim: chain depth ≥ 2, consistent with NXP chain diagram; universal-root-vs-per-die is open</span>
+<span id="L139"><a href="#L139">  139</a> - **Draft**: &quot;Evidence indicates a chain depth of at least~2, consistent with NXP&#x27;s published EdgeLock Secure Enclave chain diagram; whether the recovered key is a universal NXP root or a per-die intermediate is an open question, resolvable only by comparing a second device.&quot;</span>
+<span id="L140"><a href="#L140">  140</a> - **Status**: empirical/open (our analysis)</span>
+<span id="L141"><a href="#L141">  141</a> - **Source (open question)**: &lt;private lab notes&gt;/project_ele_attest_first_light.md §&quot;What we still don&#x27;t know&quot;, lines 65-72.</span>
+<span id="L142"><a href="#L142">  142</a>   - **Quote**: &gt; &quot;**Universal root vs per-die intermediate?** Our one chip produces one key. / If we get a second RT1180 EVK and it produces the **same** pubkey, it&#x27;s a / universal NXP root and we&#x27;re done. If different, the chip has a per-die / signing key, the attestation chain has an intermediate cert delivered / somewhere we haven&#x27;t found&quot;</span>
+<span id="L143"><a href="#L143">  143</a> - **Source (chain diagram corroboration)**: &lt;workspace&gt;/paper/refs/nxp-ele/techday/Security_Beyond_Cryptography_-_What_is_the_EdgeLock_Secure_Enclave.txt — lines 190-210, 898.</span>
+<span id="L144"><a href="#L144">  144</a>   - **Quote**: &gt; &quot;Chain of trust for provisioned security&quot;</span>
+<span id="L145"><a href="#L145">  145</a> - **Notes**: WEAKEST claim. &quot;chain depth of at least 2&quot; is NOT a clean quote anywhere — it is the author&#x27;s interpretation of the tech-day attestation-flow diagram (Remote Attestation Server / Certificates / Attestation Verify) cross-referenced with the recovered single key. The draft correctly hedges it (&quot;Evidence indicates&quot;, &quot;open question&quot;). The memory file frames it as an unresolved either/or, not a confirmed depth-2. Recommend keeping the hedge and citing the diagram + memory; do not harden.</span>
+<span id="L146"><a href="#L146">  146</a> </span>
+<span id="L147"><a href="#L147">  147</a> ## Claim: edge-tee-attest-v1 binds image_hash and tls_cert_der via two ECDSA P-256 signatures</span>
+<span id="L148"><a href="#L148">  148</a> - **Draft**: &quot;we defined an attested-TLS wire format, \texttt{edge-tee-attest-v1}, binding an \texttt{image\_hash} and the server&#x27;s \texttt{tls\_cert\_der} through two ECDSA P-256 signatures from the chip key.&quot;</span>
+<span id="L149"><a href="#L149">  149</a> - **Status**: empirical (our design/implementation)</span>
+<span id="L150"><a href="#L150">  150</a> - **Source**: &lt;private lab notes&gt;/project_attest_tls_wire_format.md §&quot;The scheme&quot;; implementation at &lt;workspace&gt;/rt1180-se051/host/attest_tls/ (wire_format.md, stub_server.py, verify.py, mitm_proxy.py).</span>
+<span id="L151"><a href="#L151">  151</a>   - **Quote**: &gt; &quot;GET `/attestation` returns JSON with: `chip_pubkey` (uncompressed P-256), / `image_hash`, `image_sig`, `tls_cert_der`, `tls_binding_sig`. Two signatures / are produced by the chip&#x27;s attestation key:&quot;</span>
+<span id="L152"><a href="#L152">  152</a>   - **Quote**: &gt; &quot;`sig over sha256(\&quot;tlskey-v1\\0\&quot; || tls_cert_der)` — new domain&quot;</span>
+<span id="L153"><a href="#L153">  153</a> - **Notes**: P-256 here is the chip&#x27;s *application* attestation key used by the tlock firmware (chip_pubkey is uncompressed P-256), distinct from the ELE *device* attestation key (P-384) above. Both true; the section moves from the P-384 device-identity primitive to the P-256 app-key wire format. Slight risk a reader conflates the two keys — the draft says &quot;two ECDSA P-256 signatures from the chip key&quot;, which is the app key, correct.</span>
+<span id="L154"><a href="#L154">  154</a> </span>
+<span id="L155"><a href="#L155">  155</a> ## Claim: token carries a firmware-measurement field (sha_fw)</span>
+<span id="L156"><a href="#L156">  156</a> - **Draft**: &quot;The token carries a firmware-measurement field (\texttt{sha\_fw}).&quot;</span>
+<span id="L157"><a href="#L157">  157</a> - **Status**: verified</span>
+<span id="L158"><a href="#L158">  158</a> - **Source**: &lt;workspace&gt;/paper/refs/nxp-ele/imx-secure-enclave/repo/include/hsm/internal/hsm_dev_attest.h lines 44-49 (`op_dev_attest_args_t`); empirical offset in first-light.md (offset 60, 32 bytes).</span>
+<span id="L159"><a href="#L159">  159</a>   - **Quote** (header): &gt; &quot;//!&lt; buffer size in bytes for first 256 bits of installed FW SHA&quot; … &quot;//!&lt; pointer to the buffer containing first 256 bits of installed FW SHA&quot;</span>
+<span id="L160"><a href="#L160">  160</a>   - **Quote** (capture): &gt; &quot;| 60 | 32 | `sha_fw` | all-zeros — see \&quot;sha_fw caveat\&quot; below |&quot;</span>
+<span id="L161"><a href="#L161">  161</a> - **Notes**: `sha_fw` exists in the public NXP header and in our capture. On our chip it was all-zeros because the firmware was RAM-loaded via gdb, bypassing measured boot (first-light.md &quot;sha_fw caveat&quot;: &quot;ELE refuses to lie about a measurement it never took&quot;). So the field is present and is a *firmware* measurement, but we have NOT observed it populated with a real value.</span>
+<span id="L162"><a href="#L162">  162</a> </span>
+<span id="L163"><a href="#L163">  163</a> ## Claim: public material does not document whether the token measures OEM-application code</span>
+<span id="L164"><a href="#L164">  164</a> - **Draft**: &quot;Public material does not document whether the run-time attestation token reports a measurement of the \emph{OEM application} code (as opposed to ROM-patch and device-identity fields only); EdgeLock~2GO issues device-identity DACs only. This is a documented gap in the public collateral, not a property we have confirmed or refuted.&quot;</span>
+<span id="L165"><a href="#L165">  165</a> - **Status**: open/unsourced (the gap IS the point — quoting the device-identity-only language that IS published)</span>
+<span id="L166"><a href="#L166">  166</a> - **Source (what the token DOES field)**: &lt;workspace&gt;/paper/refs/nxp-ele/imx-secure-enclave/repo/include/hsm/internal/hsm_dev_attest.h — the only measurement-like fields are `sha_rom_patch` (ROM patch fuses), `sha_fw` (installed FW SHA), and `oem_srkh` (OEM Super Root Key Hash = signer identity, not code).</span>
+<span id="L167"><a href="#L167">  167</a>   - **Quote**: &gt; &quot;//!&lt; pointer to the buffer containing SHA256 of Sentinel ROM patch fuses&quot;</span>
+<span id="L168"><a href="#L168">  168</a>   - **Quote**: &gt; &quot;//!&lt; pointer to the buffer of OEM SRKH (version 2)&quot;</span>
+<span id="L169"><a href="#L169">  169</a> - **Source (EL2GO = device identity, not code)**: &lt;workspace&gt;/paper/refs/nxp-ele/edgelock2go/NXP-EDGELOCK-2GO-factsheet.txt lines 81-84.</span>
+<span id="L170"><a href="#L170">  170</a>   - **Quote**: &gt; &quot;Secure injection of device attestation keys into / device / Flexible options for delivery of device attestation / certificates&quot;</span>
+<span id="L171"><a href="#L171">  171</a> - **Notes**: This is the deliberately-open claim. The public header&#x27;s fields are ROM-patch, installed-FW SHA, and OEM SRKH (signer-key hash, MRSIGNER-style, NOT a per-application code measurement). `sha_fw` (&quot;first 256 bits of installed FW SHA&quot;) is the closest thing to a code measurement but the docs do not state WHAT image it covers or whether an OEM application is measured separately — and our one capture had it zeroed. EL2GO collateral speaks only of &quot;device attestation keys/certificates&quot; (identity), never code attestation. So: the gap is real and correctly marked open. The verbatim device-identity-only language is the factsheet&#x27;s &quot;device attestation keys/certificates&quot; + the header&#x27;s OEM-SRKH (signer, not code).</span>
+<span id="L172"><a href="#L172">  172</a> </span>
+<span id="L173"><a href="#L173">  173</a> ---</span>
+<span id="L174"><a href="#L174">  174</a> </span>
+<span id="L175"><a href="#L175">  175</a> ## Coverage summary</span>
+<span id="L176"><a href="#L176">  176</a> </span>
+<span id="L177"><a href="#L177">  177</a> 15 distinct claims. 9 fully VERIFIED against public NXP docs (on-die subsystem;</span>
+<span id="L178"><a href="#L178">  178</a> own-firmware/sealed-ROM/RAM/PUF; ELE-AP &quot;Root of Trust for platform security&quot; +</span>
+<span id="L179"><a href="#L179">  179</a> &quot;not customer programmable&quot;; on-die integration; AHAB secure boot; EL2GO injects</span>
+<span id="L180"><a href="#L180">  180</a> device-attestation keys/certs; EL2GO OEM-controlled cert material; token carries</span>
+<span id="L181"><a href="#L181">  181</a> `sha_fw`). 4 are EMPIRICAL from our own RT1180-EVK work (272-byte/V2/soc_id=0x1180;</span>
+<span id="L182"><a href="#L182">  182</a> P-384/SHA-384/96-byte randomized sig; root-key recovery via candidate-set</span>
+<span id="L183"><a href="#L183">  183</a> intersection with UG10192 gating; edge-tee-attest-v1 P-256 dual-signature format) —</span>
+<span id="L184"><a href="#L184">  184</a> all backed by committed captures/scripts. 2 are correctly OPEN: the OEM-application</span>
+<span id="L185"><a href="#L185">  185</a> code-measurement gap (the paper&#x27;s central point — public token fields are ROM-patch,</span>
+<span id="L186"><a href="#L186">  186</a> installed-FW SHA, and OEM-SRKH-signer-identity only; no documented per-app code</span>
+<span id="L187"><a href="#L187">  187</a> measurement; EL2GO is device-identity-only) and the chain-depth-≥2 / universal-root-</span>
+<span id="L188"><a href="#L188">  188</a> vs-per-die question (hedged in draft; the only clean evidence is one recovered key +</span>
+<span id="L189"><a href="#L189">  189</a> an unresolved either/or in the memory file).</span>
+<span id="L190"><a href="#L190">  190</a> </span>
+<span id="L191"><a href="#L191">  191</a> ## Open items / recommended draft fixes</span>
+<span id="L192"><a href="#L192">  192</a> 1. ✅ FIXED (2026-06-07). CITATION: the &quot;Root of Trust for platform security&quot; /</span>
+<span id="L193"><a href="#L193">  193</a>    not-customer-programmable quotes are in IMXRT1180RM.pdf, NOT RM00284.pdf (the family</span>
+<span id="L194"><a href="#L194">  194</a>    ELE HSM *API* ref). Bib entries added and distinguished: `nxp_imxrt1180rm` (RT1180 RM,</span>
+<span id="L195"><a href="#L195">  195</a>    the RoT-prose source) and `nxp_rm00284` (ELE HSM API family ref). bg-nxp.tex prose says</span>
+<span id="L196"><a href="#L196">  196</a>    &quot;RT1180 reference manual&quot; which correctly denotes IMXRT1180RM.</span>
+<span id="L197"><a href="#L197">  197</a> 2. ✅ FIXED (2026-06-07). DCL mechanism now sourced to the CSA DCL white paper</span>
+<span id="L198"><a href="#L198">  198</a>    (`refs/matter/csa-DCL_Whitepaper.txt`, bib key `csa_dcl_whitepaper`), NXP-as-PAA to the</span>
+<span id="L199"><a href="#L199">  199</a>    NXP factsheet. Both halves of the draft sentence grounded; see the claim block above.</span>
+<span id="L200"><a href="#L200">  200</a> 3. ✅ FIXED (2026-06-07). &quot;recording the boot chain&quot; → &quot;verifying the boot chain&quot; in</span>
+<span id="L201"><a href="#L201">  201</a>    bg-nxp.tex (AHAB authenticates/verifies; the measurement aspect lives in the token</span>
+<span id="L202"><a href="#L202">  202</a>    fields `sha_rom_patch`/`sha_fw`, not in AHAB&#x27;s described behavior).</span>
+<span id="L203"><a href="#L203">  203</a>    (former item 3) The AHAB sentence is not backed by the AHAB boot-ROM text</span>
+<span id="L204"><a href="#L204">  204</a>    (which says authenticate/verify, not record). The recording/measurement aspect lives in</span>
+<span id="L205"><a href="#L205">  205</a>    the attestation token fields (`sha_rom_patch`/`sha_fw`). Reword or cross-cite.</span>
+<span id="L206"><a href="#L206">  206</a> 4. &quot;fabricated together with&quot; is an inference from &quot;integrated on-die / physically isolated&quot;;</span>
+<span id="L207"><a href="#L207">  207</a>    no verbatim &quot;fabricated&quot; phrase. Consider &quot;integrated on-die with&quot;.</span>
+<span id="L208"><a href="#L208">  208</a> 5. `sha_fw` was zero on our capture (RAM-loaded fw bypassed measured boot) — we have not</span>
+<span id="L209"><a href="#L209">  209</a>    observed a populated firmware measurement. Fine as written (&quot;the token carries a field&quot;)</span>
+<span id="L210"><a href="#L210">  210</a>    but do not upgrade to &quot;we measured firmware X&quot;.</span>
+<span id="L211"><a href="#L211">  211</a> 6. P-384 (ELE device key) vs P-256 (app/chip key in edge-tee-attest-v1) are two different</span>
+<span id="L212"><a href="#L212">  212</a>    keys; section is correct but a reader could conflate them.</span></pre>

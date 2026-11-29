@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "status": "adapter_and_category_enabled_finalized_application_paused",
+  "contract": "SilabsAdmissionV1",
+  "chain_id": 11155111,
+  "source_commit": "abea28d",
+  "artifact_sha256": "69ca7f1186b00c631ed883e811f282d81c4a708e7ce01cf296a8b3c8402cea02",
+  "creation_sha256": "6e16d026097dee331fcdb1fe56dbb8f98b94fcb47bd0febde4084a9cad0e9d51",
+  "deployer": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+  "constructor_args": [
+    "0x6aA1136a52EC5f556834e35Bf8B558a53a0581a4",
+    "0xdbf5f0b3b3fded073c5f19289548e626adcb1f8f5346b93351c2d5775fa72153",
+    12289,
+    "0xdedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af"
+  ],
+  "address": "0x2AdF57BAE6728000716783328DA378d92E13d2f2",
+  "runtime_keccak": "0xcc3026d4452cc78eea3d7d59e4e3a045b376a22ae65d318a484de2d1ab38418f",
+  "adapter_receipt": {
+    "transaction_hash": "0xc2481c069d16d9368f23dd4b8358cf59e29639cbb25d9f9023ad993b1cb78b2d",
+    "block_number": 11768119,
+    "block_hash": "0xf4c40752ff17cd01d4e64c74a84bb5e77627c096d375e76894c8f4fa346a95e4",
+    "status": 1,
+    "gas_used": 1888802,
+    "finality": "finalized"
+  },
+  "category": "0x882c0c9ef17a6cfbbc7feaa449da7f92d32d13e64875614de503a9af5febfb89",
+  "family": "0xfbad068e06e4c5be7096a10bde1b56673f8036148c4217d8cce96769dde10128",
+  "policy": "0x56ca66d362afd9a32790a63b3f45b79785154ebd16200075a5051af289ceaa8c",
+  "overall_eligible": true,
+  "category_status": "enabled_at_finalized_block_11768331",
+  "application_status": "paused",
+  "admission_status": "no_fresh_member",
+  "artifact_file": "config/deployments/silabs_adapter.artifact.json",
+  "category_receipt": {
+    "transaction_hash": "0xe35aa4576cdfabede2d92029d9c2b517b26a975245ff91f981d5c565759ac43c",
+    "block_number": 11768214,
+    "block_hash": "0x8c472766a912f3ca2e4876a8fc0184d93f3c5f231a5b6c1e7afdd55744c8bad7",
+    "status": 1,
+    "gas_used": 139976,
+    "finality": "finalized"
+  },
+  "enable_receipt": {
+    "transaction_hash": "0xfc1e569b213eeb5fe316d5ae859432a490637c347ef799fa13852db3d0385de7",
+    "block_number": 11768311,
+    "block_hash": "0x5906485550ad07f395bc2223f33ad1bc8762b4b5e4814bd8e0770081b555d166",
+    "status": 1,
+    "gas_used": 31091,
+    "finality": "finalized",
+    "calldata_sha256": "29d131604ec22f9e9ad5a413eb72766d7d3ac34e7aa003c5ee8c9490dc5fb831"
+  },
+  "historical_v1_retirement_receipt": {
+    "transaction_hash": "0x560924fd9c456f7c81eac5032f067b336264bb61ecfb7e1bb84363c1c110edaf",
+    "block_number": 11768458,
+    "block_hash": "0x1cfeb631198361bff76714d08944e8b5c4f52f9c524325c3798084460195e84f",
+    "status": 1,
+    "gas_used": 31079,
+    "finality": "finalized",
+    "calldata_sha256": "a962d5c271fb4e835de4179b540874c72cefeeb8ab94a9c01b66a7deeeab0bcb"
+  },
+  "finalized_observation": {
+    "block_number": 11768459,
+    "block_hash": "0xf40a6d61a8a773198b0c428d272f5cc7f801f3d45ce1c48b4ad502d1ea0438ca",
+    "category_enabled": true,
+    "historical_v1_category_enabled": false,
+    "application_paused": true,
+    "category_adapter_code_hash_matches": true,
+    "verification_mode": "HTTPS Sepolia RPC canonical receipts and finalized state; provider trust assumption"
+  },
+  "retirement_raw_rpc_archive": "data/silabs/chain/v1-retirement-finality-20260923.json",
+  "selection": "canonical V2 category selected; historical V1 disabled at finalized checkpoint; application paused"
+}

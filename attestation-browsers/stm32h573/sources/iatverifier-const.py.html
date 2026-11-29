@@ -1,0 +1,100 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>iatverifier-const.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="iatverifier-const.py">raw file</a></p><h1>iatverifier-const.py</h1><p>ST IAT_Verifier in X-CUBE-SEC-M-H5 v2.1.0 (Arm iat-verifier, BSD-3-Clause); the package is a login-gated ST download, extracted locally and gitignored</p><p>No public URL. Origin: stm32h5-stirot/x-cube-sec-m-h5/X-CUBE-SEC-M-H5_V2.1.0/Utilities/PC_Software/IAT_Verifier/iatverifier/const.py</p><pre><span id="L1"><a href="#L1">    1</a> # -----------------------------------------------------------------------------</span>
+<span id="L2"><a href="#L2">    2</a> # Copyright (c) 2019, Arm Limited. All rights reserved.</span>
+<span id="L3"><a href="#L3">    3</a> #</span>
+<span id="L4"><a href="#L4">    4</a> # SPDX-License-Identifier: BSD-3-Clause</span>
+<span id="L5"><a href="#L5">    5</a> #</span>
+<span id="L6"><a href="#L6">    6</a> # -----------------------------------------------------------------------------</span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a> # IAT custom claims</span>
+<span id="L9"><a href="#L9">    9</a> ARM_RANGE = -75000</span>
+<span id="L10"><a href="#L10">   10</a> PROFILE_ID = ARM_RANGE</span>
+<span id="L11"><a href="#L11">   11</a> CLIENT_ID = ARM_RANGE - 1</span>
+<span id="L12"><a href="#L12">   12</a> SECURITY_LIFECYCLE = ARM_RANGE - 2</span>
+<span id="L13"><a href="#L13">   13</a> IMPLEMENTATION_ID = ARM_RANGE - 3</span>
+<span id="L14"><a href="#L14">   14</a> BOOT_SEED = ARM_RANGE - 4</span>
+<span id="L15"><a href="#L15">   15</a> HARDWARE_ID = ARM_RANGE - 5</span>
+<span id="L16"><a href="#L16">   16</a> SW_COMPONENTS = ARM_RANGE - 6</span>
+<span id="L17"><a href="#L17">   17</a> NO_MEASUREMENTS = ARM_RANGE - 7</span>
+<span id="L18"><a href="#L18">   18</a> CHALLENGE = ARM_RANGE - 8  # nonce</span>
+<span id="L19"><a href="#L19">   19</a> INSTANCE_ID = ARM_RANGE - 9  # UEID</span>
+<span id="L20"><a href="#L20">   20</a> ORIGINATOR = ARM_RANGE - 10  # originator</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a> # SW component IDs</span>
+<span id="L24"><a href="#L24">   24</a> SW_COMPONENT_RANGE = 0</span>
+<span id="L25"><a href="#L25">   25</a> SW_COMPONENT_TYPE = SW_COMPONENT_RANGE + 1</span>
+<span id="L26"><a href="#L26">   26</a> MEASUREMENT_VALUE = SW_COMPONENT_RANGE + 2</span>
+<span id="L27"><a href="#L27">   27</a> SW_COMPONENT_VERSION = SW_COMPONENT_RANGE + 4</span>
+<span id="L28"><a href="#L28">   28</a> SIGNER_ID = SW_COMPONENT_RANGE + 5</span>
+<span id="L29"><a href="#L29">   29</a> MEASUREMENT_DESCRIPTION = SW_COMPONENT_RANGE + 6</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> </span>
+<span id="L32"><a href="#L32">   32</a> NAMES = {</span>
+<span id="L33"><a href="#L33">   33</a>     INSTANCE_ID: &#x27;INSTANCE_ID&#x27;,</span>
+<span id="L34"><a href="#L34">   34</a>     CHALLENGE: &#x27;CHALLENGE&#x27;,</span>
+<span id="L35"><a href="#L35">   35</a>     IMPLEMENTATION_ID: &#x27;IMPLEMENTATION_ID&#x27;,</span>
+<span id="L36"><a href="#L36">   36</a>     SW_COMPONENTS: &#x27;SW_COMPONENTS&#x27;,</span>
+<span id="L37"><a href="#L37">   37</a>     SW_COMPONENT_TYPE: &#x27;SW_COMPONENT_TYPE&#x27;,</span>
+<span id="L38"><a href="#L38">   38</a>     SW_COMPONENT_VERSION: &#x27;SW_COMPONENT_VERSION&#x27;,</span>
+<span id="L39"><a href="#L39">   39</a>     CLIENT_ID: &#x27;CLIENT_ID&#x27;,</span>
+<span id="L40"><a href="#L40">   40</a>     SECURITY_LIFECYCLE: &#x27;SECURITY_LIFECYCLE&#x27;,</span>
+<span id="L41"><a href="#L41">   41</a>     BOOT_SEED: &#x27;BOOT_SEED&#x27;,</span>
+<span id="L42"><a href="#L42">   42</a>     SIGNER_ID: &#x27;SIGNER_ID&#x27;,</span>
+<span id="L43"><a href="#L43">   43</a>     NO_MEASUREMENTS: &#x27;NO_MEASUREMENTS&#x27;,</span>
+<span id="L44"><a href="#L44">   44</a>     MEASUREMENT_VALUE: &#x27;MEASUREMENT_VALUE&#x27;,</span>
+<span id="L45"><a href="#L45">   45</a>     MEASUREMENT_DESCRIPTION: &#x27;MEASUREMENT_DESCRIPTION&#x27;,</span>
+<span id="L46"><a href="#L46">   46</a>     HARDWARE_ID: &#x27;HARDWARE_ID&#x27;,</span>
+<span id="L47"><a href="#L47">   47</a>     ORIGINATOR: &#x27;ORIGINATOR&#x27;,</span>
+<span id="L48"><a href="#L48">   48</a>     PROFILE_ID: &#x27;PROFILE_ID&#x27;,</span>
+<span id="L49"><a href="#L49">   49</a> }</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a> </span>
+<span id="L52"><a href="#L52">   52</a> IS_UTF_8 = [&#x27;SW_COMPONENT_TYPE&#x27;, &#x27;SW_COMPONENT_VERSION&#x27;,</span>
+<span id="L53"><a href="#L53">   53</a>             &#x27;MEASUREMENT_DESCRIPTION&#x27;, &#x27;ORIGNATOR&#x27;, &#x27;PROFILE_ID&#x27;]</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> MANDATORY_CLAIMS = [</span>
+<span id="L57"><a href="#L57">   57</a>     INSTANCE_ID,</span>
+<span id="L58"><a href="#L58">   58</a>     IMPLEMENTATION_ID,</span>
+<span id="L59"><a href="#L59">   59</a>     CLIENT_ID,</span>
+<span id="L60"><a href="#L60">   60</a>     CHALLENGE,</span>
+<span id="L61"><a href="#L61">   61</a>     SECURITY_LIFECYCLE,</span>
+<span id="L62"><a href="#L62">   62</a>     BOOT_SEED,</span>
+<span id="L63"><a href="#L63">   63</a> ]</span>
+<span id="L64"><a href="#L64">   64</a> </span>
+<span id="L65"><a href="#L65">   65</a> MANDATORY_SW_COMPONENT_CLAIMS = [</span>
+<span id="L66"><a href="#L66">   66</a>     MEASUREMENT_VALUE,</span>
+<span id="L67"><a href="#L67">   67</a> ]</span>
+<span id="L68"><a href="#L68">   68</a> </span>
+<span id="L69"><a href="#L69">   69</a> ALLOWED_SW_COMPONENT_CLAIMS = [</span>
+<span id="L70"><a href="#L70">   70</a>     SW_COMPONENT_TYPE,</span>
+<span id="L71"><a href="#L71">   71</a>     SW_COMPONENT_VERSION,</span>
+<span id="L72"><a href="#L72">   72</a>     MEASUREMENT_VALUE,</span>
+<span id="L73"><a href="#L73">   73</a>     MEASUREMENT_DESCRIPTION,</span>
+<span id="L74"><a href="#L74">   74</a>     SIGNER_ID,</span>
+<span id="L75"><a href="#L75">   75</a> ]</span>
+<span id="L76"><a href="#L76">   76</a> </span>
+<span id="L77"><a href="#L77">   77</a> </span>
+<span id="L78"><a href="#L78">   78</a> HASH_SIZES = [32, 48, 64]</span>
+<span id="L79"><a href="#L79">   79</a> </span>
+<span id="L80"><a href="#L80">   80</a> </span>
+<span id="L81"><a href="#L81">   81</a> # Security Lifecycle claims</span>
+<span id="L82"><a href="#L82">   82</a> SL_UNKNOWN = 0x1000</span>
+<span id="L83"><a href="#L83">   83</a> SL_PSA_ROT_PROVISIONING = 0x2000</span>
+<span id="L84"><a href="#L84">   84</a> SL_SECURED = 0x3000</span>
+<span id="L85"><a href="#L85">   85</a> SL_SECURED_LOCKED = 0x3001</span>
+<span id="L86"><a href="#L86">   86</a> SL_NON_PSA_ROT_DEBUG = 0x4000</span>
+<span id="L87"><a href="#L87">   87</a> SL_RECOVERABLE_PSA_ROT_DEBUG = 0x5000</span>
+<span id="L88"><a href="#L88">   88</a> SL_PSA_LIFECYCLE_DECOMMISSIONED = 0x6000</span>
+<span id="L89"><a href="#L89">   89</a> </span>
+<span id="L90"><a href="#L90">   90</a> dict_SL_NAMES = {</span>
+<span id="L91"><a href="#L91">   91</a>     SL_UNKNOWN: &#x27;SL_UNKNOWN&#x27;,</span>
+<span id="L92"><a href="#L92">   92</a>     SL_PSA_ROT_PROVISIONING: &#x27;SL_PSA_ROT_PROVISIONING&#x27;,</span>
+<span id="L93"><a href="#L93">   93</a>     SL_SECURED: &#x27;SL_SECURED&#x27;,</span>
+<span id="L94"><a href="#L94">   94</a>     SL_SECURED_LOCKED: &#x27;SL_SECURED_LOCKED&#x27;,</span>
+<span id="L95"><a href="#L95">   95</a>     SL_NON_PSA_ROT_DEBUG: &#x27;SL_NON_PSA_ROT_DEBUG&#x27;,</span>
+<span id="L96"><a href="#L96">   96</a>     SL_RECOVERABLE_PSA_ROT_DEBUG: &#x27;SL_RECOVERABLE_PSA_ROT_DEBUG&#x27;,</span>
+<span id="L97"><a href="#L97">   97</a>     SL_PSA_LIFECYCLE_DECOMMISSIONED: &#x27;SL_PSA_LIFECYCLE_DECOMMISSIONED&#x27;,</span>
+<span id="L98"><a href="#L98">   98</a> }</span>
+<span id="L99"><a href="#L99">   99</a> </span>
+<span id="L100"><a href="#L100">  100</a> </span></pre>

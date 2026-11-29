@@ -1,0 +1,81 @@
+{
+  "silabs-eat-claims.txt": {
+    "origin": "tools/paper_review/attestation_browsers/silabs_simg301/sources/silabs-eat-claims.txt",
+    "sha256": "ccd2d39f9ec11c290064bebb5a66a884b29f2c6fdb666592d81259b8ecd454e9",
+    "url": "https://docs.silabs.com/iot-security/latest/authenticating-devices-using-device-certificates/05-r-entityattestationtoken",
+    "revision": "docs.silabs.com IoT Security 1.2.3, page saved 2026-06-11 (HTML SHA-256 0acb4a1a0161fdfc28394a537389e2b4e9769a123e2c65290b7b63278ac2fad2); markup-stripped text"
+  },
+  "an1268-rev0.6.txt": {
+    "origin": "tools/paper_review/attestation_browsers/silabs_simg301/sources/an1268-rev0.6.txt",
+    "sha256": "cbe8cf0f876baeb0d7947e3e3f78ef1648e23595a47aefd76b184019a5c78b08",
+    "url": "https://www.silabs.com/documents/public/application-notes/an1268-efr32-secure-identity.pdf",
+    "revision": "AN1268 Rev. 0.6 (archived; superseded by online docs); pdftotext 22.02.0 -layout of silabs-secure-vault/refs/an1268-secure-identity.pdf (PDF SHA-256 12ec0efff018ad2c62fa28b8bdbcbe046b548234986814b2ccc9b0ac6ed6279c)",
+    "pdf_pages": true
+  },
+  "an1504-rev0.1.txt": {
+    "origin": "tools/paper_review/attestation_browsers/silabs_simg301/sources/an1504-rev0.1.txt",
+    "sha256": "790d98a9c42162fd2b3f7d086471257f1aa8c31d64f5a85134b410505b7d5c7d",
+    "url": "https://www.silabs.com/documents/public/application-notes/an1504-series-3-security-overview.pdf",
+    "revision": "AN1504 Rev. 0.1; pdftotext 22.02.0 -layout of silabs-secure-vault/hw/docs/an1504-series-3-security-overview.pdf (PDF SHA-256 8a4ed55e6ed869a838dbb9ff963b120712f00bcad6fa512d896d8d1989aed7e0)",
+    "pdf_pages": true
+  },
+  "an1218-rev1.1.txt": {
+    "origin": "tools/paper_review/attestation_browsers/silabs_simg301/sources/an1218-rev1.1.txt",
+    "sha256": "d91416376f7caa2d972ee706e31859d60058f46d84a6ec8695cfe3678f87c8b6",
+    "url": "https://www.silabs.com/documents/public/application-notes/an1218-secure-boot-with-rtsl.pdf",
+    "revision": "AN1218 Rev. 1.1 (Series 2 secure boot application note); pdftotext 22.02.0 -layout of silabs-secure-vault/refs/an1218-secure-boot-rtsl.pdf (PDF SHA-256 d5b2cc1322899d7599f8018efa8dda800b9352f73276eeb84708ebfbbac63266)",
+    "pdf_pages": true
+  },
+  "sdk-app_se_manager_attestation.c": {
+    "origin": "silabs-secure-vault/hw/simplicity_sdk/app/common/example/se_manager_attestation/app_se_manager_attestation.c",
+    "sha256": "6a9378d4bef2864715b79909c004245970186e06c9e714e16a4ab3d2f7555ae7",
+    "url": "https://github.com/SiliconLabs/simplicity_sdk/blob/v2025.6.3/app/common/example/se_manager_attestation/app_se_manager_attestation.c",
+    "revision": "Simplicity SDK v2025.6.3 (local copy byte-identical to the GitHub tag, checked 2026-09-23)",
+    "line_anchors": true
+  },
+  "sdk-sl_se_manager_util.c": {
+    "origin": "silabs-secure-vault/hw/simplicity_sdk/platform/security/sl_component/se_manager/src/sl_se_manager_util.c",
+    "sha256": "c9eee672a8e6d489d63956eadd449517d84794fad09d61e36a0a32d251763561",
+    "url": "https://github.com/SiliconLabs/simplicity_sdk/blob/v2025.6.3/platform/security/sl_component/se_manager/src/sl_se_manager_util.c",
+    "revision": "Simplicity SDK v2025.6.3 (local copy byte-identical to the GitHub tag, checked 2026-09-23)",
+    "line_anchors": true
+  },
+  "sdk-app_mbedtls_x509.c": {
+    "origin": "silabs-secure-vault/hw/simplicity_sdk/app/common/example/se_manager_secure_identity/app_mbedtls_x509.c",
+    "sha256": "eff260c349c6565367f7818090355abc34cba9dd41e4eb678a1e765a535bda7a",
+    "url": "https://github.com/SiliconLabs/simplicity_sdk/blob/v2025.6.3/app/common/example/se_manager_secure_identity/app_mbedtls_x509.c",
+    "revision": "Simplicity SDK v2025.6.3 (local copy byte-identical to the GitHub tag, checked 2026-09-23)",
+    "line_anchors": true
+  },
+  "sdk-application_properties.h": {
+    "origin": "silabs-secure-vault/hw/simplicity_sdk/platform/bootloader/api/application_properties.h",
+    "sha256": "c9d953650abe69ca55a14e0d27ee5cd315785a2386fb30bf1b6572ac8d7af8c5",
+    "url": "https://github.com/SiliconLabs/simplicity_sdk/blob/v2025.6.3/platform/bootloader/api/application_properties.h",
+    "revision": "Simplicity SDK v2025.6.3 (local copy byte-identical to the GitHub tag, checked 2026-09-23)",
+    "line_anchors": true
+  },
+  "SilabsVerifier.sol": {
+    "origin": "experiment-workspace/contracts/silabs/SilabsVerifier.sol",
+    "sha256": "ee4c9dabdd082e3ac117b6d4f0f099f183714246005b45ced9309df916003084",
+    "url": null,
+    "revision": "Untracked working-tree file in the no-oem-experiments workspace, snapshot 2026-09-23; not deployed"
+  },
+  "SilabsAdmissionV1.sol": {
+    "origin": "experiment-workspace/contracts/silabs/SilabsAdmissionV1.sol",
+    "sha256": "b3d4705157964129f283932408ed950dca890fb69e52ea05ab0bb8599dbc27b6",
+    "url": null,
+    "revision": "Untracked working-tree file in the no-oem-experiments workspace, snapshot 2026-09-23; not deployed"
+  },
+  "BURN-RUNBOOK.md": {
+    "origin": "silabs-secure-vault/hw/provision/BURN-RUNBOOK.md",
+    "sha256": "273cd89dee99f4b7deec255a569862241be72b22a75384ffd604c3061ff1ca4f",
+    "url": null,
+    "revision": "Local provisioning runbook, 2026-06-12; sibling repository name replaced by \"interop-repo\" for anonymous review; the pin is of the edited text"
+  },
+  "user_configuration.json": {
+    "origin": "silabs-secure-vault/hw/provision/user_configuration.json",
+    "sha256": "6aa16dd9dd980133e771467099d69576229a1ecc1ca411a6f39677daecb71ff0",
+    "url": null,
+    "revision": "Owner OTP configuration file passed to commander security writeconfig, 2026-06-12"
+  }
+}

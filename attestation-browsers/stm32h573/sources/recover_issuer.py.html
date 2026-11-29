@@ -1,0 +1,136 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>recover_issuer.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="recover_issuer.py">raw file</a></p><h1>recover_issuer.py</h1><p>Research tool, edge-tee repository (2026-08-18)</p><p>No public URL. Origin: stm32h5-stirot/host/recover_issuer.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Recover candidate issuer public keys from a DUA leaf&#x27;s ECDSA signature.</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> ST delivers the &quot;ST CA 01 for STM32 Initial Attestation&quot; certificate only under</span>
+<span id="L5"><a href="#L5">    5</a> licence, so the attestation trust anchor cannot be fetched. But a P-256 signature</span>
+<span id="L6"><a href="#L6">    6</a> plus the message it covers determines the signing key up to two candidates, and</span>
+<span id="L7"><a href="#L7">    7</a> the leaf carries both. So the anchor can be *derived* from silicon you own</span>
+<span id="L8"><a href="#L8">    8</a> instead of obtained.</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a> One die is not enough: verifying a leaf against a key recovered from that same</span>
+<span id="L11"><a href="#L11">   11</a> leaf is circular, and both candidates &quot;work&quot; by construction. Two independently</span>
+<span id="L12"><a href="#L12">   12</a> purchased dies signed by the same CA give two candidate pairs whose intersection</span>
+<span id="L13"><a href="#L13">   13</a> is a single key — that is a determination, not a circularity. Feed as many packs</span>
+<span id="L14"><a href="#L14">   14</a> as you have; the script intersects across all of them.</span>
+<span id="L15"><a href="#L15">   15</a> </span>
+<span id="L16"><a href="#L16">   16</a>     python3 recover_issuer.py leaf_a.pem leaf_b.pem [...]</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> Positive control: run the machinery on the DUA *user* leaf first, whose real root</span>
+<span id="L19"><a href="#L19">   19</a> IS published. If the recovered set for that leaf contains the published key, the</span>
+<span id="L20"><a href="#L20">   20</a> reconstruction and recovery are sound on this part, and the init-attestation</span>
+<span id="L21"><a href="#L21">   21</a> result can be believed.</span>
+<span id="L22"><a href="#L22">   22</a> &quot;&quot;&quot;</span>
+<span id="L23"><a href="#L23">   23</a> import argparse</span>
+<span id="L24"><a href="#L24">   24</a> import hashlib</span>
+<span id="L25"><a href="#L25">   25</a> import sys</span>
+<span id="L26"><a href="#L26">   26</a> </span>
+<span id="L27"><a href="#L27">   27</a> from cryptography import x509</span>
+<span id="L28"><a href="#L28">   28</a> from cryptography.hazmat.primitives.asymmetric import ec</span>
+<span id="L29"><a href="#L29">   29</a> from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> P = 2**256 - 2**224 + 2**192 + 2**96 - 1</span>
+<span id="L32"><a href="#L32">   32</a> N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551</span>
+<span id="L33"><a href="#L33">   33</a> A = P - 3</span>
+<span id="L34"><a href="#L34">   34</a> B = 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B</span>
+<span id="L35"><a href="#L35">   35</a> G = (0x6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296,</span>
+<span id="L36"><a href="#L36">   36</a>      0x4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5)</span>
+<span id="L37"><a href="#L37">   37</a> </span>
+<span id="L38"><a href="#L38">   38</a> </span>
+<span id="L39"><a href="#L39">   39</a> def inv(x, m):</span>
+<span id="L40"><a href="#L40">   40</a>     return pow(x, m - 2, m)</span>
+<span id="L41"><a href="#L41">   41</a> </span>
+<span id="L42"><a href="#L42">   42</a> </span>
+<span id="L43"><a href="#L43">   43</a> def add(p, q):</span>
+<span id="L44"><a href="#L44">   44</a>     if p is None:</span>
+<span id="L45"><a href="#L45">   45</a>         return q</span>
+<span id="L46"><a href="#L46">   46</a>     if q is None:</span>
+<span id="L47"><a href="#L47">   47</a>         return p</span>
+<span id="L48"><a href="#L48">   48</a>     if p[0] == q[0] and (p[1] + q[1]) % P == 0:</span>
+<span id="L49"><a href="#L49">   49</a>         return None</span>
+<span id="L50"><a href="#L50">   50</a>     lam = ((3 * p[0] * p[0] + A) * inv(2 * p[1], P) if p == q</span>
+<span id="L51"><a href="#L51">   51</a>            else (q[1] - p[1]) * inv(q[0] - p[0], P)) % P</span>
+<span id="L52"><a href="#L52">   52</a>     x = (lam * lam - p[0] - q[0]) % P</span>
+<span id="L53"><a href="#L53">   53</a>     return (x, (lam * (p[0] - x) - p[1]) % P)</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> def mul(k, p):</span>
+<span id="L57"><a href="#L57">   57</a>     r, k = None, k % N</span>
+<span id="L58"><a href="#L58">   58</a>     while k:</span>
+<span id="L59"><a href="#L59">   59</a>         if k &amp; 1:</span>
+<span id="L60"><a href="#L60">   60</a>             r = add(r, p)</span>
+<span id="L61"><a href="#L61">   61</a>         p = add(p, p)</span>
+<span id="L62"><a href="#L62">   62</a>         k &gt;&gt;= 1</span>
+<span id="L63"><a href="#L63">   63</a>     return r</span>
+<span id="L64"><a href="#L64">   64</a> </span>
+<span id="L65"><a href="#L65">   65</a> </span>
+<span id="L66"><a href="#L66">   66</a> def recover(cert: x509.Certificate) -&gt; set[str]:</span>
+<span id="L67"><a href="#L67">   67</a>     &quot;&quot;&quot;The (at most two) public keys that could have produced this signature.&quot;&quot;&quot;</span>
+<span id="L68"><a href="#L68">   68</a>     sig = cert.signature</span>
+<span id="L69"><a href="#L69">   69</a>     # ST&#x27;s DUA PKI stores r||s raw in some paths and DER in others; accept both.</span>
+<span id="L70"><a href="#L70">   70</a>     if len(sig) == 64:</span>
+<span id="L71"><a href="#L71">   71</a>         r, s = int.from_bytes(sig[:32], &quot;big&quot;), int.from_bytes(sig[32:], &quot;big&quot;)</span>
+<span id="L72"><a href="#L72">   72</a>     else:</span>
+<span id="L73"><a href="#L73">   73</a>         r, s = decode_dss_signature(sig)</span>
+<span id="L74"><a href="#L74">   74</a>     e = int.from_bytes(hashlib.sha256(cert.tbs_certificate_bytes).digest(), &quot;big&quot;)</span>
+<span id="L75"><a href="#L75">   75</a> </span>
+<span id="L76"><a href="#L76">   76</a>     out = set()</span>
+<span id="L77"><a href="#L77">   77</a>     # R is a point whose x-coordinate is r; y is either root of the curve equation.</span>
+<span id="L78"><a href="#L78">   78</a>     y2 = (r * r * r + A * r + B) % P</span>
+<span id="L79"><a href="#L79">   79</a>     y = pow(y2, (P + 1) // 4, P)</span>
+<span id="L80"><a href="#L80">   80</a>     if (y * y - y2) % P:</span>
+<span id="L81"><a href="#L81">   81</a>         return out  # r is not a valid x-coordinate</span>
+<span id="L82"><a href="#L82">   82</a>     rinv = inv(r, N)</span>
+<span id="L83"><a href="#L83">   83</a>     for yy in (y, P - y):</span>
+<span id="L84"><a href="#L84">   84</a>         Q = mul(rinv, add(mul(s, (r, yy)), mul(N - e, G)))</span>
+<span id="L85"><a href="#L85">   85</a>         if Q is None:</span>
+<span id="L86"><a href="#L86">   86</a>             continue</span>
+<span id="L87"><a href="#L87">   87</a>         pub = ec.EllipticCurvePublicNumbers(Q[0], Q[1], ec.SECP256R1())</span>
+<span id="L88"><a href="#L88">   88</a>         # Keep only candidates that actually verify — cheap sanity on the math.</span>
+<span id="L89"><a href="#L89">   89</a>         try:</span>
+<span id="L90"><a href="#L90">   90</a>             pub.public_key().verify(</span>
+<span id="L91"><a href="#L91">   91</a>                 cert.signature if len(cert.signature) != 64 else</span>
+<span id="L92"><a href="#L92">   92</a>                 __import__(&quot;cryptography.hazmat.primitives.asymmetric.utils&quot;,</span>
+<span id="L93"><a href="#L93">   93</a>                            fromlist=[&quot;encode_dss_signature&quot;]).encode_dss_signature(r, s),</span>
+<span id="L94"><a href="#L94">   94</a>                 cert.tbs_certificate_bytes,</span>
+<span id="L95"><a href="#L95">   95</a>                 ec.ECDSA(cert.signature_hash_algorithm),</span>
+<span id="L96"><a href="#L96">   96</a>             )</span>
+<span id="L97"><a href="#L97">   97</a>         except Exception:</span>
+<span id="L98"><a href="#L98">   98</a>             continue</span>
+<span id="L99"><a href="#L99">   99</a>         out.add(f&quot;04{Q[0]:064x}{Q[1]:064x}&quot;)</span>
+<span id="L100"><a href="#L100">  100</a>     return out</span>
+<span id="L101"><a href="#L101">  101</a> </span>
+<span id="L102"><a href="#L102">  102</a> </span>
+<span id="L103"><a href="#L103">  103</a> def main() -&gt; int:</span>
+<span id="L104"><a href="#L104">  104</a>     ap = argparse.ArgumentParser(description=__doc__,</span>
+<span id="L105"><a href="#L105">  105</a>                                  formatter_class=argparse.RawDescriptionHelpFormatter)</span>
+<span id="L106"><a href="#L106">  106</a>     ap.add_argument(&quot;leaves&quot;, nargs=&quot;+&quot;, help=&quot;reconstructed leaf PEMs from DIFFERENT dies&quot;)</span>
+<span id="L107"><a href="#L107">  107</a>     args = ap.parse_args()</span>
+<span id="L108"><a href="#L108">  108</a> </span>
+<span id="L109"><a href="#L109">  109</a>     common = None</span>
+<span id="L110"><a href="#L110">  110</a>     for path in args.leaves:</span>
+<span id="L111"><a href="#L111">  111</a>         cert = x509.load_pem_x509_certificate(open(path, &quot;rb&quot;).read())</span>
+<span id="L112"><a href="#L112">  112</a>         cands = recover(cert)</span>
+<span id="L113"><a href="#L113">  113</a>         print(f&quot;{path}&quot;)</span>
+<span id="L114"><a href="#L114">  114</a>         print(f&quot;  subject : {cert.subject.rfc4514_string()}&quot;)</span>
+<span id="L115"><a href="#L115">  115</a>         print(f&quot;  issuer  : {cert.issuer.rfc4514_string()}&quot;)</span>
+<span id="L116"><a href="#L116">  116</a>         for c in sorted(cands):</span>
+<span id="L117"><a href="#L117">  117</a>             print(f&quot;  candidate {c[:34]}…&quot;)</span>
+<span id="L118"><a href="#L118">  118</a>         common = cands if common is None else (common &amp; cands)</span>
+<span id="L119"><a href="#L119">  119</a> </span>
+<span id="L120"><a href="#L120">  120</a>     print()</span>
+<span id="L121"><a href="#L121">  121</a>     if len(args.leaves) &lt; 2:</span>
+<span id="L122"><a href="#L122">  122</a>         print(&quot;ONE die only: both candidates are consistent by construction.&quot;)</span>
+<span id="L123"><a href="#L123">  123</a>         print(&quot;This is a prediction, NOT a trust anchor. Add a second die to decide.&quot;)</span>
+<span id="L124"><a href="#L124">  124</a>         return 0</span>
+<span id="L125"><a href="#L125">  125</a>     print(f&quot;intersection across {len(args.leaves)} dies: {len(common)} key(s)&quot;)</span>
+<span id="L126"><a href="#L126">  126</a>     for c in sorted(common):</span>
+<span id="L127"><a href="#L127">  127</a>         print(f&quot;  {c}&quot;)</span>
+<span id="L128"><a href="#L128">  128</a>     if len(common) == 1:</span>
+<span id="L129"><a href="#L129">  129</a>         print(&quot;\nA single surviving key across independent dies determines the CA key.&quot;)</span>
+<span id="L130"><a href="#L130">  130</a>     else:</span>
+<span id="L131"><a href="#L131">  131</a>         print(&quot;\nNot decided — feed another die, or the leaves share an issuer they should not.&quot;)</span>
+<span id="L132"><a href="#L132">  132</a>     return 0</span>
+<span id="L133"><a href="#L133">  133</a> </span>
+<span id="L134"><a href="#L134">  134</a> </span>
+<span id="L135"><a href="#L135">  135</a> if __name__ == &quot;__main__&quot;:</span>
+<span id="L136"><a href="#L136">  136</a>     sys.exit(main())</span></pre>

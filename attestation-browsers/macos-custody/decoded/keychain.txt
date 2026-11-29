@@ -1,0 +1,34 @@
+persist-store vs persist-replaced: (comparison)  / Keychain path; honest code stores, modified code reads /
+  unchanged:   / decoded; must be equal /
+    authData.rpIdHash: h'90a07dc69293aa64c279caed89cfebd3fde0ad92b510f752ed45ba829157fff6'  / same App ID /
+    clientData.public_key: BCMApy+6erswK+qppsDbhd4AxTjCknYRwQxeqQnVlodqdIoQeXyqffMlPYMzniedKfZpIImghb8LR7EnzdgnIqc=  / Keychain-held P-256 key /
+    custody.json plaintext_sha256: bX5iIkDmWTLLcm+XPTxYMTzLbgNozKq9CcMzTc51F/Q=  / written by the probe /
+    custody.json keychain_mode: "data_protection"
+  changed:   / decoded /
+    apple_cd_hash_hash_01:
+      persist-store: h'b0c0a1749dbcc3ac875bf3f050678d913e33e59efbf04c715878632189528401'
+      persist-replaced: h'a511ab8ee135b39dc7559b096839f0cc6632646fa35a579808f36f3580a0743d'
+    App Attest keyId:   / new key per check-in /
+      persist-store: DQ+3q9FLq0lHwiSfVM1cz6FUX3WBiWgyO4QEMwFsxsg=
+      persist-replaced: PyovY5qbHvS7sCipB+B94QeFjsIqv7aMDpZNsKA/vjM=
+    custody.json mode:
+      persist-store: "store"
+      persist-replaced: "read"
+    runtime.json variant:   / written by the probe /
+      persist-store: "honest"
+      persist-replaced: "modified"
+  rerun predicates:   / check.py, 2026-09-16T18:00Z /
+    approved-code policy: CDHash ∈ {persist-store}:
+      persist-store: accept
+      persist-replaced: cdhash_policy_failed
+    identity-only policy: no CDHash:
+      persist-store: accept
+      persist-replaced: accept
+    signature.der over own nonce, Keychain key:
+      persist-store: valid
+      persist-replaced: valid
+  archived:   / summary.json, written by the coordinator /
+    decisions[].admission:
+      persist-store: true
+      persist-replaced: false
+    persistent_replacement_can_use_key: true

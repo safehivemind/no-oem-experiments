@@ -1,0 +1,1033 @@
+{
+  "nonced": {
+    "": {
+      "name": "Console hex dump of the token",
+      "authority": "neutral",
+      "authority_label": "raw capture",
+      "role": "unchecked",
+      "meaning": "The SMAK_Appli example printed the token as hex on its serial console; this file keeps that hex. It holds one COSE_Sign1 item followed by bytes that are not part of it.",
+      "producer": "SMAK_Appli nonsecure application (our build with the host-nonce patch), 2026-08-23 ~19:45 local, board in product state Closed.",
+      "reference": "None. The file is the evidence, kept unchanged.",
+      "consumer": "decode.py splits it at the end of the first CBOR item; check.py re-derives the displayed tree from these bytes.",
+      "evidence": "observed",
+      "evidence_note": "No serial log was retained, only this hex file.",
+      "sources": [
+        {
+          "source": "FINDINGS.md",
+          "quote": "Evidence: `host/eat_nonced_20260823.hex` (fresh nonce, lifecycle SECURED)."
+        }
+      ]
+    },
+    "/cose": {
+      "name": "COSE_Sign1 envelope (PSA initial attestation token)",
+      "authority": "neutral",
+      "authority_label": "COSE format",
+      "role": "compared",
+      "meaning": "CBOR tag 18 around [protected, unprotected, payload, signature]; 579 bytes. The decoder re-serializes them byte for byte and refuses any other encoding.",
+      "producer": "ST Secure Manager initial attestation service, called by the nonsecure application through psa_initial_attest_get_token.",
+      "operation": "Sig_structure [\"Signature1\", protected, h'', payload] → ECDSA P-256 / SHA-256 verification with the IAK in the device leaf certificate.",
+      "reference": "RFC 9052 COSE_Sign1 with ES256 in the protected header.",
+      "consumer": "check.py --crypto and the existing verify_chain.py (verify_eat), both run here.",
+      "evidence": "executed",
+      "evidence_note": "check.py --crypto verifies the retained bytes and rejects a one-byte change.",
+      "sources": [
+        {
+          "source": "verify_chain.py",
+          "quote": "leaf.public_key().verify(der, tbs, ec.ECDSA(hashes.SHA256()))"
+        },
+        {
+          "source": "um3254.txt",
+          "quote": "ECC initial attestation private key is used by the PSA initial attestation service to sign the token."
+        }
+      ],
+      "links": [
+        {
+          "label": "Device leaf certificate that carries the IAK",
+          "object": "certs",
+          "path": "/0/Certificate/Data/Subject Public Key Info/Public Key Algorithm/pub"
+        }
+      ]
+    },
+    "/cose/0/1": {
+      "name": "Protected header: alg",
+      "authority": "neutral",
+      "authority_label": "COSE alg",
+      "role": "compared",
+      "meaning": "-7 = ES256 (ECDSA P-256 with SHA-256). The protected header is covered by the signature.",
+      "producer": "Secure Manager.",
+      "reference": "Fixed: the verifiers accept only ES256.",
+      "consumer": "check.py requires the protected bytes to equal a10126.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_chain.py",
+          "quote": "tbs = cbor2.dumps([\"Signature1\", protected, b\"\", payload])"
+        }
+      ]
+    },
+    "/cose/2": {
+      "name": "Signed payload (claims map)",
+      "authority": "neutral",
+      "authority_label": "signed payload",
+      "role": "authenticated",
+      "meaning": "Byte string holding a CBOR map of eight PSA claims. The one signature authenticates all of them; that says which key signed, not whether each value is acceptable. PROFILE_ID (-75000) is absent, as UM3254 Table 3 lists it as not implemented.",
+      "producer": "Secure Manager.",
+      "reference": "Per claim, below.",
+      "consumer": "Signature check first, then claim predicates.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "Table 3. Entity attestation token fields"
+        }
+      ]
+    },
+    "/cose/2/-75008": {
+      "name": "-75008 CHALLENGE (auth challenge)",
+      "authority": "neutral",
+      "authority_label": "host challenge",
+      "role": "compared",
+      "meaning": "32 bytes supplied by the caller. Here the host typed 07ca9f12… into the patched menu option 2, and Secure Manager copied it into the token.",
+      "producer": "Host → SMAK_Appli console → psa_initial_attest_get_token. The stock SMAK_Appli signs a fixed all-zero value; our patch adds the host-supplied option.",
+      "reference": "The nonce the host sent. Its only retained record is FINDINGS.md (\"host nonce 07ca9f…\"); no host-side log was kept.",
+      "consumer": "check.py compares it with that recorded value. verify_chain.py prints this claim under the label \"UEID\"; its label table is shifted for -75007…-75009, but it makes no nonce decision. Stm32SecureManagerVerifier returns a builder-supplied nonce without parsing it from the payload.",
+      "evidence": "executed",
+      "evidence_note": "Equality with the recorded value is checked; that the host chose it fresh at request time is recorded, not shown.",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "Authenticated challenge,"
+        },
+        {
+          "source": "0001-eat-host-supplied-nonce.patch",
+          "quote": "+          /* Freshness: without a caller-supplied challenge the token is a"
+        },
+        {
+          "source": "FINDINGS.md",
+          "quote": "to `eat.c`: read 32 bytes as 64 hex chars off the console into `AuthChallenge`,"
+        },
+        {
+          "source": "FINDINGS.md",
+          "quote": "host nonce   07ca9f122b1882939e63ac253bb07ec939f5118a3daa4b0d4743d396b4a48339"
+        },
+        {
+          "source": "verify_chain.py",
+          "quote": "    -75008: \"UEID\","
+        }
+      ]
+    },
+    "/cose/2/-75004": {
+      "name": "-75004 BOOT_SEED",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "32 random bytes generated at boot. It differs in each of the three tokens.",
+      "producer": "Secure Manager at system boot.",
+      "reference": "None.",
+      "consumer": "Not used by any verifier here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "Random value created at"
+        }
+      ]
+    },
+    "/cose/2/-75009": {
+      "name": "-75009 INSTANCE_ID",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "33 bytes: 0x01, then SHA-256 of the IAK public key in uncompressed X9.62 form (04 ‖ X ‖ Y). Identical in all three tokens.",
+      "producer": "Secure Manager.",
+      "operation": "0x01 ‖ SHA-256(04 ‖ X ‖ Y of the leaf's public key) → INSTANCE_ID. The encoding (with the 04 prefix) was found by recomputation.",
+      "reference": "The public key in the device leaf certificate.",
+      "consumer": "check.py --crypto compares it. ST's second use case identifies OEM devices by this field.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "Concatenation of 0x1 and of the hash of the"
+        },
+        {
+          "source": "um3254.txt",
+          "quote": "e. The server uses this authenticated token (field instance ID: hash of the initial attestation public key) to"
+        }
+      ],
+      "links": [
+        {
+          "label": "Leaf public key",
+          "object": "certs",
+          "path": "/0/Certificate/Data/Subject Public Key Info/Public Key Algorithm/pub"
+        }
+      ]
+    },
+    "/cose/2/-75003": {
+      "name": "-75003 IMPLEMENTATION_ID",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "64 bytes: ST ROM version (32 bytes read from system flash at 0x0BF96000) followed by the hash of the Secure Manager immutable root of trust (SMiRoT). Identical in all three tokens.",
+      "producer": "Secure Manager.",
+      "reference": "An ST-published list of acceptable ROM/SMiRoT values would be the reference. None was located or retained, so no comparison is made.",
+      "consumer": "Not checked by check.py, verify_chain.py, or the contract.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "STMicroelectronics immutable firmware (ROM)"
+        }
+      ]
+    },
+    "/cose/2/-75001": {
+      "name": "-75001 CLIENT_ID",
+      "authority": "neutral",
+      "authority_label": "caller id",
+      "role": "authenticated",
+      "meaning": "-1: the caller was the nonsecure application.",
+      "producer": "Secure Manager, from the calling partition.",
+      "reference": "Documented value for NSPE callers.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "Signed 32 bits, -1 for NSPE pieces of firmware."
+        }
+      ]
+    },
+    "/cose/2/-75002": {
+      "name": "-75002 SECURITY_LIFECYCLE",
+      "authority": "application",
+      "authority_label": "lifecycle policy",
+      "role": "compared",
+      "meaning": "12288 = 0x3000 SL_SECURED, which UM3254 maps to product state Closed. In Closed, JTAG debug of both domains is off, but the debug-authentication key holder can still reopen nonsecure debug or regress the part; only Locked is final.",
+      "producer": "Secure Manager, from the product-state option byte.",
+      "reference": "A relying party's policy. check.py, verify_chain.py --require-secured, and Stm32SecureManagerVerifier accept only 0x3000. Accepting Closed rather than Locked (0x3001) is a policy choice: it tolerates a party who holds the debug-authentication key.",
+      "consumer": "check.py --crypto; verify_chain.py --require-secured; Stm32SecureManagerVerifier (on a builder-supplied lifecycle, not parsed from the payload).",
+      "authority_note": "Who can change the state: the debug-authentication key holder can move Closed back to TZ-Closed or Open. The debug-authentication key files in the package trees used for provisioning are byte-identical to the defaults in ST's X-CUBE-SEC-M-H5 v2.1.0 download; the root the board accepts was not read back.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "Product state: Closed (SL_SECURED), TZ-"
+        },
+        {
+          "source": "um3254.txt",
+          "quote": "In the Locked product state, it is permanently impossible to reopen the debugging or to perform regressions."
+        },
+        {
+          "source": "verify_chain.py",
+          "quote": "if args.require_secured and lifecycle != 0x3000:"
+        }
+      ]
+    },
+    "/cose/2/-75006": {
+      "name": "-75006 SW_COMPONENTS",
+      "authority": "neutral",
+      "authority_label": "measured list",
+      "role": "authenticated",
+      "meaning": "Three entries: Secure Manager (SPE), our nonsecure application (NSPE), and the updatable boot stage SMuRoT (BL). Each entry has type, version, signer ID, description, and measurement.",
+      "producer": "Secure Manager, from boot records that the boot stages fill in at startup.",
+      "reference": "Per entry. UM3254 says NSPE is absent when the application is loaded from an IDE rather than installed by SMuRoT; none of the three retained tokens is of that kind.",
+      "consumer": "check.py reads the NSPE entry; verify_chain.py prints all and can require an exact NSPE measurement.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "Not available when the nonsecure application is downloaded from the IDE (development use case). The reason is that the"
+        }
+      ]
+    },
+    "/cose/2/-75006/0/2": {
+      "name": "SPE MEASUREMENT_VALUE (Secure Manager core)",
+      "authority": "manufacturer",
+      "authority_label": "ST image manifest",
+      "role": "compared",
+      "meaning": "SHA-256 of the Secure Manager core image (version 2.1.0).",
+      "producer": "ST's boot stage, measuring the installed Secure Manager.",
+      "reference": "{{spe_ref}}",
+      "consumer": "build.py compared it with the licensed package file; check.py cannot repeat this here.",
+      "authority_note": "The expected value comes from an ST-signed image delivered in the X-CUBE-SEC-M-H5 package under SLA0048. It is not rebuilt from source; the Secure Manager is closed.",
+      "evidence": "executed",
+      "evidence_note": "Executed by the original bundle build against the local licensed package copy; not rerunnable here.",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "SMAK license: SLA0048"
+        }
+      ]
+    },
+    "/cose/2/-75006/0/5": {
+      "name": "SPE SIGNER_ID",
+      "authority": "manufacturer",
+      "authority_label": "ST signing key",
+      "role": "compared",
+      "meaning": "SHA-256 of the public key that signs Secure Manager images.",
+      "producer": "Boot record in the ST-signed Secure Manager image.",
+      "reference": "{{spe_signer_ref}}",
+      "consumer": "build.py (package comparison). Not checked here.",
+      "evidence": "executed",
+      "evidence_note": "Executed by the original bundle build against the local licensed package copy; not rerunnable here.",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "The hash of the public key of a"
+        }
+      ]
+    },
+    "/cose/2/-75006/1/1": {
+      "name": "NSPE SW_COMPONENT_TYPE",
+      "authority": "neutral",
+      "authority_label": "component type",
+      "role": "compared",
+      "meaning": "\"NSPE\": the nonsecure application. check.py requires exactly one such entry.",
+      "producer": "Boot record TLV written into the image when it was packaged, copied by the boot stage.",
+      "reference": "The IMAGE_TLV_BOOT_RECORD in the retained image carries the same string.",
+      "consumer": "check.py; verify_chain.py indexes components by this string.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "\"NSPE\" for a nonsecure"
+        }
+      ],
+      "links": [
+        {
+          "label": "Boot record in the image",
+          "object": "image",
+          "path": "/protected_tlvs/0x0060/1"
+        }
+      ]
+    },
+    "/cose/2/-75006/1/4": {
+      "name": "NSPE SW_COMPONENT_VERSION",
+      "authority": "application",
+      "authority_label": "owner-set version",
+      "role": "authenticated",
+      "meaning": "\"1.0.0\", the version the packaging step wrote into the image header and boot record.",
+      "producer": "Owner's packaging configuration (SM_Code_Image.xml Version), via the signed boot record.",
+      "reference": "Equals the retained image's boot record; the older app in the other two tokens also says 1.0.0, so version does not distinguish them.",
+      "consumer": "check.py compares the boot record fields. No policy uses the version.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "mcuboot-image.h",
+          "quote": "#define IMAGE_TLV_BOOT_RECORD       0x60   /* measured boot record */"
+        }
+      ],
+      "links": [
+        {
+          "label": "Boot record in the image",
+          "object": "image",
+          "path": "/protected_tlvs/0x0060/4"
+        }
+      ]
+    },
+    "/cose/2/-75006/1/5": {
+      "name": "NSPE SIGNER_ID (application signing key)",
+      "authority": "application",
+      "authority_label": "package default key",
+      "role": "compared",
+      "meaning": "SHA-256 of the DER SubjectPublicKeyInfo that signed the application image. Same value in all three tokens although the application changed.",
+      "producer": "Boot record TLV, filled in at packaging time.",
+      "operation": "SHA-256(IMAGE_TLV_PUBKEY value, 91-byte SPKI DER) → SIGNER_ID.",
+      "reference": "{{nspe_signer_ref}}",
+      "consumer": "check.py recomputes it from the image. No verifier here admits by signer.",
+      "authority_note": "The signer authorizes what may install; it does not identify the executable. Anyone holding the package holds this key, so exact-code admission must use MEASUREMENT_VALUE.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "The hash of the public key of a"
+        },
+        {
+          "source": "mcuboot-image.h",
+          "quote": "#define IMAGE_TLV_PUBKEY            0x02   /* public key */"
+        }
+      ],
+      "links": [
+        {
+          "label": "Recomputed from IMAGE_TLV_PUBKEY",
+          "object": "image",
+          "path": "/signer_id"
+        }
+      ]
+    },
+    "/cose/2/-75006/1/6": {
+      "name": "NSPE MEASUREMENT_DESCRIPTION",
+      "authority": "neutral",
+      "authority_label": "hash alg",
+      "role": "authenticated",
+      "meaning": "\"SHA256\".",
+      "producer": "Boot record TLV.",
+      "reference": "Documented constant.",
+      "consumer": "Not checked separately.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "measurement value of the software      ASCII string: \"SHA256\""
+        }
+      ]
+    },
+    "/cose/2/-75006/1/2": {
+      "name": "NSPE MEASUREMENT_VALUE (application code hash)",
+      "authority": "reconstructed",
+      "authority_label": "installed image hash",
+      "role": "compared",
+      "meaning": "SHA-256 over the application image as installed: MCUboot header, plaintext code, zero padding, and protected TLVs.",
+      "producer": "ST's boot stage SMuRoT, which decrypts and installs the image and measures it at startup. The application does not supply this value.",
+      "operation": "SHA-256(header ‖ plaintext ‖ 0x00×12 ‖ protected TLVs) → 92a7e9ee…. In open MCUboot the boot record takes the image's SHA-256 TLV after the bootloader has checked it against the image; SMuRoT's source is closed, so that step is inferred from the format, not read.",
+      "reference": "Recomputed at build time from the retained plaintext build output STM32H573I-DK_SMAK_Appli.bin and the package file appli_enc_sign.bin (build host A build 2026-08-23 19:43, two minutes before this token). Equal, and equal to the image's IMAGE_TLV_SHA256, which check.py compares here.",
+      "consumer": "check.py --crypto; verify_chain.py --expect-nspe; nspe_measurement.py computes the reference. Stm32SecureManagerVerifier returns a builder-supplied measurement as codeId without parsing it from the signed payload.",
+      "authority_note": "The expected value comes from our build output, not from ST or the signing key. The build hashed a retained binary; it does not rebuild it from source, so it does not show which source produced these bytes.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "The hash of the invariant software"
+        },
+        {
+          "source": "nspe_measurement.py",
+          "quote": "    SHA256( header || app.bin || 0x00 * (img_size - len(app.bin)) || protected_tlvs )"
+        },
+        {
+          "source": "mcuboot-boot_record.c",
+          "quote": "     * The image hash is computed over the image header, the image itself and"
+        },
+        {
+          "source": "Stm32SecureManagerVerifier.sol",
+          "quote": "        return (p.measurement, p.iakPubkeyXY, abi.encode(p.nonce, p.lifecycle));"
+        }
+      ],
+      "links": [
+        {
+          "label": "Recomputed from the installed image",
+          "object": "image",
+          "path": "/sha256"
+        }
+      ]
+    },
+    "/cose/2/-75006/2/2": {
+      "name": "BL MEASUREMENT_VALUE (SMuRoT)",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "SHA-256 of the updatable boot stage SMuRoT, version 2.0.0.",
+      "producer": "ST's immutable first stage (SMiRoT), measuring SMuRoT.",
+      "reference": "{{bl_ref}}",
+      "consumer": "Not checked.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "\"BL\" for SMuRoT"
+        }
+      ]
+    },
+    "/cose/2/-75006/2/5": {
+      "name": "BL SIGNER_ID",
+      "authority": "manufacturer",
+      "authority_label": "ST signing key",
+      "role": "compared",
+      "meaning": "SHA-256 of the key that signs SMuRoT images.",
+      "producer": "Boot record of the ST-signed SMuRoT image.",
+      "reference": "{{bl_signer_ref}}",
+      "consumer": "build.py (package comparison). Not checked here.",
+      "evidence": "executed",
+      "evidence_note": "Executed by the original bundle build against the local licensed package copy; not rerunnable here.",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "The hash of the public key of a"
+        }
+      ]
+    },
+    "/cose/2/-75005": {
+      "name": "-75005 HARDWARE_ID",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "Text \"04080401000007\", encoded from the DBGMCU IDCODE register. UM3254 calls the claim Hardware version; verify_chain.py labels it CERTIFICATION_REFERENCE.",
+      "producer": "Secure Manager.",
+      "reference": "None used.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "String encoded from the DBGMCU IDCODE"
+        }
+      ]
+    },
+    "/cose/3": {
+      "name": "Signature (IAK, ES256)",
+      "authority": "manufacturer",
+      "authority_label": "ST DUA key · recovered issuer",
+      "role": "authenticated",
+      "meaning": "64-byte r ‖ s over the Sig_structure. It verifies under the public key in this board's DUA initial-attestation leaf.",
+      "producer": "Secure Manager with the ST-provisioned initial-attestation private key.",
+      "operation": "ECDSA P-256 verify(IAK, SHA-256(Sig_structure), r ‖ s).",
+      "reference": "IAK from the leaf certificate. The leaf's link to ST rests on recovered-issuer.pem, a key recovered from two certificate signatures, not on the license-delivered ST CA certificate.",
+      "consumer": "check.py --crypto; verify_chain.py; Stm32SecureManagerVerifier checks a builder-supplied digest and key.",
+      "authority_note": "A valid signature shows that this board's IAK signed these bytes. That the IAK is ST's rests on the leaf check against the recovered key; see the trust-input note on that key.",
+      "evidence": "executed",
+      "evidence_note": "Rejects a flipped payload byte, a flipped signature byte, and the Figure 7 leaf's key.",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "e. The server authenticates this token using the STMicroelectronics DUA initial attestation chip public key."
+        }
+      ],
+      "links": [
+        {
+          "label": "Trust input: recovered issuer key",
+          "object": "issuer",
+          "path": "/intersection/0"
+        }
+      ]
+    },
+    "/trailing": {
+      "name": "Bytes after the COSE item (not signed)",
+      "authority": "neutral",
+      "authority_label": "outside token",
+      "role": "unchecked",
+      "meaning": "3 bytes the console printed past the end of the token. The dump routine prints the buffer size returned by psa_initial_attest_get_token_size rather than the token length.",
+      "producer": "SMAK_Appli FW_APP_EAT_DumpEatToken, called with token_buf_size (unchanged ST example code, visible in our patch's context).",
+      "reference": "None. Kept as captured; decode.py and verify_chain.py parse the first CBOR item and ignore these bytes.",
+      "consumer": "No verifier.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "0001-eat-host-supplied-nonce.patch",
+          "quote": "-            FW_APP_EAT_DumpEatToken(TokenBuf, token_buf_size);"
+        }
+      ]
+    }
+  },
+  "image": {
+    "": {
+      "name": "Retained NSPE image and plaintext build output",
+      "authority": "reconstructed",
+      "authority_label": "reference input",
+      "role": "compared",
+      "meaning": "The package file SMuRoT installed (appli_enc_sign.bin, payload encrypted). Only its header and TLV areas are kept here (evidence/appli_enc_sign.header-and-tlvs.bin): the encrypted payload is omitted, because ST's package ships the private half of the key that decrypts it, and the plaintext embeds ST's crypto self-test RSA private keys. The full file's SHA-256 is recorded. With the plaintext linker output of the same build (STM32H573I-DK_SMAK_Appli.bin) it gives the expected NSPE measurement. The plaintext file is kept in the repository, not here, because it embeds two RSA private keys used by ST's crypto self-tests; its hash and measurement are recorded in plaintext-measurement.json.",
+      "producer": "Our build of ST's SMAK_Appli with the host-nonce patch, on build host A, 2026-08-23 19:43; packaged by STM32TrustedPackageCreator v2.22.0 (postbuild.log).",
+      "reference": "These bytes are the reference input. They were copied from build host A on 2026-09-23; the build tree was not rebuilt.",
+      "consumer": "build.py (plaintext measurement, nspe_measurement.py); check.py --crypto (image TLVs, signature, boot record).",
+      "authority_note": "Built from ST example code under the package license; redistribution terms were not reviewed. Redistribution of the encrypted payload is avoided here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "FINDINGS.md",
+          "quote": "`nspe_measurement.py` reproduces the new value exactly from the new build output"
+        }
+      ]
+    },
+    "/image_header/ih_flags": {
+      "name": "ih_flags",
+      "authority": "neutral",
+      "authority_label": "format",
+      "role": "unchecked",
+      "meaning": "0x00000104: bit 0x4 IMAGE_F_ENCRYPTED (payload in the package file is encrypted; the measured bytes are the plaintext). Bit 0x100 has no definition in the MCUboot header pinned in sources/; not interpreted.",
+      "producer": "STM32TrustedPackageCreator at packaging.",
+      "reference": "MCUboot image.h flag definitions.",
+      "consumer": "decode.py reports it; nothing checks it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "mcuboot-image.h",
+          "quote": "#define IMAGE_F_ENCRYPTED                0x00000004 /* Encrypted. */"
+        }
+      ]
+    },
+    "/plaintext": {
+      "name": "Plaintext payload and padding",
+      "authority": "reconstructed",
+      "authority_label": "measured bytes",
+      "role": "compared",
+      "meaning": "69236 bytes from the linker, zero-padded by 12 bytes to ih_img_size 69248. Zero padding reproduces the measurement; 0xFF padding does not (negative control run at build time). The file is not included.",
+      "producer": "arm-none-eabi toolchain output for SMAK_Appli.",
+      "reference": "The measured range below.",
+      "consumer": "build.py; nspe_measurement.py.",
+      "evidence": "executed",
+      "evidence_note": "Executed at the original bundle build in the research repository; evidence/plaintext-measurement.json records the result.",
+      "sources": [
+        {
+          "source": "FINDINGS.md",
+          "quote": "i.e. exactly the region MCUboot signs. Zero padding, not 0xFF (checked both)."
+        }
+      ]
+    },
+    "/protected_tlvs/0x0060": {
+      "name": "IMAGE_TLV_BOOT_RECORD",
+      "authority": "application",
+      "authority_label": "signed by owner key",
+      "role": "compared",
+      "meaning": "The NSPE software-component entry as written at packaging time, with MEASUREMENT_VALUE all zeros. The boot stage fills in the measurement at startup.",
+      "producer": "STM32TrustedPackageCreator (MCUboot imgtool format), inside the protected TLV area covered by the image hash and signature.",
+      "reference": "The token's NSPE entry: type, version, signer, description equal; measurement replaced.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "mcuboot-boot_record.c",
+          "quote": "     * filled with zeros during the image signing process."
+        },
+        {
+          "source": "mcuboot-boot_record.c",
+          "quote": "    memcpy(buf + offset, image_hash, sizeof(image_hash));"
+        }
+      ],
+      "links": [
+        {
+          "label": "NSPE entry in the token",
+          "object": "nonced",
+          "path": "/cose/2/-75006/1/2"
+        }
+      ]
+    },
+    "/protected_tlvs/0x0060/1": {
+      "name": "Boot record SW_COMPONENT_TYPE",
+      "authority": "neutral",
+      "authority_label": "component type",
+      "role": "compared",
+      "meaning": "\"NSPE\", copied into the token.",
+      "producer": "Packaging step.",
+      "reference": "Token NSPE entry.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "mcuboot-image.h",
+          "quote": "#define IMAGE_TLV_BOOT_RECORD       0x60   /* measured boot record */"
+        }
+      ]
+    },
+    "/protected_tlvs/0x0060/4": {
+      "name": "Boot record SW_COMPONENT_VERSION",
+      "authority": "application",
+      "authority_label": "owner-set version",
+      "role": "compared",
+      "meaning": "\"1.0.0\" from the packaging configuration.",
+      "producer": "Packaging step.",
+      "reference": "Token NSPE entry.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "mcuboot-image.h",
+          "quote": "#define IMAGE_TLV_BOOT_RECORD       0x60   /* measured boot record */"
+        }
+      ]
+    },
+    "/protected_tlvs/0x0060/2": {
+      "name": "Boot record MEASUREMENT_VALUE placeholder",
+      "authority": "neutral",
+      "authority_label": "placeholder",
+      "role": "compared",
+      "meaning": "32 zero bytes. The image hash cannot include itself, so the signed record leaves this slot empty.",
+      "producer": "Packaging step.",
+      "reference": "Must be zero; check.py requires it.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "mcuboot-boot_record.c",
+          "quote": "     * filled with zeros during the image signing process."
+        }
+      ]
+    },
+    "/tlvs/0x0010": {
+      "name": "IMAGE_TLV_SHA256",
+      "authority": "reconstructed",
+      "authority_label": "image hash TLV",
+      "role": "compared",
+      "meaning": "The packaging tool's SHA-256 of header, plaintext, and protected TLVs. Equal to the recomputed value and to the token's NSPE measurement.",
+      "producer": "STM32TrustedPackageCreator, outside the protected area.",
+      "reference": "The recomputed SHA-256 below.",
+      "consumer": "check.py --crypto; nspe_measurement.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "mcuboot-image.h",
+          "quote": "#define IMAGE_TLV_SHA256            0x10   /* SHA256 of image hdr and body */"
+        }
+      ]
+    },
+    "/tlvs/0x0002": {
+      "name": "IMAGE_TLV_PUBKEY",
+      "authority": "application",
+      "authority_label": "package default key",
+      "role": "compared",
+      "meaning": "91-byte DER SubjectPublicKeyInfo of the image signing key.",
+      "producer": "Packaging step, from the key named in SM_Config_Keys.xml.",
+      "reference": "{{nspe_signer_ref}}",
+      "consumer": "check.py verifies the image signature with it and hashes it to the SIGNER_ID.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "mcuboot-image.h",
+          "quote": "#define IMAGE_TLV_PUBKEY            0x02   /* public key */"
+        }
+      ]
+    },
+    "/tlvs/0x0022": {
+      "name": "IMAGE_TLV_ECDSA256",
+      "authority": "application",
+      "authority_label": "package default key",
+      "role": "authenticated",
+      "meaning": "DER ECDSA signature over the image hash. It verifies under IMAGE_TLV_PUBKEY.",
+      "producer": "Packaging step with SM_Authentication.pem.",
+      "operation": "ECDSA P-256 verify(IMAGE_TLV_PUBKEY, IMAGE_TLV_SHA256 as prehashed digest, signature).",
+      "reference": "The signature authorizes installation; it is outside the measured range and does not determine the measurement.",
+      "consumer": "SMuRoT at install (closed source); check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "mcuboot-image.h",
+          "quote": "#define IMAGE_TLV_ECDSA256          0x22   /* ECDSA of hash output */"
+        }
+      ]
+    },
+    "/tlvs/0x0032": {
+      "name": "IMAGE_TLV_ENC_EC256",
+      "authority": "neutral",
+      "authority_label": "wrapped key",
+      "role": "unchecked",
+      "meaning": "The payload encryption key, wrapped with ECIES-P256 to the Secure Manager encryption key. The matching private key file SM_Encryption.pem is also in ST's package download.",
+      "producer": "Packaging step.",
+      "reference": "None; the build measured the plaintext and did not decrypt.",
+      "consumer": "SMuRoT at install.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "mcuboot-image.h",
+          "quote": "#define IMAGE_TLV_ENC_EC256         0x32   /* Key encrypted with ECIES-EC256 */"
+        }
+      ]
+    },
+    "/measured_range": {
+      "name": "Measured range",
+      "authority": "reconstructed",
+      "authority_label": "measured bytes",
+      "role": "compared",
+      "meaning": "1024-byte header ‖ 69236 plaintext bytes ‖ 12 zero bytes ‖ 108-byte protected TLV area = 70380 bytes.",
+      "producer": "Repository recomputation at build time (decode.measure; same formula as nspe_measurement.py).",
+      "reference": "Open MCUboot hashes header, image, and protected TLVs.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "mcuboot-boot_record.c",
+          "quote": "     * The image hash is computed over the image header, the image itself and"
+        },
+        {
+          "source": "nspe_measurement.py",
+          "quote": "SMuRoT measures the *plaintext* image, so hashing the packaged file directly does"
+        }
+      ]
+    },
+    "/sha256": {
+      "name": "SHA-256(measured range): expected NSPE measurement",
+      "authority": "reconstructed",
+      "authority_label": "installed image hash",
+      "role": "compared",
+      "meaning": "92a7e9ee…f485e071. Equal to IMAGE_TLV_SHA256 and to the nonced token's NSPE MEASUREMENT_VALUE; different from the 0effd524… in the two earlier tokens.",
+      "producer": "Repository recomputation at build time from the package file and the retained plaintext.",
+      "reference": "This is the reference value a relying party would pin for this build.",
+      "consumer": "check.py --crypto; verify_chain.py --expect-nspe; nspe_measurement.py.",
+      "authority_note": "Anyone with the two build files can recompute it without ST. Tying it to published source would need a reproducible rebuild, which was not done.",
+      "evidence": "executed",
+      "evidence_note": "Recomputation from plaintext and its two negative controls ran at build time (plaintext not included). check.py repeats the comparisons with IMAGE_TLV_SHA256, the token, and the image signature, and rejects an altered expected value.",
+      "sources": [
+        {
+          "source": "nspe_measurement.py",
+          "quote": "    SHA256( header || app.bin || 0x00 * (img_size - len(app.bin)) || protected_tlvs )"
+        }
+      ],
+      "links": [
+        {
+          "label": "Token NSPE measurement",
+          "object": "nonced",
+          "path": "/cose/2/-75006/1/2"
+        }
+      ]
+    },
+    "/signer_id": {
+      "name": "SHA-256(IMAGE_TLV_PUBKEY): expected SIGNER_ID",
+      "authority": "application",
+      "authority_label": "package default key",
+      "role": "compared",
+      "meaning": "0e1dadfa…: equal to the NSPE SIGNER_ID in all three tokens.",
+      "producer": "Repository recomputation.",
+      "reference": "{{nspe_signer_ref}}",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "The hash of the public key of a"
+        }
+      ],
+      "links": [
+        {
+          "label": "Token SIGNER_ID",
+          "object": "nonced",
+          "path": "/cose/2/-75006/1/5"
+        }
+      ]
+    }
+  },
+  "certs": {
+    "/0": {
+      "name": "This board's DUA initial-attestation certificate",
+      "authority": "manufacturer",
+      "authority_label": "ST DUA leaf",
+      "role": "authenticated",
+      "meaning": "X.509 leaf for the initial-attestation key of die 011700000000001005c2. Rebuilt off-chip from a 512-byte read of the PACK1 system-flash region and ST's fixed certificate template.",
+      "producer": "ST at manufacturing (key, per-die fields, signature); reconstruct_h5_cert.py merged them into the template, porting ST's UTIL_CERT_GetCertificate.",
+      "reference": "Issuer signature checked against recovered-issuer.pem. check.py also confirms that PACK1 holds this leaf's public key, signature, and serial at the documented offsets.",
+      "consumer": "check.py --crypto; verify_chain.py; Stm32SecureManagerVerifier (with a builder-supplied TBS digest).",
+      "evidence": "executed",
+      "evidence_note": "Reconstruction itself needs the licensed template and was repeated at build time only.",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "Two STMicroelectronics certificates are provisioned in the system flash memory of the STMicroelectronics device."
+        },
+        {
+          "source": "reconstruct_h5_cert.py",
+          "quote": "  initattest  PACK1 0x0BF9FE00 -> issuer is the init-attestation CA, NDA-gated"
+        }
+      ]
+    },
+    "/0/Certificate/Data/Issuer": {
+      "name": "Issuer name",
+      "authority": "manufacturer",
+      "authority_label": "name only",
+      "role": "unchecked",
+      "meaning": "CN = ST CA 01 for STM32 Initial Attestation. This text is part of ST's fixed template, so every leaf carries it whatever key signed it.",
+      "producer": "ST certificate template.",
+      "reference": "A verifier holding ST's CA certificate would match this name to that certificate's subject. Without the certificate, no name is bound to the recovered key.",
+      "consumer": "Printed by verify_chain.py; not matched by any check here.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "This CA certificate is delivered under license and must be requested from STMicroelectronics."
+        }
+      ],
+      "links": [
+        {
+          "label": "Recovered issuer key",
+          "object": "issuer",
+          "path": "/intersection/0"
+        }
+      ]
+    },
+    "/0/Certificate/Data/Validity": {
+      "name": "Validity",
+      "authority": "manufacturer",
+      "authority_label": "ST template",
+      "role": "compared",
+      "meaning": "2023-01-01 to 2053-01-01, derived from serial byte 1 (year 23) plus 30 years.",
+      "producer": "ST template and serial.",
+      "reference": "check.py requires the capture date 2026-08-23 inside this window. The CA's own validity is unknown (no CA certificate).",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "reconstruct_h5_cert.py",
+          "quote": "SERIAL_LEN, COORD, VALIDITY_YEARS = 10, 32, 30"
+        }
+      ]
+    },
+    "/0/Certificate/Data/Subject Public Key Info/Public Key Algorithm/pub": {
+      "name": "IAK public key (P-256)",
+      "authority": "manufacturer",
+      "authority_label": "ST DUA key",
+      "role": "compared",
+      "meaning": "The initial-attestation public key. It verifies all three tokens, and its hash is INSTANCE_ID.",
+      "producer": "ST at manufacturing; stored in PACK1 at offset 152.",
+      "reference": "PACK1 bytes (checked); covered by the issuer signature under the recovered key.",
+      "consumer": "check.py --crypto; verify_chain.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "reconstruct_h5_cert.py",
+          "quote": "        blob=(152, 216, 484),"
+        }
+      ],
+      "links": [
+        {
+          "label": "INSTANCE_ID in the token",
+          "object": "nonced",
+          "path": "/cose/2/-75009"
+        }
+      ]
+    },
+    "/0/Certificate/Signature Value": {
+      "name": "Issuer signature over this leaf",
+      "authority": "manufacturer",
+      "authority_label": "recovered ST key",
+      "role": "compared",
+      "meaning": "ECDSA signature by the initial-attestation CA over the TBS certificate. Stored raw in PACK1 at offset 216; DER-encoded here.",
+      "producer": "ST's initial-attestation CA at manufacturing.",
+      "operation": "ECDSA P-256 verify(recovered-issuer.pem, SHA-256(tbsCertificate), signature). Also an input to the key recovery.",
+      "reference": "recovered-issuer.pem, a trust input described on the recovery object.",
+      "consumer": "check.py --crypto; verify_chain.py step [2].",
+      "evidence": "executed",
+      "evidence_note": "Rejects a flipped public-key byte and the substituted ST user CA key.",
+      "sources": [
+        {
+          "source": "verify_chain.py",
+          "quote": "    ca.verify(leaf.signature, leaf.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))"
+        }
+      ],
+      "links": [
+        {
+          "label": "Recovery from this signature",
+          "object": "issuer",
+          "path": "/board_leaf/candidates"
+        }
+      ]
+    },
+    "/1": {
+      "name": "Certificate printed in UM3254 Rev 8 Figure 7 (another die)",
+      "authority": "manufacturer",
+      "authority_label": "ST publication",
+      "role": "compared",
+      "meaning": "ST's manual prints an openssl dump of a DUA initial-attestation certificate for die 01170000000000014b28. The figure is a raster image. This PEM substitutes that die's serial, CN text, and public key into our leaf's template bytes and attaches the signature printed in the figure.",
+      "producer": "ST (the figure); the research repository (transcription into DER, 2026-08-23).",
+      "reference": "The figure image is in evidence/. A transcription error would change the signed bytes and make the two candidate sets disjoint.",
+      "consumer": "recover_issuer.py and check.py (second leaf for the intersection).",
+      "authority_note": "Its evidential weight comes from ST having printed a certificate its CA signed, in a public manual.",
+      "evidence": "executed",
+      "evidence_note": "The PEM is a reconstruction from a figure, not a file ST distributed.",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "Figure 7. Example of a DUA initial attestation certificate"
+        },
+        {
+          "source": "FINDINGS.md",
+          "quote": "**The intersection self-validates the transcription**: one wrong byte changes the"
+        }
+      ],
+      "links": [
+        {
+          "label": "Recovery from this signature",
+          "object": "issuer",
+          "path": "/um3254_leaf/candidates"
+        }
+      ]
+    }
+  },
+  "issuer": {
+    "/intersection/0": {
+      "name": "Trust input: recovered issuer public key",
+      "authority": "manufacturer",
+      "authority_label": "recovered ST key",
+      "role": "anchor",
+      "meaning": "The single public key consistent with both certificate signatures. check.py pins it as recovered-issuer.pem and accepts leaves it verifies.",
+      "producer": "Repository computation: ECDSA public-key recovery on this board's leaf and on the UM3254 Figure 7 leaf, then set intersection.",
+      "operation": "For each leaf: (r, s, SHA-256(tbs)) → two candidate keys. Intersection of the two sets → one key.",
+      "reference": "Why it is accepted here: two certificates from different dies, one from our board and one printed by ST, were each signed by this key, and ST's template names the signer ST CA 01 for STM32 Initial Attestation. It rests on two assumptions: that ST's manual reproduces a certificate its CA signed, and that our board's system flash holds ST-provisioned data. What it does not establish: the official CA certificate, its name binding, validity period, key usage, and ST's revocation policy. Each of those comes only with the license-delivered certificate.",
+      "consumer": "check.py --crypto; verify_chain.py --ca. Stm32SecureManagerVerifier would hold its fingerprint in an owner-managed allowlist; the deployed allowlist was not read.",
+      "authority_note": "ST says the CA certificate is delivered under license on request. This key was derived instead of delivered. Recovery from one operator-supplied certificate would prove nothing: both of its candidates verify it.",
+      "evidence": "executed",
+      "evidence_note": "Recomputed on every check; a flipped byte in the Figure 7 signature breaks the intersection.",
+      "sources": [
+        {
+          "source": "um3254.txt",
+          "quote": "This CA certificate is delivered under license and must be requested from STMicroelectronics."
+        },
+        {
+          "source": "recover_issuer.py",
+          "quote": "One die is not enough: verifying a leaf against a key recovered from that same"
+        },
+        {
+          "source": "Stm32SecureManagerVerifier.sol",
+          "quote": "/// ST delivers the initial-attestation CA certificate under licence, so unlike"
+        }
+      ],
+      "links": [
+        {
+          "label": "Leaf checked with it",
+          "object": "certs",
+          "path": "/0/Certificate/Signature Value"
+        }
+      ]
+    },
+    "/board_leaf/candidates": {
+      "name": "Candidates from this board's leaf",
+      "authority": "neutral",
+      "authority_label": "two candidates",
+      "role": "compared",
+      "meaning": "Two public keys; both verify this leaf's signature by construction. One leaf alone cannot choose between them.",
+      "producer": "recover_issuer.recover.",
+      "reference": "The second leaf's candidates.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "recover_issuer.py",
+          "quote": "leaf is circular, and both candidates \"work\" by construction. Two independently"
+        }
+      ]
+    },
+    "/um3254_leaf/candidates": {
+      "name": "Candidates from the UM3254 Figure 7 leaf",
+      "authority": "neutral",
+      "authority_label": "two candidates",
+      "role": "compared",
+      "meaning": "Two public keys from the manual's certificate. Exactly one is also a candidate for our board's leaf.",
+      "producer": "recover_issuer.recover.",
+      "reference": "The first leaf's candidates.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "FINDINGS.md",
+          "quote": "figure's printed signature. 2x2 candidates"
+        }
+      ]
+    },
+    "/pinned": {
+      "name": "recovered-issuer.pem",
+      "authority": "manufacturer",
+      "authority_label": "recovered ST key",
+      "role": "anchor",
+      "meaning": "The pinned public-key file; equal to the intersection.",
+      "producer": "Saved by the research repository on 2026-08-23.",
+      "reference": "The recomputed intersection.",
+      "consumer": "check.py; verify_chain.py --ca.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_chain.py",
+          "quote": "DEFAULT_CA = \"st_ca_01_initattest_recovered_pub.pem\""
+        }
+      ]
+    },
+    "/positive_control/member": {
+      "name": "Positive control: method recovers ST's user CA key",
+      "authority": "manufacturer",
+      "authority_label": "ST user CA",
+      "role": "compared",
+      "meaning": "The same recovery applied to this board's DUA user leaf yields ST CA 01 for STM32 User among its candidates, and that leaf verifies under the CA certificate ST ships. This shows the leaf reconstruction and recovery are byte-exact on this part.",
+      "producer": "recover_issuer.recover; ST user CA certificate from X-CUBE-SEC-M-H5 v2.1.0 Utilities/Certificates.",
+      "reference": "The ST-shipped user CA certificate.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "recover_issuer.py",
+          "quote": "Positive control: run the machinery on the DUA *user* leaf first, whose real root"
+        }
+      ]
+    }
+  }
+}

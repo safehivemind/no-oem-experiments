@@ -1,0 +1,21 @@
+{
+  "measure": {
+    "name": "STM32H573I-DK_SMAK_Appli.bin",
+    "sha256": "842418c4072d7be113cb6c2da151afe4c2dc07643d631d23b694482f0c308f97",
+    "bytes": 69236,
+    "pad": 12,
+    "measured_bytes": 70380,
+    "digest": "92a7e9ee73c8465e707b3c21fc1c0b09fb605319216a358279ede807f485e071"
+  },
+  "plaintext_origin": "tools/paper_review/attestation_browsers/stm32h573/retained/hostA-build-20260823T1943/STM32H573I-DK_SMAK_Appli.bin",
+  "packaged": false,
+  "why_not_packaged": "The linker output embeds two PEM RSA private keys (ST crypto test vectors inside SMAK_Appli, 2 PEM blocks). Bundles carry no private key, and the evidence is not edited, so the file stays in the repository.",
+  "build_time_checks": {
+    "measurement_equals_image_sha256_tlv": true,
+    "nspe_measurement_py_stdout": "image   : load 0x0805e000  hdr 1024  img 69248  prot_tlv 108  flags 0x104\npayload : 69236 bytes, zero-padded by 12\n\nexpected NSPE measurement:\n  92a7e9ee73c8465e707b3c21fc1c0b09fb605319216a358279ede807f485e071\n\nimage's own SHA256 TLV agrees:\n  92a7e9ee73c8465e707b3c21fc1c0b09fb605319216a358279ede807f485e071\n",
+    "negative_controls_digests_differ_from_tlv": {
+      "plaintext_byte_0x400_flipped": "aa9e69b3acde5b6b42cab35e6a45441f5600cf9b6f0fbe40445179199b699d12",
+      "ff_padding_instead_of_zero": "7f6c1badbc77e6de27e16d7b9acaa5f0bf2ec76c262099d2c1258f6b16d2c099"
+    }
+  }
+}

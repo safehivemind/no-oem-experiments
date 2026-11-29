@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Chain.swift</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="Chain.swift">raw file</a></p><h1>Chain.swift</h1><p>edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy</p><p>No public URL. Origin: apple-workspace/macos/demo/Chain.swift</p><pre><span id="L1"><a href="#L1">    1</a> import Foundation</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> let demoRegistry = &quot;0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6&quot;</span>
+<span id="L4"><a href="#L4">    4</a> let demoRPC = URL(string:&quot;https://sepolia.base.org&quot;)!</span>
+<span id="L5"><a href="#L5">    5</a> // Explicit v1 trust assumption: authenticated HTTPS RPC, not a light client.</span>
+<span id="L6"><a href="#L6">    6</a> // The host cannot substitute the endpoint or inject RPC response files.</span>
+<span id="L7"><a href="#L7">    7</a> func rpc(_ method: String,_ params: [Any]) throws -&gt; Any {</span>
+<span id="L8"><a href="#L8">    8</a>     var request=URLRequest(url:demoRPC);request.httpMethod=&quot;POST&quot;;request.timeoutInterval=20</span>
+<span id="L9"><a href="#L9">    9</a>     request.setValue(&quot;application/json&quot;,forHTTPHeaderField:&quot;Content-Type&quot;)</span>
+<span id="L10"><a href="#L10">   10</a>     request.httpBody=try JSONSerialization.data(withJSONObject:[&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:method,&quot;params&quot;:params])</span>
+<span id="L11"><a href="#L11">   11</a>     let wait=DispatchSemaphore(value:0);var responseData:Data?;var failure:Error?;var status=0</span>
+<span id="L12"><a href="#L12">   12</a>     URLSession.shared.dataTask(with:request){data,response,error in</span>
+<span id="L13"><a href="#L13">   13</a>         responseData=data;failure=error;status=(response as? HTTPURLResponse)?.statusCode ?? 0;wait.signal()</span>
+<span id="L14"><a href="#L14">   14</a>     }.resume()</span>
+<span id="L15"><a href="#L15">   15</a>     guard wait.wait(timeout:.now()+25) == .success else {throw DemoError.invalid(&quot;RPC timeout&quot;)}</span>
+<span id="L16"><a href="#L16">   16</a>     if let e=failure {throw e};try need(status==200,&quot;RPC HTTP status&quot;)</span>
+<span id="L17"><a href="#L17">   17</a>     guard let data=responseData,let result=try JSONSerialization.jsonObject(with:data) as? [String:Any],result[&quot;error&quot;]==nil,let value=result[&quot;result&quot;] else {throw DemoError.invalid(&quot;RPC result&quot;)}</span>
+<span id="L18"><a href="#L18">   18</a>     return value</span>
+<span id="L19"><a href="#L19">   19</a> }</span>
+<span id="L20"><a href="#L20">   20</a> func quantity(_ value:Any?) throws -&gt; UInt64 {</span>
+<span id="L21"><a href="#L21">   21</a>     guard let s=value as? String,let n=UInt64(s.hasPrefix(&quot;0x&quot;) ? String(s.dropFirst(2)):s,radix:16) else {throw DemoError.invalid(&quot;RPC quantity&quot;)};return n</span>
+<span id="L22"><a href="#L22">   22</a> }</span>
+<span id="L23"><a href="#L23">   23</a> func call(_ signature:String,_ words:Data=Data(),to:String=demoRegistry) throws -&gt; Data {</span>
+<span id="L24"><a href="#L24">   24</a>     let payload=keccak(Data(signature.utf8)).prefix(4)+words</span>
+<span id="L25"><a href="#L25">   25</a>     guard let s=try rpc(&quot;eth_call&quot;,[[&quot;to&quot;:to,&quot;data&quot;:hex(payload)],&quot;latest&quot;]) as? String else {throw DemoError.invalid(&quot;call response&quot;)}</span>
+<span id="L26"><a href="#L26">   26</a>     return try unhex(s)</span>
+<span id="L27"><a href="#L27">   27</a> }</span>
+<span id="L28"><a href="#L28">   28</a> func smallWord(_ data:Data) throws -&gt; UInt64 {</span>
+<span id="L29"><a href="#L29">   29</a>     try need(data.count==32 &amp;&amp; data.prefix(24)==Data(repeating:0,count:24),&quot;uint64 encoding&quot;)</span>
+<span id="L30"><a href="#L30">   30</a>     return data.suffix(8).reduce(UInt64(0)){($0&lt;&lt;8)|UInt64($1)}</span>
+<span id="L31"><a href="#L31">   31</a> }</span>
+<span id="L32"><a href="#L32">   32</a> func groupPublic(_ scope:Data) throws -&gt; Data {</span>
+<span id="L33"><a href="#L33">   33</a>     let value=try call(&quot;sharedKeys(bytes32)&quot;,scope);try need(value.count==128,&quot;shared key encoding&quot;)</span>
+<span id="L34"><a href="#L34">   34</a>     try need(try smallWord(value.subdata(in:96..&lt;128))==1,&quot;key not committed&quot;)</span>
+<span id="L35"><a href="#L35">   35</a>     return Data([4])+value.prefix(64)</span>
+<span id="L36"><a href="#L36">   36</a> }</span>
+<span id="L37"><a href="#L37">   37</a> func eligible(_ member:Data,_ category:Data,_ scope:Data) throws {</span>
+<span id="L38"><a href="#L38">   38</a>     try need(try smallWord(call(&quot;isActive(bytes32)&quot;,member))==1,&quot;inactive peer&quot;)</span>
+<span id="L39"><a href="#L39">   39</a>     if scope==Data(repeating:0,count:32){</span>
+<span id="L40"><a href="#L40">   40</a>         let c=try call(&quot;categories(bytes32)&quot;,category);try need(c.count==192,&quot;category encoding&quot;)</span>
+<span id="L41"><a href="#L41">   41</a>         try need(try smallWord(c.subdata(in:128..&lt;160))==1,&quot;overall ineligible&quot;)</span>
+<span id="L42"><a href="#L42">   42</a>     }else{try need(category==scope,&quot;wrong recipient category&quot;)}</span>
+<span id="L43"><a href="#L43">   43</a> }</span>
+<span id="L44"><a href="#L44">   44</a> struct CheckedPeer {let member:Data;let category:Data;let context:Data;let session:Data;let logs:[[String:Any]]}</span>
+<span id="L45"><a href="#L45">   45</a> func checkedPeer(_ transaction:String) throws -&gt; CheckedPeer {</span>
+<span id="L46"><a href="#L46">   46</a>     try need(try unhex(transaction).count==32,&quot;transaction width&quot;)</span>
+<span id="L47"><a href="#L47">   47</a>     guard let receipt=try rpc(&quot;eth_getTransactionReceipt&quot;,[transaction]) as? [String:Any],</span>
+<span id="L48"><a href="#L48">   48</a>           let blockHash=receipt[&quot;blockHash&quot;] as? String,let blockNumber=receipt[&quot;blockNumber&quot;] as? String,</span>
+<span id="L49"><a href="#L49">   49</a>           let logs=receipt[&quot;logs&quot;] as? [[String:Any]] else {throw DemoError.invalid(&quot;unmined receipt&quot;)}</span>
+<span id="L50"><a href="#L50">   50</a>     try need(try quantity(receipt[&quot;status&quot;])==1,&quot;failed transaction&quot;)</span>
+<span id="L51"><a href="#L51">   51</a>     guard let block=try rpc(&quot;eth_getBlockByNumber&quot;,[blockNumber,false]) as? [String:Any],let canonicalHash=block[&quot;hash&quot;] as? String else {throw DemoError.invalid(&quot;missing block&quot;)}</span>
+<span id="L52"><a href="#L52">   52</a>     try need(canonicalHash==blockHash,&quot;reorged receipt&quot;)</span>
+<span id="L53"><a href="#L53">   53</a>     let timestamp=try quantity(block[&quot;timestamp&quot;]);let now=UInt64(Date().timeIntervalSince1970)</span>
+<span id="L54"><a href="#L54">   54</a>     try need(timestamp&lt;=now+5 &amp;&amp; now&lt;timestamp+60,&quot;stale peer check-in&quot;)</span>
+<span id="L55"><a href="#L55">   55</a>     let latest=try quantity(rpc(&quot;eth_blockNumber&quot;,[]));try need(latest&gt;=quantity(blockNumber),&quot;future receipt&quot;)</span>
+<span id="L56"><a href="#L56">   56</a>     let topic=hex(keccak(Data(&quot;Checked(bytes32,bytes32,address,bytes32,bytes32)&quot;.utf8)))</span>
+<span id="L57"><a href="#L57">   57</a>     let found=logs.filter{($0[&quot;address&quot;] as? String)?.lowercased()==demoRegistry.lowercased() &amp;&amp; ($0[&quot;topics&quot;] as? [String])?.first==topic}</span>
+<span id="L58"><a href="#L58">   58</a>     try need(found.count==1,&quot;ambiguous peer check-in&quot;)</span>
+<span id="L59"><a href="#L59">   59</a>     let log=found[0];guard let topics=log[&quot;topics&quot;] as? [String],topics.count==4,let raw=log[&quot;data&quot;] as? String else {throw DemoError.invalid(&quot;check-in log&quot;)}</span>
+<span id="L60"><a href="#L60">   60</a>     let data=try unhex(raw);try need(data.count==64,&quot;check-in encoding&quot;)</span>
+<span id="L61"><a href="#L61">   61</a>     return try CheckedPeer(member:bytes32(topics[1]),category:bytes32(topics[2]),context:data.prefix(32),session:data.suffix(32),logs:logs)</span>
+<span id="L62"><a href="#L62">   62</a> }</span>
+<span id="L63"><a href="#L63">   63</a> func validateRelease(_ tx:String,_ parcel:Data,_ scope:Data) throws {</span>
+<span id="L64"><a href="#L64">   64</a>     let peer=try checkedPeer(tx);try eligible(peer.member,peer.category,scope)</span>
+<span id="L65"><a href="#L65">   65</a>     try need(peer.session==keccak(parcel.prefix(65)),&quot;sender session&quot;)</span>
+<span id="L66"><a href="#L66">   66</a>     let topic=hex(keccak(Data(&quot;KeyReceipt(bytes32,bytes32,bytes32,bytes32)&quot;.utf8)))</span>
+<span id="L67"><a href="#L67">   67</a>     let matches=peer.logs.filter{log in</span>
+<span id="L68"><a href="#L68">   68</a>         guard (log[&quot;address&quot;] as? String)?.lowercased()==demoRegistry.lowercased(),let topics=log[&quot;topics&quot;] as? [String],topics.count==3 else {return false}</span>
+<span id="L69"><a href="#L69">   69</a>         return topics[0]==topic &amp;&amp; topics[1]==hex(scope) &amp;&amp; topics[2]==hex(peer.member)</span>
+<span id="L70"><a href="#L70">   70</a>     }</span>
+<span id="L71"><a href="#L71">   71</a>     try need(matches.count==1,&quot;missing release commitment&quot;)</span>
+<span id="L72"><a href="#L72">   72</a>     guard let encoded=matches[0][&quot;data&quot;] as? String else {throw DemoError.invalid(&quot;release data&quot;)}</span>
+<span id="L73"><a href="#L73">   73</a>     let data=try unhex(encoded);try need(data==keccak(parcel)+peer.context,&quot;release digest/context&quot;)</span>
+<span id="L74"><a href="#L74">   74</a> }</span></pre>

@@ -1,0 +1,57 @@
+a-assert vs b-old-key:   / honest vs modified code, both key A /
+  unchanged:   / decoded; must be equal /
+    authenticatorData.rpIdHash: h'90a07dc69293aa64c279caed89cfebd3fde0ad92b510f752ed45ba829157fff6'
+    App Attest key (keyId.txt): eRV/6ZKP+0m/Hc3EkxOvF7tM1tbpTpugkn6wGQVHbuo=  / key A /
+    authenticatorData.flags: 0xc0
+    extensions.apple_validation_category_01: h'03000000'
+    extensions.apple_cd_hash_type_01: h'02'
+    CodeDirectory identifier, teamID: dev.dsmack.provider, DC9JH5DRMY
+    CodeDirectory slot -5 Entitlements: 062feccb8bbd351889e727546514d434960822f451fa5352c9b0219e7bc05e50  / CDhash opt-in /
+    CodeDirectory slots -1…-7 (all): identical
+  changed:   / decoded /
+    extensions.apple_cd_hash_hash_01:
+      a-assert: h'67dfc08f0eca771ae2787870ab3bffc7dfb39a7fac4db6b0c087e58c2f488d70'
+      b-old-key: h'd91322464a3b4e528f8faec1b6ff8bb4d7b102a9a578f7ba997000750f43521c'
+    SHA-256(CodeDirectory) of retained probe:
+      a-assert: 67dfc08f0eca771ae2787870ab3bffc7dfb39a7fac4db6b0c087e58c2f488d70
+      b-old-key: d91322464a3b4e528f8faec1b6ff8bb4d7b102a9a578f7ba997000750f43521c
+    code-page hash slots that differ: 0 (of 6)  / page 0 = first 16 KiB /
+    authenticatorData.signCount:
+      a-assert: 1
+      b-old-key: 2
+    clientData.step:   / one challenge per step /
+      a-assert: "a-assert"
+      b-old-key: "b-old-key"
+    clientData.nonce:
+      a-assert: "304f0816912481228dbddac5d74c241e998de7f3b5cedb108a457ecfcef87971"
+      b-old-key: "1061b2320e57efefb1c9fbb9f387c3b1b3ae37ae18e00acb22ee2364af50d7d0"
+  rerun predicates:   / check.py, 2026-09-16T14:00Z /
+    identity-only policy: App ID, key A, counter; no CDHash:
+      a-assert: accept
+      b-old-key: accept
+    approved-code policy: CDHash ∈ {A}:
+      a-assert: accept
+      b-old-key: cdhash_policy_failed
+    policy with CDHash B only:
+      a-assert: cdhash_policy_failed
+      b-old-key: accept
+  archived verdict:   / matrix-verdict.json, 2026-09-16 /
+    signature:
+      a-assert: "valid_enrolled_key"
+      b-old-key: "valid_enrolled_key"
+    counter:
+      a-assert: 1
+      b-old-key: 2
+    decision:
+      a-assert: "accept"
+      b-old-key: "cdhash_policy_failed"
+    identity_only_policy:
+      a-assert: "accept"
+      b-old-key: "accept"
+  six-step replay:   / replay_matrix.py rerun /
+    a-enroll: key A · CDHash 67dfc08f… · counter 0 · accept
+    b-enroll: key B · CDHash d9132246… · counter 0 · cdhash_policy_failed
+    a-assert: key A · CDHash 67dfc08f… · counter 1 · accept
+    b-old-key: key A · CDHash d9132246… · counter 2 · cdhash_policy_failed
+    b-assert: key B · CDHash d9132246… · counter 1 · cdhash_policy_failed
+    a-restored: key A · CDHash 67dfc08f… · counter 3 · accept

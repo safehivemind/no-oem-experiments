@@ -1,0 +1,131 @@
+[
+  {
+    "subject": "C=US,ST=CA,L=Santa Clara,O=Intel Corporation,CN=Intel SGX PCK Certificate",
+    "issuer": "C=US,ST=CA,L=Santa Clara,O=Intel Corporation,CN=Intel SGX PCK Platform CA",
+    "serial": "0x4986b0498500b12b6f8c7dba6d400230f9e88f2c",
+    "not_before": "2026-03-21T07:45:52+00:00",
+    "not_after": "2033-03-21T07:45:52+00:00",
+    "signature_algorithm": "ecdsa-with-SHA256",
+    "public_key": "EC secp256r1, 256 bits",
+    "extensions": [
+      {
+        "oid": "2.5.29.35",
+        "name": "authorityKeyIdentifier",
+        "critical": false,
+        "value": "key ID 956f5dcdbd1be1e94049c9d4f433ce01570bde54"
+      },
+      {
+        "oid": "2.5.29.31",
+        "name": "cRLDistributionPoints",
+        "critical": false,
+        "value": "https://api.trustedservices.intel.com/sgx/certification/v4/pckcrl?ca=platform&encoding=der"
+      },
+      {
+        "oid": "2.5.29.14",
+        "name": "subjectKeyIdentifier",
+        "critical": false,
+        "value": "b98866e5343413e5cb79eea4052803da18b1b650"
+      },
+      {
+        "oid": "2.5.29.15",
+        "name": "keyUsage",
+        "critical": true,
+        "value": "digital_signature, content_commitment"
+      },
+      {
+        "oid": "2.5.29.19",
+        "name": "basicConstraints",
+        "critical": true,
+        "value": "CA=False; path length=none"
+      },
+      {
+        "oid": "1.2.840.113741.1.13.1",
+        "name": "Unknown OID",
+        "critical": false,
+        "value": "PPID: 6d29fd8d39de97bd27127c2747d41f79; TCB: SGX TCB component 01 SVN: 5, SGX TCB component 02 SVN: 5, SGX TCB component 03 SVN: 2, SGX TCB component 04 SVN: 2, SGX TCB component 05 SVN: 5, SGX TCB component 06 SVN: 255, SGX TCB component 07 SVN: 0, SGX TCB component 08 SVN: 2, SGX TCB component 09 SVN: 0, SGX TCB component 10 SVN: 0, SGX TCB component 11 SVN: 0, SGX TCB component 12 SVN: 0, SGX TCB component 13 SVN: 0, SGX TCB component 14 SVN: 0, SGX TCB component 15 SVN: 0, SGX TCB component 16 SVN: 0, PCE SVN: 13, CPU SVN: 0505020205ff00020000000000000000; PCE ID: 0000; FMSPC: 20a06f000000; SGX type: 1; Platform instance ID: 0dc6bcf4bb4b9b1f137937d779eb55a6; Configuration: Dynamic platform: true, Cached keys: true, SMT enabled: true"
+      }
+    ]
+  },
+  {
+    "subject": "C=US,ST=CA,L=Santa Clara,O=Intel Corporation,CN=Intel SGX PCK Platform CA",
+    "issuer": "C=US,ST=CA,L=Santa Clara,O=Intel Corporation,CN=Intel SGX Root CA",
+    "serial": "0x956f5dcdbd1be1e94049c9d4f433ce01570bde54",
+    "not_before": "2018-05-21T10:50:10+00:00",
+    "not_after": "2033-05-21T10:50:10+00:00",
+    "signature_algorithm": "ecdsa-with-SHA256",
+    "public_key": "EC secp256r1, 256 bits",
+    "extensions": [
+      {
+        "oid": "2.5.29.35",
+        "name": "authorityKeyIdentifier",
+        "critical": false,
+        "value": "key ID 22650cd65a9d3489f383b49552bf501b392706ac"
+      },
+      {
+        "oid": "2.5.29.31",
+        "name": "cRLDistributionPoints",
+        "critical": false,
+        "value": "https://certificates.trustedservices.intel.com/IntelSGXRootCA.der"
+      },
+      {
+        "oid": "2.5.29.14",
+        "name": "subjectKeyIdentifier",
+        "critical": false,
+        "value": "956f5dcdbd1be1e94049c9d4f433ce01570bde54"
+      },
+      {
+        "oid": "2.5.29.15",
+        "name": "keyUsage",
+        "critical": true,
+        "value": "key_cert_sign, crl_sign"
+      },
+      {
+        "oid": "2.5.29.19",
+        "name": "basicConstraints",
+        "critical": true,
+        "value": "CA=True; path length=0"
+      }
+    ]
+  },
+  {
+    "subject": "C=US,ST=CA,L=Santa Clara,O=Intel Corporation,CN=Intel SGX Root CA",
+    "issuer": "C=US,ST=CA,L=Santa Clara,O=Intel Corporation,CN=Intel SGX Root CA",
+    "serial": "0x22650cd65a9d3489f383b49552bf501b392706ac",
+    "not_before": "2018-05-21T10:45:10+00:00",
+    "not_after": "2049-12-31T23:59:59+00:00",
+    "signature_algorithm": "ecdsa-with-SHA256",
+    "public_key": "EC secp256r1, 256 bits",
+    "extensions": [
+      {
+        "oid": "2.5.29.35",
+        "name": "authorityKeyIdentifier",
+        "critical": false,
+        "value": "key ID 22650cd65a9d3489f383b49552bf501b392706ac"
+      },
+      {
+        "oid": "2.5.29.31",
+        "name": "cRLDistributionPoints",
+        "critical": false,
+        "value": "https://certificates.trustedservices.intel.com/IntelSGXRootCA.der"
+      },
+      {
+        "oid": "2.5.29.14",
+        "name": "subjectKeyIdentifier",
+        "critical": false,
+        "value": "22650cd65a9d3489f383b49552bf501b392706ac"
+      },
+      {
+        "oid": "2.5.29.15",
+        "name": "keyUsage",
+        "critical": true,
+        "value": "key_cert_sign, crl_sign"
+      },
+      {
+        "oid": "2.5.29.19",
+        "name": "basicConstraints",
+        "critical": true,
+        "value": "CA=True; path length=1"
+      }
+    ]
+  }
+]

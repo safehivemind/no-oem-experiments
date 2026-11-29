@@ -1,0 +1,42 @@
+[
+  {
+    "name": "wrong-image",
+    "rejected": true,
+    "reason": "ValueError"
+  },
+  {
+    "name": "debug-policy",
+    "rejected": true,
+    "reason": "ValueError"
+  },
+  {
+    "name": "wrong-chain-order",
+    "rejected": true,
+    "reason": "ValueError"
+  },
+  {
+    "name": "challenge_hex",
+    "rejected": true,
+    "reason": "ValueError"
+  },
+  {
+    "name": "checkpoint",
+    "rejected": true,
+    "reason": "ValueError"
+  },
+  {
+    "name": "altered-root-and-consistent-receipt",
+    "rejected": true,
+    "reason": "ValueError"
+  },
+  {
+    "name": "altered-IAT-signature",
+    "rejected": true,
+    "reason": "InvalidSignature"
+  },
+  {
+    "name": "altered-block",
+    "rejected": true,
+    "reason": "ValueError"
+  }
+]

@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>control.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="control.py">raw file</a></p><h1>control.py</h1><p>edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy; excerpt: lines 1-12 of 81 (full-file SHA-256 f1ef10ba83b8d7146d22122bea9ba48076e9fd5d074598fe882f757651a4829d); omitted lines hold local paths</p><p>No public URL. Origin: demo-integration/control.py</p><pre><span id="L1"><a href="#L1">    1</a> &quot;&quot;&quot;Local transaction runner. Holds only the existing testnet gas/owner key.</span>
+<span id="L2"><a href="#L2">    2</a> Hardware secrets never enter this process; it relays signed evidence/ciphertexts.</span>
+<span id="L3"><a href="#L3">    3</a> &quot;&quot;&quot;</span>
+<span id="L4"><a href="#L4">    4</a> import json</span>
+<span id="L5"><a href="#L5">    5</a> import time</span>
+<span id="L6"><a href="#L6">    6</a> from pathlib import Path</span>
+<span id="L7"><a href="#L7">    7</a> from web3 import Web3</span>
+<span id="L8"><a href="#L8">    8</a> from eth_account import Account</span>
+<span id="L9"><a href="#L9">    9</a> from eth_account.messages import encode_defunct</span>
+<span id="L10"><a href="#L10">   10</a> from eth_abi import encode</span>
+<span id="L11"><a href="#L11">   11</a> from eth_utils import keccak</span>
+<span id="L12"><a href="#L12">   12</a> </span></pre>

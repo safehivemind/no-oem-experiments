@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "status": "retired_finalized",
+  "contract": "DstackAdmissionV1",
+  "chain_id": 11155111,
+  "source_commit": "5120dc7ee6de90781e839cdcdf12c40d6819f0ea",
+  "artifact_sha256": "4e09d643e14592ce924603fb08d7fa855e138bcd55fef1794386c075bd5364cf",
+  "creation_sha256": "49e620e3942af31dc1e69dbaf04e31d0a7afd53abe2da59b9e1c9ba65c3c06d2",
+  "deployer": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+  "constructor_args": [
+    "0x6aA1136a52EC5f556834e35Bf8B558a53a0581a4",
+    "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+    "0xca96fdf762a59636d47928541d97802a789623b2",
+    "0xdf0bb8db595769d4ec9c0d6bb073e968133575184b62da5fd35022ca26d6c00f"
+  ],
+  "address": "0x83c21B80C9BBF422a1256dF8789CDB5200c0fF2F",
+  "runtime_keccak": "0x23e29b9f7f04de3caedf250b0e7b41b0e47b03103a4e29d3a4d57beedcebca16",
+  "adapter_receipt": {
+    "transaction_hash": "0x01c0d3581095006a24124631adb3bf4b778dd9d9c91c734e48bcc68a3ed9ef50",
+    "block_number": 11766712,
+    "block_hash": "0x4ef7b21f019aecdf79c7b9f594b426ebdfcb7c3809fc10876f4f1f220c9e2ced",
+    "status": 1,
+    "gas_used": 665928
+  },
+  "category": "0x5aac531bc1c3cb7e9a144ac29240fa3bdc0c0be2d4c8b732acce0c81b452c634",
+  "family": "0xa9372b482a593d12e2e8f2b5b78641238e2a0f64f863a0b9273e843e8b59cad6",
+  "policy": "0x75d224dfad02f1ec337a0ebf5d83c7423a1842106e19af83ce7ded7fd11f7ffa",
+  "overall_eligible": true,
+  "category_receipt": {
+    "transaction_hash": "0x8c04841f8639b45cd2cd4a222841e6b9e5c1eadd3deb53c88a6c055160547a9c",
+    "block_number": 11766799,
+    "block_hash": "0x3bd791c2cb7b4db931d3994a3867358a32809c8cca911bbcccec13023a31e668",
+    "status": 1,
+    "gas_used": 139988,
+    "enabled_at_finalized_read": false
+  },
+  "enable_receipt": {
+    "transaction_hash": "0xa5597e475740d31f29be9058b015605dee8d0395342be9d08264a10c6fa5185c",
+    "block_number": 11766904,
+    "block_hash": "0xa1c436e22a1de509b669cc35b9db7c64f0e6ee0b7d1e39e370878f54de594706",
+    "status": 1,
+    "gas_used": 31091,
+    "finality": "finalized"
+  },
+  "finalized_observation": {
+    "block_number": 11766925,
+    "block_hash": "0xf1c5864d1c55b24ed4ae1d87a59994ac5163e38f42b1076b378cb0437ec41169",
+    "category_enabled": true,
+    "application_paused": true,
+    "category_adapter_code_hash_matches": true,
+    "verification_mode": "TLS RPC: canonical receipt and finalized contract state"
+  },
+  "base_kms_lock_evidence": "config/deployments/dstack_base_kms.json",
+  "admission_status": "no_fresh_member",
+  "artifact_file": "config/deployments/dstack_adapter.artifact.json",
+  "base_kms_lock_verification": "Supplied finalized operator observation; not replayed by tools/verify.py",
+  "retire_transaction_hash": "0x78746d5eacf07fd206c3fd9600fc7e5c82977f5562590be4f4104515864c2ea3",
+  "retire_finalized_block": 11772294,
+  "retire_finalized_block_hash": "0x38abca820bea8e95ccccf99fc3bccf8add0909e7b26c81f2a0e002026f98fdbf"
+}

@@ -1,0 +1,37 @@
+{
+  "purpose": "Anonymous sample for attestation-browsers/intel-tdx: one short-lived Phala Cloud CVM running an official Docker library image, created, attested and deleted.",
+  "cli": "phala v1.1.19+d2300dd (API version 2026-01-21)",
+  "deploy_command": "phala deploy -n tdx-sample-20260923 -c compose.yaml -t tdx.small --image dstack-0.5.8 --kms phala --pre-launch-script pre-launch.sh --no-dev-os --no-public-logs --public-sysinfo --no-listed --wait --json",
+  "attestation_command": "phala cvms attestation f8d607e9-853b-40a9-8b74-eb5c2b5c6666 --json",
+  "delete_command": "phala cvms delete f8d607e9-853b-40a9-8b74-eb5c2b5c6666 --force --json",
+  "image": {
+    "reference": "busybox@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e",
+    "resolved_from": "docker.io/library/busybox:1.37.0 (SHA-256 of the multi-arch index manifest, skopeo inspect --raw)"
+  },
+  "cvm": {
+    "vm_uuid": "f8d607e9-853b-40a9-8b74-eb5c2b5c6666",
+    "app_id": "ce04369e0a8f541ee56f915d04581f927271ffd0",
+    "instance_type": "tdx.small (1 vCPU, 2 GB)",
+    "os_image": "dstack-0.5.8 (os_image_hash 6427f4f5ded88b72d326bd973e581c1689c5080c6444a0cf90fec7d9e4c8b92a)",
+    "node": "prod7, region US-WEST-1, node software v0.6.0",
+    "kms_type": "phala",
+    "kms_rpc_endpoint": "https://kms.dstack-pha-prod7.phala.network",
+    "kms_contract": null,
+    "app_contract": null,
+    "compose_hash": "d43817f16f089464de2fc0ffc73c93d51eb0c0ecc0c1464c0fdae053be745c57"
+  },
+  "timeline_utc": {
+    "deploy_started": "2026-09-24T02:25:39Z",
+    "deploy_returned": "2026-09-24T02:25:41Z",
+    "status_running": "2026-09-24T02:26:24Z",
+    "attestation_fetched": "2026-09-24T02:26:30Z",
+    "delete_issued": "2026-09-24T02:26:45Z",
+    "deletion_confirmed": "2026-09-24T02:27Z: delete returned {\"deleted\": true}; cvms list no longer shows the app ID; cvms get returns \"The requested CVM was not found\""
+  },
+  "files": {
+    "attestation.json": "unchanged stdout of the attestation command",
+    "compose.yaml": "the compose file passed to deploy; equals docker_compose_file inside the measured app_compose",
+    "pre-launch.sh": "the pre-launch script passed to deploy; equals pre_launch_script inside the measured app_compose"
+  },
+  "not_measured": "Phala Cloud's runtime configuration listed four account SSH public keys for this CVM; runtime configuration is outside app_compose and RTMR3. Whether the guest installed them was not observed; the measured pre-launch script deletes root's authorized_keys files and masks the SSH units before the container starts. No environment variables were set."
+}

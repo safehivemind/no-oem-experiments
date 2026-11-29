@@ -1,0 +1,80 @@
+{
+  "firmware-eat-main.c": {
+    "origin": "stm32u3-dua/firmware-eat/app/Src/main.c",
+    "sha256": "712589f8f8cffadb2ca7039c6a8fb0a76189e4e3bb87e4f06c7b90dc876df44e",
+    "url": null,
+    "revision": "edge-tee commit b816851 (2026-06-05); file last modified 2026-06-04 21:22 EDT, one minute before attest.elf was linked; the responder that produced the EAT"
+  },
+  "PROTOCOL.md": {
+    "origin": "stm32u3-dua/PROTOCOL.md",
+    "sha256": "f6b8453d0ca43197e98d6e1f9a3822f73835c7245bcd5d044915f4cb00d75152",
+    "url": null,
+    "revision": "edge-tee commit b816851 (2026-06-05); stm32u3-dua wire contract"
+  },
+  "verify_eat.py": {
+    "origin": "stm32u3-dua/host/verify_eat.py",
+    "sha256": "85bd875207ca9042e81fa8ad9b82da9a53b191dd7a808b65c0490e2db2bdf386",
+    "url": null,
+    "revision": "edge-tee commit b816851 (2026-06-05); stm32u3-dua host verifier; also packaged under u385/host/"
+  },
+  "reconstruct_cert.py": {
+    "origin": "stm32u3-dua/host/reconstruct_cert.py",
+    "sha256": "8a50845dd2ab646662bcb398054ce76f4195dffbae46315268aa4bf98b76050c",
+    "url": null,
+    "revision": "edge-tee commit 75e2c04 (2026-08-18, after both captures; adds --template); also packaged under u385/host/"
+  },
+  "st-iat-example-README.md": {
+    "origin": "stm32u3-dua/refs/STM32CubeU3/Projects/NUCLEO-U385RG-Q/Applications/MbedTLS_HW_KWE/Initial_Attestation_KWE/README.md",
+    "sha256": "de6989f0eaa2e1a647c6a5889779e40c7e9e9e5bcbe864dd359b8d65e4e1aba1",
+    "url": "https://github.com/STMicroelectronics/STM32CubeU3/blob/453c7fafaeb4774b4b0f6e4f8486e7c183fc254e/Projects/NUCLEO-U385RG-Q/Applications/MbedTLS_HW_KWE/Initial_Attestation_KWE/README.md?plain=1",
+    "revision": "STM32CubeU3 local clone at 453c7fafaeb4774b4b0f6e4f8486e7c183fc254e (origin/main, commit date 2026-03-03); file unmodified per git status",
+    "line_anchors": true
+  },
+  "st-iat-example-main.c": {
+    "origin": "stm32u3-dua/refs/STM32CubeU3/Projects/NUCLEO-U385RG-Q/Applications/MbedTLS_HW_KWE/Initial_Attestation_KWE/Src/main.c",
+    "sha256": "667d8639314d473f79d7b39d2928c09ce265935e2c8e113dc6747863937465bf",
+    "url": "https://github.com/STMicroelectronics/STM32CubeU3/blob/453c7fafaeb4774b4b0f6e4f8486e7c183fc254e/Projects/NUCLEO-U385RG-Q/Applications/MbedTLS_HW_KWE/Initial_Attestation_KWE/Src/main.c",
+    "revision": "STM32CubeU3 local clone at 453c7fafaeb4774b4b0f6e4f8486e7c183fc254e (origin/main, commit date 2026-03-03); file unmodified per git status",
+    "line_anchors": true
+  },
+  "stm32_cert.c": {
+    "origin": "stm32u3-dua/refs/STM32CubeU3/Utilities/Certificates/stm32_cert.c",
+    "sha256": "950bb5488705cfe6b140d76d5f3a0ef603545807a0763b51c6d1798e63ae2fa4",
+    "url": "https://github.com/STMicroelectronics/STM32CubeU3/blob/453c7fafaeb4774b4b0f6e4f8486e7c183fc254e/Utilities/Certificates/stm32_cert.c",
+    "revision": "STM32CubeU3 local clone at 453c7fafaeb4774b4b0f6e4f8486e7c183fc254e (origin/main, commit date 2026-03-03); file unmodified per git status",
+    "line_anchors": true
+  },
+  "stm32u375xx-u385xx_st_ca_01_dua_user_FU_certificate.pem": {
+    "origin": "stm32u3-dua/refs/STM32CubeU3/Utilities/Certificates/stm32u375xx-u385xx_st_ca_01_dua_user_FU_certificate.pem",
+    "sha256": "b03fed2096d7e7e7342685498f98b0c20d20dfc2ad4c6bffe2af930ab721d940",
+    "url": "https://github.com/STMicroelectronics/STM32CubeU3/blob/453c7fafaeb4774b4b0f6e4f8486e7c183fc254e/Utilities/Certificates/stm32u375xx-u385xx_st_ca_01_dua_user_FU_certificate.pem",
+    "revision": "STM32CubeU3 local clone at 453c7fafaeb4774b4b0f6e4f8486e7c183fc254e (origin/main, commit date 2026-03-03); file unmodified per git status",
+    "line_anchors": true
+  },
+  "stm32u385xx-pack2-offsets.txt": {
+    "origin": "tools/paper_review/attestation_browsers/stm32u385/sources/stm32u385xx-pack2-offsets.txt",
+    "sha256": "028256f14386ac54e48e2bb1113a8509c01c1763f7c6ef238b02480e3683b63b",
+    "url": "https://github.com/STMicroelectronics/cmsis-device-u3/blob/55ea41596db5fc618e8f769a5ad9684f8a22124e/Include/stm32u385xx.h#L1786-L1807",
+    "revision": "Extract of cmsis-device-u3 Include/stm32u385xx.h lines 1786-1807 at 55ea4159 (local clone, 2026-02-17); full-file hash in the first line"
+  },
+  "an6278-rev2.txt": {
+    "origin": "tools/paper_review/attestation_browsers/stm32u385/sources/an6278-rev2.txt",
+    "sha256": "f6ae799d9b45ca4274d34e250026c08d1b92e302f89ab68b3e50cdca3f29587b",
+    "url": null,
+    "revision": "AN6278 Rev 2 (ST application note, RSSe KW); pdftotext 22.02.0 -layout of stm32u3-dua/refs/an6278.pdf (PDF SHA-256 0ef33c82a9915024630b1747469bd0ceb2f293357f808a7925eae46f97188037)",
+    "pdf_pages": true
+  },
+  "Stm32DuaVerifier.sol": {
+    "origin": "tools/paper_review/attestation_browsers/stm32u385/sources/Stm32DuaVerifier.sol",
+    "sha256": "4082600612c8ab050b50caed768a40b384609e9930827666699b4d3986a18b90",
+    "url": null,
+    "revision": "interop-repo working tree, HEAD 8b5afc2bdf37d6c2da65d18ed83f83bce3503e52; contracts/Stm32DuaVerifier.sol is an untracked working-tree file; snapshot 2026-09-23; deployment not established here"
+  },
+  "TEEBridge.sol": {
+    "origin": "tools/paper_review/attestation_browsers/stm32u385/sources/TEEBridge.sol",
+    "sha256": "11f7abcff44c0d41923210b75f023772f66e92f26ef33604bd53c8aba6387416",
+    "url": null,
+    "revision": "interop-repo working tree, HEAD 8b5afc2bdf37d6c2da65d18ed83f83bce3503e52; contracts/TEEBridge.sol tracked and unmodified at HEAD; snapshot 2026-09-23",
+    "line_anchors": false
+  }
+}

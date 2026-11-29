@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>main.swift</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="main.swift">raw file</a></p><h1>main.swift</h1><p>edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy</p><p>No public URL. Origin: apple-workspace/macos/demo/main.swift</p><pre><span id="L1"><a href="#L1">    1</a> import Foundation</span>
+<span id="L2"><a href="#L2">    2</a> import DeviceCheck</span>
+<span id="L3"><a href="#L3">    3</a> import CryptoKit</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> let args=CommandLine.arguments</span>
+<span id="L6"><a href="#L6">    6</a> guard args.count==3 else {exit(64)}</span>
+<span id="L7"><a href="#L7">    7</a> let out=URL(fileURLWithPath:args[1],isDirectory:true)</span>
+<span id="L8"><a href="#L8">    8</a> let owner=args[2]</span>
+<span id="L9"><a href="#L9">    9</a> try FileManager.default.createDirectory(at:out,withIntermediateDirectories:true)</span>
+<span id="L10"><a href="#L10">   10</a> func save(_ name:String,_ data:Data) throws {try data.write(to:out.appendingPathComponent(name),options:.atomic)}</span>
+<span id="L11"><a href="#L11">   11</a> func json(_ name:String,_ value:[String:Any]) throws {try save(name,JSONSerialization.data(withJSONObject:value,options:[.sortedKeys]))}</span>
+<span id="L12"><a href="#L12">   12</a> func die(_ reason:String)-&gt;Never {try? json(&quot;fatal.json&quot;,[&quot;reason&quot;:reason]);exit(1)}</span>
+<span id="L13"><a href="#L13">   13</a> let service=DCAppAttestService.shared</span>
+<span id="L14"><a href="#L14">   14</a> let session=P256.KeyAgreement.PrivateKey()</span>
+<span id="L15"><a href="#L15">   15</a> let sessionPublic=session.publicKey.x963Representation</span>
+<span id="L16"><a href="#L16">   16</a> let sessionHash=keccak(sessionPublic)</span>
+<span id="L17"><a href="#L17">   17</a> var held=[String:P256.Signing.PrivateKey]()</span>
+<span id="L18"><a href="#L18">   18</a> var outgoing=[String:Data]() // ciphertext only; never a raw signing key</span>
+<span id="L19"><a href="#L19">   19</a> var keyID=&quot;&quot;</span>
+<span id="L20"><a href="#L20">   20</a> func attestCall(_ mode:String,_ context:Data) throws -&gt; Data {</span>
+<span id="L21"><a href="#L21">   21</a>     let semaphore=DispatchSemaphore(value:0);var result:Data?;var failure:Error?</span>
+<span id="L22"><a href="#L22">   22</a>     let callback:(Data?,Error?)-&gt;Void={data,error in result=data;failure=error;semaphore.signal()}</span>
+<span id="L23"><a href="#L23">   23</a>     if mode==&quot;enroll&quot; {service.attestKey(keyID,clientDataHash:Data(SHA256.hash(data:context)),completionHandler:callback)}</span>
+<span id="L24"><a href="#L24">   24</a>     else {service.generateAssertion(keyID,clientDataHash:Data(SHA256.hash(data:context)),completionHandler:callback)}</span>
+<span id="L25"><a href="#L25">   25</a>     try need(semaphore.wait(timeout:.now()+90) == .success,&quot;App Attest timeout&quot;)</span>
+<span id="L26"><a href="#L26">   26</a>     if let error=failure {throw error};guard let data=result else {throw DemoError.invalid(&quot;missing App Attest response&quot;)};return data</span>
+<span id="L27"><a href="#L27">   27</a> }</span>
+<span id="L28"><a href="#L28">   28</a> func memberID(_ category:Data) throws -&gt; Data {</span>
+<span id="L29"><a href="#L29">   29</a>     guard let kid=Data(base64Encoded:keyID),kid.count==32 else {throw DemoError.invalid(&quot;key id&quot;)}</span>
+<span id="L30"><a href="#L30">   30</a>     return keccak(category+kid)</span>
+<span id="L31"><a href="#L31">   31</a> }</span>
+<span id="L32"><a href="#L32">   32</a> func aad(_ scope:Data,_ recipient:Data,_ recipientPublic:Data) throws -&gt; Data {</span>
+<span id="L33"><a href="#L33">   33</a>     return try Data(&quot;TEE_INTEROP_PARCEL_V1&quot;.utf8)+word(84532)+addressWord(demoRegistry)+scope+recipient+recipientPublic</span>
+<span id="L34"><a href="#L34">   34</a> }</span>
+<span id="L35"><a href="#L35">   35</a> func operation(_ input:[String:Any],_ index:Int) throws -&gt; [String:Any] {</span>
+<span id="L36"><a href="#L36">   36</a>     guard let action=input[&quot;action&quot;] as? String,let categoryHex=input[&quot;category&quot;] as? String else {throw DemoError.invalid(&quot;operation fields&quot;)}</span>
+<span id="L37"><a href="#L37">   37</a>     let category=try bytes32(categoryHex);let me=try memberID(category)</span>
+<span id="L38"><a href="#L38">   38</a>     let scope=try bytes32(input[&quot;scope&quot;] as? String ?? hex(Data(repeating:0,count:32)))</span>
+<span id="L39"><a href="#L39">   39</a>     var envelope=Data(repeating:0,count:32);var group:P256.Signing.PrivateKey?;var number:UInt64=0</span>
+<span id="L40"><a href="#L40">   40</a>     if action==&quot;export&quot; {</span>
+<span id="L41"><a href="#L41">   41</a>         guard let pubHex=input[&quot;recipientPublic&quot;] as? String,let tx=input[&quot;recipientTransaction&quot;] as? String else {throw DemoError.invalid(&quot;recipient fields&quot;)}</span>
+<span id="L42"><a href="#L42">   42</a>         let pub=try unhex(pubHex);try need(pub.count==65,&quot;recipient public key&quot;)</span>
+<span id="L43"><a href="#L43">   43</a>         let peer=try checkedPeer(tx);try need(peer.session==keccak(pub),&quot;recipient key binding&quot;);try eligible(peer.member,peer.category,scope)</span>
+<span id="L44"><a href="#L44">   44</a>         try eligible(me,category,scope)</span>
+<span id="L45"><a href="#L45">   45</a>         guard let key=held[hex(scope)] else {throw DemoError.invalid(&quot;no local key&quot;)}</span>
+<span id="L46"><a href="#L46">   46</a>         try need(try groupPublic(scope)==key.publicKey.x963Representation,&quot;local key not committed&quot;)</span>
+<span id="L47"><a href="#L47">   47</a>         let associated=try aad(scope,peer.member,pub)</span>
+<span id="L48"><a href="#L48">   48</a>         let shared=try session.sharedSecretFromKeyAgreement(with:P256.KeyAgreement.PublicKey(x963Representation:pub))</span>
+<span id="L49"><a href="#L49">   49</a>         let transport=shared.hkdfDerivedSymmetricKey(using:SHA256.self,salt:Data(SHA256.hash(data:associated)),sharedInfo:Data(&quot;TEE_INTEROP_PARCEL_V1&quot;.utf8),outputByteCount:32)</span>
+<span id="L50"><a href="#L50">   50</a>         let sealed=try AES.GCM.seal(key.rawRepresentation,using:transport,authenticating:associated)</span>
+<span id="L51"><a href="#L51">   51</a>         guard let combined=sealed.combined else {throw DemoError.invalid(&quot;AEAD result&quot;)}</span>
+<span id="L52"><a href="#L52">   52</a>         let parcel=sessionPublic+pub+peer.member+scope+combined</span>
+<span id="L53"><a href="#L53">   53</a>         envelope=keccak(parcel);outgoing[hex(envelope)]=parcel</span>
+<span id="L54"><a href="#L54">   54</a>         // Publish only ciphertext; the recipient must also check the on-chain</span>
+<span id="L55"><a href="#L55">   55</a>         // donor Receipt transaction produced from this exact context.</span>
+<span id="L56"><a href="#L56">   56</a>         try save(&quot;parcel-\(index).bin&quot;,parcel);group=key;number=3</span>
+<span id="L57"><a href="#L57">   57</a>     }else if action==&quot;import&quot; {</span>
+<span id="L58"><a href="#L58">   58</a>         guard let raw=input[&quot;parcel&quot;] as? String,let tx=input[&quot;senderTransaction&quot;] as? String else {throw DemoError.invalid(&quot;parcel fields&quot;)}</span>
+<span id="L59"><a href="#L59">   59</a>         let parcel=try unhex(raw);try need(parcel.count==254,&quot;parcel size&quot;)</span>
+<span id="L60"><a href="#L60">   60</a>         try need(parcel.subdata(in:65..&lt;130)==sessionPublic &amp;&amp; parcel.subdata(in:130..&lt;162)==me &amp;&amp; parcel.subdata(in:162..&lt;194)==scope,&quot;parcel recipient/scope&quot;)</span>
+<span id="L61"><a href="#L61">   61</a>         try eligible(me,category,scope);try validateRelease(tx,parcel,scope)</span>
+<span id="L62"><a href="#L62">   62</a>         let associated=try aad(scope,me,sessionPublic)</span>
+<span id="L63"><a href="#L63">   63</a>         let shared=try session.sharedSecretFromKeyAgreement(with:P256.KeyAgreement.PublicKey(x963Representation:parcel.prefix(65)))</span>
+<span id="L64"><a href="#L64">   64</a>         let transport=shared.hkdfDerivedSymmetricKey(using:SHA256.self,salt:Data(SHA256.hash(data:associated)),sharedInfo:Data(&quot;TEE_INTEROP_PARCEL_V1&quot;.utf8),outputByteCount:32)</span>
+<span id="L65"><a href="#L65">   65</a>         let rawKey=try AES.GCM.open(AES.GCM.SealedBox(combined:parcel.suffix(60)),using:transport,authenticating:associated)</span>
+<span id="L66"><a href="#L66">   66</a>         let key=try P256.Signing.PrivateKey(rawRepresentation:rawKey)</span>
+<span id="L67"><a href="#L67">   67</a>         try need(try groupPublic(scope)==key.publicKey.x963Representation,&quot;imported key commitment&quot;)</span>
+<span id="L68"><a href="#L68">   68</a>         held[hex(scope)]=key;group=key;number=3;envelope=keccak(parcel)</span>
+<span id="L69"><a href="#L69">   69</a>     }else if action==&quot;bootstrap&quot; {</span>
+<span id="L70"><a href="#L70">   70</a>         try need(scope==category || scope==Data(repeating:0,count:32),&quot;bootstrap scope&quot;)</span>
+<span id="L71"><a href="#L71">   71</a>         let current=try call(&quot;sharedKeys(bytes32)&quot;,scope);try need(current.count==128 &amp;&amp; smallWord(current.suffix(32))==0,&quot;already bootstrapped&quot;)</span>
+<span id="L72"><a href="#L72">   72</a>         let key=P256.Signing.PrivateKey();held[hex(scope)]=key;group=key;number=2</span>
+<span id="L73"><a href="#L73">   73</a>     }else if action==&quot;join&quot; {number=0}</span>
+<span id="L74"><a href="#L74">   74</a>     else if action==&quot;claim&quot; {number=1}</span>
+<span id="L75"><a href="#L75">   75</a>     else {throw DemoError.invalid(&quot;unsupported action&quot;)}</span>
+<span id="L76"><a href="#L76">   76</a>     let nonce=try smallWord(call(&quot;nonces(address)&quot;,addressWord(owner)))</span>
+<span id="L77"><a href="#L77">   77</a>     let now=UInt64(Date().timeIntervalSince1970)</span>
+<span id="L78"><a href="#L78">   78</a>     let point=group?.publicKey.x963Representation ?? Data(repeating:0,count:65)</span>
+<span id="L79"><a href="#L79">   79</a>     let request=Request(action:number,category:category,owner:owner,session:sessionHash,nonce:nonce,deadline:now+55,scope:number&lt;2 ? Data(repeating:0,count:32):scope,x:point.subdata(in:1..&lt;33),y:point.subdata(in:33..&lt;65),envelope:envelope)</span>
+<span id="L80"><a href="#L80">   80</a>     let context=try request.context(registry:demoRegistry)</span>
+<span id="L81"><a href="#L81">   81</a>     #if MODIFIED</span>
+<span id="L82"><a href="#L82">   82</a>     // Negative control differs in measured code; it must never be admitted.</span>
+<span id="L83"><a href="#L83">   83</a>     let marker=&quot;modified&quot;</span>
+<span id="L84"><a href="#L84">   84</a>     #else</span>
+<span id="L85"><a href="#L85">   85</a>     let marker=&quot;honest&quot;</span>
+<span id="L86"><a href="#L86">   86</a>     #endif</span>
+<span id="L87"><a href="#L87">   87</a>     let assertion=try attestCall(&quot;assert&quot;,context)</span>
+<span id="L88"><a href="#L88">   88</a>     var result:[String:Any]=[&quot;request&quot;:request.json,&quot;context&quot;:hex(context),&quot;assertion&quot;:assertion.base64EncodedString(),&quot;keyId&quot;:keyID,&quot;memberId&quot;:hex(me),&quot;sessionPublic&quot;:hex(sessionPublic),&quot;variant&quot;:marker]</span>
+<span id="L89"><a href="#L89">   89</a>     if let key=group {result[&quot;groupSignature&quot;]=hex(try key.signature(for:RawDigest(data:context)).rawRepresentation)}else{result[&quot;groupSignature&quot;]=&quot;0x&quot;}</span>
+<span id="L90"><a href="#L90">   90</a>     if let parcel=outgoing[hex(envelope)] {result[&quot;parcel&quot;]=hex(parcel)}</span>
+<span id="L91"><a href="#L91">   91</a>     return result</span>
+<span id="L92"><a href="#L92">   92</a> }</span>
+<span id="L93"><a href="#L93">   93</a> do {</span>
+<span id="L94"><a href="#L94">   94</a>     _=try addressWord(owner);try need(service.isSupported,&quot;App Attest unsupported&quot;)</span>
+<span id="L95"><a href="#L95">   95</a>     try need(try quantity(rpc(&quot;eth_chainId&quot;,[]))==84532,&quot;wrong chain&quot;)</span>
+<span id="L96"><a href="#L96">   96</a>     let semaphore=DispatchSemaphore(value:0);var failure:Error?</span>
+<span id="L97"><a href="#L97">   97</a>     service.generateKey {key,error in keyID=key ?? &quot;&quot;;failure=error;semaphore.signal()}</span>
+<span id="L98"><a href="#L98">   98</a>     try need(semaphore.wait(timeout:.now()+60) == .success,&quot;key generation timeout&quot;)</span>
+<span id="L99"><a href="#L99">   99</a>     if let e=failure {throw e};try need(!keyID.isEmpty,&quot;missing key id&quot;)</span>
+<span id="L100"><a href="#L100">  100</a>     let enrollment=try keccak(Data(&quot;TEE_INTEROP_ENROLL_V1&quot;.utf8)+addressWord(demoRegistry)+addressWord(owner)+sessionPublic)</span>
+<span id="L101"><a href="#L101">  101</a>     try save(&quot;attestation.cbor&quot;,attestCall(&quot;enroll&quot;,enrollment));try save(&quot;enrollment.context&quot;,enrollment)</span>
+<span id="L102"><a href="#L102">  102</a>     try json(&quot;ready.json&quot;,[&quot;keyId&quot;:keyID,&quot;sessionPublic&quot;:hex(sessionPublic),&quot;registry&quot;:demoRegistry,&quot;owner&quot;:owner,&quot;pid&quot;:ProcessInfo.processInfo.processIdentifier,&quot;chainStateTrust&quot;:&quot;HTTPS sepolia.base.org; no light client&quot;])</span>
+<span id="L103"><a href="#L103">  103</a>     for index in 1...100 {</span>
+<span id="L104"><a href="#L104">  104</a>         let path=out.appendingPathComponent(&quot;request-\(index).json&quot;)</span>
+<span id="L105"><a href="#L105">  105</a>         while !FileManager.default.fileExists(atPath:path.path) {</span>
+<span id="L106"><a href="#L106">  106</a>             if FileManager.default.fileExists(atPath:out.appendingPathComponent(&quot;stop&quot;).path){exit(0)}</span>
+<span id="L107"><a href="#L107">  107</a>             Thread.sleep(forTimeInterval:0.1)</span>
+<span id="L108"><a href="#L108">  108</a>         }</span>
+<span id="L109"><a href="#L109">  109</a>         do {</span>
+<span id="L110"><a href="#L110">  110</a>             let raw=try Data(contentsOf:path);try need(raw.count&lt;=32768,&quot;request size&quot;)</span>
+<span id="L111"><a href="#L111">  111</a>             guard let input=try JSONSerialization.jsonObject(with:raw) as? [String:Any] else {throw DemoError.invalid(&quot;request JSON&quot;)}</span>
+<span id="L112"><a href="#L112">  112</a>             try json(&quot;response-\(index).json&quot;,operation(input,index))</span>
+<span id="L113"><a href="#L113">  113</a>         }catch {try json(&quot;response-\(index).json&quot;,[&quot;error&quot;:String(describing:error)])}</span>
+<span id="L114"><a href="#L114">  114</a>     }</span>
+<span id="L115"><a href="#L115">  115</a> }catch {die(String(describing:error))}</span></pre>

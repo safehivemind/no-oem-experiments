@@ -1,0 +1,23 @@
+{
+  "chainId": 8453,
+  "block": 51401489,
+  "app": "0x2A45F45C1A504d2E5245b8FB322f9Dd718597210",
+  "manager": "0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C",
+  "implementation": "0x257fF5b049c27Cf99037217927daF7BB0802b0D9",
+  "implementationRuntimeKeccak": "0x5f964edbfc8bf8d0a540529acefb64ed0c23c7bacde59e6814a245b6de6e17f0",
+  "owner": "0x97883cb4b2f21530277f86490d8881654e36e6aa",
+  "composeAllowed": true,
+  "composeHash": "4c9af7aa2ff6eecbcaec4f7476e46fc672c38bc62893c918a62bca28d582c7fa",
+  "kmsPublicKey": "02a335aea3df11d46ae0a373d3f26fbd1d208572ecc87e630e618dac693b7af721",
+  "kmsRootAddress": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+  "allowAnyDevice": false,
+  "sourceContractName": "DstackApp",
+  "sourceCompiler": "v0.8.22+commit.4fc1097e",
+  "os": {
+    "name": "dstack-0.5.8",
+    "version": "0.5.8",
+    "is_dev": false,
+    "os_image_hash": "6427f4f5ded88b72d326bd973e581c1689c5080c6444a0cf90fec7d9e4c8b92a"
+  },
+  "freshApp": true
+}

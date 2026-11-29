@@ -1,0 +1,113 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>quote-layout.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="quote-layout.txt">raw file</a></p><h1>quote-layout.txt</h1><p>Intel TDX DCAP Quoting Library API, Rev 0.9, May 2025; Appendix A.3 excerpt of a text extraction</p><p><a href="https://download.01.org/intel-sgx/latest/dcap-latest/linux/docs/Intel_TDX_DCAP_Quoting_Library_API.pdf">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> A.3. Version 4 Quote Format (TDX-ECDSA, SGX-ECDSA, and SGX-EPID)</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> This section describes the format of Quotes in version 4. This format is used for TD Quotes, but also applies</span>
+<span id="L4"><a href="#L4">    4</a> to SGX Quotes.</span>
+<span id="L5"><a href="#L5">    5</a> Endianess: Little Endian (applies to all integer fields).</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a>  Name                   Size (bytes)     Type                Description</span>
+<span id="L9"><a href="#L9">    9</a>  Quote Header           48               TD Quote            Header of Quote data structure.</span>
+<span id="L10"><a href="#L10">   10</a>                                          Header</span>
+<span id="L11"><a href="#L11">   11</a>                                                              This field is transparent, i.e., the user knows its</span>
+<span id="L12"><a href="#L12">   12</a>                                                              internal structure.</span>
+<span id="L13"><a href="#L13">   13</a>                                                              Rest of the Quote data structure can be treated</span>
+<span id="L14"><a href="#L14">   14</a>                                                              as opaque, i.e., hidden from the user.</span>
+<span id="L15"><a href="#L15">   15</a>  TD Quote Body          584              TD Quote            Report of the attested TD.</span>
+<span id="L16"><a href="#L16">   16</a>                                          Body</span>
+<span id="L17"><a href="#L17">   17</a>                                                              The REPORTDATA contained in this field is</span>
+<span id="L18"><a href="#L18">   18</a>                                                              defined by the TD developer. See the description</span>
+<span id="L19"><a href="#L19">   19</a>                                                              of the field for example usages.</span>
+<span id="L20"><a href="#L20">   20</a>  Quote Signature 4                       Integer             Size of the Quote Signature Data structure</span>
+<span id="L21"><a href="#L21">   21</a>  Data Len</span>
+<span id="L22"><a href="#L22">   22</a>  Quote      Signature Variable           Signature           Variable-length data containing the signature and</span>
+<span id="L23"><a href="#L23">   23</a>  Data                                    Dependent           supporting data. For instance, an ECDSA P-256</span>
+<span id="L24"><a href="#L24">   24</a>                                                              Signature</span>
+<span id="L25"><a href="#L25">   25</a> </span>
+<span id="L26"><a href="#L26">   26</a> </span>
+<span id="L27"><a href="#L27">   27</a> A.3.1. TD Quote Header</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> </span>
+<span id="L30"><a href="#L30">   30</a>  Name                   Size (bytes) Type                   Description</span>
+<span id="L31"><a href="#L31">   31</a>  Version                2               Integer             Version of the Quote data structure.</span>
+<span id="L32"><a href="#L32">   32</a>                                                             • Value: 4</span>
+<span id="L33"><a href="#L33">   33</a> </span>
+<span id="L34"><a href="#L34">   34</a>  Attestation      Key 2                 Integer             Type of the Attestation Key used by the Quoting</span>
+<span id="L35"><a href="#L35">   35</a>  Type                                                       Enclave.</span>
+<span id="L36"><a href="#L36">   36</a>                                                             • Supported values:</span>
+<span id="L37"><a href="#L37">   37</a> </span>
+<span id="L38"><a href="#L38">   38</a>                                                                    2 (ECDSA-256-with-P-256 curve)</span>
+<span id="L39"><a href="#L39">   39</a>                                                                    3 (ECDSA-384-with-P-384 curve) (Note:</span>
+<span id="L40"><a href="#L40">   40</a>                                                                    currently not supported)</span>
+<span id="L41"><a href="#L41">   41</a>                                                             (Note: 0 and 1 are reserved, for when EPID is</span>
+<span id="L42"><a href="#L42">   42</a>                                                             moved to version 4 quotes.)</span>
+<span id="L43"><a href="#L43">   43</a>  TEE Type               4               Integer             TEE for this Attestation</span>
+<span id="L44"><a href="#L44">   44</a>                                                                 0x00000000: SGX</span>
+<span id="L45"><a href="#L45">   45</a> </span>
+<span id="L46"><a href="#L46">   46</a>                Intel® Trust Domain Extensions Data Center Attestation Primitives (Intel® TDX</span>
+<span id="L47"><a href="#L47">   47</a>                   DCAP): Quote Generation Library and Quote Verification Library</span>
+<span id="L48"><a href="#L48">   48</a>                                                      - 37 -</span>
+<span id="L49"><a href="#L49">   49</a> </span>
+<span id="L50"><a href="#L50">   50</a>                                                            0x00000081: TDX</span>
+<span id="L51"><a href="#L51">   51</a>  RESERVED            2               Byte Array       Zero</span>
+<span id="L52"><a href="#L52">   52</a>  RESERVED            2               Byte Array       Zero</span>
+<span id="L53"><a href="#L53">   53</a>  QE Vendor ID        16              UUID             Unique identifier of the QE Vendor.</span>
+<span id="L54"><a href="#L54">   54</a>                                                              Value:</span>
+<span id="L55"><a href="#L55">   55</a>                                                              939A7233F79C4CA9940A0DB3957F0607</span>
+<span id="L56"><a href="#L56">   56</a>                                                              (Intel® SGX QE Vendor)</span>
+<span id="L57"><a href="#L57">   57</a>                                                       Note: Each vendor that decides to provide a</span>
+<span id="L58"><a href="#L58">   58</a>                                                       customized Quote data structure should have</span>
+<span id="L59"><a href="#L59">   59</a>                                                       unique ID.</span>
+<span id="L60"><a href="#L60">   60</a>  User Data           20              Byte Array       Custom user-defined data. For the Intel® SGX and</span>
+<span id="L61"><a href="#L61">   61</a>                                                       TDX DCAP Quote Generation Libraries, the first 16</span>
+<span id="L62"><a href="#L62">   62</a>                                                       bytes contain a Platform Identifier that is used to</span>
+<span id="L63"><a href="#L63">   63</a>                                                       link a PCK Certificate to an Enc(PPID). This</span>
+<span id="L64"><a href="#L64">   64</a>                                                       identifier is consistent for every quote generated</span>
+<span id="L65"><a href="#L65">   65</a>                                                       with this QE on this platform.</span>
+<span id="L66"><a href="#L66">   66</a> </span>
+<span id="L67"><a href="#L67">   67</a> </span>
+<span id="L68"><a href="#L68">   68</a> </span>
+<span id="L69"><a href="#L69">   69</a> A.3.2. TD Quote Body</span>
+<span id="L70"><a href="#L70">   70</a> </span>
+<span id="L71"><a href="#L71">   71</a>  Name                 Size (bytes)      Type               Description</span>
+<span id="L72"><a href="#L72">   72</a>  TEE_TCB_SVN          16                Byte Array         Describes the TCB of TDX.</span>
+<span id="L73"><a href="#L73">   73</a>  MRSEAM               48                SHA384             Measurement of the TDX Module.</span>
+<span id="L74"><a href="#L74">   74</a>  MRSIGNERSEAM         48                SHA384             Zero for the Intel® TDX Module.</span>
+<span id="L75"><a href="#L75">   75</a>  SEAMATTRIBUTES       8                 Byte Array         Must be zero for TDX 1.0</span>
+<span id="L76"><a href="#L76">   76</a> </span>
+<span id="L77"><a href="#L77">   77</a>  TDATTRIBUTES         8                 Byte Array         TD Attributes</span>
+<span id="L78"><a href="#L78">   78</a>  XFAM                 8                 Byte Array         XFAM (eXtended Features Available Mask) is</span>
+<span id="L79"><a href="#L79">   79</a>                                                            defined as a 64b bitmap, which has the same</span>
+<span id="L80"><a href="#L80">   80</a>                                                            format as XCR0 or IA32_XSS MSR.</span>
+<span id="L81"><a href="#L81">   81</a>  MRTD                 48                SHA384             Measurement of the initial contents of the TD.</span>
+<span id="L82"><a href="#L82">   82</a>                                                            See TDX Module definitions here: TDX Module</span>
+<span id="L83"><a href="#L83">   83</a>                                                            documentation</span>
+<span id="L84"><a href="#L84">   84</a>  MRCONFIGID           48                Byte Array         Software-defined ID for non-owner-defined</span>
+<span id="L85"><a href="#L85">   85</a>                                                            configuration of the TD, e.g., runtime or OS</span>
+<span id="L86"><a href="#L86">   86</a>                                                            configuration.</span>
+<span id="L87"><a href="#L87">   87</a>  MROWNER              48                Byte Array         Software-defined ID for the TD’s owner</span>
+<span id="L88"><a href="#L88">   88</a>  MROWNERCONFIG        48                Byte Array         Software-defined ID for owner-defined</span>
+<span id="L89"><a href="#L89">   89</a>                                                            configuration of the TD, e.g., specific to the</span>
+<span id="L90"><a href="#L90">   90</a>                                                            workload rather than the runtime or OS.</span>
+<span id="L91"><a href="#L91">   91</a>              Intel® Trust Domain Extensions Data Center Attestation Primitives (Intel® TDX</span>
+<span id="L92"><a href="#L92">   92</a>                 DCAP): Quote Generation Library and Quote Verification Library</span>
+<span id="L93"><a href="#L93">   93</a>                                                   - 38 -</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a> RTMR0                48            SHA384            Runtime extendable measurement register</span>
+<span id="L96"><a href="#L96">   96</a> RTMR1                48            SHA384            Runtime extendable measurement register</span>
+<span id="L97"><a href="#L97">   97</a> RTMR2                48            SHA384            Runtime extendable measurement register</span>
+<span id="L98"><a href="#L98">   98</a> RTMR3                48            SHA384</span>
+<span id="L99"><a href="#L99">   99</a>                                                      Runtime extendable measurement register</span>
+<span id="L100"><a href="#L100">  100</a>                                                      Each TD Quote is based on a TD Report. The</span>
+<span id="L101"><a href="#L101">  101</a> REPORTDATA           64            Byte Array</span>
+<span id="L102"><a href="#L102">  102</a>                                                      TD is free to provide 64 bytes of custom data</span>
+<span id="L103"><a href="#L103">  103</a>                                                      to a TD Report. For instance, this space can be</span>
+<span id="L104"><a href="#L104">  104</a>                                                      used to hold a nonce, a public key, or a hash</span>
+<span id="L105"><a href="#L105">  105</a>                                                      of a larger block of data.</span>
+<span id="L106"><a href="#L106">  106</a> </span>
+<span id="L107"><a href="#L107">  107</a>                                                      Note that the signature of a TD Quote covers</span>
+<span id="L108"><a href="#L108">  108</a>                                                      the REPORTDATA field. As a result, the</span>
+<span id="L109"><a href="#L109">  109</a>                                                      integrity is protected with a key rooted in an</span>
+<span id="L110"><a href="#L110">  110</a>                                                      Intel CA.</span>
+<span id="L111"><a href="#L111">  111</a> </span>
+<span id="L112"><a href="#L112">  112</a> </span>
+<span id="L113"><a href="#L113">  113</a> </span></pre>

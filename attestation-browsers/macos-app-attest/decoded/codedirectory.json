@@ -1,0 +1,33 @@
+{
+  "cdhash": "67dfc08f0eca771ae2787870ab3bffc7dfb39a7fac4db6b0c087e58c2f488d70",
+  "code_limit": 93008,
+  "code_slots": {
+    "count": 6,
+    "first": "134d3925346a1ad0b9b32098ba4b18607bc3d4bc84524f5ee7e3d892fadc643d",
+    "last": "f408c732683408e4c7c94e7dc917c10b95fd6182a43dc001484069e60516d3b4"
+  },
+  "flags": "0x10000",
+  "hash_size": 32,
+  "hash_type": 2,
+  "identifier": "dev.dsmack.provider",
+  "n_code_slots": 6,
+  "n_special_slots": 7,
+  "page_size": 16384,
+  "special_slots": {
+    "-1 Info.plist": "e5d47931d8f7d3b8dda5ba6a15d0de438a8f071debb1abe0a9efcfcc9650a220",
+    "-2 Requirements": "4738569a14377a7bc658eaff4a3b2506118b38dc68b900bb7a1b4ad672486fc1",
+    "-3 ResourceDir": "680085761c8b42e1fcf901451768e3a86870b26034e48ed71a8d70faf1329f2f",
+    "-4 Application": null,
+    "-5 Entitlements": "062feccb8bbd351889e727546514d434960822f451fa5352c9b0219e7bc05e50",
+    "-6 RepSpecific": null,
+    "-7 DER-Entitlements": "f12942719a08830aa43f6e4a20c830176df4f9407fd71a9698bd6c0a516c62ec"
+  },
+  "superblob": {
+    "CodeDirectory": "0xfade0c02",
+    "DER-Entitlements": "0xfade7172",
+    "Entitlements": "0xfade7171",
+    "RequirementSet": "0xfade0b01",
+    "Requirements": "0xfade0c01"
+  },
+  "version": "0x20500"
+}

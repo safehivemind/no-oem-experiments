@@ -1,0 +1,18 @@
+{  / repository view of se_manager_attestation-signed.s37 /
+  S-record file SHA-256: 67844cd9855719f0cc8c932215088db940fbcd9c54365ae29e0547581565b8b8,
+  Flash base (lowest S-record address): 0x01000000,
+  Contiguous image bytes: 79188,
+  ApplicationProperties_t @ 0x0101119c: {
+    magic: h'13b779fac925ddb7adf3cfe0f1b614b8',
+    structVersion: 0x00000201,
+    signatureType: 1,
+    signatureLocation: 0x01013514,
+    app.type: 0x00000010,
+    app.version: 1,
+    app.capabilities: 0,
+    app.productId: h'00000000000000000000000000000000'
+  },
+  Measured range [flash base, signatureLocation): [0x01000000, 0x01013514) 79124 bytes,
+  SHA-256(measured range): 9aeba9ff5301916f82205553e0faedbe4909d30e531cd7138325dbfe662efe5e,
+  Appended ECDSA P-256 signature r||s: h'2e6c85e0a3c52303cabca670956c97841eb69bdc4e2ec6323e15c26a783296c7982ceb2ef47a49908655f82f6ccd6522ab434ce8bda22d64659acb41c748fd65'
+}

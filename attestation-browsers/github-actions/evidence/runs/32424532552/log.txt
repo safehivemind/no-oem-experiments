@@ -1,0 +1,109 @@
+build	Set up job	﻿2026-08-20T22:30:36.1043005Z Current runner version: '2.336.0'
+build	Set up job	2026-08-20T22:30:36.1050361Z Runner name: 'ubuntu-22.04-1000000025'
+build	Set up job	2026-08-20T22:30:36.1051177Z Runner group name: 'default'
+build	Set up job	2026-08-20T22:30:36.1067194Z ##[group]Runner Image Provisioner
+build	Set up job	2026-08-20T22:30:36.1067904Z Hosted Compute Agent
+build	Set up job	2026-08-20T22:30:36.1068447Z Version: 20260616.556
+build	Set up job	2026-08-20T22:30:36.1068955Z Commit: 05ea73cc53e342fdbf317d04a1569da09bda004e
+build	Set up job	2026-08-20T22:30:36.1069611Z Build Date: 2026-06-16T16:57:21Z
+build	Set up job	2026-08-20T22:30:36.1070151Z ##[endgroup]
+build	Set up job	2026-08-20T22:30:36.1071246Z ##[group]VM Image
+build	Set up job	2026-08-20T22:30:36.1071738Z OS: Linux (x64)
+build	Set up job	2026-08-20T22:30:36.1072178Z Source: Custom
+build	Set up job	2026-08-20T22:30:36.1072672Z Name: ctlimg
+build	Set up job	2026-08-20T22:30:36.1073110Z Version: 1.0.0
+build	Set up job	2026-08-20T22:30:36.1073571Z ##[endgroup]
+build	Set up job	2026-08-20T22:30:36.1074617Z ##[group]GITHUB_TOKEN Permissions
+build	Set up job	2026-08-20T22:30:36.1076122Z Attestations: write
+build	Set up job	2026-08-20T22:30:36.1076907Z Contents: read
+build	Set up job	2026-08-20T22:30:36.1077366Z Metadata: read
+build	Set up job	2026-08-20T22:30:36.1077897Z ##[endgroup]
+build	Set up job	2026-08-20T22:30:36.1079981Z Secret source: Actions
+build	Set up job	2026-08-20T22:30:36.1080814Z Prepare workflow directory
+build	Set up job	2026-08-20T22:30:36.1829774Z Prepare all required actions
+build	Set up job	2026-08-20T22:30:36.1884276Z Getting action download info
+build	Set up job	2026-08-20T22:30:36.3618769Z Download action repository 'actions/attest-build-provenance@v2' (SHA:e8998f949152b193b063cb0ec769d69d929409be)
+build	Set up job	2026-08-20T22:30:38.2256180Z Getting action download info
+build	Set up job	2026-08-20T22:30:38.3487227Z Download action repository 'actions/attest-build-provenance@1176ef556905f349f669722abf30bce1a6e16e01' (SHA:1176ef556905f349f669722abf30bce1a6e16e01)
+build	Set up job	2026-08-20T22:30:38.4626904Z Download action repository 'actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc' (SHA:ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc)
+build	Set up job	2026-08-20T22:30:38.6898770Z Complete job name: build
+build	Run echo 4 > answer.txt	﻿2026-08-20T22:30:38.7443046Z ##[group]Run echo 4 > answer.txt
+build	Run echo 4 > answer.txt	2026-08-20T22:30:38.7444055Z [36;1mecho 4 > answer.txt[0m
+build	Run echo 4 > answer.txt	2026-08-20T22:30:38.7481019Z shell: /usr/bin/bash -e {0}
+build	Run echo 4 > answer.txt	2026-08-20T22:30:38.7482113Z ##[endgroup]
+build	Run actions/attest-build-provenance@v2	﻿2026-08-20T22:30:38.7845832Z ##[group]Run actions/attest-build-provenance@v2
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7847055Z with:
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7847779Z   subject-path: answer.txt
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7848625Z   push-to-registry: false
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7849447Z   show-summary: true
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7856050Z   github-token: ***
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7856894Z ##[endgroup]
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7910542Z ##[start-action display=Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01;id=__actions_attest-build-provenance.generate-build-provenance-predicate]
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7978598Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7983106Z ##[group]Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:38.7984630Z ##[endgroup]
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0160211Z ##[end-action id=__actions_attest-build-provenance.generate-build-provenance-predicate;outcome=success;conclusion=success;duration_ms=224]
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0169436Z ##[start-action display=Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc;id=__actions_attest-build-provenance.attest]
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0354277Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0358328Z ##[group]Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0359429Z with:
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0360111Z   subject-path: answer.txt
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0360999Z   predicate-type: https://slsa.dev/provenance/v1
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0369205Z   predicate: {"buildDefinition":{"buildType":"https://actions.github.io/buildtypes/workflow/v1","externalParameters":{"workflow":{"ref":"refs/heads/main","repository":"https://github.com/gh-zktls-tester/capture-test","path":".github/workflows/four22.yml"}},"internalParameters":{"github":{"event_name":"workflow_dispatch","repository_id":"1340933331","repository_owner_id":"319112313","runner_environment":"github-hosted"}},"resolvedDependencies":[{"uri":"git+https://github.com/gh-zktls-tester/capture-test@refs/heads/main","digest":{"gitCommit":"36a9e1f701b456e2d48d68f4a01a2b6e676c3a6d"}}]},"runDetails":{"builder":{"id":"https://github.com/gh-zktls-tester/capture-test/.github/workflows/four22.yml@refs/heads/main"},"metadata":{"invocationId":"https://github.com/gh-zktls-tester/capture-test/actions/runs/32424532552/attempts/1"}}}
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0376984Z   push-to-registry: false
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0377762Z   show-summary: true
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0384020Z   github-token: ***
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:39.0384808Z ##[endgroup]
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0320630Z Attestation created for answer.txt@sha256:7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0405594Z ##[group][36mAttestation signed using certificate from Public Good Sigstore instance[39m
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0406252Z -----BEGIN CERTIFICATE-----
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0406844Z MIIHYzCCBuigAwIBAgIUC/ybyIKaMqcN/yFLd4wSh/pmWhMwCgYIKoZIzj0EAwMw
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0407307Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0407765Z cm1lZGlhdGUwHhcNMjYwODIwMjIzMDM5WhcNMjYwODIwMjI0MDM5WjAAMFkwEwYH
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0408203Z KoZIzj0CAQYIKoZIzj0DAQcDQgAEkHDPMTvrObbl+2KOZPUHJrGdKKh31EUVeNcY
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0408633Z jKmOwVVBHGIo0Ebfwy6NlzT6YRujv+LRRGcMtnh87DMz1hO5y6OCBgcwggYDMA4G
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0409088Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAdBgNVHQ4EFgQUx58T
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0409521Z NpDpbgmtsNu5v15KUpotwT4wHwYDVR0jBBgwFoAU39Ppz1YkEZb5qNjpKFWixi4Y
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0409943Z ZD8wagYDVR0RAQH/BGAwXoZcaHR0cHM6Ly9naXRodWIuY29tL2doLXprdGxzLXRl
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0410686Z c3Rlci9jYXB0dXJlLXRlc3QvLmdpdGh1Yi93b3JrZmxvd3MvZm91cjIyLnltbEBy
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0411127Z ZWZzL2hlYWRzL21haW4wOQYKKwYBBAGDvzABAQQraHR0cHM6Ly90b2tlbi5hY3Rp
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0411569Z b25zLmdpdGh1YnVzZXJjb250ZW50LmNvbTAfBgorBgEEAYO/MAECBBF3b3JrZmxv
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0412051Z d19kaXNwYXRjaDA2BgorBgEEAYO/MAEDBCgzNmE5ZTFmNzAxYjQ1NmUyZDQ4ZDY4
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0412529Z ZjRhMDFhMmI2ZTY3NmMzYTZkMBQGCisGAQQBg78wAQQEBmZvdXIyMjAqBgorBgEE
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0412969Z AYO/MAEFBBxnaC16a3Rscy10ZXN0ZXIvY2FwdHVyZS10ZXN0MB0GCisGAQQBg78w
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0413377Z AQYED3JlZnMvaGVhZHMvbWFpbjA7BgorBgEEAYO/MAEIBC0MK2h0dHBzOi8vdG9r
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0413783Z ZW4uYWN0aW9ucy5naXRodWJ1c2VyY29udGVudC5jb20wbAYKKwYBBAGDvzABCQRe
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0414199Z DFxodHRwczovL2dpdGh1Yi5jb20vZ2gtemt0bHMtdGVzdGVyL2NhcHR1cmUtdGVz
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0414629Z dC8uZ2l0aHViL3dvcmtmbG93cy9mb3VyMjIueW1sQHJlZnMvaGVhZHMvbWFpbjA4
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0415046Z BgorBgEEAYO/MAEKBCoMKDM2YTllMWY3MDFiNDU2ZTJkNDhkNjhmNGEwMWEyYjZl
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0415472Z Njc2YzNhNmQwHQYKKwYBBAGDvzABCwQPDA1naXRodWItaG9zdGVkMD8GCisGAQQB
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0415903Z g78wAQwEMQwvaHR0cHM6Ly9naXRodWIuY29tL2doLXprdGxzLXRlc3Rlci9jYXB0
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0416334Z dXJlLXRlc3QwOAYKKwYBBAGDvzABDQQqDCgzNmE5ZTFmNzAxYjQ1NmUyZDQ4ZDY4
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0416879Z ZjRhMDFhMmI2ZTY3NmMzYTZkMB8GCisGAQQBg78wAQ4EEQwPcmVmcy9oZWFkcy9t
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0417313Z YWluMBoGCisGAQQBg78wAQ8EDAwKMTM0MDkzMzMzMTAyBgorBgEEAYO/MAEQBCQM
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0417734Z Imh0dHBzOi8vZ2l0aHViLmNvbS9naC16a3Rscy10ZXN0ZXIwGQYKKwYBBAGDvzAB
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0418161Z EQQLDAkzMTkxMTIzMTMwbAYKKwYBBAGDvzABEgReDFxodHRwczovL2dpdGh1Yi5j
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0418701Z b20vZ2gtemt0bHMtdGVzdGVyL2NhcHR1cmUtdGVzdC8uZ2l0aHViL3dvcmtmbG93
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0419261Z cy9mb3VyMjIueW1sQHJlZnMvaGVhZHMvbWFpbjA4BgorBgEEAYO/MAETBCoMKDM2
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0419702Z YTllMWY3MDFiNDU2ZTJkNDhkNjhmNGEwMWEyYjZlNjc2YzNhNmQwIQYKKwYBBAGD
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0420324Z vzABFAQTDBF3b3JrZmxvd19kaXNwYXRjaDBjBgorBgEEAYO/MAEVBFUMU2h0dHBz
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0420755Z Oi8vZ2l0aHViLmNvbS9naC16a3Rscy10ZXN0ZXIvY2FwdHVyZS10ZXN0L2FjdGlv
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0421228Z bnMvcnVucy8zMjQyNDUzMjU1Mi9hdHRlbXB0cy8xMBYGCisGAQQBg78wARYECAwG
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0421677Z cHVibGljMFoGCisGAQQBg78wARgETAxKcmVwbzpnaC16a3Rscy10ZXN0ZXJAMzE5
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0422125Z MTEyMzEzL2NhcHR1cmUtdGVzdEAxMzQwOTMzMzMxOnJlZjpyZWZzL2hlYWRzL21h
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0422557Z aW4wgYsGCisGAQQB1nkCBAIEfQR7AHkAdwDdPTBqxscRMmMZHhyZZzcCokpeuN48
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0422985Z rf+HinKALynujgAAAaAhTDvpAAAEAwBIMEYCIQCRVCraNNd/JOLXmWmTPBx2cj8T
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0423398Z b3GrFcRVwopTV5E0wgIhAI/DBy6IEtQlPIh4cu3UhmZf9p6WJjlOA37/OdOmSCNs
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0423812Z MAoGCCqGSM49BAMDA2kAMGYCMQCLY9QwFQTYUcKInrnQESSTS41fjF3+1mUbfr7I
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0424235Z zulD/mYerglNFCO84Hu4f4ux3BECMQCLrWWH5e0x8I/jDretls8GyFh33MvlX6WM
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0424579Z IqMBJ8S6sFQZGqIXEK+MUV7c4YZIhvc=
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0424840Z -----END CERTIFICATE-----
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0425001Z 
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0425395Z ##[endgroup]
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0425771Z [36mAttestation signature uploaded to Rekor transparency log[39m
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0426263Z https://search.sigstore.dev?logIndex=2539343530
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0426699Z [36mAttestation uploaded to repository[39m
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0427068Z https://github.com/gh-zktls-tester/capture-test/attestations/41995879
+build	Run actions/attest-build-provenance@v2	2026-08-20T22:30:40.0608168Z ##[end-action id=__actions_attest-build-provenance.attest;outcome=success;conclusion=success;duration_ms=1043]
+build	Complete job	﻿2026-08-20T22:30:40.0695482Z Cleaning up orphan processes
+build	Complete job	2026-08-20T22:30:40.0998252Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01, actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

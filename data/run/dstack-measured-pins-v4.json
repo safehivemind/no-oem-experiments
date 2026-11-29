@@ -1,0 +1,24 @@
+{
+  "pins": {
+    "app_id": "0x5d539872804f477585a6d5dfc6d3b86df1f04ebb",
+    "application": "0x6aa1136a52ec5f556834e35bf8b558a53a0581a4",
+    "category": "0x05cc86f61a146fa97d00b1bd881b8577de6ea079a6e8d9709afa7f4079319c69",
+    "compose_hash": "0x1b23967f841609f223445d07da7876bc4137f1cf4c74f804353198c53cc34429",
+    "device_id": "0x2a956c8638b89eb161b879ba9ff7b2a76d5bf19b1a40fddda74201be771cf19f",
+    "kms_root": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+    "member_id": "0x70284bbb7637e2f76455094767bf20750a8566a3023191633b46ea3910485de5",
+    "owner": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+    "quote": {
+      "app_id": "0x5d539872804f477585a6d5dfc6d3b86df1f04ebb",
+      "attestation": "data/dstack/live-20260924/attestation.json",
+      "boot_baseline": "data/dstack/live-20260923/boot-baseline.json",
+      "collateral": "data/dstack/live-20260923/intel-collateral.json",
+      "compose_hash": "0x1b23967f841609f223445d07da7876bc4137f1cf4c74f804353198c53cc34429",
+      "image": "withheld-for-anonymous-review@sha256:a4df48c475ee7448574fa3fb124b4ca878db0b362cdc483750f26973378e3019",
+      "os_image_hash": "0x6427f4f5ded88b72d326bd973e581c1689c5080c6444a0cf90fec7d9e4c8b92a",
+      "verified_at_unix": 1790251964
+    }
+  },
+  "role": "dstack",
+  "schema": "no-oem-measured-peer-pins-v1"
+}

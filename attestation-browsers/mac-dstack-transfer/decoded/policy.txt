@@ -1,0 +1,57 @@
+policy records: {  / written by the setup scripts; unsigned /
+  "mac-policy.json": {
+    "version": 1,
+    "family": "apple-macos-appattest",
+    "adapter": "0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C",
+    "adapterRuntimeKeccak": "ae2f6abec5949a2575799908d28e42d13de3aa0c47a565d5259a6af7c297d775",
+    "appId": "DC9JH5DRMY.dev.dsmack.provider",
+    "aaguid": "61707061747465737400000000000000",
+    "cdhash": "632f97d79a7841273ccaa2174895a7994632b340bca609bdd0194adf6c237c88",
+    "trustAnchor": "Apple App Attestation CA 1 fixed P384 key; root endorsement verified offline",
+    "intermediateSHA256": "39ef7264e1340f9adda4199d3a028fdece2ecd7bf7372420fe808ad6da538426",
+    "custody": "process-memory only; fresh check-in after restart",
+    "chainStateTrust": "TLS https://sepolia.base.org; no light client",
+    "identityScope": "App Attest key, not unique physical device",
+    "overallEligible": true
+  },
+  "mac-category.json": {
+    "category": "0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec",
+    "policyHash": "0x0064824a99cdc550d4c91691f4673aff5c3833920c9806ea2b0b4499af1620ec",
+    "adapter": "0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C",
+    "keyId": "0x94d7948916b84065d9d046a9f76c7beabf872831c8e138d0c80940b281e2740b",
+    "registered": true
+  },
+  "dstack-policy.json": {
+    "version": 1,
+    "family": "dstack-kms-app",
+    "adapter": "0x9Ae0b152215abCD150F0F398Cbc7cA2A3230Db4A",
+    "runtimeKeccak": "0x3f364fc013d18a0372629d89aa6fb78b05138ec0666526b2e8ff4ee741b27d9f",
+    "appId": "0x2a45f45c1a504d2e5245b8fb322f9dd718597210",
+    "kmsRoot": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+    "kmsManager": "0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C",
+    "kmsChainId": 8453,
+    "composeHash": "4c9af7aa2ff6eecbcaec4f7476e46fc672c38bc62893c918a62bca28d582c7fa",
+    "imageDigest": "sha256:7117b370188b752a43295c9e2c464b61151c185c597138a45d052e10ff53fd17",
+    "purpose": "ethereum",
+    "appPolicyOwnerRequired": "0x0000000000000000000000000000000000000000",
+    "appImplementation": "0x257fF5b049c27Cf99037217927daF7BB0802b0D9",
+    "appImplementationRuntimeKeccak": "0x5f964edbfc8bf8d0a540529acefb64ed0c23c7bacde59e6814a245b6de6e17f0",
+    "custody": "group and session keys in process memory; fresh network recovery after restart",
+    "identityScope": "KMS-derived workload identity; replicas may share subject",
+    "chainStateTrust": "TLS https://sepolia.base.org; no light client",
+    "overallEligible": true,
+    "kmsTrust": "Phala KMS service and its on-chain manager policy, including OS/device policy; manager governance remains a trust assumption"
+  },
+  "dstack-category.json": {
+    "category": "0xe742062fdd8a8f85c99828a998d8a0b7d68b80813c09664964d0fc1432774bba",
+    "policyHash": "0xdd1811ab7c8cf04d9cfdc7230fdd03a25681f45cf0eb833c3e33e0901faebfd5",
+    "adapter": "0x9Ae0b152215abCD150F0F398Cbc7cA2A3230Db4A"
+  },
+  "dstack-policy-locked.json": {
+    "owner": "0x0000000000000000000000000000000000000000",
+    "composeHash": "4c9af7aa2ff6eecbcaec4f7476e46fc672c38bc62893c918a62bca28d582c7fa",
+    "supersededComposeRejected": true,
+    "implementation": "0x257fF5b049c27Cf99037217927daF7BB0802b0D9",
+    "block": 51403454
+  }
+}

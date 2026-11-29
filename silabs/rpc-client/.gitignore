@@ -1,0 +1,4 @@
+/build/
+/fw/*_signed.s37
+/evidence/local-*/
+__pycache__/

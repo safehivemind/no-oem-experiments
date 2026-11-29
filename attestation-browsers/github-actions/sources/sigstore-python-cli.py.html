@@ -1,0 +1,1353 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>sigstore-python-cli.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="sigstore-python-cli.py">raw file</a></p><h1>sigstore-python-cli.py</h1><p>sigstore-python 4.2.0 as installed from the PyPI wheel (site-packages copy, 2026-09-23); not compared with the v4.2.0 git tag (no network)</p><p><a href="https://github.com/sigstore/sigstore-python/blob/v4.2.0/sigstore/_cli.py">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> # Copyright 2022 The Sigstore Authors</span>
+<span id="L2"><a href="#L2">    2</a> #</span>
+<span id="L3"><a href="#L3">    3</a> # Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span>
+<span id="L4"><a href="#L4">    4</a> # you may not use this file except in compliance with the License.</span>
+<span id="L5"><a href="#L5">    5</a> # You may obtain a copy of the License at</span>
+<span id="L6"><a href="#L6">    6</a> #</span>
+<span id="L7"><a href="#L7">    7</a> #      http://www.apache.org/licenses/LICENSE-2.0</span>
+<span id="L8"><a href="#L8">    8</a> #</span>
+<span id="L9"><a href="#L9">    9</a> # Unless required by applicable law or agreed to in writing, software</span>
+<span id="L10"><a href="#L10">   10</a> # distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span>
+<span id="L11"><a href="#L11">   11</a> # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span id="L12"><a href="#L12">   12</a> # See the License for the specific language governing permissions and</span>
+<span id="L13"><a href="#L13">   13</a> # limitations under the License.</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> from __future__ import annotations</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> import argparse</span>
+<span id="L18"><a href="#L18">   18</a> import base64</span>
+<span id="L19"><a href="#L19">   19</a> import json</span>
+<span id="L20"><a href="#L20">   20</a> import logging</span>
+<span id="L21"><a href="#L21">   21</a> import os</span>
+<span id="L22"><a href="#L22">   22</a> import sys</span>
+<span id="L23"><a href="#L23">   23</a> from concurrent import futures</span>
+<span id="L24"><a href="#L24">   24</a> from dataclasses import dataclass</span>
+<span id="L25"><a href="#L25">   25</a> from pathlib import Path</span>
+<span id="L26"><a href="#L26">   26</a> from typing import Any, NoReturn, TypeAlias, Union</span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a> from cryptography.hazmat.primitives.serialization import Encoding</span>
+<span id="L29"><a href="#L29">   29</a> from cryptography.x509 import load_pem_x509_certificate</span>
+<span id="L30"><a href="#L30">   30</a> from pydantic import ValidationError</span>
+<span id="L31"><a href="#L31">   31</a> from rich.console import Console</span>
+<span id="L32"><a href="#L32">   32</a> from rich.logging import RichHandler</span>
+<span id="L33"><a href="#L33">   33</a> from sigstore_models.bundle.v1 import Bundle as RawBundle</span>
+<span id="L34"><a href="#L34">   34</a> from sigstore_models.common.v1 import HashAlgorithm</span>
+<span id="L35"><a href="#L35">   35</a> </span>
+<span id="L36"><a href="#L36">   36</a> from sigstore import __version__, dsse</span>
+<span id="L37"><a href="#L37">   37</a> from sigstore._internal.fulcio.client import ExpiredCertificate</span>
+<span id="L38"><a href="#L38">   38</a> from sigstore._internal.rekor import _hashedrekord_from_parts</span>
+<span id="L39"><a href="#L39">   39</a> from sigstore._internal.rekor.client import RekorClient</span>
+<span id="L40"><a href="#L40">   40</a> from sigstore._utils import sha256_digest</span>
+<span id="L41"><a href="#L41">   41</a> from sigstore.dsse import StatementBuilder, Subject</span>
+<span id="L42"><a href="#L42">   42</a> from sigstore.dsse._predicate import (</span>
+<span id="L43"><a href="#L43">   43</a>     PredicateType,</span>
+<span id="L44"><a href="#L44">   44</a>     SLSAPredicateV0_2,</span>
+<span id="L45"><a href="#L45">   45</a>     SLSAPredicateV1_0,</span>
+<span id="L46"><a href="#L46">   46</a> )</span>
+<span id="L47"><a href="#L47">   47</a> from sigstore.errors import CertValidationError, Error, VerificationError</span>
+<span id="L48"><a href="#L48">   48</a> from sigstore.hashes import Hashed</span>
+<span id="L49"><a href="#L49">   49</a> from sigstore.models import Bundle, ClientTrustConfig, InvalidBundle</span>
+<span id="L50"><a href="#L50">   50</a> from sigstore.oidc import (</span>
+<span id="L51"><a href="#L51">   51</a>     ExpiredIdentity,</span>
+<span id="L52"><a href="#L52">   52</a>     IdentityToken,</span>
+<span id="L53"><a href="#L53">   53</a>     Issuer,</span>
+<span id="L54"><a href="#L54">   54</a>     detect_credential,</span>
+<span id="L55"><a href="#L55">   55</a> )</span>
+<span id="L56"><a href="#L56">   56</a> from sigstore.sign import Signer, SigningContext</span>
+<span id="L57"><a href="#L57">   57</a> from sigstore.verify import (</span>
+<span id="L58"><a href="#L58">   58</a>     Verifier,</span>
+<span id="L59"><a href="#L59">   59</a>     policy,</span>
+<span id="L60"><a href="#L60">   60</a> )</span>
+<span id="L61"><a href="#L61">   61</a> </span>
+<span id="L62"><a href="#L62">   62</a> _console = Console(file=sys.stderr)</span>
+<span id="L63"><a href="#L63">   63</a> logging.basicConfig(</span>
+<span id="L64"><a href="#L64">   64</a>     format=&quot;%(message)s&quot;, datefmt=&quot;[%X]&quot;, handlers=[RichHandler(console=_console)]</span>
+<span id="L65"><a href="#L65">   65</a> )</span>
+<span id="L66"><a href="#L66">   66</a> _logger = logging.getLogger(__name__)</span>
+<span id="L67"><a href="#L67">   67</a> </span>
+<span id="L68"><a href="#L68">   68</a> # NOTE: We configure the top package logger, rather than the root logger,</span>
+<span id="L69"><a href="#L69">   69</a> # to avoid overly verbose logging in third-party code by default.</span>
+<span id="L70"><a href="#L70">   70</a> _package_logger = logging.getLogger(&quot;sigstore&quot;)</span>
+<span id="L71"><a href="#L71">   71</a> _package_logger.setLevel(os.environ.get(&quot;SIGSTORE_LOGLEVEL&quot;, &quot;INFO&quot;).upper())</span>
+<span id="L72"><a href="#L72">   72</a> </span>
+<span id="L73"><a href="#L73">   73</a> </span>
+<span id="L74"><a href="#L74">   74</a> @dataclass(frozen=True)</span>
+<span id="L75"><a href="#L75">   75</a> class SigningOutputs:</span>
+<span id="L76"><a href="#L76">   76</a>     signature: Path | None = None</span>
+<span id="L77"><a href="#L77">   77</a>     certificate: Path | None = None</span>
+<span id="L78"><a href="#L78">   78</a>     bundle: Path | None = None</span>
+<span id="L79"><a href="#L79">   79</a> </span>
+<span id="L80"><a href="#L80">   80</a> </span>
+<span id="L81"><a href="#L81">   81</a> @dataclass(frozen=True)</span>
+<span id="L82"><a href="#L82">   82</a> class VerificationUnbundledMaterials:</span>
+<span id="L83"><a href="#L83">   83</a>     certificate: Path</span>
+<span id="L84"><a href="#L84">   84</a>     signature: Path</span>
+<span id="L85"><a href="#L85">   85</a> </span>
+<span id="L86"><a href="#L86">   86</a> </span>
+<span id="L87"><a href="#L87">   87</a> @dataclass(frozen=True)</span>
+<span id="L88"><a href="#L88">   88</a> class VerificationBundledMaterials:</span>
+<span id="L89"><a href="#L89">   89</a>     bundle: Path</span>
+<span id="L90"><a href="#L90">   90</a> </span>
+<span id="L91"><a href="#L91">   91</a> </span>
+<span id="L92"><a href="#L92">   92</a> VerificationMaterials: TypeAlias = Union[</span>
+<span id="L93"><a href="#L93">   93</a>     VerificationUnbundledMaterials, VerificationBundledMaterials</span>
+<span id="L94"><a href="#L94">   94</a> ]</span>
+<span id="L95"><a href="#L95">   95</a> </span>
+<span id="L96"><a href="#L96">   96</a> # Map of inputs -&gt; outputs for signing operations</span>
+<span id="L97"><a href="#L97">   97</a> OutputMap: TypeAlias = dict[Path, SigningOutputs]</span>
+<span id="L98"><a href="#L98">   98</a> </span>
+<span id="L99"><a href="#L99">   99</a> </span>
+<span id="L100"><a href="#L100">  100</a> def _fatal(message: str) -&gt; NoReturn:</span>
+<span id="L101"><a href="#L101">  101</a>     &quot;&quot;&quot;</span>
+<span id="L102"><a href="#L102">  102</a>     Logs a fatal condition and exits.</span>
+<span id="L103"><a href="#L103">  103</a>     &quot;&quot;&quot;</span>
+<span id="L104"><a href="#L104">  104</a>     _logger.fatal(message)</span>
+<span id="L105"><a href="#L105">  105</a>     sys.exit(1)</span>
+<span id="L106"><a href="#L106">  106</a> </span>
+<span id="L107"><a href="#L107">  107</a> </span>
+<span id="L108"><a href="#L108">  108</a> def _invalid_arguments(args: argparse.Namespace, message: str) -&gt; NoReturn:</span>
+<span id="L109"><a href="#L109">  109</a>     &quot;&quot;&quot;</span>
+<span id="L110"><a href="#L110">  110</a>     An `argparse` helper that fixes up the type hints on our use of</span>
+<span id="L111"><a href="#L111">  111</a>     `ArgumentParser.error`.</span>
+<span id="L112"><a href="#L112">  112</a>     &quot;&quot;&quot;</span>
+<span id="L113"><a href="#L113">  113</a>     args._parser.error(message)</span>
+<span id="L114"><a href="#L114">  114</a>     raise ValueError(&quot;unreachable&quot;)</span>
+<span id="L115"><a href="#L115">  115</a> </span>
+<span id="L116"><a href="#L116">  116</a> </span>
+<span id="L117"><a href="#L117">  117</a> def _boolify_env(envvar: str) -&gt; bool:</span>
+<span id="L118"><a href="#L118">  118</a>     &quot;&quot;&quot;</span>
+<span id="L119"><a href="#L119">  119</a>     An `argparse` helper for turning an environment variable into a boolean.</span>
+<span id="L120"><a href="#L120">  120</a> </span>
+<span id="L121"><a href="#L121">  121</a>     The semantics here closely mirror `distutils.util.strtobool`.</span>
+<span id="L122"><a href="#L122">  122</a> </span>
+<span id="L123"><a href="#L123">  123</a>     See: &lt;https://docs.python.org/3/distutils/apiref.html#distutils.util.strtobool&gt;</span>
+<span id="L124"><a href="#L124">  124</a>     &quot;&quot;&quot;</span>
+<span id="L125"><a href="#L125">  125</a>     val = os.getenv(envvar)</span>
+<span id="L126"><a href="#L126">  126</a>     if val is None:</span>
+<span id="L127"><a href="#L127">  127</a>         return False</span>
+<span id="L128"><a href="#L128">  128</a> </span>
+<span id="L129"><a href="#L129">  129</a>     val = val.lower()</span>
+<span id="L130"><a href="#L130">  130</a>     if val in {&quot;y&quot;, &quot;yes&quot;, &quot;true&quot;, &quot;t&quot;, &quot;on&quot;, &quot;1&quot;}:</span>
+<span id="L131"><a href="#L131">  131</a>         return True</span>
+<span id="L132"><a href="#L132">  132</a>     elif val in {&quot;n&quot;, &quot;no&quot;, &quot;false&quot;, &quot;f&quot;, &quot;off&quot;, &quot;0&quot;}:</span>
+<span id="L133"><a href="#L133">  133</a>         return False</span>
+<span id="L134"><a href="#L134">  134</a>     else:</span>
+<span id="L135"><a href="#L135">  135</a>         raise ValueError(f&quot;can&#x27;t coerce &#x27;{val}&#x27; to a boolean&quot;)</span>
+<span id="L136"><a href="#L136">  136</a> </span>
+<span id="L137"><a href="#L137">  137</a> </span>
+<span id="L138"><a href="#L138">  138</a> def _add_shared_verify_input_options(group: argparse._ArgumentGroup) -&gt; None:</span>
+<span id="L139"><a href="#L139">  139</a>     &quot;&quot;&quot;</span>
+<span id="L140"><a href="#L140">  140</a>     Common input options, shared between all `sigstore verify` subcommands.</span>
+<span id="L141"><a href="#L141">  141</a>     &quot;&quot;&quot;</span>
+<span id="L142"><a href="#L142">  142</a>     group.add_argument(</span>
+<span id="L143"><a href="#L143">  143</a>         &quot;--certificate&quot;,</span>
+<span id="L144"><a href="#L144">  144</a>         &quot;--cert&quot;,</span>
+<span id="L145"><a href="#L145">  145</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L146"><a href="#L146">  146</a>         type=Path,</span>
+<span id="L147"><a href="#L147">  147</a>         default=os.getenv(&quot;SIGSTORE_CERTIFICATE&quot;),</span>
+<span id="L148"><a href="#L148">  148</a>         help=&quot;The PEM-encoded certificate to verify against; not used with multiple inputs&quot;,</span>
+<span id="L149"><a href="#L149">  149</a>     )</span>
+<span id="L150"><a href="#L150">  150</a>     group.add_argument(</span>
+<span id="L151"><a href="#L151">  151</a>         &quot;--signature&quot;,</span>
+<span id="L152"><a href="#L152">  152</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L153"><a href="#L153">  153</a>         type=Path,</span>
+<span id="L154"><a href="#L154">  154</a>         default=os.getenv(&quot;SIGSTORE_SIGNATURE&quot;),</span>
+<span id="L155"><a href="#L155">  155</a>         help=&quot;The signature to verify against; not used with multiple inputs&quot;,</span>
+<span id="L156"><a href="#L156">  156</a>     )</span>
+<span id="L157"><a href="#L157">  157</a>     group.add_argument(</span>
+<span id="L158"><a href="#L158">  158</a>         &quot;--bundle&quot;,</span>
+<span id="L159"><a href="#L159">  159</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L160"><a href="#L160">  160</a>         type=Path,</span>
+<span id="L161"><a href="#L161">  161</a>         default=os.getenv(&quot;SIGSTORE_BUNDLE&quot;),</span>
+<span id="L162"><a href="#L162">  162</a>         help=(&quot;The Sigstore bundle to verify with; not used with multiple inputs&quot;),</span>
+<span id="L163"><a href="#L163">  163</a>     )</span>
+<span id="L164"><a href="#L164">  164</a> </span>
+<span id="L165"><a href="#L165">  165</a>     def file_or_digest(arg: str) -&gt; Hashed | Path:</span>
+<span id="L166"><a href="#L166">  166</a>         path = Path(arg)</span>
+<span id="L167"><a href="#L167">  167</a>         if path.is_file():</span>
+<span id="L168"><a href="#L168">  168</a>             return path</span>
+<span id="L169"><a href="#L169">  169</a>         elif arg.startswith(&quot;sha256&quot;):</span>
+<span id="L170"><a href="#L170">  170</a>             digest = bytes.fromhex(arg[len(&quot;sha256:&quot;) :])</span>
+<span id="L171"><a href="#L171">  171</a>             if len(digest) != 32:</span>
+<span id="L172"><a href="#L172">  172</a>                 raise ValueError</span>
+<span id="L173"><a href="#L173">  173</a>             return Hashed(</span>
+<span id="L174"><a href="#L174">  174</a>                 digest=digest,</span>
+<span id="L175"><a href="#L175">  175</a>                 algorithm=HashAlgorithm.SHA2_256,</span>
+<span id="L176"><a href="#L176">  176</a>             )</span>
+<span id="L177"><a href="#L177">  177</a>         else:</span>
+<span id="L178"><a href="#L178">  178</a>             raise ValueError</span>
+<span id="L179"><a href="#L179">  179</a> </span>
+<span id="L180"><a href="#L180">  180</a>     group.add_argument(</span>
+<span id="L181"><a href="#L181">  181</a>         &quot;files_or_digest&quot;,</span>
+<span id="L182"><a href="#L182">  182</a>         metavar=&quot;FILE_OR_DIGEST&quot;,</span>
+<span id="L183"><a href="#L183">  183</a>         type=file_or_digest,</span>
+<span id="L184"><a href="#L184">  184</a>         nargs=&quot;+&quot;,</span>
+<span id="L185"><a href="#L185">  185</a>         help=&quot;The file path or the digest to verify. The digest should start with the &#x27;sha256:&#x27; prefix.&quot;,</span>
+<span id="L186"><a href="#L186">  186</a>     )</span>
+<span id="L187"><a href="#L187">  187</a> </span>
+<span id="L188"><a href="#L188">  188</a> </span>
+<span id="L189"><a href="#L189">  189</a> def _add_shared_verification_options(group: argparse._ArgumentGroup) -&gt; None:</span>
+<span id="L190"><a href="#L190">  190</a>     group.add_argument(</span>
+<span id="L191"><a href="#L191">  191</a>         &quot;--offline&quot;,</span>
+<span id="L192"><a href="#L192">  192</a>         action=&quot;store_true&quot;,</span>
+<span id="L193"><a href="#L193">  193</a>         default=_boolify_env(&quot;SIGSTORE_OFFLINE&quot;),</span>
+<span id="L194"><a href="#L194">  194</a>         help=&quot;Perform offline verification; requires a Sigstore bundle&quot;,</span>
+<span id="L195"><a href="#L195">  195</a>     )</span>
+<span id="L196"><a href="#L196">  196</a> </span>
+<span id="L197"><a href="#L197">  197</a> </span>
+<span id="L198"><a href="#L198">  198</a> def _add_shared_oidc_options(</span>
+<span id="L199"><a href="#L199">  199</a>     group: argparse._ArgumentGroup | argparse.ArgumentParser,</span>
+<span id="L200"><a href="#L200">  200</a> ) -&gt; None:</span>
+<span id="L201"><a href="#L201">  201</a>     &quot;&quot;&quot;</span>
+<span id="L202"><a href="#L202">  202</a>     Common OIDC options, shared between `sigstore sign` and `sigstore get-identity-token`.</span>
+<span id="L203"><a href="#L203">  203</a>     &quot;&quot;&quot;</span>
+<span id="L204"><a href="#L204">  204</a>     group.add_argument(</span>
+<span id="L205"><a href="#L205">  205</a>         &quot;--oidc-client-id&quot;,</span>
+<span id="L206"><a href="#L206">  206</a>         metavar=&quot;ID&quot;,</span>
+<span id="L207"><a href="#L207">  207</a>         type=str,</span>
+<span id="L208"><a href="#L208">  208</a>         default=os.getenv(&quot;SIGSTORE_OIDC_CLIENT_ID&quot;, &quot;sigstore&quot;),</span>
+<span id="L209"><a href="#L209">  209</a>         help=&quot;The custom OpenID Connect client ID to use during OAuth2&quot;,</span>
+<span id="L210"><a href="#L210">  210</a>     )</span>
+<span id="L211"><a href="#L211">  211</a>     group.add_argument(</span>
+<span id="L212"><a href="#L212">  212</a>         &quot;--oidc-client-secret&quot;,</span>
+<span id="L213"><a href="#L213">  213</a>         metavar=&quot;SECRET&quot;,</span>
+<span id="L214"><a href="#L214">  214</a>         type=str,</span>
+<span id="L215"><a href="#L215">  215</a>         default=os.getenv(&quot;SIGSTORE_OIDC_CLIENT_SECRET&quot;),</span>
+<span id="L216"><a href="#L216">  216</a>         help=&quot;The custom OpenID Connect client secret to use during OAuth2&quot;,</span>
+<span id="L217"><a href="#L217">  217</a>     )</span>
+<span id="L218"><a href="#L218">  218</a>     group.add_argument(</span>
+<span id="L219"><a href="#L219">  219</a>         &quot;--oidc-disable-ambient-providers&quot;,</span>
+<span id="L220"><a href="#L220">  220</a>         action=&quot;store_true&quot;,</span>
+<span id="L221"><a href="#L221">  221</a>         default=_boolify_env(&quot;SIGSTORE_OIDC_DISABLE_AMBIENT_PROVIDERS&quot;),</span>
+<span id="L222"><a href="#L222">  222</a>         help=&quot;Disable ambient OpenID Connect credential detection (e.g. on GitHub Actions)&quot;,</span>
+<span id="L223"><a href="#L223">  223</a>     )</span>
+<span id="L224"><a href="#L224">  224</a>     group.add_argument(</span>
+<span id="L225"><a href="#L225">  225</a>         &quot;--oidc-issuer&quot;,</span>
+<span id="L226"><a href="#L226">  226</a>         metavar=&quot;URL&quot;,</span>
+<span id="L227"><a href="#L227">  227</a>         type=str,</span>
+<span id="L228"><a href="#L228">  228</a>         default=os.getenv(&quot;SIGSTORE_OIDC_ISSUER&quot;, None),</span>
+<span id="L229"><a href="#L229">  229</a>         help=&quot;The OpenID Connect issuer to use&quot;,</span>
+<span id="L230"><a href="#L230">  230</a>     )</span>
+<span id="L231"><a href="#L231">  231</a>     group.add_argument(</span>
+<span id="L232"><a href="#L232">  232</a>         &quot;--oauth-force-oob&quot;,</span>
+<span id="L233"><a href="#L233">  233</a>         action=&quot;store_true&quot;,</span>
+<span id="L234"><a href="#L234">  234</a>         default=_boolify_env(&quot;SIGSTORE_OAUTH_FORCE_OOB&quot;),</span>
+<span id="L235"><a href="#L235">  235</a>         help=&quot;Force an out-of-band OAuth flow and do not automatically start the default web browser&quot;,</span>
+<span id="L236"><a href="#L236">  236</a>     )</span>
+<span id="L237"><a href="#L237">  237</a> </span>
+<span id="L238"><a href="#L238">  238</a> </span>
+<span id="L239"><a href="#L239">  239</a> def _parser() -&gt; argparse.ArgumentParser:</span>
+<span id="L240"><a href="#L240">  240</a>     # Arguments in parent_parser can be used for both commands and subcommands</span>
+<span id="L241"><a href="#L241">  241</a>     parent_parser = argparse.ArgumentParser(add_help=False)</span>
+<span id="L242"><a href="#L242">  242</a>     parent_parser.add_argument(</span>
+<span id="L243"><a href="#L243">  243</a>         &quot;-v&quot;,</span>
+<span id="L244"><a href="#L244">  244</a>         &quot;--verbose&quot;,</span>
+<span id="L245"><a href="#L245">  245</a>         action=&quot;count&quot;,</span>
+<span id="L246"><a href="#L246">  246</a>         default=0,</span>
+<span id="L247"><a href="#L247">  247</a>         help=&quot;run with additional debug logging; supply multiple times to increase verbosity&quot;,</span>
+<span id="L248"><a href="#L248">  248</a>     )</span>
+<span id="L249"><a href="#L249">  249</a> </span>
+<span id="L250"><a href="#L250">  250</a>     parser = argparse.ArgumentParser(</span>
+<span id="L251"><a href="#L251">  251</a>         prog=&quot;sigstore&quot;,</span>
+<span id="L252"><a href="#L252">  252</a>         description=&quot;a tool for signing and verifying Python package distributions&quot;,</span>
+<span id="L253"><a href="#L253">  253</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L254"><a href="#L254">  254</a>         parents=[parent_parser],</span>
+<span id="L255"><a href="#L255">  255</a>     )</span>
+<span id="L256"><a href="#L256">  256</a>     parser.add_argument(</span>
+<span id="L257"><a href="#L257">  257</a>         &quot;-V&quot;, &quot;--version&quot;, action=&quot;version&quot;, version=f&quot;sigstore {__version__}&quot;</span>
+<span id="L258"><a href="#L258">  258</a>     )</span>
+<span id="L259"><a href="#L259">  259</a> </span>
+<span id="L260"><a href="#L260">  260</a>     global_instance_options = parser.add_mutually_exclusive_group()</span>
+<span id="L261"><a href="#L261">  261</a>     global_instance_options.add_argument(</span>
+<span id="L262"><a href="#L262">  262</a>         &quot;--staging&quot;,</span>
+<span id="L263"><a href="#L263">  263</a>         action=&quot;store_true&quot;,</span>
+<span id="L264"><a href="#L264">  264</a>         default=_boolify_env(&quot;SIGSTORE_STAGING&quot;),</span>
+<span id="L265"><a href="#L265">  265</a>         help=(</span>
+<span id="L266"><a href="#L266">  266</a>             &quot;Use sigstore&#x27;s staging instance, instead of the default production instance.&quot;</span>
+<span id="L267"><a href="#L267">  267</a>             &quot; Mutually exclusive with other instance configuration arguments.&quot;</span>
+<span id="L268"><a href="#L268">  268</a>         ),</span>
+<span id="L269"><a href="#L269">  269</a>     )</span>
+<span id="L270"><a href="#L270">  270</a>     global_instance_options.add_argument(</span>
+<span id="L271"><a href="#L271">  271</a>         &quot;--instance&quot;,</span>
+<span id="L272"><a href="#L272">  272</a>         metavar=&quot;URL&quot;,</span>
+<span id="L273"><a href="#L273">  273</a>         type=str,</span>
+<span id="L274"><a href="#L274">  274</a>         help=(</span>
+<span id="L275"><a href="#L275">  275</a>             &quot;Use a given Sigstore instance URL, instead of the default production instance.&quot;</span>
+<span id="L276"><a href="#L276">  276</a>             &quot; Mutually exclusive with other instance configuration arguments.&quot;</span>
+<span id="L277"><a href="#L277">  277</a>         ),</span>
+<span id="L278"><a href="#L278">  278</a>     )</span>
+<span id="L279"><a href="#L279">  279</a>     global_instance_options.add_argument(</span>
+<span id="L280"><a href="#L280">  280</a>         &quot;--trust-config&quot;,</span>
+<span id="L281"><a href="#L281">  281</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L282"><a href="#L282">  282</a>         type=Path,</span>
+<span id="L283"><a href="#L283">  283</a>         help=(</span>
+<span id="L284"><a href="#L284">  284</a>             &quot;Use given client trust configuration instead of using the default production&quot;</span>
+<span id="L285"><a href="#L285">  285</a>             &quot; instance. Mutually exclusive with other instance configuration arguments.&quot;</span>
+<span id="L286"><a href="#L286">  286</a>         ),</span>
+<span id="L287"><a href="#L287">  287</a>     )</span>
+<span id="L288"><a href="#L288">  288</a>     subcommands = parser.add_subparsers(</span>
+<span id="L289"><a href="#L289">  289</a>         required=True,</span>
+<span id="L290"><a href="#L290">  290</a>         dest=&quot;subcommand&quot;,</span>
+<span id="L291"><a href="#L291">  291</a>         metavar=&quot;COMMAND&quot;,</span>
+<span id="L292"><a href="#L292">  292</a>         help=&quot;the operation to perform&quot;,</span>
+<span id="L293"><a href="#L293">  293</a>     )</span>
+<span id="L294"><a href="#L294">  294</a> </span>
+<span id="L295"><a href="#L295">  295</a>     # `sigstore attest`</span>
+<span id="L296"><a href="#L296">  296</a>     attest = subcommands.add_parser(</span>
+<span id="L297"><a href="#L297">  297</a>         &quot;attest&quot;,</span>
+<span id="L298"><a href="#L298">  298</a>         help=&quot;sign one or more inputs using DSSE&quot;,</span>
+<span id="L299"><a href="#L299">  299</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L300"><a href="#L300">  300</a>         parents=[parent_parser],</span>
+<span id="L301"><a href="#L301">  301</a>     )</span>
+<span id="L302"><a href="#L302">  302</a>     attest.add_argument(</span>
+<span id="L303"><a href="#L303">  303</a>         &quot;--rekor-version&quot;,</span>
+<span id="L304"><a href="#L304">  304</a>         type=int,</span>
+<span id="L305"><a href="#L305">  305</a>         metavar=&quot;VERSION&quot;,</span>
+<span id="L306"><a href="#L306">  306</a>         default=argparse.SUPPRESS,</span>
+<span id="L307"><a href="#L307">  307</a>         help=&quot;Force the rekor transparency log version. Valid values are [1, 2]. By default the highest available version is used&quot;,</span>
+<span id="L308"><a href="#L308">  308</a>     )</span>
+<span id="L309"><a href="#L309">  309</a>     attest.add_argument(</span>
+<span id="L310"><a href="#L310">  310</a>         &quot;files&quot;,</span>
+<span id="L311"><a href="#L311">  311</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L312"><a href="#L312">  312</a>         type=Path,</span>
+<span id="L313"><a href="#L313">  313</a>         nargs=&quot;+&quot;,</span>
+<span id="L314"><a href="#L314">  314</a>         help=&quot;The file to sign&quot;,</span>
+<span id="L315"><a href="#L315">  315</a>     )</span>
+<span id="L316"><a href="#L316">  316</a> </span>
+<span id="L317"><a href="#L317">  317</a>     dsse_options = attest.add_argument_group(&quot;DSSE options&quot;)</span>
+<span id="L318"><a href="#L318">  318</a>     dsse_options.add_argument(</span>
+<span id="L319"><a href="#L319">  319</a>         &quot;--predicate&quot;,</span>
+<span id="L320"><a href="#L320">  320</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L321"><a href="#L321">  321</a>         type=Path,</span>
+<span id="L322"><a href="#L322">  322</a>         required=True,</span>
+<span id="L323"><a href="#L323">  323</a>         help=&quot;Path to the predicate file&quot;,</span>
+<span id="L324"><a href="#L324">  324</a>     )</span>
+<span id="L325"><a href="#L325">  325</a>     dsse_options.add_argument(</span>
+<span id="L326"><a href="#L326">  326</a>         &quot;--predicate-type&quot;,</span>
+<span id="L327"><a href="#L327">  327</a>         metavar=&quot;TYPE&quot;,</span>
+<span id="L328"><a href="#L328">  328</a>         choices=list(PredicateType),</span>
+<span id="L329"><a href="#L329">  329</a>         type=PredicateType,</span>
+<span id="L330"><a href="#L330">  330</a>         required=True,</span>
+<span id="L331"><a href="#L331">  331</a>         help=f&quot;Specify a predicate type ({&#x27;, &#x27;.join(list(PredicateType))})&quot;,</span>
+<span id="L332"><a href="#L332">  332</a>     )</span>
+<span id="L333"><a href="#L333">  333</a> </span>
+<span id="L334"><a href="#L334">  334</a>     oidc_options = attest.add_argument_group(&quot;OpenID Connect options&quot;)</span>
+<span id="L335"><a href="#L335">  335</a>     oidc_options.add_argument(</span>
+<span id="L336"><a href="#L336">  336</a>         &quot;--identity-token&quot;,</span>
+<span id="L337"><a href="#L337">  337</a>         metavar=&quot;TOKEN&quot;,</span>
+<span id="L338"><a href="#L338">  338</a>         type=str,</span>
+<span id="L339"><a href="#L339">  339</a>         default=os.getenv(&quot;SIGSTORE_IDENTITY_TOKEN&quot;),</span>
+<span id="L340"><a href="#L340">  340</a>         help=&quot;the OIDC identity token to use&quot;,</span>
+<span id="L341"><a href="#L341">  341</a>     )</span>
+<span id="L342"><a href="#L342">  342</a>     _add_shared_oidc_options(oidc_options)</span>
+<span id="L343"><a href="#L343">  343</a> </span>
+<span id="L344"><a href="#L344">  344</a>     output_options = attest.add_argument_group(&quot;Output options&quot;)</span>
+<span id="L345"><a href="#L345">  345</a>     output_options.add_argument(</span>
+<span id="L346"><a href="#L346">  346</a>         &quot;--bundle&quot;,</span>
+<span id="L347"><a href="#L347">  347</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L348"><a href="#L348">  348</a>         type=Path,</span>
+<span id="L349"><a href="#L349">  349</a>         default=os.getenv(&quot;SIGSTORE_BUNDLE&quot;),</span>
+<span id="L350"><a href="#L350">  350</a>         help=(</span>
+<span id="L351"><a href="#L351">  351</a>             &quot;Write a single Sigstore bundle to the given file; does not work with multiple input &quot;</span>
+<span id="L352"><a href="#L352">  352</a>             &quot;files&quot;</span>
+<span id="L353"><a href="#L353">  353</a>         ),</span>
+<span id="L354"><a href="#L354">  354</a>     )</span>
+<span id="L355"><a href="#L355">  355</a>     output_options.add_argument(</span>
+<span id="L356"><a href="#L356">  356</a>         &quot;--overwrite&quot;,</span>
+<span id="L357"><a href="#L357">  357</a>         action=&quot;store_true&quot;,</span>
+<span id="L358"><a href="#L358">  358</a>         default=_boolify_env(&quot;SIGSTORE_OVERWRITE&quot;),</span>
+<span id="L359"><a href="#L359">  359</a>         help=&quot;Overwrite preexisting bundle outputs, if present&quot;,</span>
+<span id="L360"><a href="#L360">  360</a>     )</span>
+<span id="L361"><a href="#L361">  361</a> </span>
+<span id="L362"><a href="#L362">  362</a>     # `sigstore sign`</span>
+<span id="L363"><a href="#L363">  363</a>     sign = subcommands.add_parser(</span>
+<span id="L364"><a href="#L364">  364</a>         &quot;sign&quot;,</span>
+<span id="L365"><a href="#L365">  365</a>         help=&quot;sign one or more inputs&quot;,</span>
+<span id="L366"><a href="#L366">  366</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L367"><a href="#L367">  367</a>         parents=[parent_parser],</span>
+<span id="L368"><a href="#L368">  368</a>     )</span>
+<span id="L369"><a href="#L369">  369</a>     sign.add_argument(</span>
+<span id="L370"><a href="#L370">  370</a>         &quot;--rekor-version&quot;,</span>
+<span id="L371"><a href="#L371">  371</a>         type=int,</span>
+<span id="L372"><a href="#L372">  372</a>         metavar=&quot;VERSION&quot;,</span>
+<span id="L373"><a href="#L373">  373</a>         default=argparse.SUPPRESS,</span>
+<span id="L374"><a href="#L374">  374</a>         help=&quot;Force the rekor transparency log version. Valid values are [1, 2]. By default the highest available version is used&quot;,</span>
+<span id="L375"><a href="#L375">  375</a>     )</span>
+<span id="L376"><a href="#L376">  376</a> </span>
+<span id="L377"><a href="#L377">  377</a>     oidc_options = sign.add_argument_group(&quot;OpenID Connect options&quot;)</span>
+<span id="L378"><a href="#L378">  378</a>     oidc_options.add_argument(</span>
+<span id="L379"><a href="#L379">  379</a>         &quot;--identity-token&quot;,</span>
+<span id="L380"><a href="#L380">  380</a>         metavar=&quot;TOKEN&quot;,</span>
+<span id="L381"><a href="#L381">  381</a>         type=str,</span>
+<span id="L382"><a href="#L382">  382</a>         default=os.getenv(&quot;SIGSTORE_IDENTITY_TOKEN&quot;),</span>
+<span id="L383"><a href="#L383">  383</a>         help=&quot;the OIDC identity token to use&quot;,</span>
+<span id="L384"><a href="#L384">  384</a>     )</span>
+<span id="L385"><a href="#L385">  385</a>     _add_shared_oidc_options(oidc_options)</span>
+<span id="L386"><a href="#L386">  386</a> </span>
+<span id="L387"><a href="#L387">  387</a>     output_options = sign.add_argument_group(&quot;Output options&quot;)</span>
+<span id="L388"><a href="#L388">  388</a>     output_options.add_argument(</span>
+<span id="L389"><a href="#L389">  389</a>         &quot;--no-default-files&quot;,</span>
+<span id="L390"><a href="#L390">  390</a>         action=&quot;store_true&quot;,</span>
+<span id="L391"><a href="#L391">  391</a>         default=_boolify_env(&quot;SIGSTORE_NO_DEFAULT_FILES&quot;),</span>
+<span id="L392"><a href="#L392">  392</a>         help=&quot;Don&#x27;t emit the default output files ({input}.sigstore.json)&quot;,</span>
+<span id="L393"><a href="#L393">  393</a>     )</span>
+<span id="L394"><a href="#L394">  394</a>     output_options.add_argument(</span>
+<span id="L395"><a href="#L395">  395</a>         &quot;--signature&quot;,</span>
+<span id="L396"><a href="#L396">  396</a>         &quot;--output-signature&quot;,</span>
+<span id="L397"><a href="#L397">  397</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L398"><a href="#L398">  398</a>         type=Path,</span>
+<span id="L399"><a href="#L399">  399</a>         default=os.getenv(&quot;SIGSTORE_OUTPUT_SIGNATURE&quot;),</span>
+<span id="L400"><a href="#L400">  400</a>         help=(</span>
+<span id="L401"><a href="#L401">  401</a>             &quot;Write a single signature to the given file; does not work with multiple input files&quot;</span>
+<span id="L402"><a href="#L402">  402</a>         ),</span>
+<span id="L403"><a href="#L403">  403</a>     )</span>
+<span id="L404"><a href="#L404">  404</a>     output_options.add_argument(</span>
+<span id="L405"><a href="#L405">  405</a>         &quot;--certificate&quot;,</span>
+<span id="L406"><a href="#L406">  406</a>         &quot;--output-certificate&quot;,</span>
+<span id="L407"><a href="#L407">  407</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L408"><a href="#L408">  408</a>         type=Path,</span>
+<span id="L409"><a href="#L409">  409</a>         default=os.getenv(&quot;SIGSTORE_OUTPUT_CERTIFICATE&quot;),</span>
+<span id="L410"><a href="#L410">  410</a>         help=(</span>
+<span id="L411"><a href="#L411">  411</a>             &quot;Write a single certificate to the given file; does not work with multiple input files&quot;</span>
+<span id="L412"><a href="#L412">  412</a>         ),</span>
+<span id="L413"><a href="#L413">  413</a>     )</span>
+<span id="L414"><a href="#L414">  414</a>     output_options.add_argument(</span>
+<span id="L415"><a href="#L415">  415</a>         &quot;--bundle&quot;,</span>
+<span id="L416"><a href="#L416">  416</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L417"><a href="#L417">  417</a>         type=Path,</span>
+<span id="L418"><a href="#L418">  418</a>         default=os.getenv(&quot;SIGSTORE_BUNDLE&quot;),</span>
+<span id="L419"><a href="#L419">  419</a>         help=(</span>
+<span id="L420"><a href="#L420">  420</a>             &quot;Write a single Sigstore bundle to the given file; does not work with multiple input &quot;</span>
+<span id="L421"><a href="#L421">  421</a>             &quot;files&quot;</span>
+<span id="L422"><a href="#L422">  422</a>         ),</span>
+<span id="L423"><a href="#L423">  423</a>     )</span>
+<span id="L424"><a href="#L424">  424</a>     output_options.add_argument(</span>
+<span id="L425"><a href="#L425">  425</a>         &quot;--output-directory&quot;,</span>
+<span id="L426"><a href="#L426">  426</a>         metavar=&quot;DIR&quot;,</span>
+<span id="L427"><a href="#L427">  427</a>         type=Path,</span>
+<span id="L428"><a href="#L428">  428</a>         default=os.getenv(&quot;SIGSTORE_OUTPUT_DIRECTORY&quot;),</span>
+<span id="L429"><a href="#L429">  429</a>         help=(</span>
+<span id="L430"><a href="#L430">  430</a>             &quot;Write default outputs to the given directory (conflicts with --signature, --certificate&quot;</span>
+<span id="L431"><a href="#L431">  431</a>             &quot;, --bundle)&quot;</span>
+<span id="L432"><a href="#L432">  432</a>         ),</span>
+<span id="L433"><a href="#L433">  433</a>     )</span>
+<span id="L434"><a href="#L434">  434</a>     output_options.add_argument(</span>
+<span id="L435"><a href="#L435">  435</a>         &quot;--overwrite&quot;,</span>
+<span id="L436"><a href="#L436">  436</a>         action=&quot;store_true&quot;,</span>
+<span id="L437"><a href="#L437">  437</a>         default=_boolify_env(&quot;SIGSTORE_OVERWRITE&quot;),</span>
+<span id="L438"><a href="#L438">  438</a>         help=&quot;Overwrite preexisting signature and certificate outputs, if present&quot;,</span>
+<span id="L439"><a href="#L439">  439</a>     )</span>
+<span id="L440"><a href="#L440">  440</a> </span>
+<span id="L441"><a href="#L441">  441</a>     sign.add_argument(</span>
+<span id="L442"><a href="#L442">  442</a>         &quot;files&quot;,</span>
+<span id="L443"><a href="#L443">  443</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L444"><a href="#L444">  444</a>         type=Path,</span>
+<span id="L445"><a href="#L445">  445</a>         nargs=&quot;+&quot;,</span>
+<span id="L446"><a href="#L446">  446</a>         help=&quot;The file to sign&quot;,</span>
+<span id="L447"><a href="#L447">  447</a>     )</span>
+<span id="L448"><a href="#L448">  448</a> </span>
+<span id="L449"><a href="#L449">  449</a>     # `sigstore verify`</span>
+<span id="L450"><a href="#L450">  450</a>     verify = subcommands.add_parser(</span>
+<span id="L451"><a href="#L451">  451</a>         &quot;verify&quot;,</span>
+<span id="L452"><a href="#L452">  452</a>         help=&quot;verify one or more inputs&quot;,</span>
+<span id="L453"><a href="#L453">  453</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L454"><a href="#L454">  454</a>         parents=[parent_parser],</span>
+<span id="L455"><a href="#L455">  455</a>     )</span>
+<span id="L456"><a href="#L456">  456</a>     verify_subcommand = verify.add_subparsers(</span>
+<span id="L457"><a href="#L457">  457</a>         required=True,</span>
+<span id="L458"><a href="#L458">  458</a>         dest=&quot;verify_subcommand&quot;,</span>
+<span id="L459"><a href="#L459">  459</a>         metavar=&quot;COMMAND&quot;,</span>
+<span id="L460"><a href="#L460">  460</a>         help=&quot;the kind of verification to perform&quot;,</span>
+<span id="L461"><a href="#L461">  461</a>     )</span>
+<span id="L462"><a href="#L462">  462</a> </span>
+<span id="L463"><a href="#L463">  463</a>     # `sigstore verify identity`</span>
+<span id="L464"><a href="#L464">  464</a>     verify_identity = verify_subcommand.add_parser(</span>
+<span id="L465"><a href="#L465">  465</a>         &quot;identity&quot;,</span>
+<span id="L466"><a href="#L466">  466</a>         help=&quot;verify against a known identity and identity provider&quot;,</span>
+<span id="L467"><a href="#L467">  467</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L468"><a href="#L468">  468</a>         parents=[parent_parser],</span>
+<span id="L469"><a href="#L469">  469</a>     )</span>
+<span id="L470"><a href="#L470">  470</a>     input_options = verify_identity.add_argument_group(&quot;Verification inputs&quot;)</span>
+<span id="L471"><a href="#L471">  471</a>     _add_shared_verify_input_options(input_options)</span>
+<span id="L472"><a href="#L472">  472</a> </span>
+<span id="L473"><a href="#L473">  473</a>     verification_options = verify_identity.add_argument_group(&quot;Verification options&quot;)</span>
+<span id="L474"><a href="#L474">  474</a>     _add_shared_verification_options(verification_options)</span>
+<span id="L475"><a href="#L475">  475</a>     verification_options.add_argument(</span>
+<span id="L476"><a href="#L476">  476</a>         &quot;--cert-identity&quot;,</span>
+<span id="L477"><a href="#L477">  477</a>         metavar=&quot;IDENTITY&quot;,</span>
+<span id="L478"><a href="#L478">  478</a>         type=str,</span>
+<span id="L479"><a href="#L479">  479</a>         default=os.getenv(&quot;SIGSTORE_CERT_IDENTITY&quot;),</span>
+<span id="L480"><a href="#L480">  480</a>         help=&quot;The identity to check for in the certificate&#x27;s Subject Alternative Name&quot;,</span>
+<span id="L481"><a href="#L481">  481</a>         required=True,</span>
+<span id="L482"><a href="#L482">  482</a>     )</span>
+<span id="L483"><a href="#L483">  483</a>     verification_options.add_argument(</span>
+<span id="L484"><a href="#L484">  484</a>         &quot;--cert-oidc-issuer&quot;,</span>
+<span id="L485"><a href="#L485">  485</a>         metavar=&quot;URL&quot;,</span>
+<span id="L486"><a href="#L486">  486</a>         type=str,</span>
+<span id="L487"><a href="#L487">  487</a>         default=os.getenv(&quot;SIGSTORE_CERT_OIDC_ISSUER&quot;),</span>
+<span id="L488"><a href="#L488">  488</a>         help=&quot;The OIDC issuer URL to check for in the certificate&#x27;s OIDC issuer extension&quot;,</span>
+<span id="L489"><a href="#L489">  489</a>         required=True,</span>
+<span id="L490"><a href="#L490">  490</a>     )</span>
+<span id="L491"><a href="#L491">  491</a> </span>
+<span id="L492"><a href="#L492">  492</a>     # `sigstore verify github`</span>
+<span id="L493"><a href="#L493">  493</a>     verify_github = verify_subcommand.add_parser(</span>
+<span id="L494"><a href="#L494">  494</a>         &quot;github&quot;,</span>
+<span id="L495"><a href="#L495">  495</a>         help=&quot;verify against GitHub Actions-specific claims&quot;,</span>
+<span id="L496"><a href="#L496">  496</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L497"><a href="#L497">  497</a>         parents=[parent_parser],</span>
+<span id="L498"><a href="#L498">  498</a>     )</span>
+<span id="L499"><a href="#L499">  499</a> </span>
+<span id="L500"><a href="#L500">  500</a>     input_options = verify_github.add_argument_group(&quot;Verification inputs&quot;)</span>
+<span id="L501"><a href="#L501">  501</a>     _add_shared_verify_input_options(input_options)</span>
+<span id="L502"><a href="#L502">  502</a> </span>
+<span id="L503"><a href="#L503">  503</a>     verification_options = verify_github.add_argument_group(&quot;Verification options&quot;)</span>
+<span id="L504"><a href="#L504">  504</a>     _add_shared_verification_options(verification_options)</span>
+<span id="L505"><a href="#L505">  505</a>     verification_options.add_argument(</span>
+<span id="L506"><a href="#L506">  506</a>         &quot;--cert-identity&quot;,</span>
+<span id="L507"><a href="#L507">  507</a>         metavar=&quot;IDENTITY&quot;,</span>
+<span id="L508"><a href="#L508">  508</a>         type=str,</span>
+<span id="L509"><a href="#L509">  509</a>         default=os.getenv(&quot;SIGSTORE_CERT_IDENTITY&quot;),</span>
+<span id="L510"><a href="#L510">  510</a>         help=&quot;The identity to check for in the certificate&#x27;s Subject Alternative Name&quot;,</span>
+<span id="L511"><a href="#L511">  511</a>     )</span>
+<span id="L512"><a href="#L512">  512</a>     verification_options.add_argument(</span>
+<span id="L513"><a href="#L513">  513</a>         &quot;--trigger&quot;,</span>
+<span id="L514"><a href="#L514">  514</a>         dest=&quot;workflow_trigger&quot;,</span>
+<span id="L515"><a href="#L515">  515</a>         metavar=&quot;EVENT&quot;,</span>
+<span id="L516"><a href="#L516">  516</a>         type=str,</span>
+<span id="L517"><a href="#L517">  517</a>         default=os.getenv(&quot;SIGSTORE_VERIFY_GITHUB_WORKFLOW_TRIGGER&quot;),</span>
+<span id="L518"><a href="#L518">  518</a>         help=&quot;The GitHub Actions event name that triggered the workflow&quot;,</span>
+<span id="L519"><a href="#L519">  519</a>     )</span>
+<span id="L520"><a href="#L520">  520</a>     verification_options.add_argument(</span>
+<span id="L521"><a href="#L521">  521</a>         &quot;--sha&quot;,</span>
+<span id="L522"><a href="#L522">  522</a>         dest=&quot;workflow_sha&quot;,</span>
+<span id="L523"><a href="#L523">  523</a>         metavar=&quot;SHA&quot;,</span>
+<span id="L524"><a href="#L524">  524</a>         type=str,</span>
+<span id="L525"><a href="#L525">  525</a>         default=os.getenv(&quot;SIGSTORE_VERIFY_GITHUB_WORKFLOW_SHA&quot;),</span>
+<span id="L526"><a href="#L526">  526</a>         help=&quot;The `git` commit SHA that the workflow run was invoked with&quot;,</span>
+<span id="L527"><a href="#L527">  527</a>     )</span>
+<span id="L528"><a href="#L528">  528</a>     verification_options.add_argument(</span>
+<span id="L529"><a href="#L529">  529</a>         &quot;--name&quot;,</span>
+<span id="L530"><a href="#L530">  530</a>         dest=&quot;workflow_name&quot;,</span>
+<span id="L531"><a href="#L531">  531</a>         metavar=&quot;NAME&quot;,</span>
+<span id="L532"><a href="#L532">  532</a>         type=str,</span>
+<span id="L533"><a href="#L533">  533</a>         default=os.getenv(&quot;SIGSTORE_VERIFY_GITHUB_WORKFLOW_NAME&quot;),</span>
+<span id="L534"><a href="#L534">  534</a>         help=&quot;The name of the workflow that was triggered&quot;,</span>
+<span id="L535"><a href="#L535">  535</a>     )</span>
+<span id="L536"><a href="#L536">  536</a>     verification_options.add_argument(</span>
+<span id="L537"><a href="#L537">  537</a>         &quot;--repository&quot;,</span>
+<span id="L538"><a href="#L538">  538</a>         dest=&quot;workflow_repository&quot;,</span>
+<span id="L539"><a href="#L539">  539</a>         metavar=&quot;REPO&quot;,</span>
+<span id="L540"><a href="#L540">  540</a>         type=str,</span>
+<span id="L541"><a href="#L541">  541</a>         default=os.getenv(&quot;SIGSTORE_VERIFY_GITHUB_WORKFLOW_REPOSITORY&quot;),</span>
+<span id="L542"><a href="#L542">  542</a>         help=&quot;The repository slug that the workflow was triggered under&quot;,</span>
+<span id="L543"><a href="#L543">  543</a>     )</span>
+<span id="L544"><a href="#L544">  544</a>     verification_options.add_argument(</span>
+<span id="L545"><a href="#L545">  545</a>         &quot;--ref&quot;,</span>
+<span id="L546"><a href="#L546">  546</a>         dest=&quot;workflow_ref&quot;,</span>
+<span id="L547"><a href="#L547">  547</a>         metavar=&quot;REF&quot;,</span>
+<span id="L548"><a href="#L548">  548</a>         type=str,</span>
+<span id="L549"><a href="#L549">  549</a>         default=os.getenv(&quot;SIGSTORE_VERIFY_GITHUB_WORKFLOW_REF&quot;),</span>
+<span id="L550"><a href="#L550">  550</a>         help=&quot;The `git` ref that the workflow was invoked with&quot;,</span>
+<span id="L551"><a href="#L551">  551</a>     )</span>
+<span id="L552"><a href="#L552">  552</a> </span>
+<span id="L553"><a href="#L553">  553</a>     # `sigstore get-identity-token`</span>
+<span id="L554"><a href="#L554">  554</a>     get_identity_token = subcommands.add_parser(</span>
+<span id="L555"><a href="#L555">  555</a>         &quot;get-identity-token&quot;,</span>
+<span id="L556"><a href="#L556">  556</a>         help=&quot;retrieve and return a Sigstore-compatible OpenID Connect token&quot;,</span>
+<span id="L557"><a href="#L557">  557</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L558"><a href="#L558">  558</a>         parents=[parent_parser],</span>
+<span id="L559"><a href="#L559">  559</a>     )</span>
+<span id="L560"><a href="#L560">  560</a>     _add_shared_oidc_options(get_identity_token)</span>
+<span id="L561"><a href="#L561">  561</a> </span>
+<span id="L562"><a href="#L562">  562</a>     # `sigstore trust-instance`</span>
+<span id="L563"><a href="#L563">  563</a>     trust_instance = subcommands.add_parser(</span>
+<span id="L564"><a href="#L564">  564</a>         &quot;trust-instance&quot;,</span>
+<span id="L565"><a href="#L565">  565</a>         help=&quot;Initialize trust for a Sigstore instance&quot;,</span>
+<span id="L566"><a href="#L566">  566</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L567"><a href="#L567">  567</a>         parents=[parent_parser],</span>
+<span id="L568"><a href="#L568">  568</a>     )</span>
+<span id="L569"><a href="#L569">  569</a>     trust_instance.add_argument(</span>
+<span id="L570"><a href="#L570">  570</a>         &quot;root&quot;,</span>
+<span id="L571"><a href="#L571">  571</a>         metavar=&quot;ROOT&quot;,</span>
+<span id="L572"><a href="#L572">  572</a>         type=Path,</span>
+<span id="L573"><a href="#L573">  573</a>         help=&quot;The TUF root metadata for the instance&quot;,</span>
+<span id="L574"><a href="#L574">  574</a>     )</span>
+<span id="L575"><a href="#L575">  575</a> </span>
+<span id="L576"><a href="#L576">  576</a>     # `sigstore plumbing`</span>
+<span id="L577"><a href="#L577">  577</a>     plumbing = subcommands.add_parser(</span>
+<span id="L578"><a href="#L578">  578</a>         &quot;plumbing&quot;,</span>
+<span id="L579"><a href="#L579">  579</a>         help=&quot;developer-only plumbing operations&quot;,</span>
+<span id="L580"><a href="#L580">  580</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L581"><a href="#L581">  581</a>         parents=[parent_parser],</span>
+<span id="L582"><a href="#L582">  582</a>     )</span>
+<span id="L583"><a href="#L583">  583</a>     plumbing_subcommands = plumbing.add_subparsers(</span>
+<span id="L584"><a href="#L584">  584</a>         required=True,</span>
+<span id="L585"><a href="#L585">  585</a>         dest=&quot;plumbing_subcommand&quot;,</span>
+<span id="L586"><a href="#L586">  586</a>         metavar=&quot;COMMAND&quot;,</span>
+<span id="L587"><a href="#L587">  587</a>         help=&quot;the operation to perform&quot;,</span>
+<span id="L588"><a href="#L588">  588</a>     )</span>
+<span id="L589"><a href="#L589">  589</a> </span>
+<span id="L590"><a href="#L590">  590</a>     # `sigstore plumbing fix-bundle`</span>
+<span id="L591"><a href="#L591">  591</a>     fix_bundle = plumbing_subcommands.add_parser(</span>
+<span id="L592"><a href="#L592">  592</a>         &quot;fix-bundle&quot;,</span>
+<span id="L593"><a href="#L593">  593</a>         help=&quot;fix (and optionally upgrade) older bundle formats&quot;,</span>
+<span id="L594"><a href="#L594">  594</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L595"><a href="#L595">  595</a>         parents=[parent_parser],</span>
+<span id="L596"><a href="#L596">  596</a>     )</span>
+<span id="L597"><a href="#L597">  597</a>     fix_bundle.add_argument(</span>
+<span id="L598"><a href="#L598">  598</a>         &quot;--bundle&quot;,</span>
+<span id="L599"><a href="#L599">  599</a>         metavar=&quot;FILE&quot;,</span>
+<span id="L600"><a href="#L600">  600</a>         type=Path,</span>
+<span id="L601"><a href="#L601">  601</a>         required=True,</span>
+<span id="L602"><a href="#L602">  602</a>         help=(&quot;The bundle to fix and/or upgrade&quot;),</span>
+<span id="L603"><a href="#L603">  603</a>     )</span>
+<span id="L604"><a href="#L604">  604</a>     fix_bundle.add_argument(</span>
+<span id="L605"><a href="#L605">  605</a>         &quot;--upgrade-version&quot;,</span>
+<span id="L606"><a href="#L606">  606</a>         action=&quot;store_true&quot;,</span>
+<span id="L607"><a href="#L607">  607</a>         help=&quot;Upgrade the bundle to the latest bundle spec version&quot;,</span>
+<span id="L608"><a href="#L608">  608</a>     )</span>
+<span id="L609"><a href="#L609">  609</a>     fix_bundle.add_argument(</span>
+<span id="L610"><a href="#L610">  610</a>         &quot;--in-place&quot;,</span>
+<span id="L611"><a href="#L611">  611</a>         action=&quot;store_true&quot;,</span>
+<span id="L612"><a href="#L612">  612</a>         help=&quot;Overwrite the input bundle with its fix instead of emitting to stdout&quot;,</span>
+<span id="L613"><a href="#L613">  613</a>     )</span>
+<span id="L614"><a href="#L614">  614</a> </span>
+<span id="L615"><a href="#L615">  615</a>     # `sigstore plumbing update-trust-root`</span>
+<span id="L616"><a href="#L616">  616</a>     plumbing_subcommands.add_parser(</span>
+<span id="L617"><a href="#L617">  617</a>         &quot;update-trust-root&quot;,</span>
+<span id="L618"><a href="#L618">  618</a>         help=&quot;update the local trust root to the latest version via TUF&quot;,</span>
+<span id="L619"><a href="#L619">  619</a>         formatter_class=argparse.ArgumentDefaultsHelpFormatter,</span>
+<span id="L620"><a href="#L620">  620</a>         parents=[parent_parser],</span>
+<span id="L621"><a href="#L621">  621</a>     )</span>
+<span id="L622"><a href="#L622">  622</a> </span>
+<span id="L623"><a href="#L623">  623</a>     return parser</span>
+<span id="L624"><a href="#L624">  624</a> </span>
+<span id="L625"><a href="#L625">  625</a> </span>
+<span id="L626"><a href="#L626">  626</a> def main(args: list[str] | None = None) -&gt; None:</span>
+<span id="L627"><a href="#L627">  627</a>     if not args:</span>
+<span id="L628"><a href="#L628">  628</a>         args = sys.argv[1:]</span>
+<span id="L629"><a href="#L629">  629</a> </span>
+<span id="L630"><a href="#L630">  630</a>     parser = _parser()</span>
+<span id="L631"><a href="#L631">  631</a>     args = parser.parse_args(args)</span>
+<span id="L632"><a href="#L632">  632</a> </span>
+<span id="L633"><a href="#L633">  633</a>     # Configure logging upfront, so that we don&#x27;t miss anything.</span>
+<span id="L634"><a href="#L634">  634</a>     if args.verbose &gt;= 1:</span>
+<span id="L635"><a href="#L635">  635</a>         _package_logger.setLevel(&quot;DEBUG&quot;)</span>
+<span id="L636"><a href="#L636">  636</a>     if args.verbose &gt;= 2:</span>
+<span id="L637"><a href="#L637">  637</a>         logging.getLogger().setLevel(&quot;DEBUG&quot;)</span>
+<span id="L638"><a href="#L638">  638</a> </span>
+<span id="L639"><a href="#L639">  639</a>     _logger.debug(f&quot;parsed arguments {args}&quot;)</span>
+<span id="L640"><a href="#L640">  640</a> </span>
+<span id="L641"><a href="#L641">  641</a>     # Stuff the parser back into our namespace, so that we can use it for</span>
+<span id="L642"><a href="#L642">  642</a>     # error handling later.</span>
+<span id="L643"><a href="#L643">  643</a>     args._parser = parser</span>
+<span id="L644"><a href="#L644">  644</a> </span>
+<span id="L645"><a href="#L645">  645</a>     try:</span>
+<span id="L646"><a href="#L646">  646</a>         if args.subcommand == &quot;sign&quot;:</span>
+<span id="L647"><a href="#L647">  647</a>             _sign(args)</span>
+<span id="L648"><a href="#L648">  648</a>         elif args.subcommand == &quot;attest&quot;:</span>
+<span id="L649"><a href="#L649">  649</a>             _attest(args)</span>
+<span id="L650"><a href="#L650">  650</a>         elif args.subcommand == &quot;verify&quot;:</span>
+<span id="L651"><a href="#L651">  651</a>             if args.verify_subcommand == &quot;identity&quot;:</span>
+<span id="L652"><a href="#L652">  652</a>                 _verify_identity(args)</span>
+<span id="L653"><a href="#L653">  653</a>             elif args.verify_subcommand == &quot;github&quot;:</span>
+<span id="L654"><a href="#L654">  654</a>                 _verify_github(args)</span>
+<span id="L655"><a href="#L655">  655</a>         elif args.subcommand == &quot;get-identity-token&quot;:</span>
+<span id="L656"><a href="#L656">  656</a>             _get_identity_token(args)</span>
+<span id="L657"><a href="#L657">  657</a>         elif args.subcommand == &quot;trust-instance&quot;:</span>
+<span id="L658"><a href="#L658">  658</a>             _trust_instance(args)</span>
+<span id="L659"><a href="#L659">  659</a>         elif args.subcommand == &quot;plumbing&quot;:</span>
+<span id="L660"><a href="#L660">  660</a>             if args.plumbing_subcommand == &quot;fix-bundle&quot;:</span>
+<span id="L661"><a href="#L661">  661</a>                 _fix_bundle(args)</span>
+<span id="L662"><a href="#L662">  662</a>             elif args.plumbing_subcommand == &quot;update-trust-root&quot;:</span>
+<span id="L663"><a href="#L663">  663</a>                 _update_trust_root(args)</span>
+<span id="L664"><a href="#L664">  664</a>         else:</span>
+<span id="L665"><a href="#L665">  665</a>             _invalid_arguments(args, f&quot;Unknown subcommand: {args.subcommand}&quot;)</span>
+<span id="L666"><a href="#L666">  666</a>     except Error as e:</span>
+<span id="L667"><a href="#L667">  667</a>         e.log_and_exit(_logger, args.verbose &gt;= 1)</span>
+<span id="L668"><a href="#L668">  668</a> </span>
+<span id="L669"><a href="#L669">  669</a> </span>
+<span id="L670"><a href="#L670">  670</a> def _trust_instance(args: argparse.Namespace) -&gt; None:</span>
+<span id="L671"><a href="#L671">  671</a>     &quot;&quot;&quot;</span>
+<span id="L672"><a href="#L672">  672</a>     Initialize trust for a Sigstore instance</span>
+<span id="L673"><a href="#L673">  673</a>     &quot;&quot;&quot;</span>
+<span id="L674"><a href="#L674">  674</a>     root: Path = args.root</span>
+<span id="L675"><a href="#L675">  675</a>     instance: str | None = args.instance</span>
+<span id="L676"><a href="#L676">  676</a>     if not root.is_file():</span>
+<span id="L677"><a href="#L677">  677</a>         _invalid_arguments(args, f&quot;Input must be a file: {root}&quot;)</span>
+<span id="L678"><a href="#L678">  678</a>     if instance is None:</span>
+<span id="L679"><a href="#L679">  679</a>         _invalid_arguments(args, &quot;trust-instance requires &#x27;--instance URL&#x27;&quot;)</span>
+<span id="L680"><a href="#L680">  680</a> </span>
+<span id="L681"><a href="#L681">  681</a>     # ClientTrustConfig construction verifies the root is valid, and</span>
+<span id="L682"><a href="#L682">  682</a>     # stores it in the local metadata store for future use</span>
+<span id="L683"><a href="#L683">  683</a>     _ = ClientTrustConfig.from_tuf(instance, bootstrap_root=root)</span>
+<span id="L684"><a href="#L684">  684</a> </span>
+<span id="L685"><a href="#L685">  685</a> </span>
+<span id="L686"><a href="#L686">  686</a> def _get_identity_token(args: argparse.Namespace) -&gt; None:</span>
+<span id="L687"><a href="#L687">  687</a>     &quot;&quot;&quot;</span>
+<span id="L688"><a href="#L688">  688</a>     Output the OIDC authentication token</span>
+<span id="L689"><a href="#L689">  689</a>     &quot;&quot;&quot;</span>
+<span id="L690"><a href="#L690">  690</a>     identity = _get_identity(args, _get_trust_config(args))</span>
+<span id="L691"><a href="#L691">  691</a>     if identity:</span>
+<span id="L692"><a href="#L692">  692</a>         print(identity)</span>
+<span id="L693"><a href="#L693">  693</a>     else:</span>
+<span id="L694"><a href="#L694">  694</a>         _invalid_arguments(args, &quot;No identity token supplied or detected!&quot;)</span>
+<span id="L695"><a href="#L695">  695</a> </span>
+<span id="L696"><a href="#L696">  696</a> </span>
+<span id="L697"><a href="#L697">  697</a> def _sign_file_threaded(</span>
+<span id="L698"><a href="#L698">  698</a>     signer: Signer,</span>
+<span id="L699"><a href="#L699">  699</a>     predicate_type: str | None,</span>
+<span id="L700"><a href="#L700">  700</a>     predicate: dict[str, Any] | None,</span>
+<span id="L701"><a href="#L701">  701</a>     file: Path,</span>
+<span id="L702"><a href="#L702">  702</a>     outputs: SigningOutputs,</span>
+<span id="L703"><a href="#L703">  703</a> ) -&gt; None:</span>
+<span id="L704"><a href="#L704">  704</a>     &quot;&quot;&quot;sign method to be called from signing thread&quot;&quot;&quot;</span>
+<span id="L705"><a href="#L705">  705</a>     _logger.debug(f&quot;signing for {file.name}&quot;)</span>
+<span id="L706"><a href="#L706">  706</a>     with file.open(mode=&quot;rb&quot;) as io:</span>
+<span id="L707"><a href="#L707">  707</a>         # The input can be indefinitely large, so we perform a streaming</span>
+<span id="L708"><a href="#L708">  708</a>         # digest and sign the prehash rather than buffering it fully.</span>
+<span id="L709"><a href="#L709">  709</a>         digest = sha256_digest(io)</span>
+<span id="L710"><a href="#L710">  710</a>     try:</span>
+<span id="L711"><a href="#L711">  711</a>         if predicate is None:</span>
+<span id="L712"><a href="#L712">  712</a>             result = signer.sign_artifact(input_=digest)</span>
+<span id="L713"><a href="#L713">  713</a>         else:</span>
+<span id="L714"><a href="#L714">  714</a>             subject = Subject(name=file.name, digest={&quot;sha256&quot;: digest.digest.hex()})</span>
+<span id="L715"><a href="#L715">  715</a>             statement_builder = StatementBuilder(</span>
+<span id="L716"><a href="#L716">  716</a>                 subjects=[subject],</span>
+<span id="L717"><a href="#L717">  717</a>                 predicate_type=predicate_type,</span>
+<span id="L718"><a href="#L718">  718</a>                 predicate=predicate,</span>
+<span id="L719"><a href="#L719">  719</a>             )</span>
+<span id="L720"><a href="#L720">  720</a>             result = signer.sign_dsse(statement_builder.build())</span>
+<span id="L721"><a href="#L721">  721</a>     except ExpiredIdentity as exp_identity:</span>
+<span id="L722"><a href="#L722">  722</a>         _logger.error(&quot;Signature failed: identity token has expired&quot;)</span>
+<span id="L723"><a href="#L723">  723</a>         raise exp_identity</span>
+<span id="L724"><a href="#L724">  724</a> </span>
+<span id="L725"><a href="#L725">  725</a>     except ExpiredCertificate as exp_certificate:</span>
+<span id="L726"><a href="#L726">  726</a>         _logger.error(&quot;Signature failed: Fulcio signing certificate has expired&quot;)</span>
+<span id="L727"><a href="#L727">  727</a>         raise exp_certificate</span>
+<span id="L728"><a href="#L728">  728</a> </span>
+<span id="L729"><a href="#L729">  729</a>     _logger.info(</span>
+<span id="L730"><a href="#L730">  730</a>         f&quot;Transparency log entry created at index: {result.log_entry._inner.log_index}&quot;</span>
+<span id="L731"><a href="#L731">  731</a>     )</span>
+<span id="L732"><a href="#L732">  732</a> </span>
+<span id="L733"><a href="#L733">  733</a>     if outputs.signature is not None:</span>
+<span id="L734"><a href="#L734">  734</a>         signature = base64.b64encode(result.signature).decode()</span>
+<span id="L735"><a href="#L735">  735</a>         with outputs.signature.open(mode=&quot;w&quot;, encoding=&quot;utf-8&quot;) as io:</span>
+<span id="L736"><a href="#L736">  736</a>             print(signature, file=io)</span>
+<span id="L737"><a href="#L737">  737</a> </span>
+<span id="L738"><a href="#L738">  738</a>     if outputs.certificate is not None:</span>
+<span id="L739"><a href="#L739">  739</a>         cert_pem = signer._signing_cert().public_bytes(Encoding.PEM).decode()</span>
+<span id="L740"><a href="#L740">  740</a>         with outputs.certificate.open(mode=&quot;w&quot;, encoding=&quot;utf-8&quot;) as io:</span>
+<span id="L741"><a href="#L741">  741</a>             print(cert_pem, file=io)</span>
+<span id="L742"><a href="#L742">  742</a> </span>
+<span id="L743"><a href="#L743">  743</a>     if outputs.bundle is not None:</span>
+<span id="L744"><a href="#L744">  744</a>         with outputs.bundle.open(mode=&quot;w&quot;, encoding=&quot;utf-8&quot;) as io:</span>
+<span id="L745"><a href="#L745">  745</a>             print(result.to_json(), file=io)</span>
+<span id="L746"><a href="#L746">  746</a> </span>
+<span id="L747"><a href="#L747">  747</a> </span>
+<span id="L748"><a href="#L748">  748</a> def _sign_common(</span>
+<span id="L749"><a href="#L749">  749</a>     args: argparse.Namespace, output_map: OutputMap, predicate: dict[str, Any] | None</span>
+<span id="L750"><a href="#L750">  750</a> ) -&gt; None:</span>
+<span id="L751"><a href="#L751">  751</a>     &quot;&quot;&quot;</span>
+<span id="L752"><a href="#L752">  752</a>     Signing logic for both `sigstore sign` and `sigstore attest`</span>
+<span id="L753"><a href="#L753">  753</a> </span>
+<span id="L754"><a href="#L754">  754</a>     Both `sign` and `attest` share the same signing logic, the only change is</span>
+<span id="L755"><a href="#L755">  755</a>     whether they sign over a DSSE envelope or a hashedrekord.</span>
+<span id="L756"><a href="#L756">  756</a>     This function differentiates between the two using the `predicate` argument. If</span>
+<span id="L757"><a href="#L757">  757</a>     present, it will generate an in-toto statement and wrap it in a DSSE envelope. If</span>
+<span id="L758"><a href="#L758">  758</a>     not, it will use a hashedrekord.</span>
+<span id="L759"><a href="#L759">  759</a>     &quot;&quot;&quot;</span>
+<span id="L760"><a href="#L760">  760</a>     # Select the signing context to use.</span>
+<span id="L761"><a href="#L761">  761</a>     trust_config = _get_trust_config(args)</span>
+<span id="L762"><a href="#L762">  762</a>     signing_ctx = SigningContext.from_trust_config(trust_config)</span>
+<span id="L763"><a href="#L763">  763</a> </span>
+<span id="L764"><a href="#L764">  764</a>     # The order of precedence for identities is as follows:</span>
+<span id="L765"><a href="#L765">  765</a>     #</span>
+<span id="L766"><a href="#L766">  766</a>     # 1) Explicitly supplied identity token</span>
+<span id="L767"><a href="#L767">  767</a>     # 2) Ambient credential detected in the environment, unless disabled</span>
+<span id="L768"><a href="#L768">  768</a>     # 3) Interactive OAuth flow</span>
+<span id="L769"><a href="#L769">  769</a>     identity: IdentityToken | None</span>
+<span id="L770"><a href="#L770">  770</a>     if args.identity_token:</span>
+<span id="L771"><a href="#L771">  771</a>         identity = IdentityToken(args.identity_token, args.oidc_client_id)</span>
+<span id="L772"><a href="#L772">  772</a>     else:</span>
+<span id="L773"><a href="#L773">  773</a>         identity = _get_identity(args, trust_config)</span>
+<span id="L774"><a href="#L774">  774</a> </span>
+<span id="L775"><a href="#L775">  775</a>     if not identity:</span>
+<span id="L776"><a href="#L776">  776</a>         _invalid_arguments(args, &quot;No identity token supplied or detected!&quot;)</span>
+<span id="L777"><a href="#L777">  777</a> </span>
+<span id="L778"><a href="#L778">  778</a>     # Not all commands provide --predicate-type</span>
+<span id="L779"><a href="#L779">  779</a>     predicate_type = getattr(args, &quot;predicate_type&quot;, None)</span>
+<span id="L780"><a href="#L780">  780</a> </span>
+<span id="L781"><a href="#L781">  781</a>     with signing_ctx.signer(identity) as signer:</span>
+<span id="L782"><a href="#L782">  782</a>         print(&quot;Using ephemeral certificate:&quot;)</span>
+<span id="L783"><a href="#L783">  783</a>         cert_pem = signer._signing_cert().public_bytes(Encoding.PEM).decode()</span>
+<span id="L784"><a href="#L784">  784</a>         print(cert_pem)</span>
+<span id="L785"><a href="#L785">  785</a> </span>
+<span id="L786"><a href="#L786">  786</a>         # sign in threads: this is relevant for especially Rekor v2 as otherwise we wait</span>
+<span id="L787"><a href="#L787">  787</a>         # for log inclusion for each signature separately</span>
+<span id="L788"><a href="#L788">  788</a>         with futures.ThreadPoolExecutor() as executor:</span>
+<span id="L789"><a href="#L789">  789</a>             jobs = [</span>
+<span id="L790"><a href="#L790">  790</a>                 executor.submit(</span>
+<span id="L791"><a href="#L791">  791</a>                     _sign_file_threaded,</span>
+<span id="L792"><a href="#L792">  792</a>                     signer,</span>
+<span id="L793"><a href="#L793">  793</a>                     predicate_type,</span>
+<span id="L794"><a href="#L794">  794</a>                     predicate,</span>
+<span id="L795"><a href="#L795">  795</a>                     file,</span>
+<span id="L796"><a href="#L796">  796</a>                     outputs,</span>
+<span id="L797"><a href="#L797">  797</a>                 )</span>
+<span id="L798"><a href="#L798">  798</a>                 for file, outputs in output_map.items()</span>
+<span id="L799"><a href="#L799">  799</a>             ]</span>
+<span id="L800"><a href="#L800">  800</a>             for job in futures.as_completed(jobs):</span>
+<span id="L801"><a href="#L801">  801</a>                 job.result()</span>
+<span id="L802"><a href="#L802">  802</a> </span>
+<span id="L803"><a href="#L803">  803</a>         for file, outputs in output_map.items():</span>
+<span id="L804"><a href="#L804">  804</a>             if outputs.signature is not None:</span>
+<span id="L805"><a href="#L805">  805</a>                 print(f&quot;Signature written to {outputs.signature}&quot;)</span>
+<span id="L806"><a href="#L806">  806</a>             if outputs.certificate is not None:</span>
+<span id="L807"><a href="#L807">  807</a>                 print(f&quot;Certificate written to {outputs.certificate}&quot;)</span>
+<span id="L808"><a href="#L808">  808</a>             if outputs.bundle is not None:</span>
+<span id="L809"><a href="#L809">  809</a>                 print(f&quot;Sigstore bundle written to {outputs.bundle}&quot;)</span>
+<span id="L810"><a href="#L810">  810</a> </span>
+<span id="L811"><a href="#L811">  811</a> </span>
+<span id="L812"><a href="#L812">  812</a> def _attest(args: argparse.Namespace) -&gt; None:</span>
+<span id="L813"><a href="#L813">  813</a>     predicate_path = args.predicate</span>
+<span id="L814"><a href="#L814">  814</a>     if not predicate_path.is_file():</span>
+<span id="L815"><a href="#L815">  815</a>         _invalid_arguments(args, f&quot;Predicate must be a file: {predicate_path}&quot;)</span>
+<span id="L816"><a href="#L816">  816</a> </span>
+<span id="L817"><a href="#L817">  817</a>     try:</span>
+<span id="L818"><a href="#L818">  818</a>         with open(predicate_path, &quot;r&quot;, encoding=&quot;utf-8&quot;) as f:</span>
+<span id="L819"><a href="#L819">  819</a>             predicate = json.load(f)</span>
+<span id="L820"><a href="#L820">  820</a>             # We do a basic sanity check using our Pydantic models to see if the</span>
+<span id="L821"><a href="#L821">  821</a>             # contents of the predicate file match the specified predicate type.</span>
+<span id="L822"><a href="#L822">  822</a>             # Since most of the predicate fields are optional, this only checks that</span>
+<span id="L823"><a href="#L823">  823</a>             # the fields that are present and correctly spelled have the expected</span>
+<span id="L824"><a href="#L824">  824</a>             # type.</span>
+<span id="L825"><a href="#L825">  825</a>             if args.predicate_type == PredicateType.SLSA_v0_2:</span>
+<span id="L826"><a href="#L826">  826</a>                 SLSAPredicateV0_2.model_validate(predicate)</span>
+<span id="L827"><a href="#L827">  827</a>             elif args.predicate_type == PredicateType.SLSA_v1_0:</span>
+<span id="L828"><a href="#L828">  828</a>                 SLSAPredicateV1_0.model_validate(predicate)</span>
+<span id="L829"><a href="#L829">  829</a>             else:</span>
+<span id="L830"><a href="#L830">  830</a>                 _invalid_arguments(</span>
+<span id="L831"><a href="#L831">  831</a>                     args,</span>
+<span id="L832"><a href="#L832">  832</a>                     f&#x27;Unsupported predicate type &quot;{args.predicate_type}&quot;. Predicate type must be one of: {list(PredicateType)}&#x27;,</span>
+<span id="L833"><a href="#L833">  833</a>                 )</span>
+<span id="L834"><a href="#L834">  834</a> </span>
+<span id="L835"><a href="#L835">  835</a>     except (ValidationError, json.JSONDecodeError) as e:</span>
+<span id="L836"><a href="#L836">  836</a>         _invalid_arguments(</span>
+<span id="L837"><a href="#L837">  837</a>             args, f&#x27;Unable to parse predicate of type &quot;{args.predicate_type}&quot;: {e}&#x27;</span>
+<span id="L838"><a href="#L838">  838</a>         )</span>
+<span id="L839"><a href="#L839">  839</a> </span>
+<span id="L840"><a href="#L840">  840</a>     # Build up the map of inputs -&gt; outputs ahead of any signing operations,</span>
+<span id="L841"><a href="#L841">  841</a>     # so that we can fail early if overwriting without `--overwrite`.</span>
+<span id="L842"><a href="#L842">  842</a>     output_map: OutputMap = {}</span>
+<span id="L843"><a href="#L843">  843</a>     for file in args.files:</span>
+<span id="L844"><a href="#L844">  844</a>         if not file.is_file():</span>
+<span id="L845"><a href="#L845">  845</a>             _invalid_arguments(args, f&quot;Input must be a file: {file}&quot;)</span>
+<span id="L846"><a href="#L846">  846</a> </span>
+<span id="L847"><a href="#L847">  847</a>         bundle = args.bundle</span>
+<span id="L848"><a href="#L848">  848</a>         output_dir = file.parent</span>
+<span id="L849"><a href="#L849">  849</a> </span>
+<span id="L850"><a href="#L850">  850</a>         if not bundle:</span>
+<span id="L851"><a href="#L851">  851</a>             bundle = output_dir / f&quot;{file.name}.sigstore.json&quot;</span>
+<span id="L852"><a href="#L852">  852</a> </span>
+<span id="L853"><a href="#L853">  853</a>         if bundle and bundle.exists() and not args.overwrite:</span>
+<span id="L854"><a href="#L854">  854</a>             _invalid_arguments(</span>
+<span id="L855"><a href="#L855">  855</a>                 args,</span>
+<span id="L856"><a href="#L856">  856</a>                 f&quot;Refusing to overwrite outputs without --overwrite: {bundle}&quot;,</span>
+<span id="L857"><a href="#L857">  857</a>             )</span>
+<span id="L858"><a href="#L858">  858</a>         output_map[file] = SigningOutputs(bundle=bundle)</span>
+<span id="L859"><a href="#L859">  859</a> </span>
+<span id="L860"><a href="#L860">  860</a>     # We sign the contents of the predicate file, rather than signing the Pydantic</span>
+<span id="L861"><a href="#L861">  861</a>     # model&#x27;s JSON dump. This is because doing a JSON -&gt; Model -&gt; JSON roundtrip might</span>
+<span id="L862"><a href="#L862">  862</a>     # change the original predicate if it doesn&#x27;t match exactly our Pydantic model</span>
+<span id="L863"><a href="#L863">  863</a>     # (e.g.: if it has extra fields).</span>
+<span id="L864"><a href="#L864">  864</a>     _sign_common(args, output_map=output_map, predicate=predicate)</span>
+<span id="L865"><a href="#L865">  865</a> </span>
+<span id="L866"><a href="#L866">  866</a> </span>
+<span id="L867"><a href="#L867">  867</a> def _sign(args: argparse.Namespace) -&gt; None:</span>
+<span id="L868"><a href="#L868">  868</a>     has_sig = bool(args.signature)</span>
+<span id="L869"><a href="#L869">  869</a>     has_crt = bool(args.certificate)</span>
+<span id="L870"><a href="#L870">  870</a>     has_bundle = bool(args.bundle)</span>
+<span id="L871"><a href="#L871">  871</a> </span>
+<span id="L872"><a href="#L872">  872</a>     # `--no-default-files` has no effect on `--bundle`, but we forbid it because</span>
+<span id="L873"><a href="#L873">  873</a>     # it indicates user confusion.</span>
+<span id="L874"><a href="#L874">  874</a>     if args.no_default_files and has_bundle:</span>
+<span id="L875"><a href="#L875">  875</a>         _invalid_arguments(</span>
+<span id="L876"><a href="#L876">  876</a>             args, &quot;--no-default-files may not be combined with --bundle.&quot;</span>
+<span id="L877"><a href="#L877">  877</a>         )</span>
+<span id="L878"><a href="#L878">  878</a> </span>
+<span id="L879"><a href="#L879">  879</a>     # Fail if `--signature` or `--certificate` is specified *and* we have more</span>
+<span id="L880"><a href="#L880">  880</a>     # than one input.</span>
+<span id="L881"><a href="#L881">  881</a>     if (has_sig or has_crt or has_bundle) and len(args.files) &gt; 1:</span>
+<span id="L882"><a href="#L882">  882</a>         _invalid_arguments(</span>
+<span id="L883"><a href="#L883">  883</a>             args,</span>
+<span id="L884"><a href="#L884">  884</a>             &quot;Error: --signature, --certificate, and --bundle can&#x27;t be used with &quot;</span>
+<span id="L885"><a href="#L885">  885</a>             &quot;explicit outputs for multiple inputs.&quot;,</span>
+<span id="L886"><a href="#L886">  886</a>         )</span>
+<span id="L887"><a href="#L887">  887</a> </span>
+<span id="L888"><a href="#L888">  888</a>     if args.output_directory and (has_sig or has_crt or has_bundle):</span>
+<span id="L889"><a href="#L889">  889</a>         _invalid_arguments(</span>
+<span id="L890"><a href="#L890">  890</a>             args,</span>
+<span id="L891"><a href="#L891">  891</a>             &quot;Error: --signature, --certificate, and --bundle can&#x27;t be used with &quot;</span>
+<span id="L892"><a href="#L892">  892</a>             &quot;an explicit output directory.&quot;,</span>
+<span id="L893"><a href="#L893">  893</a>         )</span>
+<span id="L894"><a href="#L894">  894</a> </span>
+<span id="L895"><a href="#L895">  895</a>     # Fail if either `--signature` or `--certificate` is specified, but not both.</span>
+<span id="L896"><a href="#L896">  896</a>     if has_sig ^ has_crt:</span>
+<span id="L897"><a href="#L897">  897</a>         _invalid_arguments(</span>
+<span id="L898"><a href="#L898">  898</a>             args, &quot;Error: --signature and --certificate must be used together.&quot;</span>
+<span id="L899"><a href="#L899">  899</a>         )</span>
+<span id="L900"><a href="#L900">  900</a> </span>
+<span id="L901"><a href="#L901">  901</a>     # Build up the map of inputs -&gt; outputs ahead of any signing operations,</span>
+<span id="L902"><a href="#L902">  902</a>     # so that we can fail early if overwriting without `--overwrite`.</span>
+<span id="L903"><a href="#L903">  903</a>     output_map: OutputMap = {}</span>
+<span id="L904"><a href="#L904">  904</a>     for file in args.files:</span>
+<span id="L905"><a href="#L905">  905</a>         if not file.is_file():</span>
+<span id="L906"><a href="#L906">  906</a>             _invalid_arguments(args, f&quot;Input must be a file: {file}&quot;)</span>
+<span id="L907"><a href="#L907">  907</a> </span>
+<span id="L908"><a href="#L908">  908</a>         sig, cert, bundle = (</span>
+<span id="L909"><a href="#L909">  909</a>             args.signature,</span>
+<span id="L910"><a href="#L910">  910</a>             args.certificate,</span>
+<span id="L911"><a href="#L911">  911</a>             args.bundle,</span>
+<span id="L912"><a href="#L912">  912</a>         )</span>
+<span id="L913"><a href="#L913">  913</a> </span>
+<span id="L914"><a href="#L914">  914</a>         output_dir = args.output_directory or file.parent</span>
+<span id="L915"><a href="#L915">  915</a>         if output_dir.exists() and not output_dir.is_dir():</span>
+<span id="L916"><a href="#L916">  916</a>             _invalid_arguments(</span>
+<span id="L917"><a href="#L917">  917</a>                 args, f&quot;Output directory exists and is not a directory: {output_dir}&quot;</span>
+<span id="L918"><a href="#L918">  918</a>             )</span>
+<span id="L919"><a href="#L919">  919</a>         output_dir.mkdir(parents=True, exist_ok=True)</span>
+<span id="L920"><a href="#L920">  920</a> </span>
+<span id="L921"><a href="#L921">  921</a>         if not bundle and not args.no_default_files:</span>
+<span id="L922"><a href="#L922">  922</a>             bundle = output_dir / f&quot;{file.name}.sigstore.json&quot;</span>
+<span id="L923"><a href="#L923">  923</a> </span>
+<span id="L924"><a href="#L924">  924</a>         if not args.overwrite:</span>
+<span id="L925"><a href="#L925">  925</a>             extants = []</span>
+<span id="L926"><a href="#L926">  926</a>             if sig and sig.exists():</span>
+<span id="L927"><a href="#L927">  927</a>                 extants.append(str(sig))</span>
+<span id="L928"><a href="#L928">  928</a>             if cert and cert.exists():</span>
+<span id="L929"><a href="#L929">  929</a>                 extants.append(str(cert))</span>
+<span id="L930"><a href="#L930">  930</a>             if bundle and bundle.exists():</span>
+<span id="L931"><a href="#L931">  931</a>                 extants.append(str(bundle))</span>
+<span id="L932"><a href="#L932">  932</a> </span>
+<span id="L933"><a href="#L933">  933</a>             if extants:</span>
+<span id="L934"><a href="#L934">  934</a>                 _invalid_arguments(</span>
+<span id="L935"><a href="#L935">  935</a>                     args,</span>
+<span id="L936"><a href="#L936">  936</a>                     &quot;Refusing to overwrite outputs without --overwrite: &quot;</span>
+<span id="L937"><a href="#L937">  937</a>                     f&quot;{&#x27;, &#x27;.join(extants)}&quot;,</span>
+<span id="L938"><a href="#L938">  938</a>                 )</span>
+<span id="L939"><a href="#L939">  939</a> </span>
+<span id="L940"><a href="#L940">  940</a>         output_map[file] = SigningOutputs(</span>
+<span id="L941"><a href="#L941">  941</a>             signature=sig, certificate=cert, bundle=bundle</span>
+<span id="L942"><a href="#L942">  942</a>         )</span>
+<span id="L943"><a href="#L943">  943</a> </span>
+<span id="L944"><a href="#L944">  944</a>     _sign_common(args, output_map=output_map, predicate=None)</span>
+<span id="L945"><a href="#L945">  945</a> </span>
+<span id="L946"><a href="#L946">  946</a> </span>
+<span id="L947"><a href="#L947">  947</a> def _collect_verification_state(</span>
+<span id="L948"><a href="#L948">  948</a>     args: argparse.Namespace,</span>
+<span id="L949"><a href="#L949">  949</a> ) -&gt; tuple[Verifier, list[tuple[Path | Hashed, Hashed, Bundle]]]:</span>
+<span id="L950"><a href="#L950">  950</a>     &quot;&quot;&quot;</span>
+<span id="L951"><a href="#L951">  951</a>     Performs CLI functionality common across all `sigstore verify` subcommands.</span>
+<span id="L952"><a href="#L952">  952</a> </span>
+<span id="L953"><a href="#L953">  953</a>     Returns a tuple of the active verifier instance and a list of `(path, hashed, bundle)`</span>
+<span id="L954"><a href="#L954">  954</a>     tuples, where `path` is the filename for display purposes, `hashed` is the</span>
+<span id="L955"><a href="#L955">  955</a>     pre-hashed input to the file being verified and `bundle` is the `Bundle` to verify with.</span>
+<span id="L956"><a href="#L956">  956</a>     &quot;&quot;&quot;</span>
+<span id="L957"><a href="#L957">  957</a> </span>
+<span id="L958"><a href="#L958">  958</a>     # Fail if --certificate, --signature, or --bundle is specified, and we</span>
+<span id="L959"><a href="#L959">  959</a>     # have more than one input.</span>
+<span id="L960"><a href="#L960">  960</a>     if (args.certificate or args.signature or args.bundle) and len(</span>
+<span id="L961"><a href="#L961">  961</a>         args.files_or_digest</span>
+<span id="L962"><a href="#L962">  962</a>     ) &gt; 1:</span>
+<span id="L963"><a href="#L963">  963</a>         _invalid_arguments(</span>
+<span id="L964"><a href="#L964">  964</a>             args,</span>
+<span id="L965"><a href="#L965">  965</a>             &quot;--certificate, --signature, or --bundle can only be used &quot;</span>
+<span id="L966"><a href="#L966">  966</a>             &quot;with a single input file or digest&quot;,</span>
+<span id="L967"><a href="#L967">  967</a>         )</span>
+<span id="L968"><a href="#L968">  968</a> </span>
+<span id="L969"><a href="#L969">  969</a>     # Fail if `--certificate` or `--signature` is used with `--bundle`.</span>
+<span id="L970"><a href="#L970">  970</a>     if args.bundle and (args.certificate or args.signature):</span>
+<span id="L971"><a href="#L971">  971</a>         _invalid_arguments(</span>
+<span id="L972"><a href="#L972">  972</a>             args, &quot;--bundle cannot be used with --certificate or --signature&quot;</span>
+<span id="L973"><a href="#L973">  973</a>         )</span>
+<span id="L974"><a href="#L974">  974</a> </span>
+<span id="L975"><a href="#L975">  975</a>     # Fail if digest input is not used with `--bundle` or both `--certificate` and `--signature`.</span>
+<span id="L976"><a href="#L976">  976</a>     if any(isinstance(x, Hashed) for x in args.files_or_digest):</span>
+<span id="L977"><a href="#L977">  977</a>         if not args.bundle and not (args.certificate and args.signature):</span>
+<span id="L978"><a href="#L978">  978</a>             _invalid_arguments(</span>
+<span id="L979"><a href="#L979">  979</a>                 args,</span>
+<span id="L980"><a href="#L980">  980</a>                 &quot;verifying a digest input (sha256:*) needs either --bundle or both --certificate and --signature&quot;,</span>
+<span id="L981"><a href="#L981">  981</a>             )</span>
+<span id="L982"><a href="#L982">  982</a> </span>
+<span id="L983"><a href="#L983">  983</a>     # Fail if `--certificate` or `--signature` is used with `--offline`.</span>
+<span id="L984"><a href="#L984">  984</a>     if args.offline and (args.certificate or args.signature):</span>
+<span id="L985"><a href="#L985">  985</a>         _invalid_arguments(</span>
+<span id="L986"><a href="#L986">  986</a>             args, &quot;--offline cannot be used with --certificate or --signature&quot;</span>
+<span id="L987"><a href="#L987">  987</a>         )</span>
+<span id="L988"><a href="#L988">  988</a> </span>
+<span id="L989"><a href="#L989">  989</a>     # The converse of `sign`: we build up an expected input map and check</span>
+<span id="L990"><a href="#L990">  990</a>     # that we have everything so that we can fail early.</span>
+<span id="L991"><a href="#L991">  991</a>     input_map: dict[Path | Hashed, VerificationMaterials] = {}</span>
+<span id="L992"><a href="#L992">  992</a>     for file in (f for f in args.files_or_digest if isinstance(f, Path)):</span>
+<span id="L993"><a href="#L993">  993</a>         if not file.is_file():</span>
+<span id="L994"><a href="#L994">  994</a>             _invalid_arguments(args, f&quot;Input must be a file: {file}&quot;)</span>
+<span id="L995"><a href="#L995">  995</a> </span>
+<span id="L996"><a href="#L996">  996</a>         sig, cert, bundle = (</span>
+<span id="L997"><a href="#L997">  997</a>             args.signature,</span>
+<span id="L998"><a href="#L998">  998</a>             args.certificate,</span>
+<span id="L999"><a href="#L999">  999</a>             args.bundle,</span>
+<span id="L1000"><a href="#L1000"> 1000</a>         )</span>
+<span id="L1001"><a href="#L1001"> 1001</a>         if sig is None:</span>
+<span id="L1002"><a href="#L1002"> 1002</a>             sig = file.parent / f&quot;{file.name}.sig&quot;</span>
+<span id="L1003"><a href="#L1003"> 1003</a>         if cert is None:</span>
+<span id="L1004"><a href="#L1004"> 1004</a>             cert = file.parent / f&quot;{file.name}.crt&quot;</span>
+<span id="L1005"><a href="#L1005"> 1005</a>         if bundle is None:</span>
+<span id="L1006"><a href="#L1006"> 1006</a>             # NOTE(ww): If the user hasn&#x27;t specified a bundle via `--bundle` and</span>
+<span id="L1007"><a href="#L1007"> 1007</a>             # `{input}.sigstore.json` doesn&#x27;t exist, then we try `{input}.sigstore`</span>
+<span id="L1008"><a href="#L1008"> 1008</a>             # for backwards compatibility.</span>
+<span id="L1009"><a href="#L1009"> 1009</a>             legacy_default_bundle = file.parent / f&quot;{file.name}.sigstore&quot;</span>
+<span id="L1010"><a href="#L1010"> 1010</a>             bundle = file.parent / f&quot;{file.name}.sigstore.json&quot;</span>
+<span id="L1011"><a href="#L1011"> 1011</a> </span>
+<span id="L1012"><a href="#L1012"> 1012</a>             if not bundle.is_file() and legacy_default_bundle.is_file():</span>
+<span id="L1013"><a href="#L1013"> 1013</a>                 if not cert.is_file() or not sig.is_file():</span>
+<span id="L1014"><a href="#L1014"> 1014</a>                     # NOTE(ww): Only show this warning if bare materials</span>
+<span id="L1015"><a href="#L1015"> 1015</a>                     # are not provided, since bare materials take precedence over</span>
+<span id="L1016"><a href="#L1016"> 1016</a>                     # a .sigstore bundle.</span>
+<span id="L1017"><a href="#L1017"> 1017</a>                     _logger.warning(</span>
+<span id="L1018"><a href="#L1018"> 1018</a>                         f&quot;{file}: {legacy_default_bundle} should be named {bundle}. &quot;</span>
+<span id="L1019"><a href="#L1019"> 1019</a>                         &quot;Support for discovering &#x27;bare&#x27; .sigstore inputs will be deprecated in &quot;</span>
+<span id="L1020"><a href="#L1020"> 1020</a>                         &quot;a future release.&quot;</span>
+<span id="L1021"><a href="#L1021"> 1021</a>                     )</span>
+<span id="L1022"><a href="#L1022"> 1022</a>                 bundle = legacy_default_bundle</span>
+<span id="L1023"><a href="#L1023"> 1023</a>             elif bundle.is_file() and legacy_default_bundle.is_file():</span>
+<span id="L1024"><a href="#L1024"> 1024</a>                 # Don&#x27;t allow the user to implicitly verify `{input}.sigstore.json` if</span>
+<span id="L1025"><a href="#L1025"> 1025</a>                 # `{input}.sigstore` is also present, since this implies user confusion.</span>
+<span id="L1026"><a href="#L1026"> 1026</a>                 _invalid_arguments(</span>
+<span id="L1027"><a href="#L1027"> 1027</a>                     args,</span>
+<span id="L1028"><a href="#L1028"> 1028</a>                     f&quot;Conflicting inputs: {bundle} and {legacy_default_bundle}&quot;,</span>
+<span id="L1029"><a href="#L1029"> 1029</a>                 )</span>
+<span id="L1030"><a href="#L1030"> 1030</a> </span>
+<span id="L1031"><a href="#L1031"> 1031</a>         missing = []</span>
+<span id="L1032"><a href="#L1032"> 1032</a>         if args.signature or args.certificate:</span>
+<span id="L1033"><a href="#L1033"> 1033</a>             if not sig.is_file():</span>
+<span id="L1034"><a href="#L1034"> 1034</a>                 missing.append(str(sig))</span>
+<span id="L1035"><a href="#L1035"> 1035</a>             if not cert.is_file():</span>
+<span id="L1036"><a href="#L1036"> 1036</a>                 missing.append(str(cert))</span>
+<span id="L1037"><a href="#L1037"> 1037</a>             input_map[file] = VerificationUnbundledMaterials(</span>
+<span id="L1038"><a href="#L1038"> 1038</a>                 certificate=cert, signature=sig</span>
+<span id="L1039"><a href="#L1039"> 1039</a>             )</span>
+<span id="L1040"><a href="#L1040"> 1040</a>         else:</span>
+<span id="L1041"><a href="#L1041"> 1041</a>             # If a user hasn&#x27;t explicitly supplied `--signature` or `--certificate`,</span>
+<span id="L1042"><a href="#L1042"> 1042</a>             # we expect a bundle either supplied via `--bundle` or with the</span>
+<span id="L1043"><a href="#L1043"> 1043</a>             # default `{input}.sigstore(.json)?` name.</span>
+<span id="L1044"><a href="#L1044"> 1044</a>             if not bundle.is_file():</span>
+<span id="L1045"><a href="#L1045"> 1045</a>                 missing.append(str(bundle))</span>
+<span id="L1046"><a href="#L1046"> 1046</a> </span>
+<span id="L1047"><a href="#L1047"> 1047</a>             input_map[file] = VerificationBundledMaterials(bundle=bundle)</span>
+<span id="L1048"><a href="#L1048"> 1048</a> </span>
+<span id="L1049"><a href="#L1049"> 1049</a>         if missing:</span>
+<span id="L1050"><a href="#L1050"> 1050</a>             _invalid_arguments(</span>
+<span id="L1051"><a href="#L1051"> 1051</a>                 args,</span>
+<span id="L1052"><a href="#L1052"> 1052</a>                 f&quot;Missing verification materials for {(file)}: {&#x27;, &#x27;.join(missing)}&quot;,</span>
+<span id="L1053"><a href="#L1053"> 1053</a>             )</span>
+<span id="L1054"><a href="#L1054"> 1054</a> </span>
+<span id="L1055"><a href="#L1055"> 1055</a>     if not input_map:</span>
+<span id="L1056"><a href="#L1056"> 1056</a>         if len(args.files_or_digest) != 1:</span>
+<span id="L1057"><a href="#L1057"> 1057</a>             # This should never happen, since if `input_map` is empty that means there</span>
+<span id="L1058"><a href="#L1058"> 1058</a>             # were no file inputs, and therefore exactly one digest input should be</span>
+<span id="L1059"><a href="#L1059"> 1059</a>             # present.</span>
+<span id="L1060"><a href="#L1060"> 1060</a>             _invalid_arguments(</span>
+<span id="L1061"><a href="#L1061"> 1061</a>                 args, &quot;Internal error: Found multiple digests in CLI arguments&quot;</span>
+<span id="L1062"><a href="#L1062"> 1062</a>             )</span>
+<span id="L1063"><a href="#L1063"> 1063</a>         hashed = args.files_or_digest[0]</span>
+<span id="L1064"><a href="#L1064"> 1064</a>         sig, cert, bundle = (</span>
+<span id="L1065"><a href="#L1065"> 1065</a>             args.signature,</span>
+<span id="L1066"><a href="#L1066"> 1066</a>             args.certificate,</span>
+<span id="L1067"><a href="#L1067"> 1067</a>             args.bundle,</span>
+<span id="L1068"><a href="#L1068"> 1068</a>         )</span>
+<span id="L1069"><a href="#L1069"> 1069</a>         missing = []</span>
+<span id="L1070"><a href="#L1070"> 1070</a>         if args.signature or args.certificate:</span>
+<span id="L1071"><a href="#L1071"> 1071</a>             if not sig.is_file():</span>
+<span id="L1072"><a href="#L1072"> 1072</a>                 missing.append(str(sig))</span>
+<span id="L1073"><a href="#L1073"> 1073</a>             if not cert.is_file():</span>
+<span id="L1074"><a href="#L1074"> 1074</a>                 missing.append(str(cert))</span>
+<span id="L1075"><a href="#L1075"> 1075</a>             input_map[hashed] = VerificationUnbundledMaterials(</span>
+<span id="L1076"><a href="#L1076"> 1076</a>                 certificate=cert, signature=sig</span>
+<span id="L1077"><a href="#L1077"> 1077</a>             )</span>
+<span id="L1078"><a href="#L1078"> 1078</a>         else:</span>
+<span id="L1079"><a href="#L1079"> 1079</a>             # If a user hasn&#x27;t explicitly supplied `--signature` or `--certificate`,</span>
+<span id="L1080"><a href="#L1080"> 1080</a>             # we expect a bundle supplied via `--bundle`</span>
+<span id="L1081"><a href="#L1081"> 1081</a>             if not bundle.is_file():</span>
+<span id="L1082"><a href="#L1082"> 1082</a>                 missing.append(str(bundle))</span>
+<span id="L1083"><a href="#L1083"> 1083</a> </span>
+<span id="L1084"><a href="#L1084"> 1084</a>             input_map[hashed] = VerificationBundledMaterials(bundle=bundle)</span>
+<span id="L1085"><a href="#L1085"> 1085</a> </span>
+<span id="L1086"><a href="#L1086"> 1086</a>         if missing:</span>
+<span id="L1087"><a href="#L1087"> 1087</a>             _invalid_arguments(</span>
+<span id="L1088"><a href="#L1088"> 1088</a>                 args,</span>
+<span id="L1089"><a href="#L1089"> 1089</a>                 f&quot;Missing verification materials for {(hashed)}: {&#x27;, &#x27;.join(missing)}&quot;,</span>
+<span id="L1090"><a href="#L1090"> 1090</a>             )</span>
+<span id="L1091"><a href="#L1091"> 1091</a> </span>
+<span id="L1092"><a href="#L1092"> 1092</a>     trust_config = _get_trust_config(args)</span>
+<span id="L1093"><a href="#L1093"> 1093</a>     verifier = Verifier(trusted_root=trust_config.trusted_root)</span>
+<span id="L1094"><a href="#L1094"> 1094</a> </span>
+<span id="L1095"><a href="#L1095"> 1095</a>     all_materials = []</span>
+<span id="L1096"><a href="#L1096"> 1096</a>     for file_or_hashed, materials in input_map.items():</span>
+<span id="L1097"><a href="#L1097"> 1097</a>         if isinstance(file_or_hashed, Path):</span>
+<span id="L1098"><a href="#L1098"> 1098</a>             with file_or_hashed.open(mode=&quot;rb&quot;) as io:</span>
+<span id="L1099"><a href="#L1099"> 1099</a>                 hashed = sha256_digest(io)</span>
+<span id="L1100"><a href="#L1100"> 1100</a>         else:</span>
+<span id="L1101"><a href="#L1101"> 1101</a>             hashed = file_or_hashed</span>
+<span id="L1102"><a href="#L1102"> 1102</a> </span>
+<span id="L1103"><a href="#L1103"> 1103</a>         if isinstance(materials, VerificationBundledMaterials):</span>
+<span id="L1104"><a href="#L1104"> 1104</a>             # Load the bundle</span>
+<span id="L1105"><a href="#L1105"> 1105</a>             _logger.debug(f&quot;Using bundle from: {materials.bundle}&quot;)</span>
+<span id="L1106"><a href="#L1106"> 1106</a> </span>
+<span id="L1107"><a href="#L1107"> 1107</a>             bundle_bytes = materials.bundle.read_bytes()</span>
+<span id="L1108"><a href="#L1108"> 1108</a>             bundle = Bundle.from_json(bundle_bytes)</span>
+<span id="L1109"><a href="#L1109"> 1109</a>         else:</span>
+<span id="L1110"><a href="#L1110"> 1110</a>             # Load the signing certificate</span>
+<span id="L1111"><a href="#L1111"> 1111</a>             _logger.debug(f&quot;Using certificate from: {materials.certificate}&quot;)</span>
+<span id="L1112"><a href="#L1112"> 1112</a>             cert = load_pem_x509_certificate(materials.certificate.read_bytes())</span>
+<span id="L1113"><a href="#L1113"> 1113</a> </span>
+<span id="L1114"><a href="#L1114"> 1114</a>             # Load the signature</span>
+<span id="L1115"><a href="#L1115"> 1115</a>             _logger.debug(f&quot;Using signature from: {materials.signature}&quot;)</span>
+<span id="L1116"><a href="#L1116"> 1116</a>             b64_signature = materials.signature.read_text(encoding=&quot;utf-8&quot;)</span>
+<span id="L1117"><a href="#L1117"> 1117</a>             signature = base64.b64decode(b64_signature)</span>
+<span id="L1118"><a href="#L1118"> 1118</a> </span>
+<span id="L1119"><a href="#L1119"> 1119</a>             # When using &quot;detached&quot; materials, we *must* retrieve the log</span>
+<span id="L1120"><a href="#L1120"> 1120</a>             # entry from the online log.</span>
+<span id="L1121"><a href="#L1121"> 1121</a>             # TODO: This should be abstracted somewhere much better.</span>
+<span id="L1122"><a href="#L1122"> 1122</a>             log_entry = verifier._rekor.log.entries.retrieve.post(</span>
+<span id="L1123"><a href="#L1123"> 1123</a>                 _hashedrekord_from_parts(cert, signature, hashed)</span>
+<span id="L1124"><a href="#L1124"> 1124</a>             )</span>
+<span id="L1125"><a href="#L1125"> 1125</a>             if log_entry is None:</span>
+<span id="L1126"><a href="#L1126"> 1126</a>                 _invalid_arguments(</span>
+<span id="L1127"><a href="#L1127"> 1127</a>                     args,</span>
+<span id="L1128"><a href="#L1128"> 1128</a>                     f&quot;No matching log entry for {file_or_hashed}&#x27;s verification materials&quot;,</span>
+<span id="L1129"><a href="#L1129"> 1129</a>                 )</span>
+<span id="L1130"><a href="#L1130"> 1130</a>             bundle = Bundle.from_parts(cert, signature, log_entry)</span>
+<span id="L1131"><a href="#L1131"> 1131</a> </span>
+<span id="L1132"><a href="#L1132"> 1132</a>         _logger.debug(f&quot;Verifying contents from: {file_or_hashed}&quot;)</span>
+<span id="L1133"><a href="#L1133"> 1133</a> </span>
+<span id="L1134"><a href="#L1134"> 1134</a>         all_materials.append((file_or_hashed, hashed, bundle))</span>
+<span id="L1135"><a href="#L1135"> 1135</a> </span>
+<span id="L1136"><a href="#L1136"> 1136</a>     return (verifier, all_materials)</span>
+<span id="L1137"><a href="#L1137"> 1137</a> </span>
+<span id="L1138"><a href="#L1138"> 1138</a> </span>
+<span id="L1139"><a href="#L1139"> 1139</a> def _verify_identity(args: argparse.Namespace) -&gt; None:</span>
+<span id="L1140"><a href="#L1140"> 1140</a>     verifier, materials = _collect_verification_state(args)</span>
+<span id="L1141"><a href="#L1141"> 1141</a> </span>
+<span id="L1142"><a href="#L1142"> 1142</a>     for file_or_digest, hashed, bundle in materials:</span>
+<span id="L1143"><a href="#L1143"> 1143</a>         policy_ = policy.Identity(</span>
+<span id="L1144"><a href="#L1144"> 1144</a>             identity=args.cert_identity,</span>
+<span id="L1145"><a href="#L1145"> 1145</a>             issuer=args.cert_oidc_issuer,</span>
+<span id="L1146"><a href="#L1146"> 1146</a>         )</span>
+<span id="L1147"><a href="#L1147"> 1147</a> </span>
+<span id="L1148"><a href="#L1148"> 1148</a>         try:</span>
+<span id="L1149"><a href="#L1149"> 1149</a>             statement = _verify_common(verifier, hashed, bundle, policy_)</span>
+<span id="L1150"><a href="#L1150"> 1150</a>             print(f&quot;OK: {file_or_digest}&quot;, file=sys.stderr)</span>
+<span id="L1151"><a href="#L1151"> 1151</a>             if statement is not None:</span>
+<span id="L1152"><a href="#L1152"> 1152</a>                 print(statement._contents.decode())</span>
+<span id="L1153"><a href="#L1153"> 1153</a>         except Error as exc:</span>
+<span id="L1154"><a href="#L1154"> 1154</a>             if isinstance(exc, CertValidationError):</span>
+<span id="L1155"><a href="#L1155"> 1155</a>                 _logger.warning(</span>
+<span id="L1156"><a href="#L1156"> 1156</a>                     &quot;A certificate chain was not valid, are you using the correct Sigstore instance?&quot;</span>
+<span id="L1157"><a href="#L1157"> 1157</a>                 )</span>
+<span id="L1158"><a href="#L1158"> 1158</a> </span>
+<span id="L1159"><a href="#L1159"> 1159</a>             _logger.error(f&quot;FAIL: {file_or_digest}&quot;)</span>
+<span id="L1160"><a href="#L1160"> 1160</a>             exc.log_and_exit(_logger, args.verbose &gt;= 1)</span>
+<span id="L1161"><a href="#L1161"> 1161</a> </span>
+<span id="L1162"><a href="#L1162"> 1162</a> </span>
+<span id="L1163"><a href="#L1163"> 1163</a> def _verify_github(args: argparse.Namespace) -&gt; None:</span>
+<span id="L1164"><a href="#L1164"> 1164</a>     inner_policies: list[policy.VerificationPolicy] = []</span>
+<span id="L1165"><a href="#L1165"> 1165</a> </span>
+<span id="L1166"><a href="#L1166"> 1166</a>     # We require at least one of `--cert-identity` or `--repository`,</span>
+<span id="L1167"><a href="#L1167"> 1167</a>     # to minimize the risk of user confusion about what&#x27;s being verified.</span>
+<span id="L1168"><a href="#L1168"> 1168</a>     if not (args.cert_identity or args.workflow_repository):</span>
+<span id="L1169"><a href="#L1169"> 1169</a>         _invalid_arguments(args, &quot;--cert-identity or --repository is required&quot;)</span>
+<span id="L1170"><a href="#L1170"> 1170</a> </span>
+<span id="L1171"><a href="#L1171"> 1171</a>     # No matter what the user configures above, we require the OIDC issuer to</span>
+<span id="L1172"><a href="#L1172"> 1172</a>     # be GitHub Actions.</span>
+<span id="L1173"><a href="#L1173"> 1173</a>     inner_policies.append(</span>
+<span id="L1174"><a href="#L1174"> 1174</a>         policy.OIDCIssuer(&quot;https://token.actions.githubusercontent.com&quot;)</span>
+<span id="L1175"><a href="#L1175"> 1175</a>     )</span>
+<span id="L1176"><a href="#L1176"> 1176</a> </span>
+<span id="L1177"><a href="#L1177"> 1177</a>     if args.cert_identity:</span>
+<span id="L1178"><a href="#L1178"> 1178</a>         inner_policies.append(</span>
+<span id="L1179"><a href="#L1179"> 1179</a>             policy.Identity(</span>
+<span id="L1180"><a href="#L1180"> 1180</a>                 identity=args.cert_identity,</span>
+<span id="L1181"><a href="#L1181"> 1181</a>                 # We always explicitly check the issuer below, so configuring</span>
+<span id="L1182"><a href="#L1182"> 1182</a>                 # it here is unnecessary.</span>
+<span id="L1183"><a href="#L1183"> 1183</a>                 issuer=None,</span>
+<span id="L1184"><a href="#L1184"> 1184</a>             )</span>
+<span id="L1185"><a href="#L1185"> 1185</a>         )</span>
+<span id="L1186"><a href="#L1186"> 1186</a>     if args.workflow_trigger:</span>
+<span id="L1187"><a href="#L1187"> 1187</a>         inner_policies.append(policy.GitHubWorkflowTrigger(args.workflow_trigger))</span>
+<span id="L1188"><a href="#L1188"> 1188</a>     if args.workflow_sha:</span>
+<span id="L1189"><a href="#L1189"> 1189</a>         inner_policies.append(policy.GitHubWorkflowSHA(args.workflow_sha))</span>
+<span id="L1190"><a href="#L1190"> 1190</a>     if args.workflow_name:</span>
+<span id="L1191"><a href="#L1191"> 1191</a>         inner_policies.append(policy.GitHubWorkflowName(args.workflow_name))</span>
+<span id="L1192"><a href="#L1192"> 1192</a>     if args.workflow_repository:</span>
+<span id="L1193"><a href="#L1193"> 1193</a>         inner_policies.append(policy.GitHubWorkflowRepository(args.workflow_repository))</span>
+<span id="L1194"><a href="#L1194"> 1194</a>     if args.workflow_ref:</span>
+<span id="L1195"><a href="#L1195"> 1195</a>         inner_policies.append(policy.GitHubWorkflowRef(args.workflow_ref))</span>
+<span id="L1196"><a href="#L1196"> 1196</a> </span>
+<span id="L1197"><a href="#L1197"> 1197</a>     policy_ = policy.AllOf(inner_policies)</span>
+<span id="L1198"><a href="#L1198"> 1198</a> </span>
+<span id="L1199"><a href="#L1199"> 1199</a>     verifier, materials = _collect_verification_state(args)</span>
+<span id="L1200"><a href="#L1200"> 1200</a>     for file_or_digest, hashed, bundle in materials:</span>
+<span id="L1201"><a href="#L1201"> 1201</a>         try:</span>
+<span id="L1202"><a href="#L1202"> 1202</a>             statement = _verify_common(verifier, hashed, bundle, policy_)</span>
+<span id="L1203"><a href="#L1203"> 1203</a>             print(f&quot;OK: {file_or_digest}&quot;, file=sys.stderr)</span>
+<span id="L1204"><a href="#L1204"> 1204</a>             if statement is not None:</span>
+<span id="L1205"><a href="#L1205"> 1205</a>                 print(statement._contents)</span>
+<span id="L1206"><a href="#L1206"> 1206</a>         except Error as exc:</span>
+<span id="L1207"><a href="#L1207"> 1207</a>             if isinstance(exc, CertValidationError):</span>
+<span id="L1208"><a href="#L1208"> 1208</a>                 _logger.warning(</span>
+<span id="L1209"><a href="#L1209"> 1209</a>                     &quot;A certificate chain was not valid, are you using the correct Sigstore instance?&quot;</span>
+<span id="L1210"><a href="#L1210"> 1210</a>                 )</span>
+<span id="L1211"><a href="#L1211"> 1211</a> </span>
+<span id="L1212"><a href="#L1212"> 1212</a>             _logger.error(f&quot;FAIL: {file_or_digest}&quot;)</span>
+<span id="L1213"><a href="#L1213"> 1213</a>             exc.log_and_exit(_logger, args.verbose &gt;= 1)</span>
+<span id="L1214"><a href="#L1214"> 1214</a> </span>
+<span id="L1215"><a href="#L1215"> 1215</a> </span>
+<span id="L1216"><a href="#L1216"> 1216</a> def _verify_common(</span>
+<span id="L1217"><a href="#L1217"> 1217</a>     verifier: Verifier,</span>
+<span id="L1218"><a href="#L1218"> 1218</a>     hashed: Hashed,</span>
+<span id="L1219"><a href="#L1219"> 1219</a>     bundle: Bundle,</span>
+<span id="L1220"><a href="#L1220"> 1220</a>     policy_: policy.VerificationPolicy,</span>
+<span id="L1221"><a href="#L1221"> 1221</a> ) -&gt; dsse.Statement | None:</span>
+<span id="L1222"><a href="#L1222"> 1222</a>     &quot;&quot;&quot;</span>
+<span id="L1223"><a href="#L1223"> 1223</a>     Common verification handling.</span>
+<span id="L1224"><a href="#L1224"> 1224</a> </span>
+<span id="L1225"><a href="#L1225"> 1225</a>     This dispatches to either artifact or DSSE verification, depending on</span>
+<span id="L1226"><a href="#L1226"> 1226</a>     `bundle`&#x27;s inner type.</span>
+<span id="L1227"><a href="#L1227"> 1227</a>     If verifying a DSSE envelope, return the wrapped in-toto statement if</span>
+<span id="L1228"><a href="#L1228"> 1228</a>     verification succeeds</span>
+<span id="L1229"><a href="#L1229"> 1229</a>     &quot;&quot;&quot;</span>
+<span id="L1230"><a href="#L1230"> 1230</a> </span>
+<span id="L1231"><a href="#L1231"> 1231</a>     # If the bundle specifies a DSSE envelope, perform DSSE verification</span>
+<span id="L1232"><a href="#L1232"> 1232</a>     # and assert that the inner payload is an in-toto statement bound</span>
+<span id="L1233"><a href="#L1233"> 1233</a>     # to a subject matching the input&#x27;s digest.</span>
+<span id="L1234"><a href="#L1234"> 1234</a>     if bundle._dsse_envelope:</span>
+<span id="L1235"><a href="#L1235"> 1235</a>         type_, payload = verifier.verify_dsse(bundle=bundle, policy=policy_)</span>
+<span id="L1236"><a href="#L1236"> 1236</a>         if type_ != dsse.Envelope._TYPE:</span>
+<span id="L1237"><a href="#L1237"> 1237</a>             raise VerificationError(f&quot;expected JSON payload for DSSE, got {type_}&quot;)</span>
+<span id="L1238"><a href="#L1238"> 1238</a> </span>
+<span id="L1239"><a href="#L1239"> 1239</a>         stmt = dsse.Statement(payload)</span>
+<span id="L1240"><a href="#L1240"> 1240</a>         if not stmt._matches_digest(hashed):</span>
+<span id="L1241"><a href="#L1241"> 1241</a>             raise VerificationError(</span>
+<span id="L1242"><a href="#L1242"> 1242</a>                 f&quot;in-toto statement has no subject for digest {hashed.digest.hex()}&quot;</span>
+<span id="L1243"><a href="#L1243"> 1243</a>             )</span>
+<span id="L1244"><a href="#L1244"> 1244</a>         return stmt</span>
+<span id="L1245"><a href="#L1245"> 1245</a>     else:</span>
+<span id="L1246"><a href="#L1246"> 1246</a>         verifier.verify_artifact(</span>
+<span id="L1247"><a href="#L1247"> 1247</a>             input_=hashed,</span>
+<span id="L1248"><a href="#L1248"> 1248</a>             bundle=bundle,</span>
+<span id="L1249"><a href="#L1249"> 1249</a>             policy=policy_,</span>
+<span id="L1250"><a href="#L1250"> 1250</a>         )</span>
+<span id="L1251"><a href="#L1251"> 1251</a>         return None</span>
+<span id="L1252"><a href="#L1252"> 1252</a> </span>
+<span id="L1253"><a href="#L1253"> 1253</a> </span>
+<span id="L1254"><a href="#L1254"> 1254</a> def _get_trust_config(args: argparse.Namespace) -&gt; ClientTrustConfig:</span>
+<span id="L1255"><a href="#L1255"> 1255</a>     &quot;&quot;&quot;</span>
+<span id="L1256"><a href="#L1256"> 1256</a>     Return the client trust configuration (Sigstore service URLs, key material and lifetimes)</span>
+<span id="L1257"><a href="#L1257"> 1257</a> </span>
+<span id="L1258"><a href="#L1258"> 1258</a>     The configuration may come from explicit argument (--trust-config) or from the TUF</span>
+<span id="L1259"><a href="#L1259"> 1259</a>     repository of the used Sigstore instance (--staging or --instance).</span>
+<span id="L1260"><a href="#L1260"> 1260</a>     &quot;&quot;&quot;</span>
+<span id="L1261"><a href="#L1261"> 1261</a>     # Not all commands provide --offline</span>
+<span id="L1262"><a href="#L1262"> 1262</a>     offline = getattr(args, &quot;offline&quot;, False)</span>
+<span id="L1263"><a href="#L1263"> 1263</a> </span>
+<span id="L1264"><a href="#L1264"> 1264</a>     if args.trust_config:</span>
+<span id="L1265"><a href="#L1265"> 1265</a>         trust_config = ClientTrustConfig.from_json(args.trust_config.read_text())</span>
+<span id="L1266"><a href="#L1266"> 1266</a>     elif args.instance:</span>
+<span id="L1267"><a href="#L1267"> 1267</a>         trust_config = ClientTrustConfig.from_tuf(args.instance, offline=offline)</span>
+<span id="L1268"><a href="#L1268"> 1268</a>     elif args.staging:</span>
+<span id="L1269"><a href="#L1269"> 1269</a>         trust_config = ClientTrustConfig.staging(offline=offline)</span>
+<span id="L1270"><a href="#L1270"> 1270</a>     else:</span>
+<span id="L1271"><a href="#L1271"> 1271</a>         trust_config = ClientTrustConfig.production(offline=offline)</span>
+<span id="L1272"><a href="#L1272"> 1272</a> </span>
+<span id="L1273"><a href="#L1273"> 1273</a>     # Enforce rekor version if --rekor-version is used</span>
+<span id="L1274"><a href="#L1274"> 1274</a>     trust_config.force_tlog_version = getattr(args, &quot;rekor_version&quot;, None)</span>
+<span id="L1275"><a href="#L1275"> 1275</a> </span>
+<span id="L1276"><a href="#L1276"> 1276</a>     return trust_config</span>
+<span id="L1277"><a href="#L1277"> 1277</a> </span>
+<span id="L1278"><a href="#L1278"> 1278</a> </span>
+<span id="L1279"><a href="#L1279"> 1279</a> def _get_identity(</span>
+<span id="L1280"><a href="#L1280"> 1280</a>     args: argparse.Namespace, trust_config: ClientTrustConfig</span>
+<span id="L1281"><a href="#L1281"> 1281</a> ) -&gt; IdentityToken | None:</span>
+<span id="L1282"><a href="#L1282"> 1282</a>     token = None</span>
+<span id="L1283"><a href="#L1283"> 1283</a>     if not args.oidc_disable_ambient_providers:</span>
+<span id="L1284"><a href="#L1284"> 1284</a>         token = detect_credential(args.oidc_client_id)</span>
+<span id="L1285"><a href="#L1285"> 1285</a> </span>
+<span id="L1286"><a href="#L1286"> 1286</a>     # Happy path: we&#x27;ve detected an ambient credential, so we can return early.</span>
+<span id="L1287"><a href="#L1287"> 1287</a>     if token:</span>
+<span id="L1288"><a href="#L1288"> 1288</a>         return IdentityToken(token, args.oidc_client_id)</span>
+<span id="L1289"><a href="#L1289"> 1289</a> </span>
+<span id="L1290"><a href="#L1290"> 1290</a>     if args.oidc_issuer is not None:</span>
+<span id="L1291"><a href="#L1291"> 1291</a>         issuer = Issuer(args.oidc_issuer)</span>
+<span id="L1292"><a href="#L1292"> 1292</a>     else:</span>
+<span id="L1293"><a href="#L1293"> 1293</a>         issuer = Issuer(trust_config.signing_config.get_oidc_url())</span>
+<span id="L1294"><a href="#L1294"> 1294</a> </span>
+<span id="L1295"><a href="#L1295"> 1295</a>     if args.oidc_client_secret is None:</span>
+<span id="L1296"><a href="#L1296"> 1296</a>         args.oidc_client_secret = &quot;&quot;  # nosec: B105</span>
+<span id="L1297"><a href="#L1297"> 1297</a> </span>
+<span id="L1298"><a href="#L1298"> 1298</a>     token = issuer.identity_token(</span>
+<span id="L1299"><a href="#L1299"> 1299</a>         client_id=args.oidc_client_id,</span>
+<span id="L1300"><a href="#L1300"> 1300</a>         client_secret=args.oidc_client_secret,</span>
+<span id="L1301"><a href="#L1301"> 1301</a>         force_oob=args.oauth_force_oob,</span>
+<span id="L1302"><a href="#L1302"> 1302</a>     )</span>
+<span id="L1303"><a href="#L1303"> 1303</a> </span>
+<span id="L1304"><a href="#L1304"> 1304</a>     return token</span>
+<span id="L1305"><a href="#L1305"> 1305</a> </span>
+<span id="L1306"><a href="#L1306"> 1306</a> </span>
+<span id="L1307"><a href="#L1307"> 1307</a> def _fix_bundle(args: argparse.Namespace) -&gt; None:</span>
+<span id="L1308"><a href="#L1308"> 1308</a>     # NOTE: We could support `--trusted-root` here in the future,</span>
+<span id="L1309"><a href="#L1309"> 1309</a>     # for custom Rekor instances.</span>
+<span id="L1310"><a href="#L1310"> 1310</a> </span>
+<span id="L1311"><a href="#L1311"> 1311</a>     rekor = RekorClient.staging() if args.staging else RekorClient.production()</span>
+<span id="L1312"><a href="#L1312"> 1312</a> </span>
+<span id="L1313"><a href="#L1313"> 1313</a>     raw_bundle = RawBundle.from_json(args.bundle.read_bytes())</span>
+<span id="L1314"><a href="#L1314"> 1314</a> </span>
+<span id="L1315"><a href="#L1315"> 1315</a>     if len(raw_bundle.verification_material.tlog_entries) != 1:</span>
+<span id="L1316"><a href="#L1316"> 1316</a>         _fatal(&quot;unfixable bundle: must have exactly one log entry&quot;)</span>
+<span id="L1317"><a href="#L1317"> 1317</a> </span>
+<span id="L1318"><a href="#L1318"> 1318</a>     # Some old versions of sigstore-python (1.x) produce malformed</span>
+<span id="L1319"><a href="#L1319"> 1319</a>     # bundles where the inclusion proof is present but without</span>
+<span id="L1320"><a href="#L1320"> 1320</a>     # its checkpoint. We fix these by retrieving the complete entry</span>
+<span id="L1321"><a href="#L1321"> 1321</a>     # from Rekor and replacing the incomplete entry.</span>
+<span id="L1322"><a href="#L1322"> 1322</a>     tlog_entry = raw_bundle.verification_material.tlog_entries[0]</span>
+<span id="L1323"><a href="#L1323"> 1323</a>     inclusion_proof = tlog_entry.inclusion_proof</span>
+<span id="L1324"><a href="#L1324"> 1324</a>     if not inclusion_proof.checkpoint:</span>
+<span id="L1325"><a href="#L1325"> 1325</a>         _logger.info(&quot;fixable: bundle&#x27;s log entry is missing a checkpoint&quot;)</span>
+<span id="L1326"><a href="#L1326"> 1326</a>         new_entry = rekor.log.entries.get(log_index=tlog_entry.log_index)</span>
+<span id="L1327"><a href="#L1327"> 1327</a>         raw_bundle.verification_material.tlog_entries = [new_entry._inner]</span>
+<span id="L1328"><a href="#L1328"> 1328</a> </span>
+<span id="L1329"><a href="#L1329"> 1329</a>     # Try to create our invariant-preserving Bundle from the any changes above.</span>
+<span id="L1330"><a href="#L1330"> 1330</a>     try:</span>
+<span id="L1331"><a href="#L1331"> 1331</a>         bundle = Bundle(raw_bundle)</span>
+<span id="L1332"><a href="#L1332"> 1332</a>     except InvalidBundle as e:</span>
+<span id="L1333"><a href="#L1333"> 1333</a>         e.log_and_exit(_logger)</span>
+<span id="L1334"><a href="#L1334"> 1334</a> </span>
+<span id="L1335"><a href="#L1335"> 1335</a>     # Round-trip through the bundle&#x27;s parts to induce a version upgrade,</span>
+<span id="L1336"><a href="#L1336"> 1336</a>     # if requested.</span>
+<span id="L1337"><a href="#L1337"> 1337</a>     if args.upgrade_version:</span>
+<span id="L1338"><a href="#L1338"> 1338</a>         bundle = Bundle._from_parts(*bundle._to_parts())</span>
+<span id="L1339"><a href="#L1339"> 1339</a> </span>
+<span id="L1340"><a href="#L1340"> 1340</a>     if args.in_place:</span>
+<span id="L1341"><a href="#L1341"> 1341</a>         args.bundle.write_text(bundle.to_json())</span>
+<span id="L1342"><a href="#L1342"> 1342</a>     else:</span>
+<span id="L1343"><a href="#L1343"> 1343</a>         print(bundle.to_json())</span>
+<span id="L1344"><a href="#L1344"> 1344</a> </span>
+<span id="L1345"><a href="#L1345"> 1345</a> </span>
+<span id="L1346"><a href="#L1346"> 1346</a> def _update_trust_root(args: argparse.Namespace) -&gt; None:</span>
+<span id="L1347"><a href="#L1347"> 1347</a>     # Simply creating the TrustConfig in online mode is enough to perform</span>
+<span id="L1348"><a href="#L1348"> 1348</a>     # a metadata update.</span>
+<span id="L1349"><a href="#L1349"> 1349</a> </span>
+<span id="L1350"><a href="#L1350"> 1350</a>     config = _get_trust_config(args)</span>
+<span id="L1351"><a href="#L1351"> 1351</a>     _console.print(</span>
+<span id="L1352"><a href="#L1352"> 1352</a>         f&quot;Trust root &amp; signing config updated: {len(config.trusted_root.get_fulcio_certs())} Fulcio certificates&quot;</span>
+<span id="L1353"><a href="#L1353"> 1353</a>     )</span></pre>

@@ -1,0 +1,24 @@
+Fulcio leaf extensions: {  / OID arc 1.3.6.1.4.1.57264.1, certificate order /
+  1.3.6.1.4.1.57264.1.1: "https://token.actions.githubusercontent.com",  / OIDC issuer (legacy) · raw octets /
+  1.3.6.1.4.1.57264.1.2: "workflow_dispatch",  / GitHub Actions workflow trigger · raw octets /
+  1.3.6.1.4.1.57264.1.3: "a9c38c844e53177d4e335d69aae0ce7e486abd5c",  / GitHub Actions workflow commit SHA · raw octets /
+  1.3.6.1.4.1.57264.1.4: "four",  / GitHub Actions workflow name · raw octets /
+  1.3.6.1.4.1.57264.1.5: "gh-zktls-tester/capture-test",  / GitHub Actions workflow repository · raw octets /
+  1.3.6.1.4.1.57264.1.6: "refs/heads/main",  / GitHub Actions workflow ref · raw octets /
+  1.3.6.1.4.1.57264.1.8: "https://token.actions.githubusercontent.com",  / OIDC issuer (V2) · UTF8String /
+  1.3.6.1.4.1.57264.1.9: "https://github.com/gh-zktls-tester/capture-test/.github/workflows/four.yml@refs/heads/main",  / OIDC Build Signer URI · UTF8String /
+  1.3.6.1.4.1.57264.1.10: "a9c38c844e53177d4e335d69aae0ce7e486abd5c",  / OIDC Build Signer Digest · UTF8String /
+  1.3.6.1.4.1.57264.1.11: "github-hosted",  / OIDC Runner Environment · UTF8String /
+  1.3.6.1.4.1.57264.1.12: "https://github.com/gh-zktls-tester/capture-test",  / OIDC Source Repository URI · UTF8String /
+  1.3.6.1.4.1.57264.1.13: "a9c38c844e53177d4e335d69aae0ce7e486abd5c",  / OIDC Source Repository Digest · UTF8String /
+  1.3.6.1.4.1.57264.1.14: "refs/heads/main",  / OIDC Source Repository Ref · UTF8String /
+  1.3.6.1.4.1.57264.1.15: "1340933331",  / OIDC Source Repository Identifier · UTF8String /
+  1.3.6.1.4.1.57264.1.16: "https://github.com/gh-zktls-tester",  / OIDC Source Repository Owner URI · UTF8String /
+  1.3.6.1.4.1.57264.1.17: "319112313",  / OIDC Source Repository Owner Identifier · UTF8String /
+  1.3.6.1.4.1.57264.1.18: "https://github.com/gh-zktls-tester/capture-test/.github/workflows/four.yml@refs/heads/main",  / OIDC Build Config URI · UTF8String /
+  1.3.6.1.4.1.57264.1.19: "a9c38c844e53177d4e335d69aae0ce7e486abd5c",  / OIDC Build Config Digest · UTF8String /
+  1.3.6.1.4.1.57264.1.20: "workflow_dispatch",  / OIDC Build Trigger · UTF8String /
+  1.3.6.1.4.1.57264.1.21: "https://github.com/gh-zktls-tester/capture-test/actions/runs/32432324709/attempts/1",  / OIDC Run Invocation URI · UTF8String /
+  1.3.6.1.4.1.57264.1.22: "public",  / Source Repository Visibility · UTF8String /
+  1.3.6.1.4.1.57264.1.24: "repo:gh-zktls-tester@319112313/capture-test@1340933331:ref:refs/heads/main"  / unnamed in sigstore-python 4.2.0 · UTF8String /
+}

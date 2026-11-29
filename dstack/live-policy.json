@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "sepolia_rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+  "base_rpc": "https://mainnet.base.org",
+  "application": "0x6aA1136a52EC5f556834e35Bf8B558a53a0581a4",
+  "application_runtime_keccak": "0xb0deacb6625f229f1a1ec6fc8205fcb670459c2069b18c21c37ea5a20d3ff5c2",
+  "owner": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+  "run_id": "0xb009f60120b41e2acd38109c92ffc4a62b2e7b82eb297649be4bd17a73631240",
+  "kms_root": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+  "kms_manager": "0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C",
+  "kms_device_id": "0x2a956c8638b89eb161b879ba9ff7b2a76d5bf19b1a40fddda74201be771cf19f",
+  "kms_manager_runtime_keccak": "0xee8a105971995661291a9f284262a87abf2381b3cdc93b2c8fbeffe4cd636dd9",
+  "kms_app_implementation_runtime_keccak": "0x5f964edbfc8bf8d0a540529acefb64ed0c23c7bacde59e6814a245b6de6e17f0",
+  "overall_eligible": true
+}

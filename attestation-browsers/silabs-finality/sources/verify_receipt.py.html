@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>verify_receipt.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="verify_receipt.py">raw file</a></p><h1>verify_receipt.py</h1><p>Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run</p><p>No public URL. Origin: silabs-secure-vault/light-client/host/verify_receipt.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Offline check of a consensus-state IAT, including independent image ARoT pin.</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> Certificate signature links/root pin are checked; this is historical evidence,</span>
+<span id="L5"><a href="#L5">    5</a> not a revocation service, trusted-time source, or claim of latest chain state.</span>
+<span id="L6"><a href="#L6">    6</a> &quot;&quot;&quot;</span>
+<span id="L7"><a href="#L7">    7</a> import argparse,hashlib,json</span>
+<span id="L8"><a href="#L8">    8</a> from pathlib import Path</span>
+<span id="L9"><a href="#L9">    9</a> import cbor2</span>
+<span id="L10"><a href="#L10">   10</a> from cryptography import x509</span>
+<span id="L11"><a href="#L11">   11</a> from cryptography.hazmat.primitives import hashes,serialization</span>
+<span id="L12"><a href="#L12">   12</a> from cryptography.hazmat.primitives.asymmetric import ec,utils</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a> ROOT_PIN=&#x27;dbf5f0b3b3fded073c5f19289548e626adcb1f8f5346b93351c2d5775fa72153&#x27;</span>
+<span id="L15"><a href="#L15">   15</a> def verify(r,chain,expected_arot,allow_debug=False):</span>
+<span id="L16"><a href="#L16">   16</a>     receipt=bytes.fromhex(r[&#x27;receipt_hex&#x27;]);a=r[&#x27;accepted&#x27;]</span>
+<span id="L17"><a href="#L17">   17</a>     if len(receipt)!=168 or receipt[:16]!=b&#x27;chip-final-v1\0\0\0&#x27;:raise ValueError(&#x27;receipt domain/length&#x27;)</span>
+<span id="L18"><a href="#L18">   18</a>     if int.from_bytes(receipt[16:24],&#x27;big&#x27;)!=11155111:raise ValueError(&#x27;chain&#x27;)</span>
+<span id="L19"><a href="#L19">   19</a>     for got,want in [(receipt[24:56].hex(),r[&#x27;checkpoint&#x27;]),(int.from_bytes(receipt[56:64],&#x27;big&#x27;),a[&#x27;slot&#x27;]),(receipt[64:96].hex(),a[&#x27;root&#x27;]),(int.from_bytes(receipt[96:104],&#x27;big&#x27;),a[&#x27;block&#x27;]),(receipt[104:136].hex(),a[&#x27;state_root&#x27;]),(receipt[136:].hex(),r[&#x27;challenge_hex&#x27;])]:</span>
+<span id="L20"><a href="#L20">   20</a>         if got!=want:raise ValueError(&#x27;receipt fields/challenge&#x27;)</span>
+<span id="L21"><a href="#L21">   21</a>     certs=[x509.load_pem_x509_certificate(Path(p).read_bytes()) for p in chain]</span>
+<span id="L22"><a href="#L22">   22</a>     if len(certs)!=4 or hashlib.sha256(certs[-1].public_bytes(serialization.Encoding.DER)).hexdigest()!=ROOT_PIN:raise ValueError(&#x27;root pin&#x27;)</span>
+<span id="L23"><a href="#L23">   23</a>     for i,c in enumerate(certs):</span>
+<span id="L24"><a href="#L24">   24</a>         parent=certs[min(i+1,3)]</span>
+<span id="L25"><a href="#L25">   25</a>         if c.issuer!=parent.subject:raise ValueError(&#x27;issuer&#x27;)</span>
+<span id="L26"><a href="#L26">   26</a>         parent.public_key().verify(c.signature,c.tbs_certificate_bytes,ec.ECDSA(c.signature_hash_algorithm))</span>
+<span id="L27"><a href="#L27">   27</a>         if i and not c.extensions.get_extension_for_class(x509.BasicConstraints).value.ca:raise ValueError(&#x27;not CA&#x27;)</span>
+<span id="L28"><a href="#L28">   28</a>     tag=cbor2.loads(bytes.fromhex(r[&#x27;token_hex&#x27;]))</span>
+<span id="L29"><a href="#L29">   29</a>     if not isinstance(tag,cbor2.CBORTag) or tag.tag!=18 or len(tag.value)!=4:raise ValueError(&#x27;COSE&#x27;)</span>
+<span id="L30"><a href="#L30">   30</a>     protected,_,payload,sig=tag.value</span>
+<span id="L31"><a href="#L31">   31</a>     if cbor2.loads(protected).get(1)!=-7 or len(sig)!=64:raise ValueError(&#x27;ES256&#x27;)</span>
+<span id="L32"><a href="#L32">   32</a>     certs[0].public_key().verify(utils.encode_dss_signature(int.from_bytes(sig[:32],&#x27;big&#x27;),int.from_bytes(sig[32:],&#x27;big&#x27;)),cbor2.dumps([&#x27;Signature1&#x27;,protected,b&#x27;&#x27;,payload]),ec.ECDSA(hashes.SHA256()))</span>
+<span id="L33"><a href="#L33">   33</a>     claims=cbor2.loads(payload)</span>
+<span id="L34"><a href="#L34">   34</a>     if claims[-75008]!=hashlib.sha256(receipt).digest():raise ValueError(&#x27;receipt commitment&#x27;)</span>
+<span id="L35"><a href="#L35">   35</a>     arot=[c[2].hex() for c in claims[-75006] if c[1]==&#x27;ARoT&#x27;]</span>
+<span id="L36"><a href="#L36">   36</a>     if arot!=[expected_arot]:raise ValueError(&#x27;image measurement&#x27;)</span>
+<span id="L37"><a href="#L37">   37</a>     lifecycle=claims[-75002]</span>
+<span id="L38"><a href="#L38">   38</a>     if not allow_debug and lifecycle&gt;&gt;12!=3:raise ValueError(&#x27;debug lifecycle&#x27;)</span>
+<span id="L39"><a href="#L39">   39</a>     return {&#x27;verified&#x27;:True,&#x27;arot&#x27;:arot[0],&#x27;lifecycle&#x27;:hex(lifecycle),&#x27;slot&#x27;:a[&#x27;slot&#x27;],&#x27;block&#x27;:a[&#x27;block&#x27;],&#x27;state_root&#x27;:a[&#x27;state_root&#x27;]}</span>
+<span id="L40"><a href="#L40">   40</a> if __name__==&#x27;__main__&#x27;:</span>
+<span id="L41"><a href="#L41">   41</a>     p=argparse.ArgumentParser();p.add_argument(&#x27;record&#x27;,type=Path);p.add_argument(&#x27;--chain&#x27;,type=Path,nargs=4,required=True);p.add_argument(&#x27;--expected-arot&#x27;,required=True);p.add_argument(&#x27;--allow-debug&#x27;,action=&#x27;store_true&#x27;);a=p.parse_args();print(json.dumps(verify(json.loads(a.record.read_text()),a.chain,a.expected_arot,a.allow_debug),indent=2))</span></pre>

@@ -1,0 +1,137 @@
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     576 bytes
+Auxiliary Block:          5376 bytes
+Public key (sha1):        c56a818127034a004360949919082adc4082d5be
+Algorithm:                SHA256_RSA4096
+Rollback Index:           1785888000
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Prop: com.android.build.boot.os_version -> '17'
+    Prop: com.android.build.boot.fingerprint -> 'google/bluejay/bluejay:17/CP2A.260705.006/2026081300:user/release-keys'
+    Prop: com.android.build.boot.security_patch -> '2026-08-05'
+    Prop: com.android.build.dtbo.fingerprint -> 'google/bluejay/bluejay:17/CP2A.260705.006/2026081300:user/release-keys'
+    Prop: com.android.build.product.os_version -> '17'
+    Prop: com.android.build.product.fingerprint -> 'google/bluejay/bluejay:17/CP2A.260705.006/2026081300:user/release-keys'
+    Prop: com.android.build.product.security_patch -> '2026-08-05'
+    Prop: com.android.build.pvmfw.fingerprint -> 'google/bluejay/bluejay:17/CP2A.260705.006/2026081300:user/release-keys'
+    Prop: com.android.build.system.os_version -> '17'
+    Prop: com.android.build.system.fingerprint -> 'Android/generic_system/generic:17/CP2A.260705.006/2026081300:user/release-keys'
+    Prop: com.android.build.system.security_patch -> '2026-08-05'
+    Prop: com.android.build.system_ext.os_version -> '17'
+    Prop: com.android.build.system_ext.fingerprint -> 'google/bluejay/bluejay:17/CP2A.260705.006/2026081300:user/release-keys'
+    Prop: com.android.build.system_ext.security_patch -> '2026-08-05'
+    Prop: com.android.build.vendor.os_version -> '17'
+    Prop: com.android.build.vendor.fingerprint -> 'google/bluejay/bluejay:17/CP2A.260705.006/2026081300:user/release-keys'
+    Prop: com.android.build.vendor.security_patch -> '2026-08-05'
+    Prop: com.android.build.vendor_boot.fingerprint -> 'google/bluejay/bluejay:17/CP2A.260705.006/2026081300:user/release-keys'
+    Prop: com.android.build.vendor_dlkm.os_version -> '17'
+    Prop: com.android.build.vendor_dlkm.fingerprint -> 'google/bluejay/bluejay:17/CP2A.260705.006/2026081300:user/release-keys'
+    Hash descriptor:
+      Image Size:            21688320 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        boot
+      Salt:                  a95fd6e1ea1a6bbceab0a9bfb37fc22588a9984991a17a1b544682599b750170
+      Digest:                0bf0cc8e456968ac5b32ca50c54d02020929ae8ef0955a68ff7f74d2d83134af
+      Flags:                 0
+    Hash descriptor:
+      Image Size:            977980 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        dtbo
+      Salt:                  01e6e660611fa95ece3c75378a0283d2052b48ee55f012e33b1f96c6cdad4d8e
+      Digest:                188ba256acd1a2a0db4082742b73a982d61d140fe5a34f4bf677a25fe2fee5c9
+      Flags:                 0
+    Hash descriptor:
+      Image Size:            794624 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        pvmfw
+      Salt:                  0bc82a45022be85d5f3c67300f461d67e561af9c793d92d8910baeb9f208e033
+      Digest:                1feb517dfa69ffa00b5210a61c1235b597713742c8469c847af04ddd9d5469ba
+      Flags:                 0
+    Hash descriptor:
+      Image Size:            36632576 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+      Salt:                  0bc82a45022be85d5f3c67300f461d67e561af9c793d92d8910baeb9f208e033
+      Digest:                7e54870905d30d7cec8e27393bb0f2f2afbfac105a39cbaff91ee512d2effc66
+      Flags:                 0
+    Hashtree descriptor:
+      Version of dm-verity:  1
+      Image Size:            1091710976 bytes
+      Tree Offset:           1091710976
+      Tree Size:             8605696 bytes
+      Data Block Size:       4096 bytes
+      Hash Block Size:       4096 bytes
+      FEC num roots:         2
+      FEC offset:            1100316672
+      FEC size:              8699904 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        product
+      Salt:                  0bc82a45022be85d5f3c67300f461d67e561af9c793d92d8910baeb9f208e033
+      Root Digest:           683f87be0c49eb1cc9e0d901f837dc2d744e3aa6bc297c83f7255a338dcb9396
+      Flags:                 0
+    Hashtree descriptor:
+      Version of dm-verity:  1
+      Image Size:            1515585536 bytes
+      Tree Offset:           1515585536
+      Tree Size:             11939840 bytes
+      Data Block Size:       4096 bytes
+      Hash Block Size:       4096 bytes
+      FEC num roots:         2
+      FEC offset:            1527525376
+      FEC size:              12083200 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        system
+      Salt:                  0bc82a45022be85d5f3c67300f461d67e561af9c793d92d8910baeb9f208e033
+      Root Digest:           6f7a666c0bb71f36d40b3623db6620aa7b8845bb2540053841728d6ddb1729c1
+      Flags:                 0
+    Hashtree descriptor:
+      Version of dm-verity:  1
+      Image Size:            595226624 bytes
+      Tree Offset:           595226624
+      Tree Size:             4694016 bytes
+      Data Block Size:       4096 bytes
+      Hash Block Size:       4096 bytes
+      FEC num roots:         2
+      FEC offset:            599920640
+      FEC size:              4743168 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        system_ext
+      Salt:                  0bc82a45022be85d5f3c67300f461d67e561af9c793d92d8910baeb9f208e033
+      Root Digest:           75807f42b644532575d55af79d152cbfc4729e8150ea109ed8e2ca93c87654ba
+      Flags:                 0
+    Hashtree descriptor:
+      Version of dm-verity:  1
+      Image Size:            648507392 bytes
+      Tree Offset:           648507392
+      Tree Size:             5111808 bytes
+      Data Block Size:       4096 bytes
+      Hash Block Size:       4096 bytes
+      FEC num roots:         2
+      FEC offset:            653619200
+      FEC size:              5169152 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        vendor
+      Salt:                  0bc82a45022be85d5f3c67300f461d67e561af9c793d92d8910baeb9f208e033
+      Root Digest:           50951b88c5e20aba78cf48d7b5ccfca23e472fa37c06a6340f06f12f0c20998a
+      Flags:                 0
+    Hashtree descriptor:
+      Version of dm-verity:  1
+      Image Size:            58093568 bytes
+      Tree Offset:           58093568
+      Tree Size:             458752 bytes
+      Data Block Size:       4096 bytes
+      Hash Block Size:       4096 bytes
+      FEC num roots:         2
+      FEC offset:            58552320
+      FEC size:              466944 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_dlkm
+      Salt:                  0bc82a45022be85d5f3c67300f461d67e561af9c793d92d8910baeb9f208e033
+      Root Digest:           cb59e0114cf8c5bbe8d1c9e82a59b1f6c342404e111c98e910616354b3e8548a
+      Flags:                 0
+
+avbtool calculate_vbmeta_digest --hash_algorithm sha256
+a51e0cd9c73722412cd1b69854f9b1273ed9407e10711744d425f7fb1c33f122

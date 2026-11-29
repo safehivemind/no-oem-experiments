@@ -1,0 +1,34 @@
+{  / repository view of appli_enc_sign.bin; plaintext STM32H573I-DK_SMAK_Appli.bin measured at build time /
+  appli_enc_sign.bin SHA-256 (full file, recorded at capture): 6ce4dc7b3bd83cd24e448ff86e238552cfad0cffc72c2977e3041976beffcc99,
+  STM32H573I-DK_SMAK_Appli.bin SHA-256 (not included here): 842418c4072d7be113cb6c2da151afe4c2dc07643d631d23b694482f0c308f97,
+  struct image_header: {
+    ih_magic: 0x96f3b83d,
+    ih_load_addr: 0x0805e000,
+    ih_hdr_size: 1024,
+    ih_protect_tlv_size: 108,
+    ih_img_size: 69248,
+    ih_flags: 0x00000104,
+    ih_ver: 1.0.0+0
+  },
+  payload in package file: 69248 bytes, encrypted (IMAGE_F_ENCRYPTED); not included here,
+  plaintext payload: 69236 bytes + 12 zero bytes to ih_img_size,
+  protected TLV area (it_magic 0x6908): {
+    0x0050: h'00000001',  / IMAGE_TLV_SEC_CNT /
+    0x0060: {  / IMAGE_TLV_BOOT_RECORD, 92 bytes of CBOR /
+      1: "NSPE",  / SW_COMPONENT_TYPE /
+      4: "1.0.0",  / SW_COMPONENT_VERSION /
+      5: h'0e1dadfa961fa017787bb56c2ab9b3bff9c856997ea616970ffdb9e1f88733f3',  / SIGNER_ID /
+      6: "SHA256",  / MEASUREMENT_DESCRIPTION /
+      2: h'0000000000000000000000000000000000000000000000000000000000000000'  / MEASUREMENT_VALUE /
+    }
+  },
+  TLV area (it_magic 0x6907, 327 bytes): {
+    0x0010: h'92a7e9ee73c8465e707b3c21fc1c0b09fb605319216a358279ede807f485e071',  / IMAGE_TLV_SHA256 /
+    0x0002: h'3059301306072a8648ce3d020106082a8648ce3d030107034200049935bda89f7c8b6ab0ce46d8b0189e73e8e0b96be20e5a714db3aa49bc4b3e774b5d3563308b9fd2945b74d8982ff2e9f3fb3893fe384c124ee886d830265327',  / IMAGE_TLV_PUBKEY /
+    0x0022: h'3045022100f716d582d9b4b1b356ec5342727a9abc472b6df644afb0cc08ea8edcd4d8286f02204fbe4cc051375444b34cc0c50887c321e658ab06f567aafb03fb6c4dcc0d92e2',  / IMAGE_TLV_ECDSA256 /
+    0x0032: h'04f05b2148c3e8bcd08598ab5b87be6d4597bec125cd62b6bc4471bc2c45609f0c9ce6403ee16fe69ebf4a5f1dc7b8da947173f429ddc1847313f815112d014c48a008bdff2d99faed2493678df3920a36c4d4ca54596affeb054b78e1b5975709541c8715bd8f0060d85a34ac96267db5'  / IMAGE_TLV_ENC_EC256 /
+  },
+  Measured range: header ‖ plaintext ‖ 0x00×12 ‖ protected TLVs = 70380 bytes,
+  SHA-256(measured range), computed at build: 92a7e9ee73c8465e707b3c21fc1c0b09fb605319216a358279ede807f485e071,
+  SHA-256(IMAGE_TLV_PUBKEY value): 0e1dadfa961fa017787bb56c2ab9b3bff9c856997ea616970ffdb9e1f88733f3
+}

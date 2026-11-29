@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>mac_transfer.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="mac_transfer.py">raw file</a></p><h1>mac_transfer.py</h1><p>edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy</p><p>No public URL. Origin: demo-integration/mac_transfer.py</p><pre><span id="L1"><a href="#L1">    1</a> import sys,json,base64,subprocess,time</span>
+<span id="L2"><a href="#L2">    2</a> from pathlib import Path</span>
+<span id="L3"><a href="#L3">    3</a> sys.path.insert(0,&#x27;demo-integration&#x27;);sys.path.insert(0,&#x27;ios-app-attest&#x27;)</span>
+<span id="L4"><a href="#L4">    4</a> from control import *</span>
+<span id="L5"><a href="#L5">    5</a> from mac_ipc import operation,BASE</span>
+<span id="L6"><a href="#L6">    6</a> from verifier.core import decode</span>
+<span id="L7"><a href="#L7">    7</a> w,a=client();cfg=json.loads((EVIDENCE/&#x27;mac-category.json&#x27;).read_text());cat=cfg[&#x27;category&#x27;];adapter=load_contract(w,cfg[&#x27;adapter&#x27;],EVIDENCE/&#x27;MacAppAttestV1.artifact.json&#x27;)</span>
+<span id="L8"><a href="#L8">    8</a> for run in [&#x27;run-b&#x27;,&#x27;run-modified&#x27;]:</span>
+<span id="L9"><a href="#L9">    9</a>  local=EVIDENCE/run;local.mkdir(exist_ok=True)</span>
+<span id="L10"><a href="#L10">   10</a>  for name in [&#x27;attestation.cbor&#x27;,&#x27;enrollment.context&#x27;,&#x27;ready.json&#x27;]:</span>
+<span id="L11"><a href="#L11">   11</a>   data=subprocess.check_output([&#x27;ssh&#x27;,&#x27;mini&#x27;,f&#x27;cat {BASE}/{run}/{name}&#x27;]);(local/name).write_bytes(data)</span>
+<span id="L12"><a href="#L12">   12</a>  obj=decode((local/&#x27;attestation.cbor&#x27;).read_bytes());fn=adapter.functions.enroll(obj[&#x27;attStmt&#x27;][&#x27;x5c&#x27;][0],obj[&#x27;authData&#x27;],(local/&#x27;enrollment.context&#x27;).read_bytes());kid=base64.b64decode(json.loads((local/&#x27;ready.json&#x27;).read_text())[&#x27;keyId&#x27;])</span>
+<span id="L13"><a href="#L13">   13</a>  if run==&#x27;run-b&#x27;:</span>
+<span id="L14"><a href="#L14">   14</a>   if not adapter.functions.keys(kid).call()[-1]:send(w,a,fn,&#x27;mac-b-enroll&#x27;)</span>
+<span id="L15"><a href="#L15">   15</a>  else:</span>
+<span id="L16"><a href="#L16">   16</a>   try:fn.call({&#x27;from&#x27;:a.address})</span>
+<span id="L17"><a href="#L17">   17</a>   except Exception as e:</span>
+<span id="L18"><a href="#L18">   18</a>    assert &#x27;CDHash&#x27; in str(e),str(e)</span>
+<span id="L19"><a href="#L19">   19</a>    (EVIDENCE/&#x27;mac-modified-rejected.json&#x27;).write_text(json.dumps({&#x27;rejected&#x27;:True,&#x27;error&#x27;:str(e)},indent=2)+&#x27;\n&#x27;)</span>
+<span id="L20"><a href="#L20">   20</a>   else:raise AssertionError(&#x27;modified code admitted&#x27;)</span>
+<span id="L21"><a href="#L21">   21</a> results=[]</span>
+<span id="L22"><a href="#L22">   22</a> for scope in [cat,&#x27;0x&#x27;+&#x27;00&#x27;*32]:</span>
+<span id="L23"><a href="#L23">   23</a>  tag=&#x27;category&#x27; if scope==cat else &#x27;overall&#x27;</span>
+<span id="L24"><a href="#L24">   24</a>  ar=operation({&#x27;action&#x27;:&#x27;join&#x27;,&#x27;category&#x27;:cat});execute(w,a,ar,&#x27;mac-a-refresh-&#x27;+tag)</span>
+<span id="L25"><a href="#L25">   25</a>  br=operation({&#x27;action&#x27;:&#x27;join&#x27;,&#x27;category&#x27;:cat},&#x27;run-b&#x27;);btx=execute(w,a,br,&#x27;mac-b-join-&#x27;+tag)</span>
+<span id="L26"><a href="#L26">   26</a>  ex=operation({&#x27;action&#x27;:&#x27;export&#x27;,&#x27;category&#x27;:cat,&#x27;scope&#x27;:scope,&#x27;recipientPublic&#x27;:br[&#x27;sessionPublic&#x27;],&#x27;recipientTransaction&#x27;:btx})</span>
+<span id="L27"><a href="#L27">   27</a>  etx=execute(w,a,ex,&#x27;mac-a-export-&#x27;+tag)</span>
+<span id="L28"><a href="#L28">   28</a>  im=operation({&#x27;action&#x27;:&#x27;import&#x27;,&#x27;category&#x27;:cat,&#x27;scope&#x27;:scope,&#x27;parcel&#x27;:ex[&#x27;parcel&#x27;],&#x27;senderTransaction&#x27;:etx},&#x27;run-b&#x27;)</span>
+<span id="L29"><a href="#L29">   29</a>  itx=execute(w,a,im,&#x27;mac-b-import-&#x27;+tag)</span>
+<span id="L30"><a href="#L30">   30</a>  assert (ex[&#x27;request&#x27;][&#x27;keyX&#x27;],ex[&#x27;request&#x27;][&#x27;keyY&#x27;])==(im[&#x27;request&#x27;][&#x27;keyX&#x27;],im[&#x27;request&#x27;][&#x27;keyY&#x27;])</span>
+<span id="L31"><a href="#L31">   31</a>  results.append({&#x27;scope&#x27;:scope,&#x27;export&#x27;:etx,&#x27;import&#x27;:itx,&#x27;samePublicKey&#x27;:True,&#x27;physicalDevices&#x27;:1,&#x27;processes&#x27;:2})</span>
+<span id="L32"><a href="#L32">   32</a> (EVIDENCE/&#x27;mac-transfer-results.json&#x27;).write_text(json.dumps(results,indent=2)+&#x27;\n&#x27;);print(&#x27;Both group keys transferred between independent Mac processes, with on-chain possession receipts&#x27;)</span></pre>

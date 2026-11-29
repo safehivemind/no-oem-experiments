@@ -1,0 +1,1 @@
+{"error":"invalid storage proof for address: 0xe16d3ae695D23E4B06C76B075a70dF6d0aAa2F39, slot: 0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5\n\nLocation:\n    <home>/.cargo/git/checkouts/helios-0934867ae3a46850/89ac422/core/src/execution/proof.rs:38:9","ok":false}

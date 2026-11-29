@@ -1,0 +1,17 @@
+18([  / COSE_Sign1 /
+  <<{  / protected: bstr .cbor, 3 bytes /
+    1: -7
+  }>>,
+  {  / unprotected /
+  },
+  <<{  / payload: bstr .cbor, 265 bytes /
+    -75008: h'c7e23b435f6d202aac3f160f638276097f8419587dfdb6c9a6d12a4273cc01c3',  / ARM PSA Nonce /
+    -75000: "SILABS_1",  / ARM PSA Profile ID /
+    -75009: h'011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22',  / ARM PSA / IETF EAT UEID /
+    -76000: h'000000010000000000000000ffffffff000000203003030200000001000000020000000100000305',  / SE Status /
+    -76001: h'000005000044044400000404044440000040040000000000',  / OTP Configuration /
+    -76002: h'992e8b57bd8bf3b09cfa5871b14c95ac4ad194b78daea8f9fe75177c99a768801092f53f68c6cde8b2acad7e3686c9c2adc4b52842f0852d8b06701f528726f8',  / OTP MCU Boot key /
+    -76004: h'00440444040004040444400100400400'  / Current applied tamper settings /
+  }>>,
+  h'0e88deaeb0d76f2c42173f380203eb4dccfcd2f67f19d332bcb06da930f65b272c4102742aaa711dc3c0399233abfa3675a0a3c0f5170312fe343d08a9893607'  / signature /
+])

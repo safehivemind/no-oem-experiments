@@ -1,0 +1,9 @@
+=== LOCKED, POST-UPDATE (15:09:27) ===
+ro.boot.verifiedbootstate      yellow
+ro.boot.flash.locked           1
+ro.boot.slot_suffix            _a
+ro.boot.vbmeta.digest          485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856
+ro.build.version.incremental   2026081300
+edgetee version file           v4-locked-ota
+nowipe marker                  edgetee-nowipe-locked-1788200668
+supervisor apk                 -rw-rw-r-- 1 root root 725521 2019-12-31 19:00 /system/priv-app/com.edgetee.supervisor/base.apk

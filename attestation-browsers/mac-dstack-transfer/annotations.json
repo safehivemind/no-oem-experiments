@@ -1,0 +1,1109 @@
+{
+ "export": {
+  "/parcelHeader/recipientMember": {
+   "name": "Recipient member id (dstack)",
+   "authority": "application",
+   "authority_label": "category rule",
+   "role": "compared",
+   "meaning": "The member id the parcel is addressed to: keccak256(dstack category ‖ keccak256(dstack derived key)). It equals the dstack peer’s memberId in the import record.",
+   "producer": "Mac app (run-a) from the recipient’s check-in log, when it built the parcel. The same bytes are bound into the AES-GCM associated data.",
+   "reference": "Predicate in the Mac app: the recipient transaction must be a mined, canonical, under-60-second-old Checked event from the registry; the member must be active; for the overall scope its category must be flagged overallEligible. Those flags were set by the registry owner.",
+   "consumer": "Mac app checkedPeer() and eligible() (Chain.swift) before sealing. The registry does not see the recipient: KeyReceipt records only the submitter, scope and envelope digest.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "Chain.swift",
+     "quote": "}else{try need(category==scope,\"wrong recipient category\")}"
+    }
+   ],
+   "authority_note": "The registry owner 0x97883cb4… (an immutable DemoV1 value) can add a category with any adapter, enable or disable it, pause the registry, and revoke members. It cannot change an existing category’s adapter or code hash. The same wallet sponsored every transaction in this run. Chain state reached the holder through one fixed HTTPS RPC endpoint (sepolia.base.org); there is no light client.",
+   "evidence_note": "check.py matches this id to the import record, the recipient check-in log and the import receipt. The app-side predicate is source-level.",
+   "links": [
+    {
+     "label": "Recipient memberId in the import record",
+     "object": "import",
+     "path": "/memberId"
+    },
+    {
+     "label": "Recipient check-in (Checked log)",
+     "object": "receipts",
+     "path": "/interop-dstack-refresh/logs/0/member"
+    }
+   ]
+  },
+  "/parcelHeader/recipientSessionPublic": {
+   "name": "Recipient ephemeral ECDH key",
+   "authority": "neutral",
+   "authority_label": "session bind",
+   "role": "compared",
+   "meaning": "The dstack peer’s P-256 session public key (65 bytes, uncompressed). The group key was sealed to ECDH(Mac session, this key).",
+   "producer": "dstack peer, generated in CVM memory at start; published in each of its operations.",
+   "reference": "keccak256 of this key must equal sessionKeyHash in the recipient’s fresh Checked event, which the adapter authenticated through the KMS-derived key signature over the context.",
+   "consumer": "Mac app before sealing; dstack peer on import (parcel bytes 65–129 must equal its own session key).",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "main.swift",
+     "quote": "// Publish only ciphertext; the recipient must also check the on-chain"
+    },
+    {
+     "source": "agent.py",
+     "quote": "require(peer['session'] == keccak(pub), 'recipient session')"
+    }
+   ],
+   "evidence_note": "check.py: keccak(recipientSessionPublic) = sessionKeyHash in the interop-dstack-refresh Checked log.",
+   "links": [
+    {
+     "label": "Recipient check-in session hash",
+     "object": "receipts",
+     "path": "/interop-dstack-refresh/logs/0/sessionKeyHash"
+    }
+   ]
+  },
+  "/parcelHeader/sealedGroupKey": {
+   "name": "Sealed overall private key (omitted)",
+   "authority": "neutral",
+   "authority_label": "no reference",
+   "role": "unchecked",
+   "meaning": "The last 60 parcel bytes: AES-GCM nonce, the encrypted 32-byte P-256 group private key, and tag. They are not included here.",
+   "producer": "Mac app: HKDF-SHA256 of the ECDH secret, salted with SHA-256 of the associated data, then AES-GCM.",
+   "reference": "None here. The original bundle build checked keccak256(full 254-byte parcel) = envelopeDigest on the unredacted file before omitting these bytes.",
+   "consumer": "dstack peer decrypted it and checked the recovered key against the committed public point.",
+   "evidence": "unresolved",
+   "sources": [
+    {"source": "agent.py", "quote": "box = nonce + AESGCM(transport).encrypt(nonce, raw, aad)"}
+   ],
+   "evidence_note": "Omitted deliberately: a wrapped secret. The original file hash is in provenance.json and matches the interop-repo archive inventory."
+  },
+  "/request/envelopeDigest": {
+   "name": "Envelope digest",
+   "authority": "neutral",
+   "authority_label": "digest only",
+   "role": "authenticated",
+   "meaning": "keccak256 of the 254-byte parcel. The only on-chain trace of the ciphertext.",
+   "producer": "Mac app; included in the request, so the App Attest assertion and the group signature both cover it through the context.",
+   "reference": "The registry requires it to be non-zero and records it; it cannot check it against a ciphertext it never receives. The importer requires keccak(parcel) to match the donor’s KeyReceipt.",
+   "consumer": "DemoV1.execute emits KeyReceipt(scope, member, envelopeDigest, context); the dstack peer’s release() check reads it back over RPC.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "emit KeyReceipt(r.scope, id, r.envelopeDigest, digest);"
+    }
+   ],
+   "evidence_note": "check.py: equals the import request’s envelopeDigest and both KeyReceipt logs. keccak(parcel) was checked at build only.",
+   "links": [
+    {
+     "label": "KeyReceipt log of this transaction",
+     "object": "receipts",
+     "path": "/interop-mac-export-overall/logs/2/envelopeDigest"
+    }
+   ]
+  },
+  "/request/keyX": {
+   "name": "Committed overall key (x)",
+   "authority": "neutral",
+   "authority_label": "group key",
+   "role": "compared",
+   "meaning": "x coordinate of the overall P-256 public key. With keyY it must equal the commitment made at bootstrap.",
+   "producer": "Mac run-a generated the key pair in process memory at mac-bootstrap-overall (20:36 UTC) and committed its public point.",
+   "reference": "sharedKeys[0] in the registry: first-writer commitment from the Bootstrapped event.",
+   "consumer": "DemoV1.execute requires keyX/keyY to equal the stored commitment and verifies groupSignature with the RIP-7212 P-256 precompile.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "if (!k.committed || r.keyX != k.x || r.keyY != k.y || r.envelopeDigest == 0) revert InvalidRequest();"
+    }
+   ],
+   "evidence_note": "check.py: equals the Bootstrapped log and interop-state.json sharedKeys.overall.",
+   "links": [
+    {
+     "label": "Bootstrapped log",
+     "object": "receipts",
+     "path": "/mac-bootstrap-overall/logs/2/x"
+    }
+   ]
+  },
+  "/groupSignature": {
+   "name": "Possession proof under the overall key",
+   "authority": "neutral",
+   "authority_label": "group key",
+   "role": "authenticated",
+   "meaning": "P-256 signature (r‖s) over the 32-byte context by the overall group private key.",
+   "producer": "Mac run-a with the key it held in memory.",
+   "reference": "The committed public point (keyX, keyY).",
+   "consumer": "DemoV1._groupProof via the RIP-7212 precompile at 0x100; missing precompile fails closed.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "// Native RIP-7212. Missing precompile and malformed return fail closed."
+    }
+   ],
+   "evidence_note": "check.py --crypto verifies it under the committed key; replay.py does too."
+  },
+  "/context": {
+   "name": "Operation context",
+   "authority": "neutral",
+   "authority_label": "context bind",
+   "role": "compared",
+   "meaning": "keccak256(abi.encode(\"TEE_INTEROP_DEMO_V1\", 84532, registry, request)). Binds action, category, owner, session hash, nonce, deadline, scope, key and envelope digest.",
+   "producer": "Mac app (Protocol.swift), recomputed by the registry from the submitted request.",
+   "reference": "DemoV1.contextHash(request) on chain; check.py recomputes it from the retained request.",
+   "consumer": "Passed to MacAppAttestV1.verify as the expected App Attest client data; also signed by the group key.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "function contextHash(Request calldata r) public view returns (bytes32) {"
+    }
+   ],
+   "links": [
+    {
+     "label": "Asserted log (adapter accepted this context)",
+     "object": "receipts",
+     "path": "/interop-mac-export-overall/logs/0/context"
+    }
+   ]
+  },
+  "/assertion~cbor/authenticatorData/extensions/apple_cd_hash_hash_01": {
+   "name": "Current CDHash in the assertion",
+   "authority": "application",
+   "authority_label": "owner CDHash",
+   "role": "compared",
+   "meaning": "SHA-256 of the running app’s CodeDirectory, reported by App Attest in every assertion on macOS 27 with the CDHash opt-in.",
+   "producer": "Apple App Attest on the Mac; signed by the attested Secure Enclave key of run-a.",
+   "reference": "approvedCDHash 632f97d7…, an immutable in MacAppAttestV1 chosen by the deployer. It equals the CDHash of the retained signed honest build (checked at the original bundle build; the app is not included).",
+   "consumer": "MacAppAttestV1.verify → AppleAuthData.check on every operation, not only at enrollment.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "MacAppAttestV1.sol",
+     "quote": "/// Supported profile: macOS 27, P256 keys, SHA256 CDHash, exact Mac ACL."
+    }
+   ],
+   "authority_note": "The adapter is immutable: accepting a new build means deploying a new adapter and a new category, which only the registry owner can add. No independent rebuild from source was done.",
+   "links": [
+    {
+     "label": "Approved CDHash in the deployed adapter",
+     "object": "code",
+     "path": "/MacAppAttestV1/approvedCDHash"
+    }
+   ]
+  },
+  "/assertion~cbor/signature": {
+   "name": "App Attest assertion signature",
+   "authority": "neutral",
+   "authority_label": "enrolled key",
+   "role": "authenticated",
+   "meaning": "ECDSA P-256 signature by the App Attest key over SHA-256(authenticatorData ‖ SHA-256(context)).",
+   "producer": "run-a’s enrolled Secure Enclave key. Apple certified its public key once, at enrollment; Apple does not sign assertions.",
+   "reference": "The key enrolled on chain from run-a’s attestation after the Apple CA 1 signature check.",
+   "consumer": "MacAppAttestV1.verify: RIP-7212 over the double hash; counter must increase.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "MacAppAttestV1.sol",
+     "quote": "/// Direct certificate/assertion verification against the fixed Apple App"
+    }
+   ],
+   "evidence_note": "check.py --crypto verifies it with core.verify_assertion; changing one context byte or using run-c’s key is rejected.",
+   "links": [
+    {
+     "label": "run-a enrollment certificate (Apple-certified key)",
+     "object": "mac-original",
+     "path": "/attStmt/x5c/0"
+    }
+   ]
+  },
+  "/request/memberSigner": {
+   "name": "memberSigner (Mac: the owner wallet)",
+   "authority": "neutral",
+   "authority_label": "no reference",
+   "role": "unchecked",
+   "meaning": "For Mac requests the app sets memberSigner to the owner address, so memberSignature is the relay wallet’s signature, not a device signature.",
+   "producer": "Mac app (Protocol.swift) and control.py, which signs with the owner wallet.",
+   "reference": "None beyond ECDSA recovery equals this field. Device authentication comes from the App Attest assertion in the proof.",
+   "consumer": "DemoV1.execute recovers memberSignature; the adapter result is the security-relevant check.",
+   "evidence": "source-level",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "if (msg.sender != r.owner || r.memberSigner == address(0)) revert Unauthorized();"
+    },
+    {
+     "source": "control.py",
+     "quote": "Hardware secrets never enter this process; it relays signed evidence/ciphertexts."
+    }
+   ]
+  }
+ },
+ "import": {
+  "/groupSignature": {
+   "name": "Recipient possession proof",
+   "authority": "neutral",
+   "authority_label": "group key",
+   "role": "authenticated",
+   "meaning": "P-256 signature over the import context by the key the dstack peer just decrypted.",
+   "producer": "dstack peer, after decrypting the parcel and checking the recovered public point against the registry commitment.",
+   "reference": "The committed overall public key (same keyX/keyY as the export).",
+   "consumer": "DemoV1._groupProof in the import transaction 0x200aed8b…; a KeyReceipt names the dstack member.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "agent.py",
+     "quote": "require(public(group) == self.chain.group(scope), 'imported key commitment')"
+    }
+   ],
+   "evidence_note": "check.py --crypto verifies it under the overall key and rejects it under the dstack category key.",
+   "links": [
+    {
+     "label": "Export by the Mac holder",
+     "object": "export",
+     "path": "/groupSignature"
+    },
+    {
+     "label": "Import receipt",
+     "object": "receipts",
+     "path": "/interop-dstack-import-overall/logs/1/member"
+    }
+   ]
+  },
+  "/parcelHeader/senderSessionPublic": {
+   "name": "Donor session key (Mac run-a)",
+   "authority": "neutral",
+   "authority_label": "session bind",
+   "role": "compared",
+   "meaning": "The Mac donor’s ECDH session key, from parcel bytes 0–64.",
+   "producer": "Mac run-a (constant for the life of that process).",
+   "reference": "keccak of it must equal the sessionKeyHash in the donor’s Checked log of the sender transaction.",
+   "consumer": "dstack peer release(): canonical receipt, fresh block, active eligible donor, session match, exactly one KeyReceipt with this parcel digest and the donor context.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "agent.py",
+     "quote": "require(peer['session'] == keccak(parcel[:65]), 'sender session')"
+    },
+    {
+     "source": "agent.py",
+     "quote": "# Deliberate v1 trust model: TLS-authenticated fixed RPC, no light client."
+    }
+   ],
+   "authority_note": "Chain state reached the holder through one fixed HTTPS RPC endpoint (sepolia.base.org); there is no light client.",
+   "evidence_note": "check.py: equals run-a ready.json sessionPublic and the export record. The peer’s RPC reads are source-level.",
+   "links": [
+    {
+     "label": "Export sessionPublic",
+     "object": "export",
+     "path": "/parcelHeader/senderSessionPublic"
+    }
+   ]
+  },
+  "/proof~abi/kmsSignature": {
+   "name": "KMS signature over the app key",
+   "authority": "provider",
+   "authority_label": "Phala KMS",
+   "role": "anchor",
+   "meaning": "secp256k1 signature by the KMS root over \"dstack-kms-issued:\" ‖ app ID ‖ app public key.",
+   "producer": "Phala KMS (prod7), when the CVM requested keys. The KMS is meant to release keys only to a CVM whose quote and compose hash its policy accepts.",
+   "reference": "kmsRoot 0x52d3CF51…, an immutable in DstackAdmissionV1, cross-checked at setup against the Base-mainnet KMS manager and the platform API.",
+   "consumer": "DstackAdmissionV1._verifyDstackChain (step 2).",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DstackAdmissionV1.sol",
+     "quote": "// Step 2: KMS signs \"dstack-kms-issued:\" + bytes20(appId) + appPubkey"
+    }
+   ],
+   "authority_note": "The contract trusts this key; it never sees a TDX quote. Whether the KMS checked this CVM’s quote, compose hash and device is not visible here.",
+   "evidence_note": "replay_dstack.py (unchanged) and check.py recover the KMS root; a flipped byte is rejected.",
+   "links": [
+    {
+     "label": "kmsRoot in the deployed adapter",
+     "object": "code",
+     "path": "/DstackAdmissionV1/kmsRoot"
+    },
+    {
+     "label": "Compose hash measured in the CVM",
+     "object": "platform",
+     "path": "/tcb_info/event_log/22/event_payload"
+    }
+   ]
+  },
+  "/proof~abi/code": {
+   "name": "dstack app ID",
+   "authority": "application",
+   "authority_label": "app policy",
+   "role": "compared",
+   "meaning": "The 20-byte dstack app ID 0x2a45f45c…, left-aligned in 32 bytes.",
+   "producer": "dstack peer from its own info; the KMS signature binds it.",
+   "reference": "appId immutable in DstackAdmissionV1. The app’s Base-mainnet policy contract allows one compose hash, has upgrades disabled and owner zero.",
+   "consumer": "DstackAdmissionV1.verify requires the canonical app ID; the KMS signature covers it.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DstackAdmissionV1.sol",
+     "quote": "/// KMS-rooted app-id policy, not an assertion of full compose measurement."
+    },
+    {
+     "source": "DstackAdmissionV1.sol",
+     "quote": "require(code == bytes32(appId), \"noncanonical/wrong app id\");"
+    }
+   ],
+   "authority_note": "Before the lock the app-policy owner could add compose hashes; three Base-mainnet transactions at 22:04 UTC removed the old hash, disabled upgrades and renounced ownership. The KMS manager’s governance remains trusted.",
+   "links": [
+    {
+     "label": "Lock: ownership renounced",
+     "object": "receipts",
+     "path": "/dstack-renounce-app-policy/logs/0/newOwner"
+    }
+   ]
+  },
+  "/proof~abi/derivedCompressedPubkey": {
+   "name": "KMS-derived identity key",
+   "authority": "neutral",
+   "authority_label": "key binding",
+   "role": "authenticated",
+   "meaning": "Compressed secp256k1 key derived by the KMS for path /paper-demo/v1/identity. Its keccak is the adapter’s subject.",
+   "producer": "Phala KMS derivation; signed by the app key (\"ethereum:\" ‖ hex key).",
+   "reference": "None: any key the app key signed. The member id is keccak(category ‖ keccak(this key)); replicas of the app would share it.",
+   "consumer": "DstackAdmissionV1 steps 1 and 3; DemoV1 derives the member id from the returned subject.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "id = keccak256(abi.encode(r.category, subject));"
+    }
+   ],
+   "evidence_note": "check.py: keccak equals dstack-peer-info subject and the memberId is recomputed."
+  },
+  "/memberId": {
+   "name": "dstack member id",
+   "authority": "neutral",
+   "authority_label": "key binding",
+   "role": "compared",
+   "meaning": "keccak256(dstack category ‖ subject). The same id checked in, claimed, and received the key.",
+   "producer": "Registry (DemoV1) from the adapter’s subject; the peer computes the same value.",
+   "reference": "Recipient member in the Mac’s parcel header.",
+   "consumer": "Mac app (recipient check) and DemoV1 (KeyReceipt member).",
+   "evidence": "executed",
+   "sources": [
+    {"source": "DemoV1.sol", "quote": "id = keccak256(abi.encode(r.category, subject));"}
+   ],
+   "links": [
+    {
+     "label": "Parcel recipient member",
+     "object": "export",
+     "path": "/parcelHeader/recipientMember"
+    }
+   ]
+  },
+  "/request/envelopeDigest": {
+   "name": "Envelope digest (same parcel)",
+   "authority": "neutral",
+   "authority_label": "digest only",
+   "role": "compared",
+   "meaning": "Equal to the export’s envelopeDigest: the importer commits to the same parcel it decrypted.",
+   "producer": "dstack peer: keccak256 of the received parcel.",
+   "reference": "The donor’s KeyReceipt data, read over RPC.",
+   "consumer": "dstack peer release(); DemoV1 records it again in the import KeyReceipt.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "agent.py",
+     "quote": "require(len(matches) == 1 and unhex(matches[0]['data']) == keccak(parcel) + peer['context'], 'release commitment')"
+    }
+   ],
+   "links": [
+    {
+     "label": "Export envelope digest",
+     "object": "export",
+     "path": "/request/envelopeDigest"
+    }
+   ]
+  }
+ },
+ "receipts": {
+  "/interop-mac-export-overall/logs/2/envelopeDigest": {
+   "name": "KeyReceipt: digest recorded on chain",
+   "authority": "neutral",
+   "authority_label": "RPC receipt",
+   "role": "authenticated",
+   "meaning": "The registry event for the Mac export: scope 0 (overall), member run-a, envelope digest, context.",
+   "producer": "DemoV1.execute on Base Sepolia, block 46914009 (22:05:06 UTC); receipt fetched by control.py.",
+   "reference": "The importer looks for exactly one such log in the sender transaction.",
+   "consumer": "dstack peer release(); check.py coherence.",
+   "evidence": "observed",
+   "sources": [
+    {"source": "DemoV1.sol", "quote": "event KeyReceipt(bytes32 indexed scope, bytes32 indexed member, bytes32 envelopeDigest, bytes32 context);"}
+   ],
+   "evidence_note": "A retained RPC receipt. Its logs are checked against the responses; inclusion in Base Sepolia is not proven offline. Log blockHash fields are zero as returned by the RPC.",
+   "links": [
+    {
+     "label": "Import of the same digest",
+     "object": "receipts",
+     "path": "/interop-dstack-import-overall/logs/1/envelopeDigest"
+    }
+   ]
+  },
+  "/interop-dstack-import-overall/logs/1/envelopeDigest": {
+   "name": "KeyReceipt: recipient’s possession",
+   "authority": "neutral",
+   "authority_label": "RPC receipt",
+   "role": "authenticated",
+   "meaning": "Import event: scope 0, the dstack member, the same digest, the import context. Written only because the group signature verified.",
+   "producer": "DemoV1.execute, block 46914012.",
+   "reference": "Same digest as the export KeyReceipt.",
+   "consumer": "check.py coherence; interop-live-flow.json names this transaction.",
+   "evidence": "observed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "emit KeyReceipt(r.scope, id, r.envelopeDigest, digest);"
+    }
+   ]
+  },
+  "/interop-dstack-refresh/logs/0/sessionKeyHash": {
+   "name": "Recipient check-in session hash",
+   "authority": "neutral",
+   "authority_label": "session bind",
+   "role": "compared",
+   "meaning": "keccak256 of the dstack session key, emitted by the registry after the dstack adapter accepted a fresh KMS-rooted proof.",
+   "producer": "DemoV1.execute (join) at 22:04:58 UTC, eight seconds before the export.",
+   "reference": "The Mac donor requires the recipient key it seals to hash to this value, and the block to be under 60 s old.",
+   "consumer": "Mac app checkedPeer().",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "run_interop.py",
+     "quote": "# Same fresh dstack check-in cannot authorize a Mac-category key release."
+    }
+   ],
+   "links": [
+    {
+     "label": "Recipient session key in the parcel",
+     "object": "export",
+     "path": "/parcelHeader/recipientSessionPublic"
+    }
+   ]
+  },
+  "/mac-bootstrap-overall/logs/2/x": {
+   "name": "Overall key commitment (bootstrap)",
+   "authority": "neutral",
+   "authority_label": "group key",
+   "role": "authenticated",
+   "meaning": "First-writer commitment of the overall public key by Mac run-a, with its possession signature.",
+   "producer": "DemoV1.execute (Bootstrap), block 46911355 (20:36:38 UTC).",
+   "reference": "Any later export or import must present this exact point.",
+   "consumer": "DemoV1 sharedKeys[0].",
+   "evidence": "observed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "if (k.committed || r.envelopeDigest != 0) revert InvalidRequest();"
+    }
+   ],
+   "evidence_note": "The earlier Mac-only phase: this key was also moved run-a → run-b before dstack joined."
+  },
+  "/mac-claim/logs/3/value": {
+   "name": "Faucet payout (Mac member)",
+   "authority": "application",
+   "authority_label": "faucet rule",
+   "role": "authenticated",
+   "meaning": "1 TEED (10^18 units) from the registry to the owner wallet; the NFT tokenId is the member id.",
+   "producer": "DemoV1 (Claim), once per member id.",
+   "reference": "claimed[memberId] must be false. One claim per member, not per device or person: a new App Attest key is a new member.",
+   "consumer": "DemoV1.execute; MembershipReceiptV1 is non-transferable.",
+   "evidence": "observed",
+   "sources": [
+    {
+     "source": "DemoAssetsV1.sol",
+     "quote": "/// Historical membership receipt, not a physical-device or current-status claim."
+    }
+   ],
+   "authority_note": "The registry owner deployed the token contract and set the 1 TEED payout in the code.",
+   "links": [
+    {
+     "label": "Claimed log",
+     "object": "receipts",
+     "path": "/mac-claim/logs/4/member"
+    }
+   ]
+  },
+  "/dstack-claim/logs/2/value": {
+   "name": "Faucet payout (dstack member)",
+   "authority": "application",
+   "authority_label": "faucet rule",
+   "role": "authenticated",
+   "meaning": "The dstack member’s claim: 1 TEED and NFT to the same owner wallet.",
+   "producer": "DemoV1 (Claim), block 46913998.",
+   "reference": "Same once-per-member rule.",
+   "consumer": "DemoV1.execute.",
+   "evidence": "observed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "require(token.transfer(r.owner, 1 ether), \"transfer failed\");"
+    }
+   ]
+  },
+  "/mac-category-add/logs/0/codeHash": {
+   "name": "Category pins the adapter code hash",
+   "authority": "application",
+   "authority_label": "category rule",
+   "role": "compared",
+   "meaning": "EXTCODEHASH of the Mac adapter, stored when the owner added the category. Every execute re-checks it.",
+   "producer": "DemoV1.addCategory by the registry owner, block 46911298.",
+   "reference": "keccak256 of the retained adapter runtime (check.py) and mac-policy adapterRuntimeKeccak.",
+   "consumer": "DemoV1.execute and isActive compare adapter.codehash with this value.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "function addCategory(bytes32 family, bytes32 policy, address adapter, bool overallEligible) external onlyOwner returns (bytes32 id) {"
+    }
+   ],
+   "authority_note": "The registry owner 0x97883cb4… (an immutable DemoV1 value) can add a category with any adapter, enable or disable it, pause the registry, and revoke members. It cannot change an existing category’s adapter or code hash. The same wallet sponsored every transaction in this run.",
+   "links": [
+    {
+     "label": "Runtime keccak of the Mac adapter",
+     "object": "code",
+     "path": "/MacAppAttestV1/runtimeKeccak"
+    }
+   ]
+  },
+  "/mac-category-add/logs/0/overallEligible": {
+   "name": "Mac category may hold the overall key",
+   "authority": "application",
+   "authority_label": "category rule",
+   "role": "compared",
+   "meaning": "true: members of this category may bootstrap, send and receive the overall key.",
+   "producer": "Registry owner at addCategory.",
+   "reference": "Holders check it for the recipient’s category before any overall release.",
+   "consumer": "DemoV1.execute (submitter side) and the holder apps (recipient side).",
+   "evidence": "source-level",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "if (r.scope == 0 ? !c.overallEligible : r.scope != r.category) revert Unauthorized();"
+    }
+   ],
+   "authority_note": "The registry owner 0x97883cb4… (an immutable DemoV1 value) can add a category with any adapter, enable or disable it, pause the registry, and revoke members. It cannot change an existing category’s adapter or code hash. The same wallet sponsored every transaction in this run."
+  },
+  "/dstack-category-add/logs/0/codeHash": {
+   "name": "Category pins the dstack adapter",
+   "authority": "application",
+   "authority_label": "category rule",
+   "role": "compared",
+   "meaning": "EXTCODEHASH of DstackAdmissionV1 at 0x9Ae0b152…, block 46912038.",
+   "producer": "Registry owner.",
+   "reference": "keccak256 of the retained dstack adapter runtime.",
+   "consumer": "DemoV1.execute.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "categories[id] = Category(adapter, adapter.codehash, family, policy, overallEligible, false);"
+    }
+   ],
+   "authority_note": "The registry owner 0x97883cb4… (an immutable DemoV1 value) can add a category with any adapter, enable or disable it, pause the registry, and revoke members. It cannot change an existing category’s adapter or code hash. The same wallet sponsored every transaction in this run.",
+   "links": [
+    {
+     "label": "Runtime keccak of the dstack adapter",
+     "object": "code",
+     "path": "/DstackAdmissionV1/runtimeKeccak"
+    }
+   ]
+  },
+  "/dstack-remove-old-compose/logs/0/composeHash": {
+   "name": "Superseded compose hash removed (Base mainnet)",
+   "authority": "application",
+   "authority_label": "app policy",
+   "role": "authenticated",
+   "meaning": "The earlier fail-closed startup version f03381d2… was removed from the app’s allowed compose hashes.",
+   "producer": "App-policy owner (same wallet), Base mainnet block 51403449, 22:04:05 UTC.",
+   "reference": "After this, the only allowed compose hash is 4c9af7aa… (dstack-policy-locked.json).",
+   "consumer": "Phala KMS reads the app policy (isAppAllowed) when a CVM requests keys.",
+   "evidence": "observed",
+   "sources": [
+    {
+     "source": "DstackApp.verified.sol",
+     "quote": "return (false, \"Compose hash not allowed\");"
+    }
+   ],
+   "evidence_note": "The receipt shows the event; the current allowlist was read at setup (dstack-policy-locked.json) and is not re-read here."
+  },
+  "/dstack-renounce-app-policy/logs/0/newOwner": {
+   "name": "App-policy ownership renounced",
+   "authority": "application",
+   "authority_label": "app policy",
+   "role": "authenticated",
+   "meaning": "OwnershipTransferred to address zero: no one can add a compose hash or device to this app policy.",
+   "producer": "Previous owner 0x97883cb4…, Base mainnet block 51403453; 19 s before the dstack category was enabled on Base Sepolia.",
+   "reference": "dstack-policy.json appPolicyOwnerRequired = zero.",
+   "consumer": "Phala KMS policy lookups; lock order checked by check.py.",
+   "evidence": "observed",
+   "sources": [
+    {
+     "source": "DstackApp.verified.sol",
+     "quote": "require(!_upgradesDisabled, \"Upgrades are permanently disabled\");"
+    }
+   ],
+   "authority_note": "Changing the dstack workload now needs a new app ID, a new adapter and a new category. The KMS manager (0x2f83172A…) and its OS/device policy remain under Phala governance."
+  },
+  "/restart-old-session-envelope/transactionHash": {
+   "name": "Envelope to the old Mac session",
+   "authority": "neutral",
+   "authority_label": "session bind",
+   "role": "authenticated",
+   "meaning": "dstack exported the overall key to run-a’s session key, then run-a was killed (SIGKILL).",
+   "producer": "dstack peer; transaction at 22:05:44 UTC.",
+   "reference": "Its parcel names run-a’s session and member; run-c has a different session key.",
+   "consumer": "Mac run-c refused it: “parcel recipient/scope”.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "restart_mac.py",
+     "quote": "# Save an envelope addressed to the old A session before killing it."
+    }
+   ]
+  },
+  "/restart-mac-enroll/logs/0/keyId": {
+   "name": "Fresh App Attest key for run-c",
+   "authority": "manufacturer",
+   "authority_label": "Apple CA 1",
+   "role": "authenticated",
+   "meaning": "Enrolled event for run-c’s new App Attest key, after the adapter checked its Apple certificate, CDHash and enrollment context.",
+   "producer": "MacAppAttestV1.enroll, block 46914034 (22:05:56 UTC).",
+   "reference": "Certificate under the pinned CA 1 key; context binds registry, owner and run-c’s session key.",
+   "consumer": "MacAppAttestV1.enroll.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "restart_mac.py",
+     "quote": "# New instance cannot get a release without its own fresh successful check-in."
+    }
+   ],
+   "evidence_note": "check.py: keyId equals run-c ready.json; replay.py re-verifies run-c’s chain."
+  },
+  "/restart-mac-import-overall/transactionHash": {
+   "name": "Recovered overall key (run-c)",
+   "authority": "neutral",
+   "authority_label": "group key",
+   "role": "authenticated",
+   "meaning": "Mac run-c imported the overall key from dstack and proved possession: recovery from the surviving holder.",
+   "producer": "Mac run-c; block 46914045 (22:06:18 UTC).",
+   "reference": "The same committed overall point.",
+   "consumer": "DemoV1._groupProof; recorded in restart-recovery.json.",
+   "evidence": "executed",
+   "sources": [
+    {"source": "restart_mac.py", "quote": "Kill one measured Mac holder, then recover through fresh dstack admission."}
+   ]
+  },
+  "/restart-mac-c-import-category/transactionHash": {
+   "name": "Recovered Mac category key (run-c)",
+   "authority": "neutral",
+   "authority_label": "group key",
+   "role": "authenticated",
+   "meaning": "run-c received the Mac category key from run-b, another process on the same Mac.",
+   "producer": "Mac run-c; block 46914110 (22:08:28 UTC).",
+   "reference": "The committed Mac category point.",
+   "consumer": "DemoV1._groupProof.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "recover_mac_category.py",
+     "quote": "Restarted Mac recovered its category key from the surviving same-category process"
+    }
+   ],
+   "evidence_note": "Same physical Mac as the donor: two processes, not two devices."
+  }
+ },
+ "mac-original": {
+  "/authData~layout/extensions/apple_cd_hash_hash_01": {
+   "name": "CDHash of the approved build",
+   "authority": "application",
+   "authority_label": "owner CDHash",
+   "role": "compared",
+   "meaning": "SHA-256 CodeDirectory hash 632f97d7… of the running PaperDemo app (run-a), in the enrollment authenticator data.",
+   "producer": "Apple App Attest on the Mac; covered by the nonce in Apple’s credential certificate.",
+   "reference": "MacAppAttestV1 approvedCDHash (immutable). At build it equalled SHA-256(CodeDirectory) of the retained signed app and the codesign output; neither is included (author identity).",
+   "consumer": "MacAppAttestV1.enroll (and every assertion); core.verify_attestation offline.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "core.py",
+     "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+    }
+   ],
+   "authority_note": "The deployer chose this value when deploying the adapter. There is no reproducible build of the app from source here.",
+   "links": [
+    {
+     "label": "approvedCDHash in the deployed adapter",
+     "object": "code",
+     "path": "/MacAppAttestV1/approvedCDHash"
+    }
+   ]
+  },
+  "/attStmt/x5c/0": {
+   "name": "Apple credential certificate",
+   "authority": "manufacturer",
+   "authority_label": "Apple CA 1",
+   "role": "authenticated",
+   "meaning": "Leaf certificate for run-a’s App Attest key, valid 3 days, with the nonce and Mac key-ACL extensions.",
+   "producer": "Apple App Attestation CA 1, at enrollment (issuance needs Apple’s service).",
+   "reference": "Signature under the CA 1 P-384 key compiled into MacAppAttestV1; nonce = SHA-256(authData ‖ SHA-256(enrollment context)); exact Mac ACL bytes.",
+   "consumer": "MacAppAttestV1.enroll (on chain); core.verify_attestation (offline, also CA 1 → Apple root).",
+   "evidence": "executed",
+   "sources": [
+    {"source": "MacAppAttestV1.sol", "quote": "Supported profile: macOS 27, P256 keys, SHA256 CDHash, exact Mac ACL."}
+   ],
+   "authority_note": "CA 1 → Apple root is checked only offline; the contract trusts the CA 1 key directly until its hard-coded expiry (block time ≤ 1899590400).",
+   "evidence_note": "check.py --crypto: pinned constants equal x5c[1]’s key; chain to the Apple root passes at the run date. See the native macOS page for the certificate fields.",
+   "links": [
+    {
+     "label": "Enrollment of run-c after restart",
+     "object": "receipts",
+     "path": "/restart-mac-enroll/logs/0/keyId"
+    }
+   ]
+  },
+  "/authData~layout/rpIdHash": {
+   "name": "App ID hash",
+   "authority": "application",
+   "authority_label": "App ID pin",
+   "role": "compared",
+   "meaning": "SHA-256(\"DC9JH5DRMY.dev.dsmack.provider\"): Team ID and bundle ID.",
+   "producer": "App Attest, from the app’s signed entitlements.",
+   "reference": "appHash immutable in MacAppAttestV1.",
+   "consumer": "AppleAuthData.check.",
+   "evidence": "executed",
+   "sources": [
+    {"source": "AppleAuthData.sol", "quote": "require(rp==appHash,\"app identity\");"}
+   ],
+   "authority_note": "Any build the team signs has this identity; the CDHash is what distinguishes builds.",
+   "links": [
+    {
+     "label": "appHash in the deployed adapter",
+     "object": "code",
+     "path": "/MacAppAttestV1/appHash"
+    }
+   ]
+  },
+  "/authData~layout/attestedCredentialData/credentialId": {
+   "name": "App Attest key id (run-a)",
+   "authority": "neutral",
+   "authority_label": "key binding",
+   "role": "compared",
+   "meaning": "SHA-256 of the attested public key. It is the adapter’s subject: member id = keccak(category ‖ key id).",
+   "producer": "Secure Enclave key generated by run-a.",
+   "reference": "Equals run-a ready.json keyId and the Enrolled event.",
+   "consumer": "MacAppAttestV1 keys[kid]; DemoV1 member id.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "mac_transfer.py",
+     "quote": "assert 'CDHash' in str(e),str(e)"
+    }
+   ],
+   "authority_note": "An installation key, not a physical-Mac identifier: run-a, run-b and run-c on one Mac are three members."
+  }
+ },
+ "policy": {
+  "/mac-policy.json/cdhash": {
+   "name": "Recorded approved CDHash",
+   "authority": "application",
+   "authority_label": "owner CDHash",
+   "role": "compared",
+   "meaning": "The CDHash the deployer approved; copied into the adapter constructor.",
+   "producer": "setup_mac.py at deployment.",
+   "reference": "Equals the approvedCDHash immutable in the retained runtime (check.py).",
+   "consumer": "MacAppAttestV1 (via the immutable).",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "MacAppAttestV1.sol",
+     "quote": "/// Supported profile: macOS 27, P256 keys, SHA256 CDHash, exact Mac ACL."
+    }
+   ],
+   "authority_note": "Changing it requires a new adapter and a new owner-added category.",
+   "links": [
+    {
+     "label": "Immutable in the deployed adapter",
+     "object": "code",
+     "path": "/MacAppAttestV1/approvedCDHash"
+    }
+   ]
+  },
+  "/mac-category.json/policyHash": {
+   "name": "Policy digest (label)",
+   "authority": "neutral",
+   "authority_label": "label only",
+   "role": "compared",
+   "meaning": "keccak256 of the canonical mac-policy.json. Stored as the category’s policy word.",
+   "producer": "setup_mac.py.",
+   "reference": "Recomputed by check.py; the registry never interprets it.",
+   "consumer": "DemoV1 category id = keccak(1, family, policy).",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "id = keccak256(abi.encode(uint256(1), family, policy));"
+    }
+   ]
+  },
+  "/dstack-policy.json/composeHash": {
+   "name": "Allowed compose hash",
+   "authority": "application",
+   "authority_label": "app policy",
+   "role": "compared",
+   "meaning": "SHA-256 of the app-compose manifest 4c9af7aa…: the pinned image digest, the hardened pre-launch script and dstack settings.",
+   "producer": "review_dstack.py and lock_dstack_policy.py from the Base-mainnet app policy.",
+   "reference": "The RTMR3 compose-hash event and the quote mr_config_id in the platform record carry the same value (check.py). The manifest text is omitted (it names the author), so SHA-256(manifest) is not recomputed here.",
+   "consumer": "Phala KMS via the app policy’s isAppAllowed; not DstackAdmissionV1.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DstackApp.verified.sol",
+     "quote": "return (false, \"Compose hash not allowed\");"
+    },
+    {
+     "source": "DstackApp.verified.sol",
+     "quote": "// Optionally require TCB status to be up to date"
+    },
+    {
+     "source": "dstack-security-model.md",
+     "quote": "### TCB status is surfaced, not gated, during verification"
+    },
+    {
+     "source": "dstack-auth-eth-script-README.md",
+     "quote": "`tcbStatus` is not `\"UpToDate\"`. Default is `false`; you can also toggle it"
+    }
+   ],
+   "authority_note": "App-policy owner renounced at Base mainnet block 51403453; upgrades disabled. TCB status was not part of this admission: the locked app policy had requireTcbUpToDate = false (the default), so dstack surfaced the host’s TCB status but did not gate on it; an out-of-date host with the same compose hash and device would also have been admitted. The retained bytes do not show the flag (the initializer emits no event); the value is recorded by the run’s handoff notes and a later read-only call of requireTcbUpToDate().",
+   "links": [
+    {
+     "label": "Compose-hash event in the platform record",
+     "object": "platform",
+     "path": "/tcb_info/event_log/22/event_payload"
+    }
+   ]
+  },
+  "/dstack-policy.json/kmsTrust": {
+   "name": "Recorded KMS trust assumption",
+   "authority": "provider",
+   "authority_label": "Phala KMS",
+   "role": "unchecked",
+   "meaning": "The setup’s own statement of what remains trusted for dstack.",
+   "producer": "setup_dstack.py.",
+   "reference": "None.",
+   "consumer": "None.",
+   "evidence": "documented",
+   "sources": [
+    {"source": "DstackApp.verified.sol", "quote": "bool public requireTcbUpToDate;"}
+   ],
+   "evidence_note": "requireTcbUpToDate is false in the app policy: an out-of-date TCB would not block key release."
+  },
+  "/dstack-policy-locked.json/owner": {
+   "name": "App-policy owner after lock",
+   "authority": "application",
+   "authority_label": "app policy",
+   "role": "compared",
+   "meaning": "Zero address at Base block 51403454.",
+   "producer": "lock_dstack_policy.py after three transactions.",
+   "reference": "OwnershipTransferred(…, 0x0) in the retained receipt.",
+   "consumer": "check.py lock order.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DstackApp.verified.sol",
+     "quote": "require(!_upgradesDisabled, \"Upgrades are permanently disabled\");"
+    }
+   ],
+   "links": [
+    {
+     "label": "Renounce receipt",
+     "object": "receipts",
+     "path": "/dstack-renounce-app-policy/logs/0/newOwner"
+    }
+   ]
+  }
+ },
+ "code": {
+  "/MacAppAttestV1/approvedCDHash": {
+   "name": "approvedCDHash (immutable)",
+   "authority": "application",
+   "authority_label": "owner CDHash",
+   "role": "compared",
+   "meaning": "The CDHash every enrollment and assertion must carry, read from the retained adapter runtime.",
+   "producer": "Deployer, constructor argument; block 46911278.",
+   "reference": "mac-policy.json cdhash; the retained signed app (build time).",
+   "consumer": "AppleAuthData.check via MacAppAttestV1.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "MacAppAttestV1.sol",
+     "quote": "bytes32 public immutable approvedCDHash;"
+    }
+   ],
+   "authority_note": "No setter and no proxy. A different build needs a new adapter; the registry owner must add and enable its category.",
+   "evidence_note": "check.py --crypto: runtime equals the compiled artifact outside immutable slots, its keccak equals the policy value and the CategoryAdded code hash; source keccaks equal compiler metadata."
+  },
+  "/MacAppAttestV1/appHash": {
+   "name": "appHash (immutable)",
+   "authority": "application",
+   "authority_label": "App ID pin",
+   "role": "compared",
+   "meaning": "SHA-256 of the App ID.",
+   "producer": "Deployer.",
+   "reference": "SHA-256(\"DC9JH5DRMY.dev.dsmack.provider\").",
+   "consumer": "AppleAuthData.check.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "MacAppAttestV1.sol",
+     "quote": "/// Direct certificate/assertion verification against the fixed Apple App"
+    }
+   ]
+  },
+  "/MacAppAttestV1/runtimeKeccak": {
+   "name": "Mac adapter code hash",
+   "authority": "neutral",
+   "authority_label": "code hash",
+   "role": "compared",
+   "meaning": "keccak256 of the retained runtime bytecode (eth_getCode at setup).",
+   "producer": "Compiler (solc 0.8.21) and the deployer’s constructor values.",
+   "reference": "mac-policy adapterRuntimeKeccak and CategoryAdded codeHash.",
+   "consumer": "DemoV1.execute codehash check.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "// Adapter must have immutable semantics; proxies are outside this policy."
+    }
+   ]
+  },
+  "/DstackAdmissionV1/kmsRoot": {
+   "name": "kmsRoot (immutable)",
+   "authority": "provider",
+   "authority_label": "Phala KMS",
+   "role": "anchor",
+   "meaning": "Address of the KMS root key that must sign the app key.",
+   "producer": "Deployer; value read from the Base-mainnet KMS manager at setup.",
+   "reference": "dstack-policy kmsRoot.",
+   "consumer": "DstackAdmissionV1 step 2.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DstackAdmissionV1.sol",
+     "quote": "if (_recoverSigner(kmsMsgHash, p.kmsSignature) != kmsRoot) return false;"
+    }
+   ],
+   "authority_note": "Phala operates the KMS; its manager contract governance and OS/device policy are outside this adapter."
+  },
+  "/DstackAdmissionV1/appId": {
+   "name": "appId (immutable)",
+   "authority": "application",
+   "authority_label": "app policy",
+   "role": "compared",
+   "meaning": "dstack app ID 0x2a45f45c…, left-aligned.",
+   "producer": "Deployer.",
+   "reference": "dstack-policy appId.",
+   "consumer": "DstackAdmissionV1.verify.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DstackAdmissionV1.sol",
+     "quote": "require(code == bytes32(appId), \"noncanonical/wrong app id\");"
+    }
+   ]
+  },
+  "/DemoV1/owner": {
+   "name": "Registry owner (immutable)",
+   "authority": "application",
+   "authority_label": "reg. owner",
+   "role": "anchor",
+   "meaning": "The only address that can add categories, enable them, pause, or revoke.",
+   "producer": "Deployer (constructor admin).",
+   "reference": "interop-state.json owner; the same wallet sent every transaction.",
+   "consumer": "DemoV1 onlyOwner.",
+   "evidence": "executed",
+   "sources": [
+    {
+     "source": "DemoV1.sol",
+     "quote": "function setCategoryEnabled(bytes32 id, bool enabled) external onlyOwner {"
+    }
+   ],
+   "authority_note": "The registry owner 0x97883cb4… (an immutable DemoV1 value) can add a category with any adapter, enable or disable it, pause the registry, and revoke members. It cannot change an existing category’s adapter or code hash. The same wallet sponsored every transaction in this run."
+  }
+ },
+ "platform": {
+  "/tcb_info/event_log/22/event_payload": {
+   "name": "RTMR3 compose-hash event",
+   "authority": "application",
+   "authority_label": "app policy",
+   "role": "compared",
+   "meaning": "Compose hash 4c9af7aa…, extended into RTMR3 at boot: SHA-256 of the dstack app-compose manifest (image pinned by digest 7117b370…, the pre-launch script that disables SSH and logins, dstack settings).",
+   "producer": "Deployer’s manifest; measured by the dstack OS into RTMR3 at boot.",
+   "reference": "Equals the only compose hash the locked app policy allows, and the quote mr_config_id. The manifest text is omitted from this copy because its image reference names the author; text → hash is not re-runnable here.",
+   "consumer": "Phala KMS (app policy lookup) before releasing app keys; not the on-chain adapter.",
+   "evidence": "executed",
+   "sources": [
+    {"source": "dstack-security-model.md", "quote": "Your application is measured into RTMR3 as the compose-hash"}
+   ],
+   "authority_note": "The container image was not rebuilt; its digest is pinned in the omitted manifest. sources/pre-launch.sh is the archived source copy; it is not checked against this record.",
+   "links": [
+    {
+     "label": "Allowed compose hash",
+     "object": "policy",
+     "path": "/dstack-policy.json/composeHash"
+    }
+   ]
+  },
+  "/app_certificates/0/quote~td/mr_config_id": {
+   "name": "mr_config_id in the quote body",
+   "authority": "application",
+   "authority_label": "app policy",
+   "role": "compared",
+   "meaning": "0x01 ‖ compose hash ‖ zero padding, read from the TD report at a fixed offset.",
+   "producer": "dstack launcher, set at CVM creation.",
+   "reference": "Compose hash 4c9af7aa….",
+   "consumer": "check.py; the KMS is expected to check it.",
+   "evidence": "executed",
+   "sources": [
+    {"source": "dstack-security-model.md", "quote": "compose-hash matches your docker-compose"}
+   ],
+   "evidence_note": "Parsed from unauthenticated bytes: the quote signature and Intel collateral are not checked here. The Intel canonical-v7 page shows a full quote appraisal for another CVM."
+  },
+  "/app_certificates/0/quote~td/rtmr3": {
+   "name": "RTMR3 in the quote body",
+   "authority": "neutral",
+   "authority_label": "event replay",
+   "role": "compared",
+   "meaning": "Runtime register 3 from the TD report.",
+   "producer": "TDX module, extended by the dstack OS.",
+   "reference": "SHA-384 replay of the ten imr-3 events; equals tcb_info.rtmr3.",
+   "consumer": "check.py.",
+   "evidence": "executed",
+   "sources": [
+    {"source": "dstack-security-model.md", "quote": "RTMR3 event log replays correctly"}
+   ],
+   "evidence_note": "Replay executed; register value unauthenticated without the quote signature."
+  },
+  "/app_certificates/0/quote": {
+   "name": "TDX quote (v4)",
+   "authority": "manufacturer",
+   "authority_label": "Intel (unchk)",
+   "role": "unchecked",
+   "meaning": "The CVM’s TDX quote, embedded in the app certificate record by the platform API.",
+   "producer": "Intel TDX quoting enclave on the Phala host.",
+   "reference": "Intel PCK chain and collateral: not retained for this capture.",
+   "consumer": "Not used by any contract in this run. Phala KMS is expected to verify quotes before releasing keys.",
+   "evidence": "unresolved",
+   "sources": [
+    {"source": "dstack-security-model.md", "quote": "The attestation quote is cryptographically signed by TEE hardware, and verification confirms the signature chain."}
+   ]
+  }
+ }
+}

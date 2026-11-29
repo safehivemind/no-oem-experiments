@@ -1,0 +1,12 @@
+{
+  "pins": {
+    "application": "0x6aa1136a52ec5f556834e35bf8b558a53a0581a4",
+    "category": "0x882c0c9ef17a6cfbbc7feaa449da7f92d32d13e64875614de503a9af5febfb89",
+    "firmware_measurement": "0xdedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af",
+    "lifecycle": 12289,
+    "member_id": "0x4cf1de9ef51aa66e45e39c7cf4b0d9dc549ad93e3574f713764256ac57fb2a64",
+    "root_fingerprint": "0xdbf5f0b3b3fded073c5f19289548e626adcb1f8f5346b93351c2d5775fa72153"
+  },
+  "role": "silabs",
+  "schema": "no-oem-measured-peer-pins-v1"
+}

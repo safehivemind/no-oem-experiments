@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>reconstruct_h5_cert.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="reconstruct_h5_cert.py">raw file</a></p><h1>reconstruct_h5_cert.py</h1><p>Research tool, edge-tee repository (2026-08-18); needs the licensed package&#x27;s stm32_cert.c template to run</p><p>No public URL. Origin: stm32h5-stirot/host/reconstruct_h5_cert.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Reconstruct an STM32H5 DUA X.509 leaf off-chip from a raw PACK dump.</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> Same trick as the U3 path (../../stm32u3-dua/host/reconstruct_cert.py): the chip</span>
+<span id="L5"><a href="#L5">    5</a> stores no whole certificate, only the per-die fields, and ST&#x27;s firmware utility</span>
+<span id="L6"><a href="#L6">    6</a> `UTIL_CERT_GetCertificate` merges them into a fixed DER template. This is a port</span>
+<span id="L7"><a href="#L7">    7</a> of that merge, so a 512-byte SWD read of the PACK region is enough — no firmware,</span>
+<span id="L8"><a href="#L8">    8</a> no Secure Manager, no CubeProgrammer.</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a> H5 exposes TWO certs, unlike U3:</span>
+<span id="L11"><a href="#L11">   11</a>   user        PACK2 0x0BF9FC00 -&gt; issuer &quot;ST CA 01 for STM32 User&quot;, root PUBLISHED</span>
+<span id="L12"><a href="#L12">   12</a>   initattest  PACK1 0x0BF9FE00 -&gt; issuer is the init-attestation CA, NDA-gated</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a> Templates and offsets come from the X-CUBE-SEC-M-H5 package (stm32_cert.c) and</span>
+<span id="L15"><a href="#L15">   15</a> stm32h573xx.h, so they cannot drift from ST&#x27;s source.</span>
+<span id="L16"><a href="#L16">   16</a> &quot;&quot;&quot;</span>
+<span id="L17"><a href="#L17">   17</a> import argparse</span>
+<span id="L18"><a href="#L18">   18</a> import re</span>
+<span id="L19"><a href="#L19">   19</a> from pathlib import Path</span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a> from cryptography import x509</span>
+<span id="L22"><a href="#L22">   22</a> from cryptography.hazmat.primitives import serialization</span>
+<span id="L23"><a href="#L23">   23</a> from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature</span>
+<span id="L24"><a href="#L24">   24</a> </span>
+<span id="L25"><a href="#L25">   25</a> PKG = Path(__file__).resolve().parent.parent / &quot;x-cube-sec-m-h5/X-CUBE-SEC-M-H5_V2.1.0&quot;</span>
+<span id="L26"><a href="#L26">   26</a> CERT_C = PKG / &quot;Utilities/Certificates/stm32_cert.c&quot;</span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a> # (template symbol, blob pubkey/sign/serial offsets, template offsets)</span>
+<span id="L29"><a href="#L29">   29</a> # blob offsets   : stm32h573xx.h CERT_ST_DUA_*_OFFSET</span>
+<span id="L30"><a href="#L30">   30</a> # template offset: stm32_cert.c CERT_TEMP_OFFSET_* (serial, ca_nb, val_start, val_end, subject, pub)</span>
+<span id="L31"><a href="#L31">   31</a> KINDS = {</span>
+<span id="L32"><a href="#L32">   32</a>     &quot;user&quot;: dict(</span>
+<span id="L33"><a href="#L33">   33</a>         symbol=&quot;CertDuaUser&quot;,</span>
+<span id="L34"><a href="#L34">   34</a>         blob=(12, 76, 140),</span>
+<span id="L35"><a href="#L35">   35</a>         tmpl=(15, 101, 122, 139, 225, 272),</span>
+<span id="L36"><a href="#L36">   36</a>     ),</span>
+<span id="L37"><a href="#L37">   37</a>     &quot;initattest&quot;: dict(</span>
+<span id="L38"><a href="#L38">   38</a>         symbol=&quot;CertDuaInitAttest&quot;,</span>
+<span id="L39"><a href="#L39">   39</a>         blob=(152, 216, 484),</span>
+<span id="L40"><a href="#L40">   40</a>         tmpl=(15, 101, 137, 154, 255, 302),</span>
+<span id="L41"><a href="#L41">   41</a>     ),</span>
+<span id="L42"><a href="#L42">   42</a> }</span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a> SERIAL_LEN, COORD, VALIDITY_YEARS = 10, 32, 30</span>
+<span id="L45"><a href="#L45">   45</a> X509_EXT_NO_CA = bytes.fromhex(&quot;a310300e300c0603551d130101ff04023000&quot;)</span>
+<span id="L46"><a href="#L46">   46</a> X509_SIG_OID = bytes.fromhex(&quot;300a06082a8648ce3d040302&quot;)</span>
+<span id="L47"><a href="#L47">   47</a> NIBBLE = b&quot;0123456789abcdef&quot;</span>
+<span id="L48"><a href="#L48">   48</a> </span>
+<span id="L49"><a href="#L49">   49</a> </span>
+<span id="L50"><a href="#L50">   50</a> def load_template(symbol: str) -&gt; bytes:</span>
+<span id="L51"><a href="#L51">   51</a>     src = CERT_C.read_text()</span>
+<span id="L52"><a href="#L52">   52</a>     body = re.search(rf&quot;{symbol}\[\]\s*=\s*\{{(.*?)\}}&quot;, src, re.S).group(1)</span>
+<span id="L53"><a href="#L53">   53</a>     return bytes(int(b, 16) for b in re.findall(r&quot;0x([0-9a-fA-F]{2})&quot;, body))</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> def reconstruct(pack: bytes, kind: str) -&gt; bytes:</span>
+<span id="L57"><a href="#L57">   57</a>     k = KINDS[kind]</span>
+<span id="L58"><a href="#L58">   58</a>     pub_off, sig_off, ser_off = k[&quot;blob&quot;]</span>
+<span id="L59"><a href="#L59">   59</a>     t_serial, t_ca_nb, t_val_start, t_val_end, t_subject, t_pub = k[&quot;tmpl&quot;]</span>
+<span id="L60"><a href="#L60">   60</a>     template = load_template(k[&quot;symbol&quot;])</span>
+<span id="L61"><a href="#L61">   61</a>     assert len(template) == t_pub + 2 * COORD, (</span>
+<span id="L62"><a href="#L62">   62</a>         f&quot;{k[&#x27;symbol&#x27;]} is {len(template)} bytes, expected {t_pub + 2 * COORD}&quot;</span>
+<span id="L63"><a href="#L63">   63</a>     )</span>
+<span id="L64"><a href="#L64">   64</a> </span>
+<span id="L65"><a href="#L65">   65</a>     serial = pack[ser_off:ser_off + SERIAL_LEN]</span>
+<span id="L66"><a href="#L66">   66</a>     pub = pack[pub_off:pub_off + 2 * COORD]</span>
+<span id="L67"><a href="#L67">   67</a>     raw_sig = pack[sig_off:sig_off + 2 * COORD]</span>
+<span id="L68"><a href="#L68">   68</a> </span>
+<span id="L69"><a href="#L69">   69</a>     cert = bytearray(template)</span>
+<span id="L70"><a href="#L70">   70</a>     cert[t_serial:t_serial + SERIAL_LEN] = serial</span>
+<span id="L71"><a href="#L71">   71</a>     cert[t_ca_nb] = NIBBLE[serial[0] &gt;&gt; 4]</span>
+<span id="L72"><a href="#L72">   72</a>     cert[t_ca_nb + 1] = NIBBLE[serial[0] &amp; 0xF]</span>
+<span id="L73"><a href="#L73">   73</a>     yr = serial[1]</span>
+<span id="L74"><a href="#L74">   74</a>     cert[t_val_start] = (yr // 10) + 0x30</span>
+<span id="L75"><a href="#L75">   75</a>     cert[t_val_start + 1] = (yr % 10) + 0x30</span>
+<span id="L76"><a href="#L76">   76</a>     ey = yr + VALIDITY_YEARS</span>
+<span id="L77"><a href="#L77">   77</a>     cert[t_val_end] = (ey // 10) + 0x30</span>
+<span id="L78"><a href="#L78">   78</a>     cert[t_val_end + 1] = (ey % 10) + 0x30</span>
+<span id="L79"><a href="#L79">   79</a>     j = t_subject</span>
+<span id="L80"><a href="#L80">   80</a>     for b in serial:</span>
+<span id="L81"><a href="#L81">   81</a>         cert[j] = NIBBLE[b &gt;&gt; 4]</span>
+<span id="L82"><a href="#L82">   82</a>         cert[j + 1] = NIBBLE[b &amp; 0xF]</span>
+<span id="L83"><a href="#L83">   83</a>         j += 2</span>
+<span id="L84"><a href="#L84">   84</a>     cert[t_pub:t_pub + 2 * COORD] = pub</span>
+<span id="L85"><a href="#L85">   85</a> </span>
+<span id="L86"><a href="#L86">   86</a>     der_sig = encode_dss_signature(</span>
+<span id="L87"><a href="#L87">   87</a>         int.from_bytes(raw_sig[:COORD], &quot;big&quot;), int.from_bytes(raw_sig[COORD:], &quot;big&quot;)</span>
+<span id="L88"><a href="#L88">   88</a>     )</span>
+<span id="L89"><a href="#L89">   89</a>     out = bytearray(bytes(cert) + X509_EXT_NO_CA + X509_SIG_OID</span>
+<span id="L90"><a href="#L90">   90</a>                     + bytes([0x03, len(der_sig) + 1, 0x00]) + der_sig)</span>
+<span id="L91"><a href="#L91">   91</a>     out[2] = ((len(out) - 4) &gt;&gt; 8) &amp; 0xFF</span>
+<span id="L92"><a href="#L92">   92</a>     out[3] = (len(out) - 4) &amp; 0xFF</span>
+<span id="L93"><a href="#L93">   93</a>     return bytes(out)</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a> </span>
+<span id="L96"><a href="#L96">   96</a> def main() -&gt; None:</span>
+<span id="L97"><a href="#L97">   97</a>     ap = argparse.ArgumentParser(description=__doc__,</span>
+<span id="L98"><a href="#L98">   98</a>                                  formatter_class=argparse.RawDescriptionHelpFormatter)</span>
+<span id="L99"><a href="#L99">   99</a>     ap.add_argument(&quot;--pack&quot;, required=True, help=&quot;512-byte PACK dump&quot;)</span>
+<span id="L100"><a href="#L100">  100</a>     ap.add_argument(&quot;--kind&quot;, required=True, choices=sorted(KINDS))</span>
+<span id="L101"><a href="#L101">  101</a>     ap.add_argument(&quot;--out&quot;, required=True, help=&quot;output leaf PEM&quot;)</span>
+<span id="L102"><a href="#L102">  102</a>     args = ap.parse_args()</span>
+<span id="L103"><a href="#L103">  103</a> </span>
+<span id="L104"><a href="#L104">  104</a>     pack = Path(args.pack).read_bytes()</span>
+<span id="L105"><a href="#L105">  105</a>     assert len(pack) &gt;= 0x200, f&quot;need &gt;= 512 bytes, got {len(pack)}&quot;</span>
+<span id="L106"><a href="#L106">  106</a>     c = x509.load_der_x509_certificate(reconstruct(pack, args.kind))</span>
+<span id="L107"><a href="#L107">  107</a>     Path(args.out).write_bytes(c.public_bytes(serialization.Encoding.PEM))</span>
+<span id="L108"><a href="#L108">  108</a>     print(f&quot;reconstructed {args.kind} leaf -&gt; {args.out}&quot;)</span>
+<span id="L109"><a href="#L109">  109</a>     print(f&quot;  subject: {c.subject.rfc4514_string()}&quot;)</span>
+<span id="L110"><a href="#L110">  110</a>     print(f&quot;  issuer : {c.issuer.rfc4514_string()}&quot;)</span>
+<span id="L111"><a href="#L111">  111</a>     print(f&quot;  serial : {c.serial_number:x}&quot;)</span>
+<span id="L112"><a href="#L112">  112</a> </span>
+<span id="L113"><a href="#L113">  113</a> </span>
+<span id="L114"><a href="#L114">  114</a> if __name__ == &quot;__main__&quot;:</span>
+<span id="L115"><a href="#L115">  115</a>     main()</span></pre>

@@ -1,0 +1,105 @@
+[
+  {
+    "file": "auction0-tx.json",
+    "rpc": "https://sepolia.base.org",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "eth_getTransactionByHash",
+      "params": [
+        "0x5b9ce764f6eeab6d343c71f5fbb10b723245238577f3a746d2e7c91970455973"
+      ]
+    },
+    "fetched_at": "2026-09-23T21:47:16+00:00",
+    "sha256": "e73e45eb105a030878cbb08eedc48dc09688ad1f4bee97c52db97ee7e751354f"
+  },
+  {
+    "file": "auction0-receipt.json",
+    "rpc": "https://sepolia.base.org",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "eth_getTransactionReceipt",
+      "params": [
+        "0x5b9ce764f6eeab6d343c71f5fbb10b723245238577f3a746d2e7c91970455973"
+      ]
+    },
+    "fetched_at": "2026-09-23T21:47:16+00:00",
+    "sha256": "7a9e099728adee1e93e503c3c6f0a87321d0fcf3df267814ea0fe6591360cf34"
+  },
+  {
+    "file": "auction0-block-pruned-sepolia.base.org.json",
+    "rpc": "https://sepolia.base.org",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0x2a801c8",
+        false
+      ]
+    },
+    "fetched_at": "2026-09-23T21:47:16+00:00",
+    "sha256": "73ad60c3f72760c47747db38db8df6fce0a69a6e36e8bc823d1f7b4009744a4a"
+  },
+  {
+    "file": "auction0-block.json",
+    "rpc": "https://base-sepolia-public.nodies.app",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0x2a801c8",
+        false
+      ]
+    },
+    "fetched_at": "2026-09-23T21:47:16+00:00",
+    "sha256": "53802367bebadeac6103fef2ca2435fcf38e2608dfb6f9dabacfe49e8773e455",
+    "block_number": 44564936
+  },
+  {
+    "file": "auction2-tx.json",
+    "rpc": "https://sepolia.base.org",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "eth_getTransactionByHash",
+      "params": [
+        "0x5f9776d0012ef2a2dac283a266c0470b13749a20815de20ff876b45aee721c01"
+      ]
+    },
+    "fetched_at": "2026-09-23T21:47:16+00:00",
+    "sha256": "6dae501818842613367b144f60fe4e4b89c28ab561c580a0dbac7a601f68a753"
+  },
+  {
+    "file": "auction2-receipt.json",
+    "rpc": "https://sepolia.base.org",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "eth_getTransactionReceipt",
+      "params": [
+        "0x5f9776d0012ef2a2dac283a266c0470b13749a20815de20ff876b45aee721c01"
+      ]
+    },
+    "fetched_at": "2026-09-23T21:47:16+00:00",
+    "sha256": "0246f3e52444bb735918924042766f1e5040dd701f1f6b9ff54bf3159c7599ac"
+  },
+  {
+    "file": "auction2-block.json",
+    "rpc": "https://base-sepolia-public.nodies.app",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0x2a802b2",
+        false
+      ]
+    },
+    "fetched_at": "2026-09-23T21:47:17+00:00",
+    "sha256": "0be445e12ca9317ead86a0ff4825ddf1a0ea3f596655d3cc45f10a23bdc6f1f1",
+    "block_number": 44565170
+  }
+]

@@ -1,0 +1,302 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>sigstore-python-dsse.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="sigstore-python-dsse.py">raw file</a></p><h1>sigstore-python-dsse.py</h1><p>sigstore-python 4.2.0 as installed from the PyPI wheel (site-packages copy, 2026-09-23); not compared with the v4.2.0 git tag (no network)</p><p><a href="https://github.com/sigstore/sigstore-python/blob/v4.2.0/sigstore/dsse/__init__.py">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> # Copyright 2022 The Sigstore Authors</span>
+<span id="L2"><a href="#L2">    2</a> #</span>
+<span id="L3"><a href="#L3">    3</a> # Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span>
+<span id="L4"><a href="#L4">    4</a> # you may not use this file except in compliance with the License.</span>
+<span id="L5"><a href="#L5">    5</a> # You may obtain a copy of the License at</span>
+<span id="L6"><a href="#L6">    6</a> #</span>
+<span id="L7"><a href="#L7">    7</a> #      http://www.apache.org/licenses/LICENSE-2.0</span>
+<span id="L8"><a href="#L8">    8</a> #</span>
+<span id="L9"><a href="#L9">    9</a> # Unless required by applicable law or agreed to in writing, software</span>
+<span id="L10"><a href="#L10">   10</a> # distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span>
+<span id="L11"><a href="#L11">   11</a> # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span id="L12"><a href="#L12">   12</a> # See the License for the specific language governing permissions and</span>
+<span id="L13"><a href="#L13">   13</a> # limitations under the License.</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> &quot;&quot;&quot;</span>
+<span id="L16"><a href="#L16">   16</a> Functionality for building and manipulating in-toto Statements and DSSE envelopes.</span>
+<span id="L17"><a href="#L17">   17</a> &quot;&quot;&quot;</span>
+<span id="L18"><a href="#L18">   18</a> </span>
+<span id="L19"><a href="#L19">   19</a> from __future__ import annotations</span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a> import base64</span>
+<span id="L22"><a href="#L22">   22</a> import logging</span>
+<span id="L23"><a href="#L23">   23</a> from typing import Any, Literal, Optional</span>
+<span id="L24"><a href="#L24">   24</a> </span>
+<span id="L25"><a href="#L25">   25</a> from cryptography.exceptions import InvalidSignature</span>
+<span id="L26"><a href="#L26">   26</a> from cryptography.hazmat.primitives import hashes</span>
+<span id="L27"><a href="#L27">   27</a> from cryptography.hazmat.primitives.asymmetric import ec</span>
+<span id="L28"><a href="#L28">   28</a> from pydantic import BaseModel, ConfigDict, Field, RootModel, StrictStr, ValidationError</span>
+<span id="L29"><a href="#L29">   29</a> from sigstore_models.common.v1 import HashAlgorithm</span>
+<span id="L30"><a href="#L30">   30</a> from sigstore_models.intoto import Envelope as _Envelope</span>
+<span id="L31"><a href="#L31">   31</a> from sigstore_models.intoto import Signature as _Signature</span>
+<span id="L32"><a href="#L32">   32</a> </span>
+<span id="L33"><a href="#L33">   33</a> from sigstore.errors import Error, VerificationError</span>
+<span id="L34"><a href="#L34">   34</a> from sigstore.hashes import Hashed</span>
+<span id="L35"><a href="#L35">   35</a> </span>
+<span id="L36"><a href="#L36">   36</a> _logger = logging.getLogger(__name__)</span>
+<span id="L37"><a href="#L37">   37</a> </span>
+<span id="L38"><a href="#L38">   38</a> Digest = Literal[&quot;sha256&quot;, &quot;sha384&quot;, &quot;sha512&quot;, &quot;sha3_256&quot;, &quot;sha3_384&quot;, &quot;sha3_512&quot;]</span>
+<span id="L39"><a href="#L39">   39</a> &quot;&quot;&quot;</span>
+<span id="L40"><a href="#L40">   40</a> NOTE: in-toto&#x27;s DigestSet contains all kinds of hash algorithms that</span>
+<span id="L41"><a href="#L41">   41</a> we intentionally do not support. This model is limited to common members of the</span>
+<span id="L42"><a href="#L42">   42</a> SHA-2 and SHA-3 family that are at least as strong as SHA-256.</span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a> See: &lt;https://github.com/in-toto/attestation/blob/main/spec/v1/digest_set.md&gt;</span>
+<span id="L45"><a href="#L45">   45</a> &quot;&quot;&quot;</span>
+<span id="L46"><a href="#L46">   46</a> </span>
+<span id="L47"><a href="#L47">   47</a> DigestSet = RootModel[dict[Digest, str]]</span>
+<span id="L48"><a href="#L48">   48</a> &quot;&quot;&quot;</span>
+<span id="L49"><a href="#L49">   49</a> An internal validation model for in-toto subject digest sets.</span>
+<span id="L50"><a href="#L50">   50</a> &quot;&quot;&quot;</span>
+<span id="L51"><a href="#L51">   51</a> </span>
+<span id="L52"><a href="#L52">   52</a> </span>
+<span id="L53"><a href="#L53">   53</a> class Subject(BaseModel):</span>
+<span id="L54"><a href="#L54">   54</a>     &quot;&quot;&quot;</span>
+<span id="L55"><a href="#L55">   55</a>     A single in-toto statement subject.</span>
+<span id="L56"><a href="#L56">   56</a>     &quot;&quot;&quot;</span>
+<span id="L57"><a href="#L57">   57</a> </span>
+<span id="L58"><a href="#L58">   58</a>     name: Optional[StrictStr]  # noqa: UP045</span>
+<span id="L59"><a href="#L59">   59</a>     digest: DigestSet = Field(...)</span>
+<span id="L60"><a href="#L60">   60</a> </span>
+<span id="L61"><a href="#L61">   61</a> </span>
+<span id="L62"><a href="#L62">   62</a> class _Statement(BaseModel):</span>
+<span id="L63"><a href="#L63">   63</a>     &quot;&quot;&quot;</span>
+<span id="L64"><a href="#L64">   64</a>     An internal validation model for in-toto statements.</span>
+<span id="L65"><a href="#L65">   65</a>     &quot;&quot;&quot;</span>
+<span id="L66"><a href="#L66">   66</a> </span>
+<span id="L67"><a href="#L67">   67</a>     model_config = ConfigDict(populate_by_name=True)</span>
+<span id="L68"><a href="#L68">   68</a> </span>
+<span id="L69"><a href="#L69">   69</a>     type_: Literal[&quot;https://in-toto.io/Statement/v1&quot;] = Field(..., alias=&quot;_type&quot;)</span>
+<span id="L70"><a href="#L70">   70</a>     subjects: list[Subject] = Field(..., min_length=1, alias=&quot;subject&quot;)</span>
+<span id="L71"><a href="#L71">   71</a>     predicate_type: StrictStr = Field(..., alias=&quot;predicateType&quot;)</span>
+<span id="L72"><a href="#L72">   72</a>     predicate: Optional[dict[str, Any]] = Field(None, alias=&quot;predicate&quot;)  # noqa: UP045</span>
+<span id="L73"><a href="#L73">   73</a> </span>
+<span id="L74"><a href="#L74">   74</a> </span>
+<span id="L75"><a href="#L75">   75</a> class Statement:</span>
+<span id="L76"><a href="#L76">   76</a>     &quot;&quot;&quot;</span>
+<span id="L77"><a href="#L77">   77</a>     Represents an in-toto statement.</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a>     This type deals with opaque bytes to ensure that the encoding does not</span>
+<span id="L80"><a href="#L80">   80</a>     change, but Statements are internally checked for conformance against</span>
+<span id="L81"><a href="#L81">   81</a>     the JSON object layout defined in the in-toto attestation spec.</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a>     See: &lt;https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md&gt;</span>
+<span id="L84"><a href="#L84">   84</a>     &quot;&quot;&quot;</span>
+<span id="L85"><a href="#L85">   85</a> </span>
+<span id="L86"><a href="#L86">   86</a>     def __init__(self, contents: bytes | _Statement) -&gt; None:</span>
+<span id="L87"><a href="#L87">   87</a>         &quot;&quot;&quot;</span>
+<span id="L88"><a href="#L88">   88</a>         Construct a new Statement.</span>
+<span id="L89"><a href="#L89">   89</a> </span>
+<span id="L90"><a href="#L90">   90</a>         This takes an opaque `bytes` containing the statement; use</span>
+<span id="L91"><a href="#L91">   91</a>         `StatementBuilder` to manually construct an in-toto statement</span>
+<span id="L92"><a href="#L92">   92</a>         from constituent pieces.</span>
+<span id="L93"><a href="#L93">   93</a>         &quot;&quot;&quot;</span>
+<span id="L94"><a href="#L94">   94</a>         if isinstance(contents, bytes):</span>
+<span id="L95"><a href="#L95">   95</a>             self._contents = contents</span>
+<span id="L96"><a href="#L96">   96</a>             try:</span>
+<span id="L97"><a href="#L97">   97</a>                 self._inner = _Statement.model_validate_json(contents)</span>
+<span id="L98"><a href="#L98">   98</a>             except ValidationError:</span>
+<span id="L99"><a href="#L99">   99</a>                 raise Error(&quot;malformed in-toto statement&quot;)</span>
+<span id="L100"><a href="#L100">  100</a>         else:</span>
+<span id="L101"><a href="#L101">  101</a>             self._contents = contents.model_dump_json(by_alias=True).encode()</span>
+<span id="L102"><a href="#L102">  102</a>             self._inner = contents</span>
+<span id="L103"><a href="#L103">  103</a> </span>
+<span id="L104"><a href="#L104">  104</a>     def _matches_digest(self, digest: Hashed) -&gt; bool:</span>
+<span id="L105"><a href="#L105">  105</a>         &quot;&quot;&quot;</span>
+<span id="L106"><a href="#L106">  106</a>         Returns a boolean indicating whether this in-toto Statement contains a subject</span>
+<span id="L107"><a href="#L107">  107</a>         matching the given digest. The subject&#x27;s name is **not** checked.</span>
+<span id="L108"><a href="#L108">  108</a> </span>
+<span id="L109"><a href="#L109">  109</a>         No digests other than SHA256 are currently supported.</span>
+<span id="L110"><a href="#L110">  110</a>         &quot;&quot;&quot;</span>
+<span id="L111"><a href="#L111">  111</a>         if digest.algorithm != HashAlgorithm.SHA2_256:</span>
+<span id="L112"><a href="#L112">  112</a>             raise VerificationError(f&quot;unexpected digest algorithm: {digest.algorithm}&quot;)</span>
+<span id="L113"><a href="#L113">  113</a> </span>
+<span id="L114"><a href="#L114">  114</a>         for sub in self._inner.subjects:</span>
+<span id="L115"><a href="#L115">  115</a>             sub_digest = sub.digest.root.get(&quot;sha256&quot;)</span>
+<span id="L116"><a href="#L116">  116</a>             if sub_digest is None:</span>
+<span id="L117"><a href="#L117">  117</a>                 continue</span>
+<span id="L118"><a href="#L118">  118</a>             if sub_digest == digest.digest.hex():</span>
+<span id="L119"><a href="#L119">  119</a>                 return True</span>
+<span id="L120"><a href="#L120">  120</a> </span>
+<span id="L121"><a href="#L121">  121</a>         return False</span>
+<span id="L122"><a href="#L122">  122</a> </span>
+<span id="L123"><a href="#L123">  123</a>     def _pae(self) -&gt; bytes:</span>
+<span id="L124"><a href="#L124">  124</a>         &quot;&quot;&quot;</span>
+<span id="L125"><a href="#L125">  125</a>         Construct the PAE encoding for this statement.</span>
+<span id="L126"><a href="#L126">  126</a>         &quot;&quot;&quot;</span>
+<span id="L127"><a href="#L127">  127</a> </span>
+<span id="L128"><a href="#L128">  128</a>         return _pae(Envelope._TYPE, self._contents)</span>
+<span id="L129"><a href="#L129">  129</a> </span>
+<span id="L130"><a href="#L130">  130</a> </span>
+<span id="L131"><a href="#L131">  131</a> class StatementBuilder:</span>
+<span id="L132"><a href="#L132">  132</a>     &quot;&quot;&quot;</span>
+<span id="L133"><a href="#L133">  133</a>     A builder-style API for constructing in-toto Statements.</span>
+<span id="L134"><a href="#L134">  134</a>     &quot;&quot;&quot;</span>
+<span id="L135"><a href="#L135">  135</a> </span>
+<span id="L136"><a href="#L136">  136</a>     def __init__(</span>
+<span id="L137"><a href="#L137">  137</a>         self,</span>
+<span id="L138"><a href="#L138">  138</a>         subjects: list[Subject] | None = None,</span>
+<span id="L139"><a href="#L139">  139</a>         predicate_type: str | None = None,</span>
+<span id="L140"><a href="#L140">  140</a>         predicate: dict[str, Any] | None = None,</span>
+<span id="L141"><a href="#L141">  141</a>     ):</span>
+<span id="L142"><a href="#L142">  142</a>         &quot;&quot;&quot;</span>
+<span id="L143"><a href="#L143">  143</a>         Create a new `StatementBuilder`.</span>
+<span id="L144"><a href="#L144">  144</a>         &quot;&quot;&quot;</span>
+<span id="L145"><a href="#L145">  145</a>         self._subjects = subjects or []</span>
+<span id="L146"><a href="#L146">  146</a>         self._predicate_type = predicate_type</span>
+<span id="L147"><a href="#L147">  147</a>         self._predicate = predicate</span>
+<span id="L148"><a href="#L148">  148</a> </span>
+<span id="L149"><a href="#L149">  149</a>     def subjects(self, subjects: list[Subject]) -&gt; StatementBuilder:</span>
+<span id="L150"><a href="#L150">  150</a>         &quot;&quot;&quot;</span>
+<span id="L151"><a href="#L151">  151</a>         Configure the subjects for this builder.</span>
+<span id="L152"><a href="#L152">  152</a>         &quot;&quot;&quot;</span>
+<span id="L153"><a href="#L153">  153</a>         self._subjects = subjects</span>
+<span id="L154"><a href="#L154">  154</a>         return self</span>
+<span id="L155"><a href="#L155">  155</a> </span>
+<span id="L156"><a href="#L156">  156</a>     def predicate_type(self, predicate_type: str) -&gt; StatementBuilder:</span>
+<span id="L157"><a href="#L157">  157</a>         &quot;&quot;&quot;</span>
+<span id="L158"><a href="#L158">  158</a>         Configure the predicate type for this builder.</span>
+<span id="L159"><a href="#L159">  159</a>         &quot;&quot;&quot;</span>
+<span id="L160"><a href="#L160">  160</a>         self._predicate_type = predicate_type</span>
+<span id="L161"><a href="#L161">  161</a>         return self</span>
+<span id="L162"><a href="#L162">  162</a> </span>
+<span id="L163"><a href="#L163">  163</a>     def predicate(self, predicate: dict[str, Any]) -&gt; StatementBuilder:</span>
+<span id="L164"><a href="#L164">  164</a>         &quot;&quot;&quot;</span>
+<span id="L165"><a href="#L165">  165</a>         Configure the predicate for this builder.</span>
+<span id="L166"><a href="#L166">  166</a>         &quot;&quot;&quot;</span>
+<span id="L167"><a href="#L167">  167</a>         self._predicate = predicate</span>
+<span id="L168"><a href="#L168">  168</a>         return self</span>
+<span id="L169"><a href="#L169">  169</a> </span>
+<span id="L170"><a href="#L170">  170</a>     def build(self) -&gt; Statement:</span>
+<span id="L171"><a href="#L171">  171</a>         &quot;&quot;&quot;</span>
+<span id="L172"><a href="#L172">  172</a>         Build a `Statement` from the builder&#x27;s state.</span>
+<span id="L173"><a href="#L173">  173</a>         &quot;&quot;&quot;</span>
+<span id="L174"><a href="#L174">  174</a>         try:</span>
+<span id="L175"><a href="#L175">  175</a>             stmt = _Statement(</span>
+<span id="L176"><a href="#L176">  176</a>                 type_=&quot;https://in-toto.io/Statement/v1&quot;,</span>
+<span id="L177"><a href="#L177">  177</a>                 subjects=self._subjects,</span>
+<span id="L178"><a href="#L178">  178</a>                 predicate_type=self._predicate_type,</span>
+<span id="L179"><a href="#L179">  179</a>                 predicate=self._predicate,</span>
+<span id="L180"><a href="#L180">  180</a>             )</span>
+<span id="L181"><a href="#L181">  181</a>         except ValidationError as e:</span>
+<span id="L182"><a href="#L182">  182</a>             raise Error(f&quot;invalid statement: {e}&quot;)</span>
+<span id="L183"><a href="#L183">  183</a> </span>
+<span id="L184"><a href="#L184">  184</a>         return Statement(stmt)</span>
+<span id="L185"><a href="#L185">  185</a> </span>
+<span id="L186"><a href="#L186">  186</a> </span>
+<span id="L187"><a href="#L187">  187</a> class InvalidEnvelope(Error):</span>
+<span id="L188"><a href="#L188">  188</a>     &quot;&quot;&quot;</span>
+<span id="L189"><a href="#L189">  189</a>     Raised when the associated `Envelope` is invalid in some way.</span>
+<span id="L190"><a href="#L190">  190</a>     &quot;&quot;&quot;</span>
+<span id="L191"><a href="#L191">  191</a> </span>
+<span id="L192"><a href="#L192">  192</a> </span>
+<span id="L193"><a href="#L193">  193</a> class Envelope:</span>
+<span id="L194"><a href="#L194">  194</a>     &quot;&quot;&quot;</span>
+<span id="L195"><a href="#L195">  195</a>     Represents a DSSE envelope.</span>
+<span id="L196"><a href="#L196">  196</a> </span>
+<span id="L197"><a href="#L197">  197</a>     This class cannot be constructed directly; you must use `sign` or `from_json`.</span>
+<span id="L198"><a href="#L198">  198</a> </span>
+<span id="L199"><a href="#L199">  199</a>     See: &lt;https://github.com/secure-systems-lab/dsse/blob/v1.0.0/envelope.md&gt;</span>
+<span id="L200"><a href="#L200">  200</a>     &quot;&quot;&quot;</span>
+<span id="L201"><a href="#L201">  201</a> </span>
+<span id="L202"><a href="#L202">  202</a>     _TYPE = &quot;application/vnd.in-toto+json&quot;</span>
+<span id="L203"><a href="#L203">  203</a> </span>
+<span id="L204"><a href="#L204">  204</a>     def __init__(self, inner: _Envelope) -&gt; None:</span>
+<span id="L205"><a href="#L205">  205</a>         &quot;&quot;&quot;</span>
+<span id="L206"><a href="#L206">  206</a>         @private</span>
+<span id="L207"><a href="#L207">  207</a>         &quot;&quot;&quot;</span>
+<span id="L208"><a href="#L208">  208</a> </span>
+<span id="L209"><a href="#L209">  209</a>         self._inner = inner</span>
+<span id="L210"><a href="#L210">  210</a>         self._verify()</span>
+<span id="L211"><a href="#L211">  211</a> </span>
+<span id="L212"><a href="#L212">  212</a>     def _verify(self) -&gt; None:</span>
+<span id="L213"><a href="#L213">  213</a>         &quot;&quot;&quot;</span>
+<span id="L214"><a href="#L214">  214</a>         Verify and load the Envelope.</span>
+<span id="L215"><a href="#L215">  215</a>         &quot;&quot;&quot;</span>
+<span id="L216"><a href="#L216">  216</a>         if len(self._inner.signatures) != 1:</span>
+<span id="L217"><a href="#L217">  217</a>             raise InvalidEnvelope(&quot;envelope must contain exactly one signature&quot;)</span>
+<span id="L218"><a href="#L218">  218</a> </span>
+<span id="L219"><a href="#L219">  219</a>         if not self._inner.signatures[0].sig:</span>
+<span id="L220"><a href="#L220">  220</a>             raise InvalidEnvelope(&quot;envelope signature must be non-empty&quot;)</span>
+<span id="L221"><a href="#L221">  221</a> </span>
+<span id="L222"><a href="#L222">  222</a>         self._signature_bytes = self._inner.signatures[0].sig</span>
+<span id="L223"><a href="#L223">  223</a> </span>
+<span id="L224"><a href="#L224">  224</a>     @classmethod</span>
+<span id="L225"><a href="#L225">  225</a>     def _from_json(cls, contents: bytes | str) -&gt; Envelope:</span>
+<span id="L226"><a href="#L226">  226</a>         &quot;&quot;&quot;Return a DSSE envelope from the given JSON representation.&quot;&quot;&quot;</span>
+<span id="L227"><a href="#L227">  227</a>         inner = _Envelope.from_json(contents)</span>
+<span id="L228"><a href="#L228">  228</a>         return cls(inner)</span>
+<span id="L229"><a href="#L229">  229</a> </span>
+<span id="L230"><a href="#L230">  230</a>     def to_json(self) -&gt; str:</span>
+<span id="L231"><a href="#L231">  231</a>         &quot;&quot;&quot;</span>
+<span id="L232"><a href="#L232">  232</a>         Return a JSON string with this DSSE envelope&#x27;s contents.</span>
+<span id="L233"><a href="#L233">  233</a>         &quot;&quot;&quot;</span>
+<span id="L234"><a href="#L234">  234</a>         return self._inner.to_json()</span>
+<span id="L235"><a href="#L235">  235</a> </span>
+<span id="L236"><a href="#L236">  236</a>     def __eq__(self, other: object) -&gt; bool:</span>
+<span id="L237"><a href="#L237">  237</a>         &quot;&quot;&quot;Equality for DSSE envelopes.&quot;&quot;&quot;</span>
+<span id="L238"><a href="#L238">  238</a> </span>
+<span id="L239"><a href="#L239">  239</a>         if not isinstance(other, Envelope):</span>
+<span id="L240"><a href="#L240">  240</a>             return NotImplemented</span>
+<span id="L241"><a href="#L241">  241</a> </span>
+<span id="L242"><a href="#L242">  242</a>         return self._inner == other._inner</span>
+<span id="L243"><a href="#L243">  243</a> </span>
+<span id="L244"><a href="#L244">  244</a>     @property</span>
+<span id="L245"><a href="#L245">  245</a>     def signature(self) -&gt; bytes:</span>
+<span id="L246"><a href="#L246">  246</a>         &quot;&quot;&quot;Return the decoded bytes of the Envelope signature.&quot;&quot;&quot;</span>
+<span id="L247"><a href="#L247">  247</a>         return self._signature_bytes</span>
+<span id="L248"><a href="#L248">  248</a> </span>
+<span id="L249"><a href="#L249">  249</a> </span>
+<span id="L250"><a href="#L250">  250</a> def _pae(type_: str, body: bytes) -&gt; bytes:</span>
+<span id="L251"><a href="#L251">  251</a>     &quot;&quot;&quot;</span>
+<span id="L252"><a href="#L252">  252</a>     Compute the PAE encoding for the given `type_` and `body`.</span>
+<span id="L253"><a href="#L253">  253</a>     &quot;&quot;&quot;</span>
+<span id="L254"><a href="#L254">  254</a> </span>
+<span id="L255"><a href="#L255">  255</a>     # See:</span>
+<span id="L256"><a href="#L256">  256</a>     # https://github.com/secure-systems-lab/dsse/blob/v1.0.0/envelope.md</span>
+<span id="L257"><a href="#L257">  257</a>     # https://github.com/in-toto/attestation/blob/v1.0/spec/v1.0/envelope.md</span>
+<span id="L258"><a href="#L258">  258</a>     pae = f&quot;DSSEv1 {len(type_)} {type_} &quot;.encode()</span>
+<span id="L259"><a href="#L259">  259</a>     pae += b&quot; &quot;.join([str(len(body)).encode(), body])</span>
+<span id="L260"><a href="#L260">  260</a>     return pae</span>
+<span id="L261"><a href="#L261">  261</a> </span>
+<span id="L262"><a href="#L262">  262</a> </span>
+<span id="L263"><a href="#L263">  263</a> def _sign(key: ec.EllipticCurvePrivateKey, stmt: Statement) -&gt; Envelope:</span>
+<span id="L264"><a href="#L264">  264</a>     &quot;&quot;&quot;</span>
+<span id="L265"><a href="#L265">  265</a>     Sign for the given in-toto `Statement`, and encapsulate the resulting</span>
+<span id="L266"><a href="#L266">  266</a>     signature in a DSSE `Envelope`.</span>
+<span id="L267"><a href="#L267">  267</a>     &quot;&quot;&quot;</span>
+<span id="L268"><a href="#L268">  268</a>     pae = stmt._pae()</span>
+<span id="L269"><a href="#L269">  269</a>     _logger.debug(f&quot;DSSE PAE: {pae!r}&quot;)</span>
+<span id="L270"><a href="#L270">  270</a> </span>
+<span id="L271"><a href="#L271">  271</a>     signature = key.sign(pae, ec.ECDSA(hashes.SHA256()))</span>
+<span id="L272"><a href="#L272">  272</a>     return Envelope(</span>
+<span id="L273"><a href="#L273">  273</a>         _Envelope(</span>
+<span id="L274"><a href="#L274">  274</a>             payload=base64.b64encode(stmt._contents),</span>
+<span id="L275"><a href="#L275">  275</a>             payload_type=Envelope._TYPE,</span>
+<span id="L276"><a href="#L276">  276</a>             signatures=[_Signature(sig=base64.b64encode(signature))],</span>
+<span id="L277"><a href="#L277">  277</a>         )</span>
+<span id="L278"><a href="#L278">  278</a>     )</span>
+<span id="L279"><a href="#L279">  279</a> </span>
+<span id="L280"><a href="#L280">  280</a> </span>
+<span id="L281"><a href="#L281">  281</a> def _verify(key: ec.EllipticCurvePublicKey, evp: Envelope) -&gt; bytes:</span>
+<span id="L282"><a href="#L282">  282</a>     &quot;&quot;&quot;</span>
+<span id="L283"><a href="#L283">  283</a>     Verify the given in-toto `Envelope`, returning the verified inner payload.</span>
+<span id="L284"><a href="#L284">  284</a> </span>
+<span id="L285"><a href="#L285">  285</a>     This function does **not** check the envelope&#x27;s payload type. The caller</span>
+<span id="L286"><a href="#L286">  286</a>     is responsible for performing this check.</span>
+<span id="L287"><a href="#L287">  287</a>     &quot;&quot;&quot;</span>
+<span id="L288"><a href="#L288">  288</a> </span>
+<span id="L289"><a href="#L289">  289</a>     pae = _pae(evp._inner.payload_type, evp._inner.payload)</span>
+<span id="L290"><a href="#L290">  290</a> </span>
+<span id="L291"><a href="#L291">  291</a>     nsigs = len(evp._inner.signatures)</span>
+<span id="L292"><a href="#L292">  292</a>     if nsigs != 1:</span>
+<span id="L293"><a href="#L293">  293</a>         raise VerificationError(f&quot;DSSE: exactly 1 signature allowed, got {nsigs}&quot;)</span>
+<span id="L294"><a href="#L294">  294</a> </span>
+<span id="L295"><a href="#L295">  295</a>     signature = evp._inner.signatures[0].sig</span>
+<span id="L296"><a href="#L296">  296</a> </span>
+<span id="L297"><a href="#L297">  297</a>     try:</span>
+<span id="L298"><a href="#L298">  298</a>         key.verify(signature, pae, ec.ECDSA(hashes.SHA256()))</span>
+<span id="L299"><a href="#L299">  299</a>     except InvalidSignature:</span>
+<span id="L300"><a href="#L300">  300</a>         raise VerificationError(&quot;DSSE: invalid signature&quot;)</span>
+<span id="L301"><a href="#L301">  301</a> </span>
+<span id="L302"><a href="#L302">  302</a>     return evp._inner.payload</span></pre>

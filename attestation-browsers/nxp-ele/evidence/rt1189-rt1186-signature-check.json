@@ -1,0 +1,30 @@
+[
+  {
+    "capture": "rt1180-se051/refs/scratch/ele_attest_nonce01_a.hex",
+    "bytes": 272,
+    "uid": "94af1285c2a64c379c0a9b2f24111780",
+    "public_key_x_y": "7b4ed17d1f2f3041c275e02ab949385bed65657ab96ccfd42cc1b7f93e52c5c268e34ec31163464b8f6be917fd81c27cfb7e3d3257f0530e5a1a5d0d28f5deb17b2bbf32bdcf1423a6b7beef8c5f8182848b9c069a5e3ce966ca732731284b44",
+    "signature_valid": true
+  },
+  {
+    "capture": "rt1180-se051/refs/scratch/ele_attest_nonce01_b.hex",
+    "bytes": 272,
+    "uid": "94af1285c2a64c379c0a9b2f24111780",
+    "public_key_x_y": "7b4ed17d1f2f3041c275e02ab949385bed65657ab96ccfd42cc1b7f93e52c5c268e34ec31163464b8f6be917fd81c27cfb7e3d3257f0530e5a1a5d0d28f5deb17b2bbf32bdcf1423a6b7beef8c5f8182848b9c069a5e3ce966ca732731284b44",
+    "signature_valid": true
+  },
+  {
+    "capture": "rt1180-se051/refs/scratch/board2_a.hex",
+    "bytes": 272,
+    "uid": "7f588e75a2b3483ca6ce5111a29bc4db",
+    "public_key_x_y": "1b6d4f1d8ad42bb908062fec5dd2629341a7e6dd00f4f1fb8a3b966e35d26417c6153950ef5c2d1cb44ba6a84f80185a2067e85657261e3835439df82249f1ff1124c05d608d0a835b15b0e68e06685b2c9c57a4a2263c3ffe38eda2265b00e1",
+    "signature_valid": true
+  },
+  {
+    "capture": "rt1180-se051/refs/scratch/board2_b.hex",
+    "bytes": 272,
+    "uid": "7f588e75a2b3483ca6ce5111a29bc4db",
+    "public_key_x_y": "1b6d4f1d8ad42bb908062fec5dd2629341a7e6dd00f4f1fb8a3b966e35d26417c6153950ef5c2d1cb44ba6a84f80185a2067e85657261e3835439df82249f1ff1124c05d608d0a835b15b0e68e06685b2c9c57a4a2263c3ffe38eda2265b00e1",
+    "signature_valid": true
+  }
+]

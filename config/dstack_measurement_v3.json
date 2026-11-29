@@ -1,0 +1,28 @@
+{
+  "expected": {
+    "app_id": "0x5d539872804f477585a6d5dfc6d3b86df1f04ebb",
+    "boot_baseline_sha256": "86f0c8e4cecaa63559d90d4fbdc4d3c4cbd6ac52a01d21a92c48999662ba6a12",
+    "compose_hash": "0x1b23967f841609f223445d07da7876bc4137f1cf4c74f804353198c53cc34429",
+    "device_id": "0x2a956c8638b89eb161b879ba9ff7b2a76d5bf19b1a40fddda74201be771cf19f",
+    "image": "withheld-for-anonymous-review@sha256:a4df48c475ee7448574fa3fb124b4ca878db0b362cdc483750f26973378e3019",
+    "kms_root": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51",
+    "os_image_hash": "0x6427f4f5ded88b72d326bd973e581c1689c5080c6444a0cf90fec7d9e4c8b92a"
+  },
+  "files": {
+    "attestation": "data/dstack/live-20260924/attestation.json",
+    "boot_baseline": "data/dstack/live-20260923/boot-baseline.json",
+    "collateral": "data/dstack/live-20260923/intel-collateral.json"
+  },
+  "provenance": {
+    "acpi_helper_image": "dstacktee/dstack-kms@sha256:11ac59f524a22462ccd2152219b0bec48a28ceb734e32500152d4abefab7a62a",
+    "acpi_helper_sha256": "b32e114c4ee78bec98b6242732d907bbefa4b498f233c92308186475f0118030",
+    "anonymous_review": "V3 attestation, pinned collateral and boot baseline are selected. Author-identifying compose text and image repository are withheld; the quote-bound compose hash and image digest remain selected. See data/README.md for the omission record.",
+    "limits": "The ACPI helper is a pinned published binary, not an independent source rebuild. This capture does not prove the production KMS image.verify setting.",
+    "measurement_source_commit": "368c62e7de5d4016bd75332824aa7f2ef1d7d19e",
+    "os_archive_sha256": "685ed1799623269109f72a40d5554e1724185598445eafe0ab5428994009b688",
+    "os_release": "Dstack-TEE/meta-dstack v0.5.8"
+  },
+  "schema": "no-oem-dstack-measurement-v1",
+  "scope": "historical TDX quote and measured launch; not membership, application health, or current KMS policy",
+  "verified_at_unix": 1790251964
+}

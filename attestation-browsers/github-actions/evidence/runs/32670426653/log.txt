@@ -1,0 +1,99 @@
+verify	Set up job	﻿2026-08-23T22:23:24.8476789Z Current runner version: '2.336.0'
+verify	Set up job	2026-08-23T22:23:24.8503462Z ##[group]Runner Image Provisioner
+verify	Set up job	2026-08-23T22:23:24.8504485Z Hosted Compute Agent
+verify	Set up job	2026-08-23T22:23:24.8505137Z Version: 20260729.566
+verify	Set up job	2026-08-23T22:23:24.8506029Z Commit: cf7153fe6e25b664e8693c24944bf2b00355d109
+verify	Set up job	2026-08-23T22:23:24.8507353Z Build Date: 2026-07-29T19:17:02Z
+verify	Set up job	2026-08-23T22:23:24.8508594Z Worker ID: {d53e3999-81dd-4d44-860f-4bdbc517bcd3}
+verify	Set up job	2026-08-23T22:23:24.8510299Z Azure Region: centralus
+verify	Set up job	2026-08-23T22:23:24.8511395Z ##[endgroup]
+verify	Set up job	2026-08-23T22:23:24.8514366Z ##[group]Operating System
+verify	Set up job	2026-08-23T22:23:24.8515500Z Ubuntu
+verify	Set up job	2026-08-23T22:23:24.8516504Z 24.04.4
+verify	Set up job	2026-08-23T22:23:24.8517598Z LTS
+verify	Set up job	2026-08-23T22:23:24.8518574Z ##[endgroup]
+verify	Set up job	2026-08-23T22:23:24.8519906Z ##[group]Runner Image
+verify	Set up job	2026-08-23T22:23:24.8521111Z Image: ubuntu-24.04
+verify	Set up job	2026-08-23T22:23:24.8522129Z Version: 20260816.277.1
+verify	Set up job	2026-08-23T22:23:24.8524177Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260816.277/images/ubuntu/Ubuntu2404-Readme.md
+verify	Set up job	2026-08-23T22:23:24.8527324Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260816.277
+verify	Set up job	2026-08-23T22:23:24.8529433Z ##[endgroup]
+verify	Set up job	2026-08-23T22:23:24.8531895Z ##[group]GITHUB_TOKEN Permissions
+verify	Set up job	2026-08-23T22:23:24.8534844Z Actions: read
+verify	Set up job	2026-08-23T22:23:24.8536000Z Attestations: read
+verify	Set up job	2026-08-23T22:23:24.8537166Z Contents: read
+verify	Set up job	2026-08-23T22:23:24.8538170Z Metadata: read
+verify	Set up job	2026-08-23T22:23:24.8539604Z ##[endgroup]
+verify	Set up job	2026-08-23T22:23:24.8542790Z Secret source: Actions
+verify	Set up job	2026-08-23T22:23:24.8545294Z Prepare workflow directory
+verify	Set up job	2026-08-23T22:23:24.8924649Z Prepare all required actions
+verify	Set up job	2026-08-23T22:23:24.8981850Z Getting action download info
+verify	Set up job	2026-08-23T22:23:25.1981494Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+verify	Set up job	2026-08-23T22:23:25.7724879Z Complete job name: verify
+verify	Run actions/download-artifact@v4	﻿2026-08-23T22:23:25.8535455Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:25.8544487Z ##[group]Run actions/download-artifact@v4
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:25.8545654Z with:
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:25.8546116Z   name: hello
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:25.8546551Z   run-id: 32670271551
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:25.8550534Z   github-token: ***
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:25.8551025Z   merge-multiple: false
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:25.8551559Z   repository: gh-zktls-tester/capture-test
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:25.8552459Z ##[endgroup]
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.0140423Z Downloading single artifact
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.0188440Z (node:2239) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.0190146Z (Use `node --trace-deprecation ...` to show where the warning was created)
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.0373599Z (node:2239) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.2690713Z Preparing to download the following artifacts:
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.2693575Z - hello (ID: 9501190502, Size: 2306, Expected Digest: sha256:84fe9c4ddec95404ecc286b2787586bec2f22672d76303c5e922df2018cfda28)
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.2726301Z Downloading artifact '9501190502' from 'gh-zktls-tester/capture-test'
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.4516376Z Redirecting to blob download url: https://productionresultssa17.blob.core.windows.net/actions-results/7ac6d4c5-2d92-4074-899f-ebb490d337ca/workflow-job-run-04b8488c-e493-5ac2-8ca8-6e569b8a00c5/artifacts/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824.zip
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.4521199Z Starting download of artifact to: /home/runner/work/capture-test/capture-test
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.6347617Z (node:2239) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.6389164Z SHA256 digest of downloaded artifact is 84fe9c4ddec95404ecc286b2787586bec2f22672d76303c5e922df2018cfda28
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.6400242Z Artifact download completed successfully.
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.6401219Z Total of 1 artifact(s) downloaded
+verify	Run actions/download-artifact@v4	2026-08-23T22:23:26.6402115Z Download artifact has finished successfully
+verify	What a consumer sees	﻿2026-08-23T22:23:26.6624811Z ##[group]Run chmod +x hello
+verify	What a consumer sees	2026-08-23T22:23:26.6625524Z [36;1mchmod +x hello[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6626365Z [36;1mecho "--- digest of the artifact we are about to verify:"[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6627070Z [36;1msha256sum hello[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6627648Z [36;1mecho "--- gh attestation verify:"[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6628601Z [36;1mgh attestation verify hello --repo gh-zktls-tester/capture-test --format json > v.json 2>err.txt || true[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6629700Z [36;1mcat err.txt[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6630226Z [36;1mecho "--- verified claims:"[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6631385Z [36;1mjq -r '.[0].verificationResult.signature.certificate | {sourceRepositoryURI, sourceRepositoryDigest, buildSignerURI, runnerEnvironment, buildTrigger}' v.json[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6632632Z [36;1mecho "--- and with the flag that is supposed to exclude this case:"[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6633683Z [36;1mgh attestation verify hello --repo gh-zktls-tester/capture-test --deny-self-hosted-runners 2>&1 || echo "DENIED"[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6634634Z [36;1mecho "exit=$?"[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6635222Z [36;1mecho "--- source at the attested commit says:"[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6636443Z [36;1mgh api repos/gh-zktls-tester/capture-test/contents/hello.c?ref=$(gh api repos/gh-zktls-tester/capture-test/actions/runs/32670271551 --jq .head_sha) --jq '.content' | base64 -d[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6637711Z [36;1mecho "--- the verified binary actually prints:"[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6638303Z [36;1m./hello[0m
+verify	What a consumer sees	2026-08-23T22:23:26.6680552Z shell: /usr/bin/bash -e {0}
+verify	What a consumer sees	2026-08-23T22:23:26.6681157Z env:
+verify	What a consumer sees	2026-08-23T22:23:26.6684457Z   GH_TOKEN: ***
+verify	What a consumer sees	2026-08-23T22:23:26.6684953Z ##[endgroup]
+verify	What a consumer sees	2026-08-23T22:23:26.6777475Z --- digest of the artifact we are about to verify:
+verify	What a consumer sees	2026-08-23T22:23:26.6797077Z b9366b99f37b6c696d113e2d0027437422579554a9a4d661519c0cba8a6f51b1  hello
+verify	What a consumer sees	2026-08-23T22:23:26.6799200Z --- gh attestation verify:
+verify	What a consumer sees	2026-08-23T22:23:30.8219710Z --- verified claims:
+verify	What a consumer sees	2026-08-23T22:23:30.8245117Z {
+verify	What a consumer sees	2026-08-23T22:23:30.8245739Z   "sourceRepositoryURI": "https://github.com/gh-zktls-tester/capture-test",
+verify	What a consumer sees	2026-08-23T22:23:30.8246351Z   "sourceRepositoryDigest": "16b7c64c566bab12ec7c6312fcdac8ad126aafee",
+verify	What a consumer sees	2026-08-23T22:23:30.8247136Z   "buildSignerURI": "https://github.com/gh-zktls-tester/capture-test/.github/workflows/build.yml@refs/heads/main",
+verify	What a consumer sees	2026-08-23T22:23:30.8248156Z   "runnerEnvironment": "github-hosted",
+verify	What a consumer sees	2026-08-23T22:23:30.8249065Z   "buildTrigger": "workflow_dispatch"
+verify	What a consumer sees	2026-08-23T22:23:30.8249722Z }
+verify	What a consumer sees	2026-08-23T22:23:30.8250291Z --- and with the flag that is supposed to exclude this case:
+verify	What a consumer sees	2026-08-23T22:23:34.1983397Z exit=0
+verify	What a consumer sees	2026-08-23T22:23:34.1984149Z --- source at the attested commit says:
+verify	What a consumer sees	2026-08-23T22:23:34.7122184Z #include <stdio.h>
+verify	What a consumer sees	2026-08-23T22:23:34.7122656Z 
+verify	What a consumer sees	2026-08-23T22:23:34.7122857Z int main(void) {
+verify	What a consumer sees	2026-08-23T22:23:34.7123359Z     printf("4\n");
+verify	What a consumer sees	2026-08-23T22:23:34.7123937Z     return 0;
+verify	What a consumer sees	2026-08-23T22:23:34.7124365Z }
+verify	What a consumer sees	2026-08-23T22:23:34.7125243Z --- the verified binary actually prints:
+verify	What a consumer sees	2026-08-23T22:23:34.7134809Z 5
+verify	Complete job	﻿2026-08-23T22:23:34.7232056Z Cleaning up orphan processes
+verify	Complete job	2026-08-23T22:23:34.7526169Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

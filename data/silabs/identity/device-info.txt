@@ -1,0 +1,7 @@
+Part Number    : SiMG301M104LIL
+Die Revision   : B0
+Production Ver : 0
+Flash Size     : 4096 kB
+SRAM Size      : 512 kB
+Unique ID      : 20a716fffeb31dae
+DONE

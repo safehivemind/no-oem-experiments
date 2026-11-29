@@ -1,0 +1,9 @@
+{
+  "domain": "edgetee-capture-head-v1",
+  "session": "cap-1788463415503",
+  "challenge": "8870330317cbbdb7df5be2e84bf46146a9d7a0d5453cc640486d60ba74b6b3cc",
+  "head": "fcd18ba0cd512594b3b08a0e4d14e89c25d0ac9e60536d93e80aff35ac1466c6",
+  "alg": "SHA256withECDSA",
+  "sig": "MEQCIEbgm8rV2iFOqbdKF1++l3poNZJnsEn7dUfjCIawiIASAiBXVMAUxNz3uCar1nEidvugjZHhAdfp6P8j6rNV/AKs1Q==",
+  "limitation": "the node key's attestation challenge is the constant 'edgetee-supervisor-v1', fixed at key creation, so chain.pem proves StrongBox provenance and boot state but NOT freshness; freshness comes only from the session challenge inside head.signed"
+}

@@ -1,0 +1,9 @@
+# Reviewer path only: no Android SDK, SiLabs SDK, Foundry or hardware.
+cryptography==43.0.3
+cbor2==5.6.5
+eth-abi==6.0.0
+eth-keys==0.8.0
+eth-utils==6.0.0
+web3==7.14.0
+dcap-qvl==0.3.13
+tomli==2.4.1; python_version < '3.11'

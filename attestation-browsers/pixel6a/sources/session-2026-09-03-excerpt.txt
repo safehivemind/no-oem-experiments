@@ -1,0 +1,37 @@
+Excerpt from the Claude Code session log of 2026-09-03 that ran the attested-capture demo.
+Log file: a private Claude Code session log (path withheld; identified by the hash below)
+Log SHA-256 at extraction (2026-09-23): 371aa1a94a2c100d3866df9821c1f62f4ca0721ba355060388fe1bb283e71be0
+The log itself is private and is not packaged. Each block below gives the log line numbers,
+the tool-call timestamp, a description of the command, and the tool output verbatim.
+Device serials, host names and SSH paths in the commands are omitted.
+
+--- log lines 172-173 · call 2026-09-03T19:22:57.863Z · result 2026-09-03T19:23:08.485Z
+Command: on the laptop, python3 -c "import secrets;print(secrets.token_hex(32))", saved to the session scratch file challenge.txt
+Output:
+CHALLENGE=8870330317cbbdb7df5be2e84bf46146a9d7a0d5453cc640486d60ba74b6b3cc
+
+--- log lines 264-265 · call 2026-09-03T19:30:45.037Z · result 2026-09-03T19:30:46.628Z
+Command: adb shell getprop ro.boot.vbmeta.digest on the attached Pixel 6a, then base64-decode the capture's verifiedBootHash
+Output:
+=== device ro.boot.vbmeta.digest ===
+485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856
+=== attestation verifiedBootHash (base64 -> hex) ===
+485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856
+
+--- log lines 269-270 · call 2026-09-03T19:31:10.532Z · result 2026-09-03T19:31:19.748Z
+Command: V=0x78c8c36EbAC7E2c46aF788558141d050Fb823bE8
+H=0x485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856
+cast call $V "allowedBootHashes(bytes32)(bool)" $H --rpc-url https://sepolia.base.org
+Output:
+cast: [path of the cast binary withheld]
+Warning: This is a nightly build of Foundry. It is recommended to use the latest stable version. To mute this warning set `FOUNDRY_DISABLE_NIGHTLY_WARNING` in your environment.
+
+true
+
+--- Timeline from the retained files (not from the log)
+cap-1788463415503 start entry t = 1788463415503 ms = 2026-09-03T19:23:35.503Z
+cap-1788463415503 last entry (gap) t = 1788463431946 ms = 2026-09-03T19:23:51.946Z
+node key creationDateTime = 1788463431967 ms = 2026-09-03T19:23:51.967Z
+The log's tool calls between 19:22:57Z and 19:31:19Z pull and inspect the capture and read
+repository files; none reboots, installs or flashes the phone. The v5 OTA (vbmeta digest
+9b87343e...) was built after 20:03Z the same day and sideloaded afterwards.

@@ -1,0 +1,13 @@
+--------- beginning of main
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: REFUSED uid=10146 reason=internal_error
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: java.lang.UnsatisfiedLinkError: dlopen failed: library "libno_oem_light_client.so" not found
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1082)
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1003)
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: 	at java.lang.System.loadLibrary(System.java:1661)
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: 	at com.edgetee.supervisor.LightClientBridge.requireTlsInitialized(LightClientBridge.java:28)
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: 	at com.edgetee.supervisor.LightClientBridge.verifiedAppRegistry(LightClientBridge.java:54)
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: 	at com.edgetee.supervisor.SupervisorService.adjudicate(SupervisorService.java:75)
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: 	at com.edgetee.supervisor.SignBinder.onTransact(SignBinder.java:34)
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+09-22 23:39:06.434  1434  1951 W EdgeTeeSup: 	at android.os.Binder.execTransact(Binder.java:1275)
+09-22 23:39:06.434  2085  2085 I NoOemSignProbe: RESULT {"ok":false,"reason":"internal_error"}

@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>AppleLeaf.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="AppleLeaf.sol">raw file</a></p><h1>AppleLeaf.sol</h1><p>interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/apple/AppleLeaf.sol</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/AppleLeaf.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> import {StrictDER as D} from &quot;./StrictDER.sol&quot;;</span>
+<span id="L4"><a href="#L4">    4</a> library AppleLeaf {</span>
+<span id="L5"><a href="#L5">    5</a>     struct Parsed {bytes32 tbsHash;uint256 x;uint256 y;uint64 expires;uint256 rhi;uint256 rlo;uint256 shi;uint256 slo;}</span>
+<span id="L6"><a href="#L6">    6</a>     function parse(bytes memory cert,bytes32 issuerHash,bytes32 nonce) internal view returns(Parsed memory result){</span>
+<span id="L7"><a href="#L7">    7</a>         require(cert.length&lt;=4096,&quot;certificate size&quot;);</span>
+<span id="L8"><a href="#L8">    8</a>         D.Node memory outer=D.expect(cert,0,cert.length,0x30);require(outer.end==cert.length,&quot;certificate trailing&quot;);</span>
+<span id="L9"><a href="#L9">    9</a>         D.Node memory tbs=D.expect(cert,outer.body,outer.end,0x30);</span>
+<span id="L10"><a href="#L10">   10</a>         result.tbsHash=sha256(D.encoded(cert,tbs));</span>
+<span id="L11"><a href="#L11">   11</a>         D.Node memory alg=D.expect(cert,tbs.end,outer.end,0x30);</span>
+<span id="L12"><a href="#L12">   12</a>         require(keccak256(D.encoded(cert,alg))==keccak256(hex&quot;300a06082a8648ce3d040302&quot;),&quot;signature algorithm&quot;);</span>
+<span id="L13"><a href="#L13">   13</a>         D.Node memory bits=D.expect(cert,alg.end,outer.end,3);require(bits.end==outer.end &amp;&amp; cert[bits.body]==0,&quot;certificate signature bits&quot;);</span>
+<span id="L14"><a href="#L14">   14</a>         D.Node memory seq=D.expect(cert,bits.body+1,bits.end,0x30);require(seq.end==bits.end,&quot;signature trailing&quot;);</span>
+<span id="L15"><a href="#L15">   15</a>         D.Node memory r=D.expect(cert,seq.body,seq.end,2);D.Node memory s=D.expect(cert,r.end,seq.end,2);require(s.end==seq.end,&quot;signature fields&quot;);</span>
+<span id="L16"><a href="#L16">   16</a>         bytes memory rb=D.integer(cert,r,48);bytes memory sb=D.integer(cert,s,48);</span>
+<span id="L17"><a href="#L17">   17</a>         (result.rhi,result.rlo)=scalar(rb);(result.shi,result.slo)=scalar(sb);</span>
+<span id="L18"><a href="#L18">   18</a>         D.Node memory n=D.expect(cert,tbs.body,tbs.end,0xa0);</span>
+<span id="L19"><a href="#L19">   19</a>         require(keccak256(D.encoded(cert,n))==keccak256(hex&quot;a003020102&quot;),&quot;certificate version&quot;);</span>
+<span id="L20"><a href="#L20">   20</a>         n=D.expect(cert,n.end,tbs.end,2);D.integer(cert,n,20);</span>
+<span id="L21"><a href="#L21">   21</a>         n=D.expect(cert,n.end,tbs.end,0x30);require(keccak256(D.encoded(cert,n))==keccak256(D.encoded(cert,alg)),&quot;inner signature algorithm&quot;);</span>
+<span id="L22"><a href="#L22">   22</a>         n=D.expect(cert,n.end,tbs.end,0x30);require(keccak256(D.encoded(cert,n))==issuerHash,&quot;issuer name&quot;);</span>
+<span id="L23"><a href="#L23">   23</a>         n=D.expect(cert,n.end,tbs.end,0x30);</span>
+<span id="L24"><a href="#L24">   24</a>         D.Node memory before=D.expect(cert,n.body,n.end,0x17);D.Node memory after_=D.expect(cert,before.end,n.end,0x17);</span>
+<span id="L25"><a href="#L25">   25</a>         require(after_.end==n.end,&quot;validity trailing&quot;);result.expires=D.utc(cert,after_);</span>
+<span id="L26"><a href="#L26">   26</a>         require(block.timestamp&gt;=D.utc(cert,before) &amp;&amp; block.timestamp&lt;=result.expires,&quot;certificate validity&quot;);</span>
+<span id="L27"><a href="#L27">   27</a>         n=D.expect(cert,n.end,tbs.end,0x30); // signed subject, not an authority input</span>
+<span id="L28"><a href="#L28">   28</a>         n=D.expect(cert,n.end,tbs.end,0x30);</span>
+<span id="L29"><a href="#L29">   29</a>         D.Node memory pkalg=D.expect(cert,n.body,n.end,0x30);</span>
+<span id="L30"><a href="#L30">   30</a>         require(keccak256(D.encoded(cert,pkalg))==keccak256(hex&quot;301306072a8648ce3d020106082a8648ce3d030107&quot;),&quot;P256 SPKI&quot;);</span>
+<span id="L31"><a href="#L31">   31</a>         D.Node memory pk=D.expect(cert,pkalg.end,n.end,3);</span>
+<span id="L32"><a href="#L32">   32</a>         require(pk.end==n.end &amp;&amp; pk.end-pk.body==66 &amp;&amp; cert[pk.body]==0 &amp;&amp; cert[pk.body+1]==0x04,&quot;public key encoding&quot;);</span>
+<span id="L33"><a href="#L33">   33</a>         bytes memory point=D.slice(cert,pk.body+2,pk.end);</span>
+<span id="L34"><a href="#L34">   34</a>         uint256 x;uint256 y;assembly{x:=mload(add(point,32)) y:=mload(add(point,64))}result.x=x;result.y=y;</span>
+<span id="L35"><a href="#L35">   35</a>         n=D.expect(cert,n.end,tbs.end,0xa3);require(n.end==tbs.end,&quot;TBS trailing&quot;);</span>
+<span id="L36"><a href="#L36">   36</a>         seq=D.expect(cert,n.body,n.end,0x30);require(seq.end==n.end,&quot;extensions trailing&quot;);</span>
+<span id="L37"><a href="#L37">   37</a>         extensions(cert,seq,nonce);</span>
+<span id="L38"><a href="#L38">   38</a>     }</span>
+<span id="L39"><a href="#L39">   39</a>     function scalar(bytes memory raw) internal pure returns(uint256 hi,uint256 lo){</span>
+<span id="L40"><a href="#L40">   40</a>         assembly{hi:=shr(128,mload(add(raw,32))) lo:=mload(add(raw,48))}</span>
+<span id="L41"><a href="#L41">   41</a>         require(hi!=0 || lo!=0,&quot;zero scalar&quot;);</span>
+<span id="L42"><a href="#L42">   42</a>         uint256 nhi=0xffffffffffffffffffffffffffffffff;</span>
+<span id="L43"><a href="#L43">   43</a>         uint256 nlo=0xffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973;</span>
+<span id="L44"><a href="#L44">   44</a>         require(hi&lt;nhi || (hi==nhi &amp;&amp; lo&lt;nlo),&quot;scalar range&quot;);</span>
+<span id="L45"><a href="#L45">   45</a>     }</span>
+<span id="L46"><a href="#L46">   46</a>     function extensions(bytes memory cert,D.Node memory seq,bytes32 nonce) internal pure {</span>
+<span id="L47"><a href="#L47">   47</a>         uint256 p=seq.body;uint256 count;uint256 required;bytes32[16] memory seen;</span>
+<span id="L48"><a href="#L48">   48</a>         while(p&lt;seq.end){</span>
+<span id="L49"><a href="#L49">   49</a>             require(count&lt;16,&quot;too many extensions&quot;);D.Node memory ext=D.expect(cert,p,seq.end,0x30);p=ext.end;</span>
+<span id="L50"><a href="#L50">   50</a>             D.Node memory oid=D.expect(cert,ext.body,ext.end,6);bytes32 id=keccak256(D.contents(cert,oid));</span>
+<span id="L51"><a href="#L51">   51</a>             for(uint256 i;i&lt;count;i++)require(seen[i]!=id,&quot;duplicate certificate extension&quot;);seen[count++]=id;</span>
+<span id="L52"><a href="#L52">   52</a>             D.Node memory value=D.node(cert,oid.end,ext.end);bool critical;</span>
+<span id="L53"><a href="#L53">   53</a>             if(value.tag==1){require(value.end-value.body==1 &amp;&amp; cert[value.body]==0xff,&quot;critical encoding&quot;);critical=true;value=D.node(cert,value.end,ext.end);}</span>
+<span id="L54"><a href="#L54">   54</a>             require(value.tag==4 &amp;&amp; value.end==ext.end,&quot;extension value&quot;);bytes32 hash=keccak256(D.contents(cert,value));</span>
+<span id="L55"><a href="#L55">   55</a>             if(id==keccak256(hex&quot;551d13&quot;)){require(critical &amp;&amp; hash==keccak256(hex&quot;3000&quot;),&quot;leaf constraints&quot;);required|=1;}</span>
+<span id="L56"><a href="#L56">   56</a>             else if(id==keccak256(hex&quot;551d0f&quot;)){require(critical &amp;&amp; hash==keccak256(hex&quot;030204f0&quot;),&quot;leaf usage&quot;);required|=2;}</span>
+<span id="L57"><a href="#L57">   57</a>             else {</span>
+<span id="L58"><a href="#L58">   58</a>                 require(!critical,&quot;unsupported critical extension&quot;);</span>
+<span id="L59"><a href="#L59">   59</a>                 if(id==keccak256(hex&quot;551d25&quot;)){require(hash==keccak256(hex&quot;300b06092a864886f763640418&quot;),&quot;Apple EKU&quot;);required|=4;}</span>
+<span id="L60"><a href="#L60">   60</a>                 else if(id==keccak256(hex&quot;2a864886f763640802&quot;)){require(hash==keccak256(abi.encodePacked(hex&quot;3024a1220420&quot;,nonce)),&quot;certificate nonce&quot;);required|=8;}</span>
+<span id="L61"><a href="#L61">   61</a>                 else if(id==keccak256(hex&quot;2a864886f763640806&quot;)){require(hash==keccak256(hex&quot;3046a344044230400c023131303a30090c026f6ba1030101ff30090c026f61a1030101ff300b0c046f64656ca1030101ff30150c046f73676ea0060c04727365633005a603020101&quot;),&quot;Mac ACL&quot;);required|=16;}</span>
+<span id="L62"><a href="#L62">   62</a>             }</span>
+<span id="L63"><a href="#L63">   63</a>         }</span>
+<span id="L64"><a href="#L64">   64</a>         require(required==31,&quot;missing certificate extension&quot;);</span>
+<span id="L65"><a href="#L65">   65</a>     }</span>
+<span id="L66"><a href="#L66">   66</a> }</span></pre>

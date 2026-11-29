@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>test_receipt.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="test_receipt.py">raw file</a></p><h1>test_receipt.py</h1><p>Untracked working-tree file (light-client/ is not committed); SHA-256 equals summary.json source_sha256 recorded with the 2026-09-22 run</p><p>No public URL. Origin: silabs-secure-vault/light-client/tests/test_receipt.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> import argparse,copy,json,sys</span>
+<span id="L3"><a href="#L3">    3</a> from pathlib import Path</span>
+<span id="L4"><a href="#L4">    4</a> sys.path.insert(0,str(Path(__file__).resolve().parents[1]/&#x27;host&#x27;))</span>
+<span id="L5"><a href="#L5">    5</a> from verify_receipt import verify</span>
+<span id="L6"><a href="#L6">    6</a> def main(a):</span>
+<span id="L7"><a href="#L7">    7</a>     r=json.loads(a.record.read_text());assert verify(r,a.chain,a.expected_arot,True)[&#x27;verified&#x27;];results=[]</span>
+<span id="L8"><a href="#L8">    8</a>     def reject(name,record=r,arot=a.expected_arot,debug=True,chain=a.chain):</span>
+<span id="L9"><a href="#L9">    9</a>         try:verify(record,chain,arot,debug)</span>
+<span id="L10"><a href="#L10">   10</a>         except Exception as e:results.append({&#x27;name&#x27;:name,&#x27;rejected&#x27;:True,&#x27;reason&#x27;:type(e).__name__});return</span>
+<span id="L11"><a href="#L11">   11</a>         raise AssertionError(name+&#x27; accepted&#x27;)</span>
+<span id="L12"><a href="#L12">   12</a>     reject(&#x27;wrong-image&#x27;,arot=&#x27;00&#x27;*32);reject(&#x27;debug-policy&#x27;,debug=False);reject(&#x27;wrong-chain-order&#x27;,chain=list(reversed(a.chain)))</span>
+<span id="L13"><a href="#L13">   13</a>     for field in [&#x27;challenge_hex&#x27;,&#x27;checkpoint&#x27;]:</span>
+<span id="L14"><a href="#L14">   14</a>         v=copy.deepcopy(r);v[field]=&#x27;00&#x27;*32;reject(field,record=v)</span>
+<span id="L15"><a href="#L15">   15</a>     v=copy.deepcopy(r);data=bytearray.fromhex(v[&#x27;receipt_hex&#x27;]);data[104]^=1;v[&#x27;receipt_hex&#x27;]=data.hex();v[&#x27;accepted&#x27;][&#x27;state_root&#x27;]=data[104:136].hex();reject(&#x27;altered-root-and-consistent-receipt&#x27;,record=v)</span>
+<span id="L16"><a href="#L16">   16</a>     v=copy.deepcopy(r);t=bytearray.fromhex(v[&#x27;token_hex&#x27;]);t[-1]^=1;v[&#x27;token_hex&#x27;]=t.hex();reject(&#x27;altered-IAT-signature&#x27;,record=v)</span>
+<span id="L17"><a href="#L17">   17</a>     v=copy.deepcopy(r);v[&#x27;accepted&#x27;][&#x27;block&#x27;]+=1;reject(&#x27;altered-block&#x27;,record=v)</span>
+<span id="L18"><a href="#L18">   18</a>     a.output.write_text(json.dumps(results,indent=2)+&#x27;\n&#x27;);print(len(results),&#x27;receipt negative controls passed&#x27;)</span>
+<span id="L19"><a href="#L19">   19</a> if __name__==&#x27;__main__&#x27;:</span>
+<span id="L20"><a href="#L20">   20</a>     p=argparse.ArgumentParser();p.add_argument(&#x27;record&#x27;,type=Path);p.add_argument(&#x27;--chain&#x27;,type=Path,nargs=4,required=True);p.add_argument(&#x27;--expected-arot&#x27;,required=True);p.add_argument(&#x27;--output&#x27;,type=Path,required=True);main(p.parse_args())</span></pre>

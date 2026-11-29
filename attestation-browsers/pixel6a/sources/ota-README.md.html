@@ -1,0 +1,128 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ota-README.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="ota-README.md">raw file</a></p><h1>ota-README.md</h1><p>repository file, commit 8b31746 plus uncommitted working-tree edits (snapshot hash pinned); issue link and repository name replaced by &quot;interop-repo&quot; for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text</p><p>No public URL. Origin: pixel-workspace/ota/README.md</p><pre><span id="L1"><a href="#L1">    1</a> # Updating the supervisor layer by OTA, not by flashing</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> Take a published GrapheneOS release, inject our privileged supervisor into it, re-sign it with</span>
+<span id="L4"><a href="#L4">    4</a> our own keys, and install it on a **locked** phone over the ordinary Android update path. No</span>
+<span id="L5"><a href="#L5">    5</a> fastboot, no wipe, no bootloader unlock. Each build&#x27;s boot measurement is computed offline and</span>
+<span id="L6"><a href="#L6">    6</a> authorized on-chain before the package reaches any device.</span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a> Demonstrated end-to-end 2026-08-31 on Pixel 6a `&lt;pixel-6a-A&gt;` (bluejay), GrapheneOS</span>
+<span id="L9"><a href="#L9">    9</a> 2026081300, avbroot 3.33.0.</span>
+<span id="L10"><a href="#L10">   10</a> </span>
+<span id="L11"><a href="#L11">   11</a> ## Why it works</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> Android&#x27;s recovery decides whether to install an update by checking the package signature</span>
+<span id="L14"><a href="#L14">   14</a> against exactly one file in the system image:</span>
+<span id="L15"><a href="#L15">   15</a> </span>
+<span id="L16"><a href="#L16">   16</a>     /system/etc/security/otacerts.zip        # 1955 bytes</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> Replace that file and you replace the authority governing the device&#x27;s future updates. That is</span>
+<span id="L19"><a href="#L19">   19</a> the entire mechanism. There is no AOSP source tree anywhere in this pipeline — `avbroot` does</span>
+<span id="L20"><a href="#L20">   20</a> the re-signing, and `debugfs` does the injection.</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a> Two consequences, both real:</span>
+<span id="L23"><a href="#L23">   23</a> </span>
+<span id="L24"><a href="#L24">   24</a> - We can update the phone. The vendor cannot: GrapheneOS&#x27;s own auto-updater now downloads a</span>
+<span id="L25"><a href="#L25">   25</a>   package, fails to verify it against our certificate, and stops (&quot;Failed to verify update&quot;).</span>
+<span id="L26"><a href="#L26">   26</a>   This *removes* the old risk of the updater writing a vendor-signed image to the inactive slot</span>
+<span id="L27"><a href="#L27">   27</a>   and bricking it under our AVB key.</span>
+<span id="L28"><a href="#L28">   28</a> - These phones therefore receive **no automatic GrapheneOS security updates**. Whoever holds the</span>
+<span id="L29"><a href="#L29">   29</a>   OTA signing key owes their users a rebase onto each new GrapheneOS release. This is an</span>
+<span id="L30"><a href="#L30">   30</a>   operational obligation, not a footnote.</span>
+<span id="L31"><a href="#L31">   31</a> </span>
+<span id="L32"><a href="#L32">   32</a> Investigation notes for both failures, and the control-experiment method that found them:</span>
+<span id="L33"><a href="#L33">   33</a> `DEBUGGING-NOTES.md`. Evidence: `evidence/`.</span>
+<span id="L34"><a href="#L34">   34</a> </span>
+<span id="L35"><a href="#L35">   35</a> ## The scripts</span>
+<span id="L36"><a href="#L36">   36</a> </span>
+<span id="L37"><a href="#L37">   37</a> | script | where it runs | what it does |</span>
+<span id="L38"><a href="#L38">   38</a> | --- | --- | --- |</span>
+<span id="L39"><a href="#L39">   39</a> | `ota_patch.sh` | laptop (holds the keys) | upstream OTA → patched, re-signed, **verified** OTA |</span>
+<span id="L40"><a href="#L40">   40</a> | `restore_stock.sh` | machine with the phone | factory `flash-all.sh`; the known-good baseline |</span>
+<span id="L41"><a href="#L41">   41</a> | `fastboot_bootstrap.sh` | machine with the phone | first install of a patched OTA via fastboot |</span>
+<span id="L42"><a href="#L42">   42</a> | `capture_state.sh` | machine with the phone | records boot state / version / no-wipe marker |</span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a> Only `ota_patch.sh` needs the private keys, and they never leave the laptop.</span>
+<span id="L45"><a href="#L45">   45</a> </span>
+<span id="L46"><a href="#L46">   46</a>     EDGETEE_VERSION=v5-something ./ota_patch.sh &lt;upstream-ota.zip&gt; &lt;out.zip&gt;</span>
+<span id="L47"><a href="#L47">   47</a> </span>
+<span id="L48"><a href="#L48">   48</a> ## Build the OTA</span>
+<span id="L49"><a href="#L49">   49</a> </span>
+<span id="L50"><a href="#L50">   50</a> `ota_patch.sh` does: **re-sign the supervisor with a one-shot key and destroy the key** →</span>
+<span id="L51"><a href="#L51">   51</a> extract system → **`avb unpack`** to a bare filesystem → `debugfs` inject the supervisor APK,</span>
+<span id="L52"><a href="#L52">   52</a> its privapp-permissions XML, `/system/etc/edgetee-version.txt` and</span>
+<span id="L53"><a href="#L53">   53</a> `/system/etc/edgetee-signer.txt` (the one-shot signer&#x27;s cert SHA-256) → **`avb pack`**</span>
+<span id="L54"><a href="#L54">   54</a> (recomputes dm-verity hashtree, FEC and AVB footer over the modified data) →</span>
+<span id="L55"><a href="#L55">   55</a> `ota patch --replace system` → **`ota verify`**.</span>
+<span id="L56"><a href="#L56">   56</a> </span>
+<span id="L57"><a href="#L57">   57</a> Why the one-shot signer (added 2026-09-12, interop-repo issue #3):</span>
+<span id="L58"><a href="#L58">   58</a> Android runs a `/data` copy of a system package in place of the `/system` copy when the</span>
+<span id="L59"><a href="#L59">   59</a> signatures match, and the boot digest does not change — so the measured image proved which</span>
+<span id="L60"><a href="#L60">   60</a> APK was *shipped*, not which one *runs*. A signer that no longer exists cannot sign a</span>
+<span id="L61"><a href="#L61">   61</a> shadow; Android refuses one with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Across our own OTAs</span>
+<span id="L62"><a href="#L62">   62</a> the new signer is adopted for a system package (&quot;signature changed; retaining data&quot;), so</span>
+<span id="L63"><a href="#L63">   63</a> the UID and its StrongBox keys persist. **Device test of that adoption on GrapheneOS is</span>
+<span id="L64"><a href="#L64">   64</a> pending** — the first OTA built this way is the test.</span>
+<span id="L65"><a href="#L65">   65</a> </span>
+<span id="L66"><a href="#L66">   66</a> The unpack/pack pair is not optional and neither is the verify gate. See &quot;The trap&quot; below.</span>
+<span id="L67"><a href="#L67">   67</a> </span>
+<span id="L68"><a href="#L68">   68</a> ## Authorize the build on-chain, before it ships</span>
+<span id="L69"><a href="#L69">   69</a> </span>
+<span id="L70"><a href="#L70">   70</a> The vbmeta digest is derivable from the OTA and equals what the phone will report:</span>
+<span id="L71"><a href="#L71">   71</a> </span>
+<span id="L72"><a href="#L72">   72</a>     avbroot avb digest --input vbmeta.img     # == ro.boot.vbmeta.digest, byte for byte</span>
+<span id="L73"><a href="#L73">   73</a> </span>
+<span id="L74"><a href="#L74">   74</a> So authorization happens in advance:</span>
+<span id="L75"><a href="#L75">   75</a> </span>
+<span id="L76"><a href="#L76">   76</a>     cast send $VERIFIER &quot;addAllowedBootHash(bytes32)&quot; 0x&lt;digest&gt; --rpc-url https://sepolia.base.org</span>
+<span id="L77"><a href="#L77">   77</a> </span>
+<span id="L78"><a href="#L78">   78</a> `AndroidKeyAttestationVerifier` `0x8627818C94A6a5E792dAF9142F7fF36fA858459e` on Base Sepolia,</span>
+<span id="L79"><a href="#L79">   79</a> owner `0x97883cb4B2f21530277F86490d8881654E36E6aA`.</span>
+<span id="L80"><a href="#L80">   80</a> </span>
+<span id="L81"><a href="#L81">   81</a> ## Install it</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a> On a device already running a build signed by our AVB key:</span>
+<span id="L84"><a href="#L84">   84</a> </span>
+<span id="L85"><a href="#L85">   85</a>     adb reboot sideload</span>
+<span id="L86"><a href="#L86">   86</a>     adb sideload &lt;patched-ota.zip&gt;          # Total xfer: 2.00x, exit=0</span>
+<span id="L87"><a href="#L87">   87</a> </span>
+<span id="L88"><a href="#L88">   88</a> Works with the bootloader **locked**. The A/B slot flips, `/data` is untouched.</span>
+<span id="L89"><a href="#L89">   89</a> </span>
+<span id="L90"><a href="#L90">   90</a> Bootstrapping a device that is *not* yet on our key needs one fastboot pass</span>
+<span id="L91"><a href="#L91">   91</a> (`fastboot_bootstrap.sh`) and one bootloader unlock. That is a one-time cost per phone.</span>
+<span id="L92"><a href="#L92">   92</a> </span>
+<span id="L93"><a href="#L93">   93</a> ## The trap that cost a day</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a> An extracted Android partition image is **filesystem + dm-verity hashtree + FEC + AVB footer**.</span>
+<span id="L96"><a href="#L96">   96</a> Editing the filesystem with `debugfs` leaves the latter three describing the data as it *was*,</span>
+<span id="L97"><a href="#L97">   97</a> and `avbroot ota patch --replace` neither validates nor recomputes them. The result is an OTA</span>
+<span id="L98"><a href="#L98">   98</a> whose vbmeta descriptor disagrees with the image it ships. Every `fastboot` step prints `OKAY`</span>
+<span id="L99"><a href="#L99">   99</a> and the device then silently refuses to boot, bouncing to the bootloader with</span>
+<span id="L100"><a href="#L100">  100</a> `slot-retry-count` ticking down.</span>
+<span id="L101"><a href="#L101">  101</a> </span>
+<span id="L102"><a href="#L102">  102</a> The signature of this failure: `ota verify` reports a **constant** &quot;Expected root digest&quot; across</span>
+<span id="L103"><a href="#L103">  103</a> rebuilds while &quot;but have&quot; tracks the injected content. A constant expected value was never</span>
+<span id="L104"><a href="#L104">  104</a> derived from your data. `--re-sign &lt;part&gt;` does **not** fix it.</span>
+<span id="L105"><a href="#L105">  105</a> </span>
+<span id="L106"><a href="#L106">  106</a> Fastest control to isolate a bad replacement image — patch with **no** `--replace` at all and</span>
+<span id="L107"><a href="#L107">  107</a> verify. If that says `OK!`, the keys and the tool are fine and the fault is your image.</span>
+<span id="L108"><a href="#L108">  108</a> </span>
+<span id="L109"><a href="#L109">  109</a> ## Other things that bite</span>
+<span id="L110"><a href="#L110">  110</a> </span>
+<span id="L111"><a href="#L111">  111</a> - `fastboot flashall` never flashes `bootloader` or `radio`. Flashing a newer OS onto an older</span>
+<span id="L112"><a href="#L112">  112</a>   bootloader gives &quot;device is corrupt&quot;. Check `fastboot getvar version-bootloader` against</span>
+<span id="L113"><a href="#L113">  113</a>   `android-info.txt` in the factory image; run the factory `flash-all.sh` first.</span>
+<span id="L114"><a href="#L114">  114</a> - fastboot must be **≥ 35**. Debian ships 28.0.2. Use `~/platform-tools/fastboot`.</span>
+<span id="L115"><a href="#L115">  115</a> - After `adb reboot` out of recovery the phone **powers off** instead of rebooting. Reproduced</span>
+<span id="L116"><a href="#L116">  116</a>   on every sideload. It needs a physical power press; it is not a boot failure.</span>
+<span id="L117"><a href="#L117">  117</a> - `fastboot flashing lock` wipes userdata (a property of locking, not of the update path), so</span>
+<span id="L118"><a href="#L118">  118</a>   USB debugging must be re-enabled by hand afterwards.</span>
+<span id="L119"><a href="#L119">  119</a> - Locking requires physical confirmation on the device with the volume and power keys.</span>
+<span id="L120"><a href="#L120">  120</a> </span>
+<span id="L121"><a href="#L121">  121</a> ## Boot measurements so far</span>
+<span id="L122"><a href="#L122">  122</a> </span>
+<span id="L123"><a href="#L123">  123</a> | build | vbmeta digest | delivered by | on-chain |</span>
+<span id="L124"><a href="#L124">  124</a> | --- | --- | --- | --- |</span>
+<span id="L125"><a href="#L125">  125</a> | v2 | `dae68ae8…eeabb` | fastboot bootstrap | not allowed (deliberate) |</span>
+<span id="L126"><a href="#L126">  126</a> | v3 `v3-ota-no-flash` | `7862363d…6a80` | sideload, unlocked | allowed |</span>
+<span id="L127"><a href="#L127">  127</a> | v4 `v4-locked-ota` | `485bd440…9856` | sideload, **locked** | allowed |</span>
+<span id="L128"><a href="#L128">  128</a> | v6 `v6-oneshot-signer` | `3c8ebcde…9e4f` | built 2026-09-12, not yet installed; supervisor signer `19f2598d…f143` (one-shot, destroyed) | tx `0xae74101a…8260` |</span></pre>

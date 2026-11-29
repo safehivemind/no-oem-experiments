@@ -1,0 +1,62 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            01:18:00:00:00:00:00:10:5f:3a
+        Signature Algorithm: ecdsa-with-SHA256
+        Issuer: C = NL, O = STMicroelectronics nv, CN = ST CA 01 for STM32 User
+        Validity
+            Not Before: Jan  1 00:00:00 2024 GMT
+            Not After : Jan  1 00:00:00 2054 GMT
+        Subject: C = NL, O = STMicroelectronics nv, CN = stm32u3xx-usfu-01180000000000105f3a
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit)
+                pub:
+                    04:dd:6c:5d:29:df:5c:e2:a5:2d:d3:ed:fc:94:80:
+                    e7:76:bc:2a:c6:2f:9b:15:62:89:ef:99:f3:31:4a:
+                    af:92:9c:50:57:79:f3:8d:9c:1e:02:b6:b0:e9:63:
+                    b9:8a:a1:ba:8d:c4:3b:e7:9b:b0:24:18:6f:7f:03:
+                    fb:77:99:18:b4
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+    Signature Algorithm: ecdsa-with-SHA256
+    Signature Value:
+        30:44:02:20:63:70:3e:18:8b:11:51:b5:2f:b4:06:c5:c5:c8:
+        b3:96:ea:4d:00:83:4f:f1:3c:bf:1b:18:93:29:8e:20:0c:62:
+        02:20:3f:bc:a5:6a:6a:b8:7e:b9:8a:95:52:8f:a9:f8:6f:39:
+        81:13:ff:b9:14:8f:26:f7:77:2c:5c:52:12:df:5f:2c
+
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number: 97722093553020089 (0x15b2db9f0ef6cb9)
+        Signature Algorithm: ecdsa-with-SHA256
+        Issuer: C = NL, O = STMicroelectronics nv, CN = ST CA 01 for STM32 User
+        Validity
+            Not Before: Jan  1 00:00:00 2024 GMT
+            Not After : Jan  1 00:00:00 2054 GMT
+        Subject: C = NL, O = STMicroelectronics nv, CN = ST CA 01 for STM32 User
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit)
+                pub:
+                    04:67:e3:57:94:2c:ae:8f:51:3d:f2:7c:9a:93:20:
+                    6b:73:82:d2:74:ad:d6:4c:1f:4c:dc:cb:94:89:6a:
+                    a8:67:a1:3e:3e:d3:c2:78:ab:61:34:12:c2:b9:3b:
+                    ab:09:34:63:b8:06:bc:2f:78:78:bb:ac:a0:47:7d:
+                    80:37:ea:bf:39
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:TRUE
+    Signature Algorithm: ecdsa-with-SHA256
+    Signature Value:
+        16:a6:5a:40:12:b3:8b:75:1b:cf:39:bd:4c:3f:da:32:3f:bb:
+        88:61:a2:eb:11:38:11:e2:25:a4:65:19:cd:f9:f3:a1:6a:86:
+        94:7c:52:db:e4:61:a5:6f:eb:fd:32:b7:79:11:e3:3f:1c:15:
+        65:ef:1d:0e:90:bd:db:62:3b:82

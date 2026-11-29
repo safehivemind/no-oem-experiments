@@ -1,0 +1,126 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>verify_chain.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="verify_chain.py">raw file</a></p><h1>verify_chain.py</h1><p>Research verifier, edge-tee commit 5c3f8cf (2026-08-23)</p><p>No public URL. Origin: stm32h5-stirot/host/verify_chain.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Verify a live H573 EAT end-to-end, with no NDA-gated material.</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a>     EAT (COSE_Sign1, carries SW_COMPONENTS measurements)</span>
+<span id="L5"><a href="#L5">    5</a>       -&gt; signed by the IAK</span>
+<span id="L6"><a href="#L6">    6</a>          -&gt; IAK lives in the DUA init-attest leaf (reconstructed from a SWD pack read)</span>
+<span id="L7"><a href="#L7">    7</a>             -&gt; signed by &quot;ST CA 01 for STM32 Initial Attestation&quot;</span>
+<span id="L8"><a href="#L8">    8</a>                -&gt; whose public key is RECOVERED, not obtained under licence</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a> The CA public key comes from `recover_issuer.py` intersecting two independent</span>
+<span id="L11"><a href="#L11">   11</a> init-attest leaves: this die&#x27;s, and the example die ST printed in UM3254 Rev 8</span>
+<span id="L12"><a href="#L12">   12</a> Figure 7. See FINDINGS.md 2026-08-23.</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a>     python3 verify_chain.py eat_live_20260823.hex h573_dua_initattest_leaf.pem</span>
+<span id="L15"><a href="#L15">   15</a> &quot;&quot;&quot;</span>
+<span id="L16"><a href="#L16">   16</a> import argparse</span>
+<span id="L17"><a href="#L17">   17</a> import binascii</span>
+<span id="L18"><a href="#L18">   18</a> import sys</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> import cbor2</span>
+<span id="L21"><a href="#L21">   21</a> from cryptography import x509</span>
+<span id="L22"><a href="#L22">   22</a> from cryptography.hazmat.primitives import hashes, serialization</span>
+<span id="L23"><a href="#L23">   23</a> from cryptography.hazmat.primitives.asymmetric import ec</span>
+<span id="L24"><a href="#L24">   24</a> from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature</span>
+<span id="L25"><a href="#L25">   25</a> </span>
+<span id="L26"><a href="#L26">   26</a> # PSA initial-attestation claim keys (arm&#x27;s registered CBOR labels).</span>
+<span id="L27"><a href="#L27">   27</a> CLAIMS = {</span>
+<span id="L28"><a href="#L28">   28</a>     -75000: &quot;PROFILE_DEFINITION&quot;,</span>
+<span id="L29"><a href="#L29">   29</a>     -75001: &quot;CLIENT_ID&quot;,</span>
+<span id="L30"><a href="#L30">   30</a>     -75002: &quot;SECURITY_LIFECYCLE&quot;,</span>
+<span id="L31"><a href="#L31">   31</a>     -75003: &quot;IMPLEMENTATION_ID&quot;,</span>
+<span id="L32"><a href="#L32">   32</a>     -75004: &quot;BOOT_SEED&quot;,</span>
+<span id="L33"><a href="#L33">   33</a>     -75005: &quot;CERTIFICATION_REFERENCE&quot;,</span>
+<span id="L34"><a href="#L34">   34</a>     -75006: &quot;SW_COMPONENTS&quot;,</span>
+<span id="L35"><a href="#L35">   35</a>     -75007: &quot;NONCE&quot;,</span>
+<span id="L36"><a href="#L36">   36</a>     -75008: &quot;UEID&quot;,</span>
+<span id="L37"><a href="#L37">   37</a> }</span>
+<span id="L38"><a href="#L38">   38</a> # PSA lifecycle: only SECURED means the measurement was taken in production.</span>
+<span id="L39"><a href="#L39">   39</a> LIFECYCLE = {</span>
+<span id="L40"><a href="#L40">   40</a>     0x1000: &quot;ASSEMBLY_AND_TEST&quot;,</span>
+<span id="L41"><a href="#L41">   41</a>     0x2000: &quot;PSA_ROT_PROVISIONING&quot;,</span>
+<span id="L42"><a href="#L42">   42</a>     0x3000: &quot;SECURED&quot;,</span>
+<span id="L43"><a href="#L43">   43</a>     0x4000: &quot;NON_PSA_ROT_DEBUG&quot;,</span>
+<span id="L44"><a href="#L44">   44</a>     0x5000: &quot;RECOVERABLE_PSA_ROT_DEBUG&quot;,</span>
+<span id="L45"><a href="#L45">   45</a>     0x6000: &quot;DECOMMISSIONED&quot;,</span>
+<span id="L46"><a href="#L46">   46</a> }</span>
+<span id="L47"><a href="#L47">   47</a> DEFAULT_CA = &quot;st_ca_01_initattest_recovered_pub.pem&quot;</span>
+<span id="L48"><a href="#L48">   48</a> </span>
+<span id="L49"><a href="#L49">   49</a> </span>
+<span id="L50"><a href="#L50">   50</a> def verify_eat(token: bytes, leaf: x509.Certificate) -&gt; dict:</span>
+<span id="L51"><a href="#L51">   51</a>     msg = cbor2.loads(token)</span>
+<span id="L52"><a href="#L52">   52</a>     if getattr(msg, &quot;tag&quot;, None) != 18:</span>
+<span id="L53"><a href="#L53">   53</a>         raise SystemExit(f&quot;not a COSE_Sign1 (tag {getattr(msg, &#x27;tag&#x27;, None)})&quot;)</span>
+<span id="L54"><a href="#L54">   54</a>     protected, _unprotected, payload, sig = msg.value</span>
+<span id="L55"><a href="#L55">   55</a>     if len(sig) != 64:</span>
+<span id="L56"><a href="#L56">   56</a>         raise SystemExit(f&quot;expected a 64-byte P-256 signature, got {len(sig)}&quot;)</span>
+<span id="L57"><a href="#L57">   57</a>     # COSE Sig_structure for a Sign1 with no external AAD.</span>
+<span id="L58"><a href="#L58">   58</a>     tbs = cbor2.dumps([&quot;Signature1&quot;, protected, b&quot;&quot;, payload])</span>
+<span id="L59"><a href="#L59">   59</a>     der = encode_dss_signature(int.from_bytes(sig[:32], &quot;big&quot;),</span>
+<span id="L60"><a href="#L60">   60</a>                                int.from_bytes(sig[32:], &quot;big&quot;))</span>
+<span id="L61"><a href="#L61">   61</a>     leaf.public_key().verify(der, tbs, ec.ECDSA(hashes.SHA256()))</span>
+<span id="L62"><a href="#L62">   62</a>     return cbor2.loads(payload)</span>
+<span id="L63"><a href="#L63">   63</a> </span>
+<span id="L64"><a href="#L64">   64</a> </span>
+<span id="L65"><a href="#L65">   65</a> def main() -&gt; int:</span>
+<span id="L66"><a href="#L66">   66</a>     ap = argparse.ArgumentParser(description=__doc__,</span>
+<span id="L67"><a href="#L67">   67</a>                                  formatter_class=argparse.RawDescriptionHelpFormatter)</span>
+<span id="L68"><a href="#L68">   68</a>     ap.add_argument(&quot;token&quot;, help=&quot;EAT as hex (as dumped by the SMAK_Appli menu)&quot;)</span>
+<span id="L69"><a href="#L69">   69</a>     ap.add_argument(&quot;leaf&quot;, help=&quot;DUA init-attest leaf PEM for the same die&quot;)</span>
+<span id="L70"><a href="#L70">   70</a>     ap.add_argument(&quot;--ca&quot;, default=DEFAULT_CA, help=f&quot;issuer public key PEM (default {DEFAULT_CA})&quot;)</span>
+<span id="L71"><a href="#L71">   71</a>     ap.add_argument(&quot;--require-secured&quot;, action=&quot;store_true&quot;,</span>
+<span id="L72"><a href="#L72">   72</a>                     help=&quot;fail unless SECURITY_LIFECYCLE == SECURED&quot;)</span>
+<span id="L73"><a href="#L73">   73</a>     ap.add_argument(&quot;--expect-nspe&quot;, help=&quot;required NSPE measurement, hex&quot;)</span>
+<span id="L74"><a href="#L74">   74</a>     args = ap.parse_args()</span>
+<span id="L75"><a href="#L75">   75</a> </span>
+<span id="L76"><a href="#L76">   76</a>     token = binascii.unhexlify(&quot;&quot;.join(open(args.token).read().split()))</span>
+<span id="L77"><a href="#L77">   77</a>     leaf = x509.load_pem_x509_certificate(open(args.leaf, &quot;rb&quot;).read())</span>
+<span id="L78"><a href="#L78">   78</a>     ca = serialization.load_pem_public_key(open(args.ca, &quot;rb&quot;).read())</span>
+<span id="L79"><a href="#L79">   79</a> </span>
+<span id="L80"><a href="#L80">   80</a>     claims = verify_eat(token, leaf)</span>
+<span id="L81"><a href="#L81">   81</a>     print(f&quot;[1] EAT signature verifies against the IAK in\n&quot;</span>
+<span id="L82"><a href="#L82">   82</a>           f&quot;    {leaf.subject.rfc4514_string()}&quot;)</span>
+<span id="L83"><a href="#L83">   83</a> </span>
+<span id="L84"><a href="#L84">   84</a>     ca.verify(leaf.signature, leaf.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))</span>
+<span id="L85"><a href="#L85">   85</a>     print(f&quot;[2] leaf verifies against {leaf.issuer.rfc4514_string().split(&#x27;,&#x27;)[0]}\n&quot;</span>
+<span id="L86"><a href="#L86">   86</a>           f&quot;    (key recovered from silicon + UM3254 Fig 7, no licence)&quot;)</span>
+<span id="L87"><a href="#L87">   87</a> </span>
+<span id="L88"><a href="#L88">   88</a>     print(&quot;\nclaims:&quot;)</span>
+<span id="L89"><a href="#L89">   89</a>     components = {}</span>
+<span id="L90"><a href="#L90">   90</a>     for key, value in claims.items():</span>
+<span id="L91"><a href="#L91">   91</a>         name = CLAIMS.get(key, str(key))</span>
+<span id="L92"><a href="#L92">   92</a>         if name == &quot;SW_COMPONENTS&quot;:</span>
+<span id="L93"><a href="#L93">   93</a>             print(&quot;  SW_COMPONENTS&quot;)</span>
+<span id="L94"><a href="#L94">   94</a>             for comp in value:</span>
+<span id="L95"><a href="#L95">   95</a>                 kind, measurement, version = comp.get(1), comp.get(2), comp.get(4)</span>
+<span id="L96"><a href="#L96">   96</a>                 components[kind] = measurement.hex()</span>
+<span id="L97"><a href="#L97">   97</a>                 print(f&quot;    {kind:&lt;5} v{version:&lt;8} {measurement.hex()}&quot;)</span>
+<span id="L98"><a href="#L98">   98</a>         elif name == &quot;SECURITY_LIFECYCLE&quot;:</span>
+<span id="L99"><a href="#L99">   99</a>             print(f&quot;  {name}: {value:#x} ({LIFECYCLE.get(value, &#x27;unknown&#x27;)})&quot;)</span>
+<span id="L100"><a href="#L100">  100</a>         elif isinstance(value, bytes):</span>
+<span id="L101"><a href="#L101">  101</a>             print(f&quot;  {name}: {value.hex()}&quot;)</span>
+<span id="L102"><a href="#L102">  102</a>         else:</span>
+<span id="L103"><a href="#L103">  103</a>             print(f&quot;  {name}: {value}&quot;)</span>
+<span id="L104"><a href="#L104">  104</a> </span>
+<span id="L105"><a href="#L105">  105</a>     failures = []</span>
+<span id="L106"><a href="#L106">  106</a>     lifecycle = claims.get(-75002)</span>
+<span id="L107"><a href="#L107">  107</a>     if args.require_secured and lifecycle != 0x3000:</span>
+<span id="L108"><a href="#L108">  108</a>         failures.append(f&quot;lifecycle is {LIFECYCLE.get(lifecycle, lifecycle)}, not SECURED&quot;)</span>
+<span id="L109"><a href="#L109">  109</a>     if args.expect_nspe and components.get(&quot;NSPE&quot;) != args.expect_nspe.lower():</span>
+<span id="L110"><a href="#L110">  110</a>         failures.append(f&quot;NSPE measurement {components.get(&#x27;NSPE&#x27;)} != expected {args.expect_nspe.lower()}&quot;)</span>
+<span id="L111"><a href="#L111">  111</a> </span>
+<span id="L112"><a href="#L112">  112</a>     if failures:</span>
+<span id="L113"><a href="#L113">  113</a>         print(&quot;\nREJECTED:&quot;)</span>
+<span id="L114"><a href="#L114">  114</a>         for f in failures:</span>
+<span id="L115"><a href="#L115">  115</a>             print(f&quot;  - {f}&quot;)</span>
+<span id="L116"><a href="#L116">  116</a>         return 1</span>
+<span id="L117"><a href="#L117">  117</a> </span>
+<span id="L118"><a href="#L118">  118</a>     print(&quot;\nchain OK&quot;)</span>
+<span id="L119"><a href="#L119">  119</a>     if lifecycle != 0x3000:</span>
+<span id="L120"><a href="#L120">  120</a>         print(f&quot;  note: lifecycle is {LIFECYCLE.get(lifecycle, lifecycle)} — a production\n&quot;</span>
+<span id="L121"><a href="#L121">  121</a>               f&quot;        verifier must pass --require-secured and would reject this token.&quot;)</span>
+<span id="L122"><a href="#L122">  122</a>     return 0</span>
+<span id="L123"><a href="#L123">  123</a> </span>
+<span id="L124"><a href="#L124">  124</a> </span>
+<span id="L125"><a href="#L125">  125</a> if __name__ == &quot;__main__&quot;:</span>
+<span id="L126"><a href="#L126">  126</a>     sys.exit(main())</span></pre>

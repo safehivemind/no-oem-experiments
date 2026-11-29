@@ -1,0 +1,10 @@
+{
+  "loaded": 0,
+  "valid": 0,
+  "load_ms": 53,
+  "verify_ms": 0,
+  "stack_bytes": 2504,
+  "stack_guard": 1,
+  "committee_bytes": 49152,
+  "input_sha256": "c7d2f6f0ca7e66ef6fed51df51d5a378bb4543e44d28e55a6ca8e6a63c05f694"
+}

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>compare-imx93-firmware.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="compare-imx93-firmware.py">raw file</a></p><h1>compare-imx93-firmware.py</h1><p>Read-only container comparison run 2026-09-17 (paper/ is not git-tracked); needs the container, which is not included here</p><p>No public URL. Origin: paper/supplement/completion-2026-09-17/hardware/compare-imx93-firmware.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Read-only AHAB IV/quote comparison. Run at repo root; argument is retained container.&quot;&quot;&quot;</span>
+<span id="L3"><a href="#L3">    3</a> import hashlib,json,pathlib,struct,sys</span>
+<span id="L4"><a href="#L4">    4</a> p=pathlib.Path(sys.argv[1]);d=p.read_bytes()</span>
+<span id="L5"><a href="#L5">    5</a> assert len(d)==76080</span>
+<span id="L6"><a href="#L6">    6</a> assert hashlib.sha256(d).hexdigest()==&#x27;736d3d231cf8b52173b1f821c85a8ead30d8431686666bfd44167b31f638ad1e&#x27;</span>
+<span id="L7"><a href="#L7">    7</a> # AHAB header is16 bytes, image entry IV is +0x60; NXP SPSDK ImageArrayEntry.</span>
+<span id="L8"><a href="#L8">    8</a> off,size=struct.unpack_from(&#x27;&lt;II&#x27;,d,16);flags=struct.unpack_from(&#x27;&lt;I&#x27;,d,40)[0]</span>
+<span id="L9"><a href="#L9">    9</a> assert flags&amp;2048 # encrypted</span>
+<span id="L10"><a href="#L10">   10</a> iv=d[112:144];cipherhash=hashlib.sha256(d[off:off+size]).digest()</span>
+<span id="L11"><a href="#L11">   11</a> assert cipherhash==d[48:80]</span>
+<span id="L12"><a href="#L12">   12</a> for name in [&#x27;deadbeef&#x27;,&#x27;cafe1234&#x27;]:</span>
+<span id="L13"><a href="#L13">   13</a>  b=bytes.fromhex(pathlib.Path(&#x27;imx93-ele/imx93_&#x27;+name+&#x27;.hex&#x27;).read_text())</span>
+<span id="L14"><a href="#L14">   14</a>  assert b[60:92]==iv</span>
+<span id="L15"><a href="#L15">   15</a> print(json.dumps({&#x27;container_sha256&#x27;:hashlib.sha256(d).hexdigest(),&#x27;plaintext_digest_IV&#x27;:iv.hex(),&#x27;ciphertext_digest&#x27;:cipherhash.hex(),&#x27;both_quote_sha_fw_match_IV&#x27;:True}))</span></pre>

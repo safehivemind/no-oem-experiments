@@ -1,0 +1,16 @@
+{
+  "number": "5",
+  "label": "fig:iphone-app-attest",
+  "title": "App Attest on iPhone (the paper has no Mac figure)",
+  "caption": "App Attest on iPhone in the same notation as the Pixel panels. Apple enrolls an app-bound Secure Enclave key and publishes the root used to verify its certificate chain. The broken lower link marks the absence of a documented executable hash in iOS App Attest evidence. The optional current CDHash we observed is a separate macOS 27 result; we have not established it on iPhone.",
+  "correspondence": "This is the paper\u2019s iPhone schematic, shown only for the protocol App Attest shares on both platforms: Apple issues a certificate for an app-bound Secure Enclave key, and the verifier checks it against Apple\u2019s public root. No figure in the paper depicts the Mac path. The outline marks where the Mac differs: on the tested macOS 27 Mac, the broken link to \u201cApp code\u201d is replaced by an optional current CDHash that the Secure Enclave key authenticates in every enrollment and assertion, and the credential certificate also carries a Mac key-ACL extension. That CDHash is a macOS observation; it does not show that iOS supplies one.",
+  "highlight": {
+    "x": 13,
+    "y": 74,
+    "w": 64,
+    "h": 23
+  },
+  "src": "figure/apple-app-attest-iphone.svg",
+  "manuscript": "Manuscript source: paper/reference-scaffold-2026-09-22/exposition-app-attest.tex, label fig:iphone-app-attest; numbered from paper/reference-scaffold-2026-09-22.aux (page 14, SHA-256 4395e61da8787fa3\u2026)",
+  "sha256": "000475d48cd0b9e808b818f2b58cb86a9e758bf024371446d218a0b93d924088"
+}

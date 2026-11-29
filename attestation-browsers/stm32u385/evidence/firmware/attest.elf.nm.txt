@@ -1,0 +1,4 @@
+20000080 D _edata
+20000000 D _sdata
+0800f200 A _sidata
+080ff000 R __wrapped_keys_start__

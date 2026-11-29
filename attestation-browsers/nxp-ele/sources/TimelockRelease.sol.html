@@ -1,0 +1,118 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TimelockRelease.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="TimelockRelease.sol">raw file</a></p><h1>TimelockRelease.sol</h1><p>edge-tee commit 73c95bd (2026-05-07); tlock_demo release contract</p><p>No public URL. Origin: rt1180-se051/contracts/TimelockRelease.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.24;</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> import {TrustRoots} from &quot;./TrustRoots.sol&quot;;</span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> interface IELEVerifier {</span>
+<span id="L7"><a href="#L7">    7</a>     function verifyCertChain(bytes calldata deviceCert, bytes32 pinnedRoot) external view returns (bytes memory pubkey);</span>
+<span id="L8"><a href="#L8">    8</a> }</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a> interface IBLSVerifier {</span>
+<span id="L11"><a href="#L11">   11</a>     function verify(bytes calldata pubkey, uint64 round, bytes calldata sigma) external view returns (bool);</span>
+<span id="L12"><a href="#L12">   12</a> }</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a> contract TimelockRelease {</span>
+<span id="L15"><a href="#L15">   15</a>     TrustRoots public immutable trustRoots;</span>
+<span id="L16"><a href="#L16">   16</a>     IELEVerifier public immutable eleVerifier;</span>
+<span id="L17"><a href="#L17">   17</a>     IBLSVerifier public immutable blsVerifier;</span>
+<span id="L18"><a href="#L18">   18</a> </span>
+<span id="L19"><a href="#L19">   19</a>     address public governor;</span>
+<span id="L20"><a href="#L20">   20</a>     bytes public pinnedBLSPubkey;</span>
+<span id="L21"><a href="#L21">   21</a>     bytes32 public pinnedBLSPubkeyId;</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a>     mapping(uint64 =&gt; bytes) public sigma;</span>
+<span id="L24"><a href="#L24">   24</a>     mapping(uint64 =&gt; uint64) public releasedAt;</span>
+<span id="L25"><a href="#L25">   25</a> </span>
+<span id="L26"><a href="#L26">   26</a>     struct ReleaseBundle {</span>
+<span id="L27"><a href="#L27">   27</a>         uint64 round;</span>
+<span id="L28"><a href="#L28">   28</a>         bytes sigmaT;</span>
+<span id="L29"><a href="#L29">   29</a>         bytes32 pkId;</span>
+<span id="L30"><a href="#L30">   30</a>         bytes attestation;</span>
+<span id="L31"><a href="#L31">   31</a>         bytes32 firmwareHash;</span>
+<span id="L32"><a href="#L32">   32</a>         bytes1 lifecycle;</span>
+<span id="L33"><a href="#L33">   33</a>         bytes deviceCert;</span>
+<span id="L34"><a href="#L34">   34</a>         bytes32 pinnedRoot;</span>
+<span id="L35"><a href="#L35">   35</a>         bytes deviceSig;</span>
+<span id="L36"><a href="#L36">   36</a>     }</span>
+<span id="L37"><a href="#L37">   37</a> </span>
+<span id="L38"><a href="#L38">   38</a>     bytes1 public constant LIFECYCLE_OEM_CLOSED = 0x40;</span>
+<span id="L39"><a href="#L39">   39</a> </span>
+<span id="L40"><a href="#L40">   40</a>     event BLSPubkeyPinned(bytes32 indexed pkId);</span>
+<span id="L41"><a href="#L41">   41</a>     event Released(uint64 indexed round, bytes sigmaT);</span>
+<span id="L42"><a href="#L42">   42</a>     event GovernorTransferred(address indexed from, address indexed to);</span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a>     error NotGovernor();</span>
+<span id="L45"><a href="#L45">   45</a>     error AlreadyReleased();</span>
+<span id="L46"><a href="#L46">   46</a>     error NotYet();</span>
+<span id="L47"><a href="#L47">   47</a>     error LifecycleNotClosed();</span>
+<span id="L48"><a href="#L48">   48</a>     error FirmwareNotApproved();</span>
+<span id="L49"><a href="#L49">   49</a>     error RootNotPinned();</span>
+<span id="L50"><a href="#L50">   50</a>     error WrongPubkey();</span>
+<span id="L51"><a href="#L51">   51</a>     error BadBLSSig();</span>
+<span id="L52"><a href="#L52">   52</a>     error BadDeviceSig();</span>
+<span id="L53"><a href="#L53">   53</a> </span>
+<span id="L54"><a href="#L54">   54</a>     modifier onlyGovernor() {</span>
+<span id="L55"><a href="#L55">   55</a>         if (msg.sender != governor) revert NotGovernor();</span>
+<span id="L56"><a href="#L56">   56</a>         _;</span>
+<span id="L57"><a href="#L57">   57</a>     }</span>
+<span id="L58"><a href="#L58">   58</a> </span>
+<span id="L59"><a href="#L59">   59</a>     constructor(TrustRoots trustRoots_, IELEVerifier eleVerifier_, IBLSVerifier blsVerifier_, address governor_) {</span>
+<span id="L60"><a href="#L60">   60</a>         trustRoots = trustRoots_;</span>
+<span id="L61"><a href="#L61">   61</a>         eleVerifier = eleVerifier_;</span>
+<span id="L62"><a href="#L62">   62</a>         blsVerifier = blsVerifier_;</span>
+<span id="L63"><a href="#L63">   63</a>         governor = governor_;</span>
+<span id="L64"><a href="#L64">   64</a>     }</span>
+<span id="L65"><a href="#L65">   65</a> </span>
+<span id="L66"><a href="#L66">   66</a>     function transferGovernor(address next) external onlyGovernor {</span>
+<span id="L67"><a href="#L67">   67</a>         emit GovernorTransferred(governor, next);</span>
+<span id="L68"><a href="#L68">   68</a>         governor = next;</span>
+<span id="L69"><a href="#L69">   69</a>     }</span>
+<span id="L70"><a href="#L70">   70</a> </span>
+<span id="L71"><a href="#L71">   71</a>     function pinBLSPubkey(bytes calldata pk) external onlyGovernor {</span>
+<span id="L72"><a href="#L72">   72</a>         pinnedBLSPubkey = pk;</span>
+<span id="L73"><a href="#L73">   73</a>         pinnedBLSPubkeyId = keccak256(pk);</span>
+<span id="L74"><a href="#L74">   74</a>         emit BLSPubkeyPinned(pinnedBLSPubkeyId);</span>
+<span id="L75"><a href="#L75">   75</a>     }</span>
+<span id="L76"><a href="#L76">   76</a> </span>
+<span id="L77"><a href="#L77">   77</a>     function releaseRound(ReleaseBundle calldata b) external {</span>
+<span id="L78"><a href="#L78">   78</a>         if (sigma[b.round].length != 0) revert AlreadyReleased();</span>
+<span id="L79"><a href="#L79">   79</a>         if (block.timestamp &lt; b.round) revert NotYet();</span>
+<span id="L80"><a href="#L80">   80</a>         if (b.lifecycle != LIFECYCLE_OEM_CLOSED) revert LifecycleNotClosed();</span>
+<span id="L81"><a href="#L81">   81</a>         if (!trustRoots.isFirmwareApproved(b.firmwareHash)) revert FirmwareNotApproved();</span>
+<span id="L82"><a href="#L82">   82</a>         if (!trustRoots.isRootPinned(b.pinnedRoot)) revert RootNotPinned();</span>
+<span id="L83"><a href="#L83">   83</a>         if (b.pkId != pinnedBLSPubkeyId) revert WrongPubkey();</span>
+<span id="L84"><a href="#L84">   84</a> </span>
+<span id="L85"><a href="#L85">   85</a>         bytes memory devicePubkey = eleVerifier.verifyCertChain(b.deviceCert, b.pinnedRoot);</span>
+<span id="L86"><a href="#L86">   86</a> </span>
+<span id="L87"><a href="#L87">   87</a>         bytes32 envelope = keccak256(</span>
+<span id="L88"><a href="#L88">   88</a>             abi.encode(b.round, keccak256(b.sigmaT), b.pkId, keccak256(b.attestation), b.firmwareHash, b.lifecycle)</span>
+<span id="L89"><a href="#L89">   89</a>         );</span>
+<span id="L90"><a href="#L90">   90</a>         if (!_verifyDeviceSig(devicePubkey, envelope, b.deviceSig)) revert BadDeviceSig();</span>
+<span id="L91"><a href="#L91">   91</a> </span>
+<span id="L92"><a href="#L92">   92</a>         if (!blsVerifier.verify(pinnedBLSPubkey, b.round, b.sigmaT)) revert BadBLSSig();</span>
+<span id="L93"><a href="#L93">   93</a> </span>
+<span id="L94"><a href="#L94">   94</a>         sigma[b.round] = b.sigmaT;</span>
+<span id="L95"><a href="#L95">   95</a>         releasedAt[b.round] = uint64(block.timestamp);</span>
+<span id="L96"><a href="#L96">   96</a>         emit Released(b.round, b.sigmaT);</span>
+<span id="L97"><a href="#L97">   97</a>     }</span>
+<span id="L98"><a href="#L98">   98</a> </span>
+<span id="L99"><a href="#L99">   99</a>     function isReleased(uint64 round) external view returns (bool) {</span>
+<span id="L100"><a href="#L100">  100</a>         return sigma[round].length != 0;</span>
+<span id="L101"><a href="#L101">  101</a>     }</span>
+<span id="L102"><a href="#L102">  102</a> </span>
+<span id="L103"><a href="#L103">  103</a>     function _verifyDeviceSig(bytes memory pubkey, bytes32 digest, bytes memory sig) internal pure returns (bool) {</span>
+<span id="L104"><a href="#L104">  104</a>         require(sig.length == 65, &quot;sig length&quot;);</span>
+<span id="L105"><a href="#L105">  105</a>         require(pubkey.length == 64, &quot;pubkey length&quot;);</span>
+<span id="L106"><a href="#L106">  106</a>         bytes32 r;</span>
+<span id="L107"><a href="#L107">  107</a>         bytes32 s;</span>
+<span id="L108"><a href="#L108">  108</a>         uint8 v;</span>
+<span id="L109"><a href="#L109">  109</a>         assembly {</span>
+<span id="L110"><a href="#L110">  110</a>             r := mload(add(sig, 0x20))</span>
+<span id="L111"><a href="#L111">  111</a>             s := mload(add(sig, 0x40))</span>
+<span id="L112"><a href="#L112">  112</a>             v := byte(0, mload(add(sig, 0x60)))</span>
+<span id="L113"><a href="#L113">  113</a>         }</span>
+<span id="L114"><a href="#L114">  114</a>         address recovered = ecrecover(digest, v, r, s);</span>
+<span id="L115"><a href="#L115">  115</a>         address expected = address(uint160(uint256(keccak256(pubkey))));</span>
+<span id="L116"><a href="#L116">  116</a>         return recovered == expected &amp;&amp; recovered != address(0);</span>
+<span id="L117"><a href="#L117">  117</a>     }</span>
+<span id="L118"><a href="#L118">  118</a> }</span></pre>

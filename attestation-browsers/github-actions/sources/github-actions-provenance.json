@@ -1,0 +1,131 @@
+{
+  "id": "github-actions-provenance",
+  "label": "GitHub Actions build provenance (Sigstore + SLSA)",
+  "class": "ci",
+  "vendor": "GitHub / Sigstore",
+  "nodes": [
+    {
+      "id": "github-oidc",
+      "label": "GitHub Actions OIDC issuer (token.actions.githubusercontent.com)",
+      "kind": "root",
+      "holder": "operator",
+      "collateral": "published",
+      "note": "The anchor of this chain is a platform operator's own assertion about a job it ran. There is no silicon claim anywhere in this record: no die, no fuse, no factory-provisioned key, nothing measured. The signing keys are published as a JWKS any stranger can fetch, so the collateral criterion passes cleanly while the measurement one does not. GitHub issues the token; Fulcio verifies it and copies its claims into a certificate without observing the build.",
+      "evidence": "Fulcio extension arc 1.3.6.1.4.1.57264.1.* decoded in experiment-repo/tasks/substitution-demo/decode.py (issuer .8, source repo URI .12, source repo digest .13, build signer URI .9, runner_environment .11); paper/sections/rubric-repair.tex"
+    },
+    {
+      "id": "sigstore-root",
+      "label": "Sigstore public-good root (Fulcio CA, TUF-distributed)",
+      "kind": "root",
+      "holder": "operator",
+      "collateral": "published",
+      "note": "The anchor a verifier actually fetches out of band; `gh attestation verify` pulls it through TUF. It certifies the ephemeral key that signs the DSSE envelope, and certifies nothing about the machine or the artifact. Rekor supplies inclusion and timestamp, not measurement.",
+      "evidence": "experiment-repo/tasks/substitution-demo/RESULTS.md 'DSSE signature valid, key certified by CN=sigstore-intermediate,O=sigstore.dev'; Rekor log index 2540651146 (run 32432324709)"
+    },
+    {
+      "id": "fulcio-leaf",
+      "label": "Fulcio short-lived code-signing certificate (ephemeral key on the runner)",
+      "kind": "key",
+      "holder": "operator",
+      "note": "The private key is generated on, and lives on, the runner for the duration of the job, so the signature over the provenance is made inside the environment being attested. The certificate carries GitHub's OIDC claims as X.509 extensions in the 1.3.6.1.4.1.57264.1.* arc. Nothing in the certificate names the physical machine or the image it booted.",
+      "evidence": "experiment-repo/tasks/substitution-demo/decode.py; evidence/32432324709/att-f0b5c2c2*.json"
+    },
+    {
+      "id": "job-environment",
+      "label": "The job's runner image (tenant-supplied on a paid plan)",
+      "kind": "stage",
+      "holder": "operator",
+      "note": "This occupies the position a measuring stage holds on every other row, and it measures nothing. It runs the build, computes the digest that becomes the SLSA subject, and writes any file the workflow attests. An organisation on a paid plan registers larger runners and boots them from its own image, so the party that supplies this stage and the party being attested are the same party. Our substitution added one shell function delivered by BASH_ENV through DefaultEnvironment in /etc/systemd/system.conf, plus a systemd unit as an independent second path; no binary was patched.",
+      "evidence": "experiment-repo/tasks/substitution-demo/RESULTS.md 'The modification' (mk6.yml) and README.md; RESULTS-compile.md (the gcc hook)"
+    },
+    {
+      "id": "attested-claims",
+      "label": "Repository, workflow and commit named by the provenance",
+      "kind": "statement",
+      "holder": "developer",
+      "statement_kind": "signer-identity",
+      "note": "What this chain establishes is a name: which repository, which workflow path and ref, which commit, which account. Those are GitHub's claims and the job cannot self-report them, so that much is real and it is where the chain stops. The subject digest sitting beside them in the same signed statement is not established; it is whatever the build environment handed to attest-build-provenance. `gh attestation verify` reports sourceRepositoryDigest 16b7c64c566bab12ec7c6312fcdac8ad126aafee and runnerEnvironment github-hosted for a binary that was not built from that source.",
+      "evidence": "experiment-repo/tasks/substitution-demo/RESULTS-compile.md 'What the consumer sees'; RESULTS.md (substitution arm claim set)"
+    }
+  ],
+  "edges": [
+    {
+      "from": "sigstore-root",
+      "to": "fulcio-leaf",
+      "type": "signs",
+      "confidence": "verified-by-us",
+      "note": "The certificate chain is sound on the substituted runs, which is the point rather than a caveat: the cryptography is correct end to end and the statement it carries is still false.",
+      "evidence": "experiment-repo/tasks/substitution-demo/RESULTS.md (run 32432324709, key certified by CN=sigstore-intermediate,O=sigstore.dev); verify.py"
+    },
+    {
+      "from": "github-oidc",
+      "to": "attested-claims",
+      "type": "signs",
+      "confidence": "verified-by-us",
+      "note": "The non-self-reportable half. Repository, workflow path and ref, commit sha and actor are signed in GitHub's OIDC token and copied by Fulcio into the certificate; the job cannot set them. Across every arm the named commit was real and unmodified, and the workflow at that commit is the honest one.",
+      "evidence": "experiment-repo/tasks/substitution-demo/RESULTS.md (run 32432324709: workflow .github/workflows/four.yml@refs/heads/main, commit a9c38c844e53177d4e335d69aae0ce7e486abd5c) and verify.sh, which diffs the workflow at the attested commit against the attested digest"
+    },
+    {
+      "from": "fulcio-leaf",
+      "to": "attested-claims",
+      "type": "signs",
+      "confidence": "verified-by-us",
+      "note": "The DSSE envelope carrying the SLSA predicate is signed by the ephemeral key the certificate binds those claims to.",
+      "evidence": "experiment-repo/tasks/substitution-demo/decode.py output on evidence/32432324709/att-f0b5c2c2*.json"
+    },
+    {
+      "from": "job-environment",
+      "to": "attested-claims",
+      "type": "asserts",
+      "confidence": "verified-by-us",
+      "note": "The artifact hop, and the failure. The subject digest is computed by the build environment and handed to the attest action; no stage above the runner hashes what the runner produced, and the key that signs it is held by the runner too, so the party attesting the artifact is the party that made it. Demonstrated: the workflow at the attested commit writes the two bytes 4\\n, whose digest is 7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d, and the signed subject is f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06 = sha256(\"5\\n\"). In the compile variant the source at the attested commit prints 4, the verified binary prints 5, and `gh attestation verify` returns zero including with --deny-self-hosted-runners. This is where the MCU rows carry a `measures` edge from a fab-immutable stage.",
+      "evidence": "experiment-repo/tasks/substitution-demo/RESULTS.md (runs 32432324709 and 32432218550); RESULTS-compile.md (substituted run 32670271551, consumer verification run 32670426653 on GitHub's own pool)"
+    }
+  ],
+  "terminus": "attested-claims",
+  "terminus_form": "document",
+  "anchor_retains": ["forge", "exclude"],
+  "moves": [
+    {
+      "type": "acquisition",
+      "target": "job-environment",
+      "note": "The demonstration had to be bought rather than found. Org gh-zktls-tester on a Team plan, larger runners registered in a non-default runner group, and GitHub's custom-image pipeline: a runner created with image_gen, an image build that writes the shim and snapshots, and a second runner booted from that image and named after a standard label so runs-on: ubuntu-latest reaches it. Bakes took 46 to 52 minutes and five earlier image builds reported success while producing no image version, because the snapshot is filed as a post-job request inside the VM and processed after the job exits with no feedback in the log.",
+      "evidence": "experiment-repo/tasks/substitution-demo/README.md 'What it costs to actually build' and 'What actually blocked this'; RESULTS-compile.md notes"
+    }
+  ],
+  "gaps": [
+    {
+      "at": "node:job-environment",
+      "label": "the artifact digest is supplied by the environment being attested",
+      "severity": "breaks-chain",
+      "note": "We made attest-build-provenance certify a binary the attested source could not have produced, with two controls to rule out the pipeline itself: a baseline on GitHub's own runner pool (run 32422072114) and a control on an unmodified custom image at the same runner size and group (run 32424532552), both attesting the honest 7de1555d digest. Applied to the deployed GitHubFaucet on Base Sepolia, 0x72cd70d28284dD215257f73e1C5aD8e28847215B with requiredCommitSha 0x2f0f03c64901769ee1c061830e74bb61cb1442b0, it drained the contract twice inside one cooldown window on GitHub accounts that were never registered, ghost-49904 and ghost-12254, 0.001 ETH each; the balance moved from 303475618750000000 to 301475618750000000. Every check the contract makes passed. The commit was honest, the proof verified, the pin was satisfied, and the cooldown keys on a lower-cased username the tenant's own file supplies.",
+      "evidence": "experiment-repo/tasks/substitution-demo/RESULTS.md (three arms); RESULTS-faucet.md (runs 32665249904 and 32665412254)"
+    },
+    {
+      "at": "node:attested-claims",
+      "label": "bounded scope, indistinguishable to the consumer",
+      "severity": "weakens",
+      "note": "This is not every GitHub build. It needs a paid plan, larger runners registered by an organisation, and a custom image, and it has a repository-name length budget: run 32665107587 produced a valid substituted attestation and then overflowed the prover's fixed 1800-byte leaf_tbs input at 1814 bytes, because the Fulcio certificate embeds the repository path about five times. But the affected set is not identifiable from anything a consumer reads. runner_environment reads github-hosted on a tenant-supplied image exactly as it does on GitHub's pool, and no field in the certificate, the SLSA predicate, or the Rekor entry names the machine that ran the job.",
+      "evidence": "experiment-repo/tasks/substitution-demo/RESULTS.md (control arm, runner_environment); RESULTS-faucet.md 'What broke first'"
+    },
+    {
+      "at": "node:github-oidc",
+      "label": "no signed claim names the machine class",
+      "severity": "open-question",
+      "note": "There is no consumer-side repair. Pinning the repository does not help, because the repository the faucet trusts is owned by an organisation and an organisation is exactly the entity that can register larger runners on a custom image; pinning instead to a user-owned repository would reinstate that owner as the trusted party, and leans on an undocumented boundary that is not exposed for checking (/user/actions/hosted-runners returns 404). What would settle it is a platform-side claim carrying which machine class ran the job into the signed token. Filed with GitHub as a community discussion; no response recorded in our sources.",
+      "evidence": "experiment-repo/tasks/substitution-demo/RESULTS-faucet.md 'Why there is no contract-side fix'; https://github.com/orgs/community/discussions/205663; paper/sections/tension.tex"
+    }
+  ],
+  "notes": "The far end of the range, and the row whose chain has the fewest hardware facts in it: no fab, no factory pairing, no measured stage, nothing rooted in a die. Both anchors are published, both are held by platform operators, and anchor_retains lists forge because neither holder is an accepted chipmaker anchor. GitHub can mint a token naming any repository at any commit, and can exclude any account from producing or verifying one at all. The chain up to the name is real and worth having: repository, workflow and commit are GitHub's own claims and the job cannot forge them. The chain to the artifact is not, and the shape of the failure is visible in the edge types. Where stm32h573 has a fab-immutable stage that `measures` the operator's code, this row has the operator's own runner that `asserts` the digest, signed by a key the same runner holds. This is the platform-named case in the criterion-2 split: a code identifier in a platform-signed token, checkable against a public root, where nothing in the trusted path ever hashed the artifact.",
+  "sources": [
+    "experiment-repo/tasks/substitution-demo/RESULTS.md (baseline 32422072114, control 32424532552, substitution 32432324709 and 32432218550)",
+    "experiment-repo/tasks/substitution-demo/RESULTS-compile.md (control 32667660392, substituted 32670271551, consumer verification 32670426653)",
+    "experiment-repo/tasks/substitution-demo/RESULTS-faucet.md (GitHubFaucet on Base Sepolia, two drains)",
+    "experiment-repo/tasks/substitution-demo/README.md (mechanism, image-build failures, label capture)",
+    "experiment-repo/tasks/substitution-demo/decode.py, verify.py, verify.sh",
+    "paper/sections/tension.tex",
+    "paper/sections/rubric-repair.tex (platform-measured versus platform-named)",
+    "paper/oem-attestation-survey.md",
+    "https://github.com/orgs/community/discussions/205663"
+  ]
+}

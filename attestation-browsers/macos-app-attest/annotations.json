@@ -1,0 +1,1358 @@
+{
+  "enroll": {
+    "": {
+      "name": "App Attest attestation object",
+      "authority": "neutral",
+      "authority_label": "CBOR format",
+      "role": "compared",
+      "meaning": "A CBOR map with fmt, attStmt {x5c, receipt}, and authData, {{att_len}} bytes as written by the probe. The decoder re-serializes it byte for byte and refuses any other encoding.",
+      "producer": "DCAppAttestService.attestKey on the Mac, after Apple's attestation service answered; saved by Probe.swift as attestation.cbor during step a-enroll on 2026-09-16.",
+      "operation": "Apple's attestation statement + WebAuthn authenticator data → one CBOR map. Nothing in the map is signed as a whole; authData is bound through the credCert nonce extension.",
+      "reference": "Apple's statement syntax: fmt \"apple-appattest\" and attStmt {x5c, receipt}.",
+      "consumer": "verifier/core.py verify_attestation decodes it with a bounded CBOR reader that rejects duplicate keys and trailing data; check.py repeats the key checks independently.",
+      "evidence": "executed",
+      "evidence_note": "check.py --crypto verifies this file with the unchanged check_evidence.py functions and with an independent implementation.",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "The App Attest service creates an attestation object that consists of authenticator data and an attestation statement according to the Web Authentication specification."
+        },
+        {
+          "source": "Probe.swift",
+          "quote": "service.attestKey(keyID, clientDataHash: digest)"
+        }
+      ]
+    },
+    "/fmt": {
+      "name": "fmt",
+      "authority": "neutral",
+      "authority_label": "constant",
+      "role": "compared",
+      "meaning": "\"apple-appattest\": Apple's own attestation statement format, not one of the standard WebAuthn formats.",
+      "producer": "App Attest on the Mac.",
+      "reference": "Fixed string from Apple's syntax.",
+      "consumer": "verify_attestation rejects any other value (wrong_attestation_format).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "fmt: \"apple-appattest\","
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "obj.get('fmt') == 'apple-appattest', 'wrong_attestation_format')"
+        }
+      ]
+    },
+    "/attStmt/x5c/0": {
+      "name": "x5c[0]: credCert",
+      "authority": "manufacturer",
+      "authority_label": "Apple App Attestation CA 1",
+      "role": "authenticated",
+      "meaning": "DER certificate for the new Secure Enclave key, issued by Apple App Attestation CA 1. Its subject CN is the hex key identifier; its extensions carry the nonce (8.2) and the Mac key ACL (8.6).",
+      "producer": "Apple's attestation service, during attestKey. The Mac holds the private key; Apple issues the certificate.",
+      "operation": "CA 1 signature over the TBS certificate → verified with CA 1's key, which the pinned root signs.",
+      "reference": "Apple App Attestation Root CA, pinned by SHA-256 1cb9823b…c932. The root is not taken from the evidence.",
+      "consumer": "verify_chain runs openssl verify with only the pinned root as trusted and x5c[1] as untrusted; check.py repeats the signatures with the cryptography library.",
+      "authority_note": "Issuance requires a live Apple call from an app signed under an Apple developer Team ID; checking the issued chain needs no Apple call.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify the validity of the certificates using Apple’s App Attest root certificate."
+        },
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "It initiates a server request to an Apple service which validates the device data, and returns an attestation."
+        }
+      ],
+      "links": [
+        {
+          "label": "Decoded credCert",
+          "object": "chain",
+          "path": "/0"
+        }
+      ]
+    },
+    "/attStmt/x5c/1": {
+      "name": "x5c[1]: Apple App Attestation CA 1",
+      "authority": "manufacturer",
+      "authority_label": "Apple root (pinned)",
+      "role": "authenticated",
+      "meaning": "The intermediate certificate, valid 2020-03-18 to 2030-03-13.",
+      "producer": "Apple; delivered inside the attestation object.",
+      "reference": "Signature by the pinned Apple App Attestation Root CA.",
+      "consumer": "Passed to openssl as untrusted. Supplying it as the trust anchor instead fails (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "x5c: [ credCert: bytes, * (caCert: bytes) ],"
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "command = ['openssl', 'verify', '-no-CAfile', '-no-CApath', '-no-CAstore',"
+        }
+      ],
+      "links": [
+        {
+          "label": "Decoded CA 1",
+          "object": "chain",
+          "path": "/1"
+        }
+      ]
+    },
+    "/attStmt/receipt": {
+      "name": "receipt",
+      "authority": "neutral",
+      "authority_label": "not validated",
+      "role": "unchecked",
+      "meaning": "{{receipt_len}} bytes of PKCS#7 data (starts 30 80 06 09 2a 86 48 86 f7 0d 01 07 02). Apple's article says a server can send it to Apple for a fraud-assessment metric.",
+      "producer": "Apple's attestation service.",
+      "reference": "None in this path.",
+      "consumer": "verify_attestation only requires it to be a non-empty byte string and reports it as retained, not validated.",
+      "authority_note": "Using it would be an optional server-to-server request to Apple, a per-app online dependency this experiment did not take.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "The attestation statement also contains a receipt that you can use later in a server-to-server call to request a fraud assessment metric from Apple."
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "'receipt_status': 'retained_not_validated'"
+        }
+      ]
+    },
+    "/authData": {
+      "name": "authData",
+      "authority": "neutral",
+      "authority_label": "nonce binding",
+      "role": "authenticated",
+      "meaning": "280 bytes of WebAuthn authenticator data: RP ID hash, flags, counter, attested key, and the extensions map with the CDHash. Decoded field by field in the next object.",
+      "producer": "App Attest on the Mac.",
+      "operation": "SHA-256(authData ‖ SHA-256(clientData)) → nonce, which must equal the octet string in credCert extension 1.2.840.113635.100.8.2. Changing any byte here breaks that equality.",
+      "reference": "The nonce in Apple's credCert; clientData is the verifier's saved challenge a-enroll.challenge.",
+      "consumer": "verify_attestation checks the exact DER of the extension; check.py recomputes it. A flipped CDHash byte is rejected with attestation_nonce_mismatch even when the policy allows the altered value (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Create clientDataHash as the SHA256 hash of the one-time challenge your server sends to your app before performing the attestation"
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "sha(auth + sha(challenge)), 'attestation_nonce_mismatch')"
+        }
+      ],
+      "links": [
+        {
+          "label": "Decoded authData: CDHash extension",
+          "object": "authdata",
+          "path": "/extensions/apple_cd_hash_hash_01"
+        },
+        {
+          "label": "Nonce extension in credCert",
+          "object": "chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.2"
+        }
+      ]
+    }
+  },
+  "authdata": {
+    "": {
+      "name": "Enrollment authenticator data",
+      "authority": "neutral",
+      "authority_label": "field layout",
+      "role": "authenticated",
+      "meaning": "The authData byte string split by position: 32-byte RP ID hash, flags byte, 4-byte counter, attested credential data (aaguid, length, credential ID, COSE key), then a CBOR extensions map. Byte ranges are in the comments.",
+      "producer": "App Attest on the Mac.",
+      "reference": "Field list in Apple's validation article.",
+      "consumer": "verifier/core.py authenticator(attestation=True).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "The following authenticator fields are of particular interest for App Attest:"
+        }
+      ],
+      "links": [
+        {
+          "label": "The authData byte string",
+          "object": "enroll",
+          "path": "/authData"
+        }
+      ]
+    },
+    "/rpIdHash": {
+      "name": "rpIdHash (Apple: RP ID)",
+      "authority": "application",
+      "authority_label": "App ID policy",
+      "role": "compared",
+      "meaning": "SHA-256 of \"DC9JH5DRMY.dev.dsmack.provider\": Team ID, a period, and on macOS the signing identifier. The same string appears in plain text in credCert extension 1.2.840.113635.100.8.5.",
+      "producer": "App Attest, from the signed app's identity.",
+      "reference": "The verifier's configured App ID. Apple assigns the Team ID to a developer account; the verifier decides which Team IDs and identifiers it accepts.",
+      "consumer": "authenticator() rejects other values (wrong_app_id); check.py recomputes the hash.",
+      "authority_note": "A developer can sign different code under the same App ID. This field names who signed and which app, not which executable.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "On macOS, the RP ID utilizes the signing identifier in place of the bundle identifier."
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "require(data[:32] == sha(policy.app_id.encode()), 'wrong_app_id')"
+        }
+      ]
+    },
+    "/flags": {
+      "name": "flags",
+      "authority": "neutral",
+      "authority_label": "format",
+      "role": "compared",
+      "meaning": "0xc0: attested credential data present (AT) and extensions present (ED). No user-presence bits; App Attest is not a user ceremony.",
+      "producer": "App Attest.",
+      "reference": "AT required at enrollment; bits 0x3e must be clear.",
+      "consumer": "authenticator() checks both.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(not flags & 0x3e, 'unsupported_authenticator_flags')"
+        }
+      ]
+    },
+    "/signCount": {
+      "name": "signCount (Apple: counter)",
+      "authority": "neutral",
+      "authority_label": "counter = 0",
+      "role": "compared",
+      "meaning": "0 at enrollment. Each later assertion with this key must report a larger value.",
+      "producer": "App Attest.",
+      "reference": "Must equal 0.",
+      "consumer": "authenticator() (nonzero_initial_counter).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify that the authenticator data’s counter field equals 0."
+        }
+      ]
+    },
+    "/attestedCredentialData/aaguid": {
+      "name": "aaguid",
+      "authority": "application",
+      "authority_label": "environment policy",
+      "role": "compared",
+      "meaning": "\"appattest\" followed by seven zero bytes: Apple's production-environment value. The development value would be \"appattestdevelop\".",
+      "producer": "App Attest.",
+      "reference": "The verifier chooses production (check_evidence.policy sets environment='production').",
+      "consumer": "authenticator() (wrong_environment_aaguid).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify that the authenticator data’s aaguid field is either appattestdevelop if operating in the development environment, or appattest followed by seven 0x00 bytes if operating in the production environment."
+        },
+        {
+          "source": "check_evidence.py",
+          "quote": "return Policy(app_id, environment='production', cdhashes=(digest,),"
+        }
+      ]
+    },
+    "/attestedCredentialData/credentialId": {
+      "name": "credentialId (key identity)",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "SHA-256 of the key's uncompressed public point. It equals keyId.txt (base64), the credCert subject CN (hex), and the hash of the credCert public key.",
+      "producer": "App Attest.",
+      "operation": "SHA-256(0x04 ‖ X ‖ Y) → credentialId = keyId.",
+      "reference": "The key identifier the app sent, and credCert's public key.",
+      "consumer": "verify_attestation (credential_id_mismatch, key_id_mismatch); check.py checks all four values.",
+      "authority_note": "This identifies one app installation's key. One Mac can hold several keys (key B was generated on the same Mac), and a reinstall or restore invalidates a key, so it is not a unique physical-Mac identifier.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify that the authenticator data’s credentialId field is the same as the key identifier."
+        },
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "They survive app updates, but if the user reinstalls the app or restores their device, including from iCloud backup, the key is invalidated."
+        }
+      ],
+      "links": [
+        {
+          "label": "credCert subject",
+          "object": "chain",
+          "path": "/0/Certificate/Data/Subject"
+        }
+      ]
+    },
+    "/attestedCredentialData/credentialPublicKey": {
+      "name": "credentialPublicKey (COSE_Key)",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "EC2 P-256 key for ES256, as a COSE map. x and y equal the public key in credCert.",
+      "producer": "App Attest.",
+      "reference": "credCert's public key.",
+      "consumer": "verify_attestation (cose_key_mismatch); check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Encoded key (77 bytes) — The CBOR object signing and encryption (COSE) formatted public key part of the attested cryptographic key pair."
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cose == expected_cose, 'cose_key_mismatch')"
+        }
+      ],
+      "links": [
+        {
+          "label": "credCert public key",
+          "object": "chain",
+          "path": "/0/Certificate/Data/Subject Public Key Info/Public Key Algorithm/pub"
+        }
+      ]
+    },
+    "/extensions": {
+      "name": "extensions",
+      "authority": "neutral",
+      "authority_label": "extensions",
+      "role": "authenticated",
+      "meaning": "CBOR map with three entries. apple_bundle_version_01 is absent in this capture. Apple's validation article (2026-09-03 snapshot) and the WWDC26 session describe the category and bundle-version entries; neither mentions the two apple_cd_hash entries.",
+      "producer": "App Attest on the Mac.",
+      "reference": "Per entry, below.",
+      "consumer": "authenticator(); unknown names are listed but not treated as policy facts.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "extensions (variable bytes) — CBOR dictionary object that includes optional client properties."
+        },
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "Two extension identifiers have been added, the launch validation category and bundle version."
+        }
+      ]
+    },
+    "/extensions/apple_cd_hash_hash_01": {
+      "name": "apple_cd_hash_hash_01 (CDHash)",
+      "authority": "reconstructed",
+      "authority_label": "retained-binary CDHash",
+      "role": "compared",
+      "meaning": "{{cdhash_a}}: the full 32-byte SHA-256 of the running executable's CodeDirectory. It appears only because the signed entitlements request the CDhash opt-in.",
+      "producer": "App Attest on the Mac, for the calling process. Apple's certificate binds it through the nonce; the expected value does not come from Apple.",
+      "operation": "Expected value: SHA-256 of the CodeDirectory blob evidence/codedirectory/a-enroll.bin, cut from the retained probe's LC_CODE_SIGNATURE. At the original bundle build all 6 code-page hashes were verified against the executable, which is withheld here. Compare for equality.",
+      "reference": "SHA-256(CodeDirectory) extracted from captures/a-enroll/probe, the file run_step.sh copied out of the installed app before launching it. It also equals CandidateCDHashFull in the Mac's codesign -d output (compared at the original build; the executable and codesign output name the author and are withheld here). The binary is hashed as retained, not rebuilt from Probe.swift.",
+      "consumer": "authenticator() with check_evidence.policy(cdhash): cdhash_policy_failed unless it is in the allowlist; type must be 02 and length 32.",
+      "authority_note": "Observed on macOS 27 with the opt-in; this does not establish that iOS supplies a CDHash. The field name is not in the Apple documentation snapshots pinned here.",
+      "evidence": "executed",
+      "evidence_note": "check.py --crypto hashes the extracted CodeDirectory and runs the check_evidence.py and replay_matrix.py functions with it; an altered expected hash is rejected. The code-page check against the executable ran at the original build only.",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        },
+        {
+          "source": "check_evidence.py",
+          "quote": "return hashlib.sha256(cd).digest()"
+        },
+        {
+          "source": "run_step.sh",
+          "quote": "cp \"$app/Contents/MacOS/probe\" \"$out/probe\""
+        },
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "- iOS 27 CDHash support and behavior: not tested."
+        }
+      ],
+      "links": [
+        {
+          "label": "CodeDirectory of the retained executable",
+          "object": "codedir",
+          "path": "/cdhash"
+        },
+        {
+          "label": "Same field in the modified-code assertion",
+          "object": "modified",
+          "path": "/authenticatorData/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    },
+    "/extensions/apple_cd_hash_type_01": {
+      "name": "apple_cd_hash_type_01",
+      "authority": "neutral",
+      "authority_label": "hash type",
+      "role": "compared",
+      "meaning": "h'02': SHA-256, matching the CodeDirectory hashType 2 in the executable.",
+      "producer": "App Attest.",
+      "reference": "The verifier accepts only 02 when a CDHash policy is set.",
+      "consumer": "authenticator() (unsupported_cdhash_type).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "# Observed macOS 27 profile: a 32-byte digest and one-byte SHA256 selector."
+        }
+      ]
+    },
+    "/extensions/apple_validation_category_01": {
+      "name": "apple_validation_category_01",
+      "authority": "application",
+      "authority_label": "category policy",
+      "role": "compared",
+      "meaning": "h'03000000' = 3 read as a little-endian UInt32: \"An executable signed by a development code signing identity.\"",
+      "producer": "App Attest, from how the running executable is signed.",
+      "reference": "The Mac policy requires category 3. An App-Store-only policy (category 4) rejects this enrollment (negative control).",
+      "consumer": "authenticator() (category_policy_failed); check_evidence.py sets MACOS_VALIDATION_CATEGORY = 3.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "ROW: 3 | An executable signed by a development code signing identity."
+        },
+        {
+          "source": "check_evidence.py",
+          "quote": "MACOS_VALIDATION_CATEGORY = 3"
+        }
+      ]
+    }
+  },
+  "chain": {
+    "/0": {
+      "name": "credCert",
+      "authority": "manufacturer",
+      "authority_label": "Apple App Attestation CA 1",
+      "role": "authenticated",
+      "meaning": "Leaf certificate for key A, P-256, signed by CA 1 with ECDSA-SHA256. Valid 2026-09-15 17:10 to 2026-09-18 17:10 UTC.",
+      "producer": "Apple's attestation service.",
+      "reference": "Chain to the pinned root, checked at 2026-09-16T14:00Z.",
+      "consumer": "verify_chain (openssl verify -trusted root -untrusted CA 1 -attime); check.py with the cryptography library.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "command = ['openssl', 'verify', '-no-CAfile', '-no-CApath', '-no-CAstore',"
+        }
+      ],
+      "links": [
+        {
+          "label": "x5c[0] in the attestation object",
+          "object": "enroll",
+          "path": "/attStmt/x5c/0"
+        }
+      ]
+    },
+    "/0/Certificate/Data/Validity/Not After": {
+      "name": "credCert Not After",
+      "authority": "neutral",
+      "authority_label": "validity",
+      "role": "compared",
+      "meaning": "The certificate is valid for three days. It had expired before this page was built.",
+      "producer": "Apple.",
+      "reference": "Verification time. At the historical time 2026-09-16T14:00Z the chain verifies; at the current time check_evidence.py returns: {{current_time}}.",
+      "consumer": "openssl verify with -attime 1789567200 for historical replay only.",
+      "authority_note": "A historical time replays archived evidence; it must not admit a new request.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "Certificates expire. After expiry, use `--at-time 1789567200` (2026-09-16 14:00 UTC)"
+        }
+      ]
+    },
+    "/0/Certificate/Data/Subject": {
+      "name": "credCert Subject",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "CN is the hex SHA-256 of this certificate's public key, the same 32 bytes as credentialId and keyId.txt. OU = AAA Certification.",
+      "producer": "Apple.",
+      "reference": "SHA-256 of the public key below.",
+      "consumer": "check.py (independent check). verifier/core.py checks the same identity through key_id_mismatch.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Create the SHA256 hash of the public key in credCert with X9.62 uncompressed point format, and verify that it matches the key identifier from your app."
+        }
+      ],
+      "links": [
+        {
+          "label": "credentialId in authData",
+          "object": "authdata",
+          "path": "/attestedCredentialData/credentialId"
+        }
+      ]
+    },
+    "/0/Certificate/Data/Subject Public Key Info/Public Key Algorithm/pub": {
+      "name": "Enrolled public key (key A)",
+      "authority": "manufacturer",
+      "authority_label": "Apple-certified key",
+      "role": "anchor",
+      "meaning": "The Secure Enclave public key for this installation. After enrollment the verifier stores it and checks every assertion against it.",
+      "producer": "Secure Enclave on the Mac; certified by Apple.",
+      "reference": "Accepted once, through the Apple chain and the enrollment checks.",
+      "consumer": "verify_assertion uses the stored key; it does not re-check the certificate or its expiry.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Store the verified public key from credCert on your server and associate it with the user for the specific device."
+        }
+      ],
+      "links": [
+        {
+          "label": "Assertion signed by this key",
+          "object": "assertion",
+          "path": "/signature"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.2": {
+      "name": "1.2.840.113635.100.8.2 (nonce)",
+      "authority": "neutral",
+      "authority_label": "nonce binding",
+      "role": "compared",
+      "meaning": "DER SEQUENCE { [1] OCTET STRING (32 bytes) }. The octet string is SHA-256(authData ‖ SHA-256(clientData)), where clientData is the verifier's JSON challenge for step a-enroll.",
+      "producer": "Apple's attestation service, from the authData and clientDataHash the Mac sent.",
+      "operation": "authData, SHA-256(clientData) → SHA-256 → nonce; compared with the whole extension value, not a substring search.",
+      "reference": "clientData = a-enroll.challenge, one of six challenges saved on the verifier side. It proves the transcript binding, not freshness today.",
+      "consumer": "verify_attestation (attestation_nonce_mismatch); check.py. The challenge from another step is rejected (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Obtain the value of the credCert extension with OID 1.2.840.113635.100.8.2, which is a DER-encoded ASN.1 sequence."
+        },
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "- Six distinct verifier-generated challenges are saved next to captures."
+        }
+      ],
+      "links": [
+        {
+          "label": "authData that the nonce covers",
+          "object": "authdata",
+          "path": ""
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.6": {
+      "name": "1.2.840.113635.100.8.6 (Mac key ACL)",
+      "authority": "manufacturer",
+      "authority_label": "Apple Mac key ACL",
+      "role": "compared",
+      "meaning": "The key's access-control blob, equal to the exact string Apple documents for macOS. Apple's WWDC26 session says the Mac key policy requires Full Security and System Integrity Protection.",
+      "producer": "Secure Enclave key policy, reported in Apple's certificate.",
+      "reference": "The base64 aclBlob string in Apple's validation article, wrapped as DER.",
+      "consumer": "verify_attestation with require_macos_acl (macos_acl_policy_failed); check.py.",
+      "authority_note": "Apple both sets and documents this expectation. It describes the platform security state, not the application code.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "On macOS, obtain the value of the aclBlob for the key associated with the attestation with OID 1.2.840.113635.100.8.6"
+        },
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "On macOS, App Attest configures each generated key with a policy that requires full security mode and System Integrity Protection."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.5": {
+      "name": "1.2.840.113635.100.8.5",
+      "authority": "neutral",
+      "authority_label": "undocumented",
+      "role": "unchecked",
+      "meaning": "A DER SEQUENCE of context-tagged small integers and one octet string holding \"DC9JH5DRMY.dev.dsmack.provider\". Its meaning is not documented in the sources pinned here.",
+      "producer": "Apple's attestation service.",
+      "reference": "None.",
+      "consumer": "Not used by verifier/core.py. check.py only confirms that the App ID string appears in it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "check_evidence.py",
+          "quote": "parser.add_argument('--app-id', default=APP_ID, help='TeamID.signingIdentifier (macOS RP ID)')"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.7": {
+      "name": "1.2.840.113635.100.8.7",
+      "authority": "neutral",
+      "authority_label": "undocumented",
+      "role": "unchecked",
+      "meaning": "A DER SEQUENCE of context-tagged values including the octet strings \"27.0\", \"1.0.233\", \"26A428\", \"26.1.428.0.0,0\" and \"macosx\". Its meaning is not documented in the sources pinned here; the strings match the macOS 27.0 (26A428) version that the capture's runtime.json reported.",
+      "producer": "Apple's attestation service.",
+      "reference": "None.",
+      "consumer": "Not used by any verifier here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "- Existing M4 Pro Mac mini; macOS 27.0 (26A428), Xcode 27 SDK."
+        }
+      ]
+    },
+    "/1": {
+      "name": "Apple App Attestation CA 1",
+      "authority": "manufacturer",
+      "authority_label": "Apple root (pinned)",
+      "role": "authenticated",
+      "meaning": "Intermediate CA, P-384, pathlen 0, valid until 2030-03-13. Signed by the root.",
+      "producer": "Apple; carried in x5c.",
+      "reference": "Signature by the pinned root.",
+      "consumer": "openssl verify (untrusted input); check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify the validity of the certificates using Apple’s App Attest root certificate."
+        }
+      ]
+    },
+    "/2": {
+      "name": "Apple App Attestation Root CA (pinned)",
+      "authority": "manufacturer",
+      "authority_label": "Apple root",
+      "role": "anchor",
+      "meaning": "Self-signed root, P-384, valid 2020-03-18 to 2045-03-15. DER SHA-256 1cb9823ba28ba6ad2d33a006941de2ae4f513ef1d4e831b9f7e0fa7b6242c932.",
+      "producer": "Apple; fetched over HTTPS from apple.com on 2026-09-09. Not part of the evidence.",
+      "reference": "The SHA-256 pin. A root file with one byte changed and a different pin are both rejected (negative controls).",
+      "consumer": "check_evidence.root() refuses a file with another fingerprint; check.py pins it separately.",
+      "authority_note": "Downloading this public root is not an online Apple appraisal.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "trust-README.md",
+          "quote": "Fetched over HTTPS on 2026-09-09 from"
+        },
+        {
+          "source": "check_evidence.py",
+          "quote": "raise ValueError('trust anchor fingerprint mismatch')"
+        }
+      ]
+    }
+  },
+  "codedir": {
+    "": {
+      "name": "CodeDirectory of the retained honest executable",
+      "authority": "neutral",
+      "authority_label": "decoder view",
+      "role": "compared",
+      "meaning": "Output of the unchanged check_evidence.py --dump-codedirectory on captures/a-enroll/probe (112,560-byte thin arm64 Mach-O), recorded at the original bundle build. The executable is withheld here: its embedded signature names the author. evidence/codedirectory/a-enroll.bin is the CodeDirectory blob cut from it; check.py re-derives every field except superblob from that blob.",
+      "producer": "codesign on the Mac (Apple Development identity, Hardened Runtime), 2026-09-16; parsed here.",
+      "reference": "Apple's CodeDirectory layout.",
+      "consumer": "check.py re-derives this tree (except superblob) from the CodeDirectory blob. At the original build, check_evidence.code_directory_hash verified each code page against the executable before hashing.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "codedirectory.cpp",
+          "quote": "// Generate the canonical cdhash - the internal hash of the CodeDirectory itself."
+        }
+      ],
+      "evidence_note": "CDHash, identifier, team, slots: executed on the extracted blob. Code-page hashes against the file: build-time at the original bundle build (not rerunnable here)."
+    },
+    "/cdhash": {
+      "name": "cdhash = SHA-256(CodeDirectory)",
+      "authority": "reconstructed",
+      "authority_label": "retained-binary CDHash",
+      "role": "compared",
+      "meaning": "{{cdhash_a}}. The approved-code reference for this experiment. It commits to every code page, Info.plist, requirements, resources, entitlements, the identifier and the Team ID field.",
+      "producer": "Computed from the CodeDirectory blob extracted from the retained file, independently of the attestation.",
+      "operation": "Mach-O LC_CODE_SIGNATURE → SuperBlob slot 0 → CodeDirectory blob (evidence/codedirectory/a-enroll.bin); code-page hashes checked against the file at the original build; SHA-256(blob) → cdhash.",
+      "reference": "Equals apple_cd_hash_hash_01 in the enrollment and in assertions a-assert and a-restored; equals the Mac's codesign CandidateCDHashFull (compared at the original build).",
+      "consumer": "check_evidence.policy(SHA-256(CodeDirectory)) → Policy.cdhashes. At the original build a flipped code-page byte was rejected with 'code page hash mismatch'.",
+      "authority_note": "Whoever chooses this binary chooses the reference. The binary was built from Probe.swift on the Mac, but a reproducible source-to-CodeDirectory build was not established.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "check_evidence.py",
+          "quote": "if hashlib.sha256(data).digest() != expected:"
+        },
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "- Reproducible source-to-CodeDirectory mapping across independently signed builds:"
+        }
+      ],
+      "links": [
+        {
+          "label": "CDHash in the enrollment",
+          "object": "authdata",
+          "path": "/extensions/apple_cd_hash_hash_01"
+        },
+        {
+          "label": "CDHash in the honest assertion",
+          "object": "assertion",
+          "path": "/authenticatorData/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    },
+    "/code_slots": {
+      "name": "Code-page hash slots",
+      "authority": "reconstructed",
+      "authority_label": "code pages",
+      "role": "compared",
+      "meaning": "6 SHA-256 hashes of 16 KiB pages covering bytes [0, 93008). The modified binary differs only in page 0.",
+      "producer": "codesign.",
+      "reference": "SHA-256 of each page of the retained file (verified at the original bundle build; the executable is withheld here).",
+      "consumer": "check_evidence.code_directory_hash, at the original build.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "check_evidence.py",
+          "quote": "if hashlib.sha256(data).digest() != expected:"
+        }
+      ],
+      "links": [
+        {
+          "label": "Pages that changed",
+          "object": "compare",
+          "path": "/changed/code-pages"
+        }
+      ],
+      "evidence_note": "Build-time at the original bundle build (not rerunnable here). check.py compares the slots of the two extracted CodeDirectories."
+    },
+    "/identifier": {
+      "name": "identifier (signing identifier)",
+      "authority": "application",
+      "authority_label": "App ID policy",
+      "role": "compared",
+      "meaning": "dev.dsmack.provider. On macOS this signing identifier, prefixed by the Team ID, forms the App ID that rpIdHash hashes. The CodeDirectory also holds the Team ID DC9JH5DRMY at teamIDOffset.",
+      "producer": "codesign.",
+      "reference": "The verifier's App ID.",
+      "consumer": "check.py reads identifier and teamID from the CodeDirectory bytes.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "codedirectory.h",
+          "quote": "// offset of optional teamID string"
+        }
+      ]
+    },
+    "/special_slots/-5 Entitlements": {
+      "name": "Special slot -5: entitlements",
+      "authority": "application",
+      "authority_label": "CDhash opt-in",
+      "role": "compared",
+      "meaning": "SHA-256 of the embedded entitlements blob, whose XML equals entitlements.plist and includes com.apple.developer.devicecheck.app-attest-opt-in = [CDhash]. Because the slot is inside the CodeDirectory, the CDHash commits to the opt-in.",
+      "producer": "The developer's entitlements, signed by codesign; Apple provisioning must allow them.",
+      "reference": "SHA-256 of the entitlements blob (magic 0xfade7171, length, then entitlements.plist), rebuilt by check.py from the capture's entitlements.plist.",
+      "consumer": "check.py (independent check).",
+      "authority_note": "The provisioning profile that granted the opt-in was inventoried on the Mac on 2026-09-09 and is not included.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "codedirectory.h",
+          "quote": "// embedded entitlement configuration"
+        },
+        {
+          "source": "CDHASH-OPT-IN.md",
+          "quote": "This corroborates the existence of the entitlement in a local provisioning artifact."
+        }
+      ]
+    },
+    "/special_slots/-1 Info.plist": {
+      "name": "Special slot -1: Info.plist",
+      "authority": "neutral",
+      "authority_label": "in CDHash",
+      "role": "compared",
+      "meaning": "SHA-256 of the bundle's Info.plist (CFBundleIdentifier dev.dsmack.provider, version 1). It equals the SHA-256 of the capture's Info.plist.",
+      "producer": "codesign.",
+      "reference": "SHA-256 of captures/a-enroll/Info.plist.",
+      "consumer": "check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "codedirectory.h",
+          "quote": "// Info.plist"
+        }
+      ]
+    },
+    "/special_slots/-3 ResourceDir": {
+      "name": "Special slot -3: resource directory",
+      "authority": "neutral",
+      "authority_label": "not retained",
+      "role": "unchecked",
+      "meaning": "Hash of the bundle's _CodeSignature/CodeResources. That file was not retained, so this slot is not checked here; the strict bundle check ran only on the Mac.",
+      "producer": "codesign.",
+      "reference": "None available offline.",
+      "consumer": "Not checked.",
+      "evidence": "unresolved",
+      "sources": [
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "The binary checker extracts the CodeDirectory and verifies its code-page hashes"
+        }
+      ]
+    },
+    "/superblob/RequirementSet": {
+      "name": "SuperBlob entry 0xfade0b01",
+      "authority": "neutral",
+      "authority_label": "CMS blob",
+      "role": "unchecked",
+      "meaning": "The existing decoder labels magic 0xfade0b01 “RequirementSet”. In this binary it is the entry at slot type 0x10000, which Apple's source names cdSignatureSlot: the CMS signature holding the Apple Development certificate. It is not inside the CodeDirectory. This entry comes from the recorded decoder output; the superblob is not in the extracted blob, so the CDHash does not cover it.",
+      "producer": "codesign.",
+      "reference": "None; the CMS signature is not verified offline.",
+      "consumer": "Not checked. At the original build check.py confirmed its slot type and magic.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "codedirectory.h",
+          "quote": "// CMS signature"
+        },
+        {
+          "source": "check_evidence.py",
+          "quote": "0xfade0b01: 'RequirementSet'"
+        }
+      ],
+      "evidence_note": "Observed in the recorded decoder output of the withheld executable."
+    },
+    "/flags": {
+      "name": "flags",
+      "authority": "neutral",
+      "authority_label": "runtime flag",
+      "role": "unchecked",
+      "meaning": "0x10000, the runtime flag set by codesign --options runtime (Hardened Runtime). RESULTS.md records that both variants omit get-task-allow.",
+      "producer": "codesign.",
+      "reference": "None in the verifier; recorded for context.",
+      "consumer": "Not checked by the verifier.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "- Both variants use Hardened Runtime, omit `get-task-allow`, and pass strict"
+        }
+      ]
+    }
+  },
+  "assertion": {
+    "": {
+      "name": "Assertion object (honest code, key A)",
+      "authority": "neutral",
+      "authority_label": "CBOR format",
+      "role": "compared",
+      "meaning": "CBOR map {signature, authenticatorData}. The authenticatorData byte string is shown whole, then split by layout. No certificate is attached.",
+      "producer": "DCAppAttestService.generateAssertion on the Mac, step a-assert, 2026-09-16. Generated locally, without an Apple call.",
+      "reference": "Apple's assertion format.",
+      "consumer": "verify_assertion; check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "Assertions are generated locally on the device and do not round-trip Apple servers."
+        },
+        {
+          "source": "Probe.swift",
+          "quote": "service.generateAssertion(keyID, clientDataHash: digest)"
+        }
+      ]
+    },
+    "/signature": {
+      "name": "signature",
+      "authority": "neutral",
+      "authority_label": "enrolled key",
+      "role": "compared",
+      "meaning": "DER ECDSA signature by key A over SHA-256(authenticatorData ‖ SHA-256(clientData)), where clientData is the verifier's challenge for step a-assert.",
+      "producer": "Secure Enclave key A.",
+      "operation": "nonce = SHA-256(authenticatorData ‖ SHA-256(clientData)); ECDSA-SHA256 verify(key A, nonce).",
+      "reference": "Key A's public key stored from the enrollment.",
+      "consumer": "verify_assertion; check.py verifies it separately. A flipped signature byte, key B, and another step's clientData are each rejected (negative controls).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Use the public key that you store from the attestation object to verify that the assertion’s signature is valid for nonce."
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "key.verify(signature, sha(auth + sha(client_data)), ec.ECDSA(hashes.SHA256()))"
+        }
+      ],
+      "links": [
+        {
+          "label": "Key A in credCert",
+          "object": "chain",
+          "path": "/0/Certificate/Data/Subject Public Key Info/Public Key Algorithm/pub"
+        }
+      ]
+    },
+    "/authenticatorData/bytes": {
+      "name": "authenticatorData (signed bytes)",
+      "authority": "neutral",
+      "authority_label": "signed bytes",
+      "role": "authenticated",
+      "meaning": "153 bytes, covered by the signature. Everything below is a split of these bytes.",
+      "producer": "App Attest.",
+      "reference": "Signature above.",
+      "consumer": "verify_assertion. Changing the CDHash byte inside it fails the signature even when the policy allows the altered value (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Concatenate authenticatorData and clientDataHash, and apply a SHA256 hash over the result to form nonce."
+        }
+      ]
+    },
+    "/authenticatorData/rpIdHash": {
+      "name": "rpIdHash",
+      "authority": "application",
+      "authority_label": "App ID policy",
+      "role": "compared",
+      "meaning": "Same App ID hash as the enrollment.",
+      "producer": "App Attest.",
+      "reference": "SHA-256 of the verifier's App ID.",
+      "consumer": "authenticator() (wrong_app_id).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Compute the SHA256 hash of the client’s App ID, and verify that it matches the RP ID in the authenticator data."
+        }
+      ]
+    },
+    "/authenticatorData/flags": {
+      "name": "flags",
+      "authority": "neutral",
+      "authority_label": "format",
+      "role": "compared",
+      "meaning": "0xc0 (AT and ED), although no attested credential data follows. The verifier parses by message type, not by AT.",
+      "producer": "App Attest.",
+      "reference": "Bits 0x3e clear.",
+      "consumer": "authenticator(attestation=False).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "# Apple's legacy assertions retain AT=1 while omitting attested-key data."
+        }
+      ]
+    },
+    "/authenticatorData/signCount": {
+      "name": "signCount",
+      "authority": "neutral",
+      "authority_label": "counter",
+      "role": "compared",
+      "meaning": "1: the first assertion with key A.",
+      "producer": "App Attest.",
+      "reference": "Greater than the stored counter (0 after enrollment).",
+      "consumer": "verify_assertion (counter_replay); a previous counter of 1 is rejected (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify that the authenticator data’s counter value is greater than the value from the previous assertion, or greater than 0 on the first assertion."
+        }
+      ]
+    },
+    "/authenticatorData/extensions/apple_cd_hash_hash_01": {
+      "name": "apple_cd_hash_hash_01 in the assertion",
+      "authority": "reconstructed",
+      "authority_label": "retained-binary CDHash",
+      "role": "compared",
+      "meaning": "{{cdhash_a}}, the honest CodeDirectory hash. Each assertion reports the CDHash of the code running at that moment, so a verifier can check it per operation, not only at enrollment.",
+      "producer": "App Attest, for the calling process; authenticated by key A's signature.",
+      "reference": "SHA-256(CodeDirectory) of the retained honest binary.",
+      "consumer": "verify_assertion with the approved-code policy: accept.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        }
+      ],
+      "links": [
+        {
+          "label": "Modified code, same key",
+          "object": "modified",
+          "path": "/authenticatorData/extensions/apple_cd_hash_hash_01"
+        },
+        {
+          "label": "Expected value from the binary",
+          "object": "codedir",
+          "path": "/cdhash"
+        }
+      ]
+    },
+    "/authenticatorData/extensions/apple_validation_category_01": {
+      "name": "apple_validation_category_01",
+      "authority": "application",
+      "authority_label": "category policy",
+      "role": "compared",
+      "meaning": "3: development-signed executable, as at enrollment.",
+      "producer": "App Attest.",
+      "reference": "Category 3.",
+      "consumer": "authenticator().",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify the validationCategory within the extensions CBOR dictionary in the authenticator data."
+        }
+      ]
+    }
+  },
+  "modified": {
+    "": {
+      "name": "Assertion object (modified code, key A)",
+      "authority": "neutral",
+      "authority_label": "CBOR format",
+      "role": "compared",
+      "meaning": "Step b-old-key. The installed app was replaced in place by the MODIFIED build of Probe.swift, signed with the same credential, Team ID, bundle ID, version and entitlements. It read key A's identifier and asked for an assertion.",
+      "producer": "generateAssertion in the modified process, 2026-09-16.",
+      "reference": "Same checks as the honest assertion.",
+      "consumer": "verify_assertion; replay_matrix.py; check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "Probe.swift",
+          "quote": "let operationResult = 5"
+        },
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "- Same Apple Development credential, Team ID `DC9JH5DRMY`, bundle ID"
+        }
+      ]
+    },
+    "/signature": {
+      "name": "signature (key A, modified code)",
+      "authority": "neutral",
+      "authority_label": "enrolled key",
+      "role": "compared",
+      "meaning": "A valid ECDSA signature by key A. The Secure Enclave let the replacement code use the existing key.",
+      "producer": "Secure Enclave key A, called by the modified process.",
+      "reference": "Key A's stored public key.",
+      "consumer": "verify_assertion: signature valid. The identity-only policy (App ID, key, counter, category) accepts this assertion.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "replay_matrix.py",
+          "quote": "without_hash = verify_assertion(raw, data, public_key, previous, replace(approved, cdhashes=()))"
+        }
+      ],
+      "links": [
+        {
+          "label": "Predicates rerun on both assertions",
+          "object": "compare",
+          "path": "/rerun"
+        }
+      ]
+    },
+    "/authenticatorData/signCount": {
+      "name": "signCount",
+      "authority": "neutral",
+      "authority_label": "counter",
+      "role": "compared",
+      "meaning": "2: the counter continued from the honest assertion, so the key is the same one.",
+      "producer": "App Attest.",
+      "reference": "Greater than 1.",
+      "consumer": "verify_assertion.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(counter > previous_counter, 'counter_replay')"
+        }
+      ]
+    },
+    "/authenticatorData/rpIdHash": {
+      "name": "rpIdHash",
+      "authority": "application",
+      "authority_label": "App ID policy",
+      "role": "compared",
+      "meaning": "Unchanged: same Team ID and signing identifier as the honest app. An App ID check cannot tell these two executables apart.",
+      "producer": "App Attest.",
+      "reference": "SHA-256 of the verifier's App ID.",
+      "consumer": "authenticator(): passes.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Compute the SHA256 hash of the client’s App ID, and verify that it matches the RP ID in the authenticator data."
+        }
+      ]
+    },
+    "/authenticatorData/extensions/apple_cd_hash_hash_01": {
+      "name": "apple_cd_hash_hash_01 (modified code)",
+      "authority": "reconstructed",
+      "authority_label": "retained-binary CDHash",
+      "role": "compared",
+      "meaning": "{{cdhash_b}}: the modified executable's CodeDirectory hash, not key A's enrollment value. It equals SHA-256(CodeDirectory) of the retained modified binary.",
+      "producer": "App Attest, for the modified process; authenticated by key A's signature.",
+      "reference": "Approved CDHash A = {{cdhash_a}}.",
+      "consumer": "verify_assertion with the approved-code policy: cdhash_policy_failed. This is the predicate that rejects the substitution.",
+      "authority_note": "Rejecting this assertion stops new releases to the modified code. It does not revoke anything already released to the honest process or stored under the same app identity.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        },
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "That rejection did not prevent use of the already stored key."
+        }
+      ],
+      "links": [
+        {
+          "label": "Side-by-side comparison",
+          "object": "compare",
+          "path": "/changed/extensions.apple_cd_hash_hash_01"
+        },
+        {
+          "label": "Honest assertion",
+          "object": "assertion",
+          "path": "/authenticatorData/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    }
+  },
+  "compare": {
+    "/unchanged": {
+      "name": "Unchanged between honest and modified",
+      "authority": "neutral",
+      "authority_label": "decoded",
+      "role": "compared",
+      "meaning": "App ID hash, key, flags, category, hash type, CodeDirectory identifier and Team ID, and all seven special slots (so the same entitlements and Info.plist). Everything an identity-only verifier sees is the same.",
+      "producer": "Decoded from the two captures.",
+      "reference": "Equality between the two captures; check.py raises if any row differs.",
+      "consumer": "check.comparison().",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "- Same Apple Development credential, Team ID `DC9JH5DRMY`, bundle ID"
+        }
+      ]
+    },
+    "/unchanged/App Attest key (keyId.txt)": {
+      "name": "Same App Attest key",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "Both assertions name key A. The key belongs to the app installation, and survived replacement of the executable.",
+      "producer": "keyId.txt written by the probe.",
+      "reference": "Key A from enrollment.",
+      "consumer": "replay_matrix.py asserts the key ID matches.",
+      "authority_note": "Key B was later generated on the same Mac by the modified code, so keys count installations and enrollments, not physical Macs.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "Key IDs last as long as the app is installed."
+        }
+      ]
+    },
+    "/changed/extensions.apple_cd_hash_hash_01": {
+      "name": "CDHash changed",
+      "authority": "reconstructed",
+      "authority_label": "retained-binary CDHash",
+      "role": "compared",
+      "meaning": "A for the honest assertion, B for the modified one; each equals SHA-256 of its own retained binary's CodeDirectory.",
+      "producer": "App Attest, per process.",
+      "reference": "CodeDirectory hashes extracted from the two retained binaries.",
+      "consumer": "check.py; replay_matrix.py asserts A ≠ B.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "check_evidence.py",
+          "quote": "return hashlib.sha256(cd).digest()"
+        }
+      ],
+      "links": [
+        {
+          "label": "Honest CodeDirectory",
+          "object": "codedir",
+          "path": "/cdhash"
+        }
+      ]
+    },
+    "/changed/code-pages": {
+      "name": "Code pages that changed",
+      "authority": "reconstructed",
+      "authority_label": "code pages",
+      "role": "compared",
+      "meaning": "Only code-page slot 0 differs (395 differing bytes in the file). Info.plist, entitlements and requirements are identical, so the CDHash change comes from the code.",
+      "producer": "Comparison of the two CodeDirectories.",
+      "reference": "Page hashes of the two retained binaries.",
+      "consumer": "check.comparison().",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "Probe.swift",
+          "quote": "let operationResult = 5"
+        }
+      ]
+    },
+    "/changed/authenticatorData.signCount": {
+      "name": "Counter continued",
+      "authority": "neutral",
+      "authority_label": "counter",
+      "role": "compared",
+      "meaning": "1 then 2: one key, used first by honest code and then by modified code.",
+      "producer": "App Attest.",
+      "reference": "Strictly increasing.",
+      "consumer": "verify_assertion.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(counter > previous_counter, 'counter_replay')"
+        }
+      ]
+    },
+    "/changed/clientData.step": {
+      "name": "Distinct verifier challenges",
+      "authority": "neutral",
+      "authority_label": "nonce binding",
+      "role": "compared",
+      "meaning": "Each step signed its own verifier JSON challenge, saved beside the captures as <step>.challenge.",
+      "producer": "The experiment's verifier side, 2026-09-16.",
+      "reference": "The saved challenge file for that step.",
+      "consumer": "replay_matrix.py asserts clientData.bin equals the saved challenge.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "replay_matrix.py",
+          "quote": "assert data == (base / (step + '.challenge')).read_bytes(), 'verifier challenge mismatch'"
+        }
+      ]
+    },
+    "/rerun": {
+      "name": "Predicates rerun by check.py",
+      "authority": "neutral",
+      "authority_label": "executed here",
+      "role": "compared",
+      "meaning": "Each row is verifier/core.py verify_assertion on both assertions with key A's public key, at the historical time. check.py --crypto recomputes them and fails if they differ from what this page shows.",
+      "producer": "check.py --crypto.",
+      "reference": "Policies built by check_evidence.policy().",
+      "consumer": "This page.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "check_evidence.py",
+          "quote": "return Policy(app_id, environment='production', cdhashes=(digest,),"
+        }
+      ]
+    },
+    "/rerun/approved-code policy: CDHash ∈ {A}": {
+      "name": "Approved-code predicate: CDHash ∈ {A}",
+      "authority": "reconstructed",
+      "authority_label": "retained-binary CDHash",
+      "role": "compared",
+      "meaning": "Honest: accept. Modified: cdhash_policy_failed. The signature, key, App ID, counter and category all pass for both; only this comparison separates them.",
+      "producer": "check.py --crypto, rerun.",
+      "reference": "A = {{cdhash_a}}, from the retained honest binary.",
+      "consumer": "verify_assertion(…, check_evidence.policy(A)).",
+      "authority_note": "Admitting only CDHash A controls new releases per assertion. It does not retract secrets released earlier. In the separate custody run, modified same-identity code read the old Keychain item even though its fresh attestation failed this policy.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        },
+        {
+          "source": "custody-RESULTS.md",
+          "quote": "That rejection did not prevent use of the already stored key."
+        }
+      ],
+      "links": [
+        {
+          "label": "Modified assertion's CDHash",
+          "object": "modified",
+          "path": "/authenticatorData/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    },
+    "/rerun/identity-only policy: App ID, key A, counter; no CDHash": {
+      "name": "Identity-only predicate",
+      "authority": "application",
+      "authority_label": "App ID policy",
+      "role": "compared",
+      "meaning": "Both accepted. A verifier that checks App ID, key, counter and category, but not the CDHash, admits the modified code.",
+      "producer": "check.py --crypto, rerun.",
+      "reference": "App ID DC9JH5DRMY.dev.dsmack.provider, category 3, key A.",
+      "consumer": "verify_assertion with cdhashes=().",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "replay_matrix.py",
+          "quote": "# An enrollment-only policy would accept this modified app's old-key signature."
+        }
+      ]
+    },
+    "/rerun/policy with CDHash B only": {
+      "name": "Predicate with CDHash B only",
+      "authority": "reconstructed",
+      "authority_label": "retained-binary CDHash",
+      "role": "compared",
+      "meaning": "The mirror image: honest rejected, modified accepted. The decision follows the reference the verifier picks.",
+      "producer": "check.py --crypto, rerun.",
+      "reference": "B = {{cdhash_b}}.",
+      "consumer": "verify_assertion(…, check_evidence.policy(B)).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        }
+      ]
+    },
+    "/archived": {
+      "name": "Archived verdict (2026-09-16)",
+      "authority": "neutral",
+      "authority_label": "archived",
+      "role": "unchecked",
+      "meaning": "Copied from matrix-verdict.json, written when the experiment ran with verification_time \"current\". Kept separate from the rerun rows; its agreement with them is visible, not assumed.",
+      "producer": "replay_matrix.py on 2026-09-16.",
+      "reference": "None; historical record.",
+      "consumer": "Reader. The companion historical-matrix-verdict.json is what the rerun is compared with byte for byte.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "| Modified app, reused key A | Valid signature, counter 2 | B | Reject |"
+        }
+      ]
+    },
+    "/six-step": {
+      "name": "Six-step replay",
+      "authority": "neutral",
+      "authority_label": "executed here",
+      "role": "compared",
+      "meaning": "The unchanged replay_matrix.py at 2026-09-16T14:00Z. Its whole output equals the archived historical-matrix-verdict.json.",
+      "producer": "check.py --crypto, rerun.",
+      "reference": "historical-matrix-verdict.json.",
+      "consumer": "check.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "replay_matrix.py",
+          "quote": "\"\"\"Verify the six-step real-device experiment and its expected policy decisions.\"\"\""
+        }
+      ]
+    },
+    "/six-step/b-enroll": {
+      "name": "b-enroll: Apple enrolled modified code",
+      "authority": "reconstructed",
+      "authority_label": "retained-binary CDHash",
+      "role": "compared",
+      "meaning": "The modified code generated key B, and Apple issued a valid chain for it. Only the CDHash predicate rejects it. Apple's issuance does not decide which code is approved.",
+      "producer": "App Attest and Apple's attestation service.",
+      "reference": "Approved CDHash A.",
+      "consumer": "replay_matrix.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "macos-RESULTS.md",
+          "quote": "| Modified fresh enrollment, key B | Apple-rooted attestation, valid ACL | B | Reject |"
+        }
+      ]
+    }
+  }
+}

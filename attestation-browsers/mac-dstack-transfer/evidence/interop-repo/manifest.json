@@ -1,0 +1,99 @@
+{
+  "status": "paused-contract-foundation-no-hardware-categories",
+  "chainId": 84532,
+  "rpc": "https://sepolia.base.org",
+  "deploymentTransaction": "0x2558a3ca50f6fa4bca5e1299e7ce2c1e03d181863ca2e5a3f709ffbaf3e1851d",
+  "deploymentBlock": "0x2cbc50f",
+  "admin": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+  "contracts": {
+    "DemoV1": {
+      "address": "0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6",
+      "runtimeKeccak256": "0x6b82a5349df0d02a40b21d8fde308bd842c3c1ae1376a6d0ef220c02133adb6c",
+      "runtimeBytes": 13710,
+      "immutableValues": {
+        "5207": "0x00000000000000000000000097883cb4b2f21530277f86490d8881654e36e6aa",
+        "5210": "0x0000000000000000000000008aa02a17637a39c9a188ed5766d09ceec728fc59",
+        "5213": "0x00000000000000000000000054aaf03b0d97d3e11568b68c6dad765940cce3ab"
+      },
+      "runtimeMatchesCompiledArtifact": true,
+      "explorerSourceVerification": {
+        "status": "Pass - Verified",
+        "url": "https://sepolia.basescan.org/address/0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6#code"
+      }
+    },
+    "DemoTokenV1": {
+      "address": "0x8aA02A17637A39c9A188ED5766d09CeEC728FC59",
+      "runtimeKeccak256": "0x9355f4dc2bb6092ca2ce13b337b49649d640765279989089fa80ca8f00086436",
+      "runtimeBytes": 4279,
+      "immutableValues": {},
+      "runtimeMatchesCompiledArtifact": true,
+      "explorerSourceVerification": {
+        "status": "Pass - Verified",
+        "url": "https://sepolia.basescan.org/address/0x8aA02A17637A39c9A188ED5766d09CeEC728FC59#code"
+      }
+    },
+    "MembershipReceiptV1": {
+      "address": "0x54aAF03b0d97D3e11568B68c6dad765940CcE3AB",
+      "runtimeKeccak256": "0xc1487f6a17096e5fc7d8f9b4a905e887f63adc23bf7f3074f16040633c03939b",
+      "runtimeBytes": 8782,
+      "immutableValues": {
+        "4988": "0x000000000000000000000000cea3a2e7cbec98d0f2672e1b885f72b2705a24f6"
+      },
+      "runtimeMatchesCompiledArtifact": true,
+      "explorerSourceVerification": {
+        "status": "Pass - Verified",
+        "url": "https://sepolia.basescan.org/address/0x54aAF03b0d97D3e11568B68c6dad765940CcE3AB#code"
+      }
+    }
+  },
+  "checks": {
+    "creationBytecodeAndConstructorMatch": true,
+    "paused": true,
+    "categoriesAdded": 0,
+    "claims": 0,
+    "totalSupplyAndFaucetBalance": "10000000000000000000000",
+    "nativeP256": "positive and mutated-digest negative passed; see p256-base-sepolia.json"
+  },
+  "tests": {
+    "solidityNonFFI": 63,
+    "newCandidate": 32,
+    "excludedLegacyFFISuites": [
+      "AndroidKeyAttestationVerifierTest",
+      "GasMeasure"
+    ],
+    "invariantRuns": 64,
+    "invariantDepth": 32,
+    "nonceFuzzRuns": 256,
+    "macPython": 51
+  },
+  "sourceSha256": {
+    "contracts/demo/DemoAssetsV1.sol": "3d8cde54cd574851666ac288613a74f1516fc713312298a5ba6899f0550fd86a",
+    "contracts/demo/DemoV1.sol": "8daea8a1b6eb4160197ac584d554a622a7e18f2d71abdf2712cfb8609c8c5213",
+    "contracts/demo/DstackAdmissionV1.sol": "2f48aaafb5ece8a5eee22e289317e261cc79cece540fb12a26e36edbd724d66c",
+    "contracts/demo/IAdmissionV1.sol": "7095429dd5ca5de2ff2db66c35b8c15c622c21e0298489dc91979650ab57aa72",
+    "foundry.toml": "f87e7fb2cd055fceb7657b72ba5612abd6847d236a00fe600bb9f30bbbb8d7d3",
+    "remappings.txt": "f3d206abf76e332fb5cdb4e2b28743e644f9751a7113a5ffa4f73c89e57b4ffa",
+    "script/DeployDemoV1.s.sol": "16b888e6f9d9af5f5a23398da253b72774289227764826b3da46f28a2b63f71e",
+    "test/DemoV1.t.sol": "18b6ebe7f2c9167387b489ea1918dfbbff222ea743f9619cbfed88d90310bc8c",
+    "test/DstackAdmissionV1.t.sol": "ea1aba977803e15074b33435d277229ac845f9f51be48a0f04bc7e7494c63335",
+    "test/vendor/P256Verifier.sol": "c41fdba04fd32da215386b980456ab17d570226f9d63160e701e1027db9f8040",
+    "vendor/openzeppelin-contracts-4.9.6/LICENSE": "0e05b4f45c8769ece14ba2d202bf6f5ed7132600b642c981266f7255e0187ea3",
+    "vendor/openzeppelin-contracts-4.9.6/PIN.md": "f1324c77c1f50f93f90eafd8a4c4c2d2872898341ce356760b15bfb56106b4de",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/security/ReentrancyGuard.sol": "fa97ea556c990ee44f2ef4c80d4ef7d0af3f5f9b33a02142911140688106f5a9",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC20/ERC20.sol": "d20d52b4be98738b8aa52b5bb0f88943f62128969b33d654fbca731539a7fe0a",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC20/IERC20.sol": "7ebde70853ccafcf1876900dad458f46eb9444d591d39bfc58e952e2582f5587",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC20/extensions/IERC20Metadata.sol": "af5c8a77965cc82c33b7ff844deb9826166689e55dc037a7f2f790d057811990",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC721/ERC721.sol": "7af3ff063370acb5e1f1a2aab125ceca457cd1fa60ff8afa37aabc366349d286",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC721/IERC721.sol": "c8d867eda0fd764890040a3644f5ccf5db92f852779879f321ab3ad8b799bf97",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC721/IERC721Receiver.sol": "77f0f7340c2da6bb9edbc90ab6e7d3eb8e2ae18194791b827a3e8c0b11a09b43",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/token/ERC721/extensions/IERC721Metadata.sol": "f16b861aa1f623ccc5e173f1a82d8cf45b678a7fb81e05478fd17eb2ccb7b37e",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/utils/Address.sol": "8b85a2463eda119c2f42c34fa3d942b61aee65df381f48ed436fe8edb3a7d602",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/utils/Context.sol": "b2cfee351bcafd0f8f27c72d76c054df9b571b62cfac4781ed12c86354e2a56c",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/utils/Strings.sol": "cb2df477077a5963ab50a52768cb74ec6f32177177a78611ddbbe2c07e2d36de",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/utils/cryptography/ECDSA.sol": "445963619903cee339e49aa2d7a0b07cfad90959529fff136394429c4a92d554",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/utils/introspection/ERC165.sol": "8806a632d7b656cadb8133ff8f2acae4405b3a64d8709d93b0fa6a216a8a6154",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/utils/introspection/IERC165.sol": "701e025d13ec6be09ae892eb029cd83b3064325801d73654847a5fb11c58b1e5",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/utils/math/Math.sol": "85a2caf3bd06579fb55236398c1321e15fd524a8fe140dff748c0f73d7a52345",
+    "vendor/openzeppelin-contracts-4.9.6/contracts/utils/math/SignedMath.sol": "420a5a5d8d94611a04b39d6cf5f02492552ed4257ea82aba3c765b1ad52f77f6"
+  }
+}

@@ -1,0 +1,53 @@
+volatile-first / restart / modified: (comparison)  / memory-only path; one coordinator /
+  check-in:   / decoded /
+    apple_cd_hash_hash_01:
+      volatile-first: h'c161f5d991caed5e3b8c00125b03559228a93d473f1efd7c9cf3e49d96590141'
+      volatile-restart: h'c161f5d991caed5e3b8c00125b03559228a93d473f1efd7c9cf3e49d96590141'
+      volatile-modified: h'a64fe791e7449845878e428ed6be324ddf373790e4c3f741af912fa96a7c3fb5'
+    clientData.ephemeral_public_key:   / receiver key; fresh per process /
+      volatile-first: BMaqV/wqSs6fcDHVd12Yef/pi1Sz/CQffikilWYoiSXUsKP2MEUZVpyjZU5qEFdfG4Otm4/SL00fJAVjRXpWsV0=
+      volatile-restart: BGg28I7S/r930ndsU0JRcuhrHTSwuLYoLY9EzA0Aq7xsewxcfIWST5+zpKBfVQbvBAnfhL3TvDVANjFJ1u9SUl8=
+      volatile-modified: BCjmAW8wKdyrjqppeaQY4ja5mgnbP+5YEWxQXmDNc8s1gLpmI7HiZDU1Q6+DpSa0I87+vZCTgqRBV/F5Cd4+9w4=
+    runtime.json pid:   / written by the probe /
+      volatile-first: 16362
+      volatile-restart: 16429
+      volatile-modified: 16505
+  rerun predicates:   / check.py, 2026-09-16T18:00Z /
+    approved-code policy: CDHash ∈ {volatile-first}:
+      volatile-first: accept
+      volatile-restart: accept
+      volatile-modified: cdhash_policy_failed
+    identity-only policy: no CDHash:
+      volatile-first: accept
+      volatile-restart: accept
+      volatile-modified: accept
+  deliveries:   / in run order /
+    volatile-first · result-1.json:   / volatile-first-parcel-1.json /
+      parcel authorized for: "volatile-first"
+      ciphertext SHA-256: fae68744f53f3699…
+      result (probe): accepted
+      category signature: valid over this process nonce
+    volatile-restart · result-1.json:   / volatile-restart-parcel-1.json /
+      parcel authorized for: "volatile-restart"
+      ciphertext SHA-256: fae68744f53f3699…
+      result (probe): rejected at transport_decryption
+      category signature: none (no key)
+    volatile-restart · result-2.json:   / volatile-restart-parcel-2.json /
+      parcel authorized for: "volatile-restart"
+      ciphertext SHA-256: eddec0f3576f578e…
+      result (probe): accepted
+      category signature: valid over this process nonce
+    volatile-modified · result-1.json:   / volatile-modified-parcel-1.json /
+      parcel authorized for: "volatile-first"
+      ciphertext SHA-256: fae68744f53f3699…
+      result (probe): rejected at network_signature
+      category signature: none (no key)
+  archived:   / summary.json, written by the coordinator /
+    decisions[].admission:
+      volatile-first: true
+      volatile-restart: true
+      volatile-modified: false
+    volatile_restart_stale_delivery_rejected: true
+    old_ciphertext_reauthorized_for_new_session_still_rejected: true
+    fresh_checkin_restores_same_category_key: true
+    modified_restart_denied_release: true

@@ -1,0 +1,24 @@
+{  / sab_cmd_dev_attest_rsp_w_data_v2 after rsp, 272 bytes /
+  d_info: {  / struct dev_info, bytes [0, 92) /
+    cmd: 0xdb,
+    ver: 0x02,
+    length: 0x0110,
+    soc_id: 0x9300,
+    soc_rev: 0xa100,
+    lmda_val: 0x0010,  / HSM_LMDA_OEM_OPEN /
+    ssm_state: 0x04,
+    reserved: 0x00,
+    uid: 495b294a60864d2491f715c32b05c5f2,
+    sha_rom_patch: e9b0338e5f4a0a92025f764c5eeae2d26be1211c77ee51e49a9ee36a7185d587,
+    sha_fw: 7d0dd0b6d993e4df39eb69cee18b4f7eb6ac1622aaf7d144c25c00cc4908ca60
+  },
+  d_addn_info: {  / struct dev_addn_info, bytes [92, 160) /
+    oem_srkh: 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+    trng_state: 0x03,
+    csal_state: 0x02,
+    imem_state: 0xca,
+    reserved2: 0x00
+  },
+  nounce: 000000000000000000000000deadbeef,  / DEV_ATTEST_NOUNCE_SIZE_V2 /
+  signature: a74ad90bedccac6627e154d5c5fbbd91225161af0947dff914e039e8d5be5cf141aa52bd6fa70e29100ffea6436280470a2569095010721affdfc9348553035a4abaf5e5f141eb961c7a6a56be1f27e189239a6ccc19775fdec20b70034964b9  / DEV_ATTEST_SIGN_SIZE /
+}

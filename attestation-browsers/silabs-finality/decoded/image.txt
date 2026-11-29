@@ -1,0 +1,24 @@
+light_client_signed.s37: {  / repository view of light_client_signed.s37 /
+  S-record file SHA-256: 5839151615c5dcf8e29cc1857996ce0922f4835827a54d6ded4b6bb58ecd8760,
+  Flash base (lowest S-record address): 0x01000000,
+  Contiguous image bytes: 113800,
+  ApplicationProperties_t @ 0x0101953c: {
+    magic: h'13b779fac925ddb7adf3cfe0f1b614b8',
+    structVersion: 0x00000201,
+    signatureType: 1,
+    signatureLocation: 0x0101bc48,
+    app.type: 0x00000010,
+    app.version: 1,
+    app.capabilities: 0,
+    app.productId: h'00000000000000000000000000000000'
+  },
+  Measured range [flash base, signatureLocation): [0x01000000, 0x0101bc48) 113736 bytes,
+  SHA-256(measured range): 6a0fcb9bd20ece8888186ad00f34fee56ad0308c416d829b8c4f9a589c03940f,
+  network.h lc_config {checkpoint, genesis}: {  / located by this decoder by byte search /
+    flash address: 0x0101a694,
+    checkpoint: h'fb6d12085c607aacc1b5e0cf15a740714aff4c5ed6567dd608a84f7f18c6c76a',
+    genesis: h'd8ea171f3c94aea21ebc42a1ed61052acf3f9209c00e4efbaaddac09ed9b8078',
+    checkpoint occurrences in measured range: 0x0101a65c, 0x0101a694
+  },
+  Appended ECDSA P-256 signature r||s: h'48a3ecc0e27eadbe08c669fc34916c11cbc73eeea729c47576ad10ffb4cad75a4a0d5ce5a05246ad6863757da55475166a4ecac8c8626a70ec1f61c10ac6520a'
+}

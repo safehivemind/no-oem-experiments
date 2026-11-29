@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>stm32u385xx-pack2-offsets.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="stm32u385xx-pack2-offsets.txt">raw file</a></p><h1>stm32u385xx-pack2-offsets.txt</h1><p>Extract of cmsis-device-u3 Include/stm32u385xx.h lines 1786-1807 at 55ea4159 (local clone, 2026-02-17); full-file hash in the first line</p><p><a href="https://github.com/STMicroelectronics/cmsis-device-u3/blob/55ea41596db5fc618e8f769a5ad9684f8a22124e/Include/stm32u385xx.h#L1786-L1807">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> Extract: lines 1786-1807 of Include/stm32u385xx.h, STMicroelectronics cmsis-device-u3 @ 55ea41596db5fc618e8f769a5ad9684f8a22124e</span>
+<span id="L2"><a href="#L2">    2</a> (full file SHA-256 f216356934c38b78b2873ad68ba7399aa71009e9b352087fbebd8cfe0a528814); lines copied unchanged below.</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a>  */</span>
+<span id="L5"><a href="#L5">    5</a> #define CERT_CHIP_PACK1_ADDR (0x0BF9FE00U)</span>
+<span id="L6"><a href="#L6">    6</a> #define CERT_CHIP_PACK1_SIZE (0x200U)</span>
+<span id="L7"><a href="#L7">    7</a> #define CERT_CHIP_PACK2_ADDR (0x0BF9FC00U)</span>
+<span id="L8"><a href="#L8">    8</a> #define CERT_CHIP_PACK2_SIZE (0x200U)</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a> #define CERT_CHIP_PACK_ADDR (CERT_CHIP_PACK2_ADDR)</span>
+<span id="L11"><a href="#L11">   11</a> #define CERT_CHIP_PACK_SIZE (CERT_CHIP_PACK1_SIZE + CERT_CHIP_PACK2_SIZE)</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> #define CERT_ST_DUA_USER_FU_PUB_KEY_OFFSET  (12U)</span>
+<span id="L14"><a href="#L14">   14</a> #define CERT_ST_DUA_USER_FU_PUB_KEY_ADDR    (CERT_CHIP_PACK2_ADDR + CERT_ST_DUA_USER_FU_PUB_KEY_OFFSET)</span>
+<span id="L15"><a href="#L15">   15</a> #define CERT_ST_DUA_USER_FU_SIGN_OFFSET     (76U)</span>
+<span id="L16"><a href="#L16">   16</a> #define CERT_ST_DUA_USER_FU_SIGN_ADDR       (CERT_CHIP_PACK2_ADDR + CERT_ST_DUA_USER_FU_SIGN_OFFSET)</span>
+<span id="L17"><a href="#L17">   17</a> #define CERT_ST_DUA_USER_FU_SERIAL_OFFSET   (140U)</span>
+<span id="L18"><a href="#L18">   18</a> #define CERT_ST_DUA_USER_FU_SERIAL_ADDR     (CERT_CHIP_PACK2_ADDR + CERT_ST_DUA_USER_FU_SERIAL_OFFSET)</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> #define CERT_ST_DUA_USER_LU_PUB_KEY_OFFSET  (162U)</span>
+<span id="L21"><a href="#L21">   21</a> #define CERT_ST_DUA_USER_LU_PUB_KEY_ADDR    (CERT_CHIP_PACK2_ADDR + CERT_ST_DUA_USER_LU_PUB_KEY_OFFSET)</span>
+<span id="L22"><a href="#L22">   22</a> #define CERT_ST_DUA_USER_LU_SIGN_OFFSET     (226U)</span>
+<span id="L23"><a href="#L23">   23</a> #define CERT_ST_DUA_USER_LU_SIGN_ADDR       (CERT_CHIP_PACK2_ADDR + CERT_ST_DUA_USER_LU_SIGN_OFFSET)</span>
+<span id="L24"><a href="#L24">   24</a> #define CERT_ST_DUA_USER_LU_SERIAL_OFFSET   (290U)</span>
+<span id="L25"><a href="#L25">   25</a> #define CERT_ST_DUA_USER_LU_SERIAL_ADDR     (CERT_CHIP_PACK2_ADDR + CERT_ST_DUA_USER_LU_SERIAL_OFFSET)</span></pre>

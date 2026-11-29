@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>recover_verify.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="recover_verify.py">raw file</a></p><h1>recover_verify.py</h1><p>edge-tee commit dbdf178 (2026-08-26); i.MX 93 recovery script; also copied unchanged to evidence/</p><p>No public URL. Origin: imx93-ele/recover_verify.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Recover the ELE attestation signer pubkey from &gt;=2 i.MX93 ELE_ATTEST captures</span>
+<span id="L3"><a href="#L3">    3</a> (harness log), intersect the candidate sets, verify every capture against it,</span>
+<span id="L4"><a href="#L4">    4</a> and compare with the key recovered from the RT1180-EVK on 2026-05-20.</span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a>   ./recover_verify.py full_demo.out</span>
+<span id="L7"><a href="#L7">    7</a> &quot;&quot;&quot;</span>
+<span id="L8"><a href="#L8">    8</a> import re, sys, hashlib</span>
+<span id="L9"><a href="#L9">    9</a> from ecdsa import VerifyingKey, NIST384p, BadSignatureError</span>
+<span id="L10"><a href="#L10">   10</a> from ecdsa.util import sigdecode_string</span>
+<span id="L11"><a href="#L11">   11</a> </span>
+<span id="L12"><a href="#L12">   12</a> RT1180 = bytes.fromhex(</span>
+<span id="L13"><a href="#L13">   13</a>  &quot;7b4ed17d1f2f3041c275e02ab949385bed65657ab96ccfd42cc1b7f93e52c5c2&quot;</span>
+<span id="L14"><a href="#L14">   14</a>  &quot;68e34ec31163464b8f6be917fd81c27cfb7e3d3257f0530e5a1a5d0d28f5deb1&quot;</span>
+<span id="L15"><a href="#L15">   15</a>  &quot;7b2bbf32bdcf1423a6b7beef8c5f8182848b9c069a5e3ce966ca732731284b44&quot;)</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> log = open(sys.argv[1], errors=&quot;replace&quot;).read()</span>
+<span id="L18"><a href="#L18">   18</a> blobs = []</span>
+<span id="L19"><a href="#L19">   19</a> for m in re.finditer(r&quot;ELE_ATTEST blob \((\d+) bytes\):\n((?:[0-9a-f]+\r?\n)+)&quot;, log):</span>
+<span id="L20"><a href="#L20">   20</a>     n = int(m.group(1)); b = bytes.fromhex(&quot;&quot;.join(m.group(2).split()))</span>
+<span id="L21"><a href="#L21">   21</a>     assert len(b) == n, (len(b), n)</span>
+<span id="L22"><a href="#L22">   22</a>     blobs.append(b)</span>
+<span id="L23"><a href="#L23">   23</a> print(f&quot;{len(blobs)} capture(s)&quot;)</span>
+<span id="L24"><a href="#L24">   24</a> if len(blobs) &lt; 2: sys.exit(&quot;need &gt;=2 captures to disambiguate the recovered key&quot;)</span>
+<span id="L25"><a href="#L25">   25</a> </span>
+<span id="L26"><a href="#L26">   26</a> cands = None</span>
+<span id="L27"><a href="#L27">   27</a> for i, b in enumerate(blobs):</span>
+<span id="L28"><a href="#L28">   28</a>     msg, sig = b[:-96], b[-96:]</span>
+<span id="L29"><a href="#L29">   29</a>     ks = VerifyingKey.from_public_key_recovery_with_digest(sig, hashlib.sha384(msg).digest(), NIST384p, sigdecode=sigdecode_string)</span>
+<span id="L30"><a href="#L30">   30</a>     s = {k.to_string() for k in ks}</span>
+<span id="L31"><a href="#L31">   31</a>     print(f&quot;capture {i}: {len(b)} bytes, nonce@? sig r={sig[:8].hex()}… {len(s)} candidates&quot;)</span>
+<span id="L32"><a href="#L32">   32</a>     cands = s if cands is None else cands &amp; s</span>
+<span id="L33"><a href="#L33">   33</a> assert len(cands) == 1, f&quot;intersection has {len(cands)} keys&quot;</span>
+<span id="L34"><a href="#L34">   34</a> pub = cands.pop()</span>
+<span id="L35"><a href="#L35">   35</a> vk = VerifyingKey.from_string(pub, NIST384p)</span>
+<span id="L36"><a href="#L36">   36</a> for i, b in enumerate(blobs):</span>
+<span id="L37"><a href="#L37">   37</a>     vk.verify_digest(b[-96:], hashlib.sha384(b[:-96]).digest(), sigdecode=sigdecode_string)</span>
+<span id="L38"><a href="#L38">   38</a>     print(f&quot;capture {i}: signature verifies against recovered key&quot;)</span>
+<span id="L39"><a href="#L39">   39</a> print(&quot;recovered signer pubkey (P-384, uncompressed):\n04&quot; + pub.hex())</span>
+<span id="L40"><a href="#L40">   40</a> print(&quot;SAME key as RT1180-EVK&quot; if pub == RT1180 else &quot;DIFFERENT key from RT1180-EVK -&gt; per-die (or per-family) signer; chain depth &gt;= 2&quot;)</span>
+<span id="L41"><a href="#L41">   41</a> open(&quot;imx93_ele_signer_p384.pem&quot;, &quot;w&quot;).write(vk.to_pem().decode())</span></pre>

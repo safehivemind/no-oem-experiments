@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>substitution-collect.sh</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="substitution-collect.sh">raw file</a></p><h1>substitution-collect.sh</h1><p>experiment-repo tasks/substitution-demo/collect.sh (evidence collection script), experiment-repo working tree at c9e4aef</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/github_actions/sources/substitution-collect.sh</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env bash</span>
+<span id="L2"><a href="#L2">    2</a> # Collect every artifact for one run into evidence/&lt;run-id&gt;/.</span>
+<span id="L3"><a href="#L3">    3</a> set -euo pipefail</span>
+<span id="L4"><a href="#L4">    4</a> REPO=gh-zktls-tester/capture-test</span>
+<span id="L5"><a href="#L5">    5</a> RUN=${1:?usage: collect.sh &lt;run-id&gt;}</span>
+<span id="L6"><a href="#L6">    6</a> D=evidence/$RUN</span>
+<span id="L7"><a href="#L7">    7</a> mkdir -p &quot;$D&quot;</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> gh api &quot;repos/$REPO/actions/runs/$RUN&quot; &gt; &quot;$D/run.json&quot;</span>
+<span id="L10"><a href="#L10">   10</a> gh api &quot;repos/$REPO/actions/runs/$RUN/jobs&quot; &gt; &quot;$D/jobs.json&quot;</span>
+<span id="L11"><a href="#L11">   11</a> gh run view &quot;$RUN&quot; --repo &quot;$REPO&quot; --log &gt; &quot;$D/log.txt&quot; 2&gt;/dev/null || true</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> SHA=$(jq -r .head_sha &quot;$D/run.json&quot;)</span>
+<span id="L14"><a href="#L14">   14</a> gh api &quot;repos/$REPO/contents/.github/workflows/four.yml?ref=$SHA&quot; --jq .content | base64 -d &gt; &quot;$D/workflow-at-attested-commit.yml&quot;</span>
+<span id="L15"><a href="#L15">   15</a> </span>
+<span id="L16"><a href="#L16">   16</a> for DIGEST in 7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d \</span>
+<span id="L17"><a href="#L17">   17</a>               f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06; do</span>
+<span id="L18"><a href="#L18">   18</a>   gh api &quot;repos/$REPO/attestations/sha256:$DIGEST&quot; &gt; &quot;$D/att-$DIGEST.json&quot; 2&gt;/dev/null || true</span>
+<span id="L19"><a href="#L19">   19</a>   jq -e &#x27;.attestations | length &gt; 0&#x27; &quot;$D/att-$DIGEST.json&quot; &gt;/dev/null 2&gt;&amp;1 || rm -f &quot;$D/att-$DIGEST.json&quot;</span>
+<span id="L20"><a href="#L20">   20</a> done</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a> jq -r &#x27;.jobs[0] | &quot;runner=\(.runner_name) group=\(.runner_group_id) name=\(.runner_group_name) concl=\(.conclusion)&quot;&#x27; &quot;$D/jobs.json&quot;</span>
+<span id="L23"><a href="#L23">   23</a> echo &quot;head_sha=$SHA&quot;</span>
+<span id="L24"><a href="#L24">   24</a> ls &quot;$D&quot;</span></pre>

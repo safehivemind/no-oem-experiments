@@ -1,0 +1,13 @@
+SE ROM version        : 5.3
+SE Firmware version   : 3.3.2
+Serial number         : 000000000000000020a716fffeb31dae
+Debug lock            : Disabled
+Device erase          : Enabled
+Secure debug unlock   : Disabled
+Tamper status         : OK
+Secure boot           : Disabled
+Boot status           : 0x20 - OK
+Command key installed : False
+Sign key installed    : False
+Security state        : Production
+DONE

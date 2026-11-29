@@ -1,0 +1,159 @@
+{
+  "sab_dev_attest.h": {
+    "origin": "paper/refs/nxp-ele/imx-secure-enclave/repo/src/common/sab_msg/include/sab_dev_attest.h",
+    "sha256": "6d6c3b0b3f8c8d8bcab3af9413ead71d48cb93f381ef362150807ea78b4426f0",
+    "url": "https://github.com/nxp-imx/imx-secure-enclave/blob/c0a1a5b3/src/common/sab_msg/include/sab_dev_attest.h",
+    "revision": "NXP imx-secure-enclave @ c0a1a5b3 (local copy pulled 2026-05-28 per paper/refs/nxp-ele/INDEX.md; not tracked by edge-tee git; URL not re-fetched)",
+    "line_anchors": true
+  },
+  "sab_dev_getinfo.h": {
+    "origin": "paper/refs/nxp-ele/imx-secure-enclave/repo/src/common/sab_msg/include/sab_dev_getinfo.h",
+    "sha256": "62237493615e742dba1642095cad63a19ecca537067afd4f27d3171a65949532",
+    "url": "https://github.com/nxp-imx/imx-secure-enclave/blob/c0a1a5b3/src/common/sab_msg/include/sab_dev_getinfo.h",
+    "revision": "NXP imx-secure-enclave @ c0a1a5b3 (local copy pulled 2026-05-28; not tracked by edge-tee git; URL not re-fetched)",
+    "line_anchors": true
+  },
+  "hsm_dev_attest.h": {
+    "origin": "paper/refs/nxp-ele/imx-secure-enclave/repo/include/hsm/internal/hsm_dev_attest.h",
+    "sha256": "1b66ec96e3cc1a174d8aaefbdfedf789bdc45026c7722aabdbe1021b166527f8",
+    "url": "https://github.com/nxp-imx/imx-secure-enclave/blob/c0a1a5b3/include/hsm/internal/hsm_dev_attest.h",
+    "revision": "NXP imx-secure-enclave @ c0a1a5b3 (local copy pulled 2026-05-28; not tracked by edge-tee git; URL not re-fetched)",
+    "line_anchors": true
+  },
+  "hsm_dev_getinfo.h": {
+    "origin": "paper/refs/nxp-ele/imx-secure-enclave/repo/include/hsm/internal/hsm_dev_getinfo.h",
+    "sha256": "578e38a74893a288bda4bdbc12a631e1748915b901575e33240bc4c887c7d0dc",
+    "url": "https://github.com/nxp-imx/imx-secure-enclave/blob/c0a1a5b3/include/hsm/internal/hsm_dev_getinfo.h",
+    "revision": "NXP imx-secure-enclave @ c0a1a5b3 (local copy pulled 2026-05-28; not tracked by edge-tee git; URL not re-fetched)",
+    "line_anchors": true
+  },
+  "sab_dev_attest.c": {
+    "origin": "paper/refs/nxp-ele/imx-secure-enclave/repo/src/common/sab_msg/sab_dev_attest.c",
+    "sha256": "4c1cbf783008510280aec37a971fc8a99e34bcf1936ce5c3d3401aa17ed8b745",
+    "url": "https://github.com/nxp-imx/imx-secure-enclave/blob/c0a1a5b3/src/common/sab_msg/sab_dev_attest.c",
+    "revision": "NXP imx-secure-enclave @ c0a1a5b3 (local copy pulled 2026-05-28; not tracked by edge-tee git; URL not re-fetched)",
+    "line_anchors": true
+  },
+  "test_dev_attest.c": {
+    "origin": "paper/refs/nxp-ele/imx-secure-enclave/repo/test/common/test_dev_attest.c",
+    "sha256": "6ee941c2a09060e449daf8d7e437215d7d5f1569fbc2a3b9be534d03fbc0788c",
+    "url": "https://github.com/nxp-imx/imx-secure-enclave/blob/c0a1a5b3/test/common/test_dev_attest.c",
+    "revision": "NXP imx-secure-enclave @ c0a1a5b3 (local copy pulled 2026-05-28; not tracked by edge-tee git; URL not re-fetched)",
+    "line_anchors": true
+  },
+  "rm00284-rev4.3-p65-66.txt": {
+    "origin": "tools/paper_review/attestation_browsers/nxp_ele/sources/rm00284-rev4.3-p65-66.txt",
+    "sha256": "e012a8a7221739bf7257070987cfc3dddacceb48c5462689af8a8deea16df2a2",
+    "url": "https://www.nxp.com/docs/en/user-guide/RM00284.pdf#page=65",
+    "revision": "NXP RM00284 EdgeLock Enclave HSM API, Rev. 4.3, 26 March 2026 (i.MX 8ULP/91/93/95/943). pdftotext -layout -f 65 -l 66 of local RM00284.pdf, SHA-256 bcf9cae8567e3baad7b1d6c5d99fadc167fee239429d3a7f3f6df7e7793c7646 (untracked); §3.12 only"
+  },
+  "rt1180-sesip-security-target.txt": {
+    "origin": "paper/supplement/completion-2026-09-17/hardware/sources/rt1180-sesip-security-target.txt",
+    "sha256": "46508c0d858ba20d2b45055d19c47c2b840343c4dc91b700c5b355f4011a4b64",
+    "url": "https://www.trustcb.com/download/?wpdmdl=6082",
+    "revision": "NXP i.MX RT1180 SESIP Security Target, Rev. 1.3, 11 December 2025; text extraction of the PDF retrieved 2026-09-17 (PDF SHA-256 1dd0b332…, code-followon-provenance.json); §3.3.1.1–3.3.1.3, Table 10"
+  },
+  "imx93-sesip-security-target.txt": {
+    "origin": "paper/supplement/completion-2026-09-17/hardware/sources/imx93-sesip-security-target.txt",
+    "sha256": "1b20b7b8c2ed24f867c94a8bb47b09f5abc3c9c74760cc6a77f92572fc35f8bd",
+    "url": null,
+    "revision": "NXP i.MX93 EdgeLock Secure Enclave SESIP Security Target, Rev. 1.2, 27 May 2024; text extraction retained 2026-09-17 in the completion supplement"
+  },
+  "imx93-retained-ele_api.c": {
+    "origin": "paper/supplement/completion-2026-09-17/hardware/sources/imx93-retained-ele_api.c",
+    "sha256": "119b95b84ab977f0d669bd3d433221839238f34e7b7ea227283ec8164f32b7df",
+    "url": null,
+    "revision": "U-Boot drivers/misc/imx_ele/ele_api.c with the edge-tee ele_attest command, copied 2026-09-17 from build host A <build-dir>/u-boot (mainline v2026.04 base per imx93-ele/README.md); the program that produced the i.MX 93 captures"
+  },
+  "tlock_demo-ele_attest.c": {
+    "origin": "rt1180-se051/firmware/tlock_demo/src/ele_attest.c",
+    "sha256": "21e6bd63350ee57891f6880d8ba9357beec92586411cf668cb20baddb47a039b",
+    "url": null,
+    "revision": "edge-tee commit 3f6024e (2026-05-17); tlock_demo CM7 firmware that produced the RT1189 EVK captures"
+  },
+  "tlock_demo-main.c": {
+    "origin": "rt1180-se051/firmware/tlock_demo/src/main.c",
+    "sha256": "8bc2b59d4449d04f9747cc026db3bf1b15a78fb402cdbc770486da07608ae5d7",
+    "url": null,
+    "revision": "edge-tee commit fd01fb6 (2026-05-17); tlock_demo UART command dispatcher"
+  },
+  "first-light.md": {
+    "origin": "rt1180-se051/refs/attestation-samples/first-light.md",
+    "sha256": "5d8795b8ccb13ad353580d02255cc7bf8326deead318a03a04d14bed60c0fcb3",
+    "url": null,
+    "revision": "edge-tee repository record of the 2026-05-17 MIMXRT1180-EVK capture (tracked)"
+  },
+  "imx93-ele-README.md": {
+    "origin": "imx93-ele/README.md",
+    "sha256": "cedc82c6797beccb8afbe8d7566b8df38d84cc42601cfa9c44b443a90d64f7ef",
+    "url": null,
+    "revision": "edge-tee commit dbdf178 (2026-08-26); capture record. Its chain-depth conclusions are superseded by NXP-LOCAL-AUDIT.md; build-directory path replaced by <build-dir> for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "NXP-LOCAL-AUDIT.md": {
+    "origin": "paper/compact-attestation-table-2026-09-22/NXP-LOCAL-AUDIT.md",
+    "sha256": "95263fa81cfcd8e7feeababea198996626ddb444e64eafc0dcacad3fab996ac7",
+    "url": null,
+    "revision": "Local source audit, 2026-09-22 (paper/ is not git-tracked)"
+  },
+  "exposition-nxp.tex": {
+    "origin": "paper/reference-scaffold-2026-09-22/exposition-nxp.tex",
+    "sha256": "b1100394fd5ace91eb644e4e0c9e00d3abb0bd0f6d75e443d8e3ed14b0cef182",
+    "url": null,
+    "revision": "Active manuscript section as of 2026-09-23 (paper/ is not git-tracked)"
+  },
+  "database-access-investigation.md": {
+    "origin": "tasks/writing-outline-2026-09-22/nxp-alternatives-01/database-access-investigation.md",
+    "sha256": "f0774c25912368842648ffd96d45f4ce94f894f8e1c6e820c4fbcdac369d00dd",
+    "url": null,
+    "revision": "Repository research note, 2026-09-22 (untracked); retains the UG10189 §5.1.12 search-index reading, not the PDF page"
+  },
+  "documentation-first-correction.md": {
+    "origin": "tasks/writing-outline-2026-09-22/nxp-alternatives-01/documentation-first-correction.md",
+    "sha256": "f02c7a3f41f8d954302a21a184fcddfcd4c233d949bb7ba33c545dd1b8117789",
+    "url": null,
+    "revision": "Repository research note, 2026-09-22 (untracked); RT1189/RT1186 re-verification record"
+  },
+  "EVIDENCE-nxp.md": {
+    "origin": "paper/sections/evidence/EVIDENCE-nxp.md",
+    "sha256": "8502fb57bd388c6faaf4b42c806c30d417d295298c09b50576035e4696d491fe",
+    "url": null,
+    "revision": "Repository evidence ledger (paper/ is not git-tracked); UG10192 access record corrected 2026-06-07; local paths rewritten to <workspace>/ and <private lab notes>/ for publication; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+  },
+  "nxp.py": {
+    "origin": "experiment-workspace/tools/data/nxp.py",
+    "sha256": "f9c512649b1579fc67b986c27fb4de7674f54972fdbb0c0c690b6e0da1c068d3",
+    "url": null,
+    "revision": "no-oem-experiments (experiment-workspace) commit abea28d; signer recovery used by tools/verify_data.py; also copied unchanged to evidence/; module docstring extended 2026-09-25 to state that the recovery check is tautological"
+  },
+  "recover_verify.py": {
+    "origin": "imx93-ele/recover_verify.py",
+    "sha256": "eded0012e5d63cf7fe61e38053f907b606c24794357ddbe6415a90e287e16479",
+    "url": null,
+    "revision": "edge-tee commit dbdf178 (2026-08-26); i.MX 93 recovery script; also copied unchanged to evidence/"
+  },
+  "compare-imx93-firmware.py": {
+    "origin": "paper/supplement/completion-2026-09-17/hardware/compare-imx93-firmware.py",
+    "sha256": "6112625f1a7f41fddf907de10d6edb948ec66bd64e0aee74e595932daf49be9f",
+    "url": null,
+    "revision": "Read-only container comparison run 2026-09-17 (paper/ is not git-tracked); needs the container, which is not included here"
+  },
+  "TimelockRelease.sol": {
+    "origin": "rt1180-se051/contracts/TimelockRelease.sol",
+    "sha256": "ef04f2cd2ea301592adf2db1d3abd263cf89c6344af7f1b213a4f8f1d20ca60b",
+    "url": null,
+    "revision": "edge-tee commit 73c95bd (2026-05-07); tlock_demo release contract"
+  },
+  "MockVerifiers.sol": {
+    "origin": "rt1180-se051/test/mocks/MockVerifiers.sol",
+    "sha256": "d875f1b349ea8625aba82fe83e0d0069fec7c55ef54665cd4adaef4ae55b30d9",
+    "url": null,
+    "revision": "edge-tee commit 73c95bd (2026-05-07); the only IELEVerifier implementation in the repository"
+  },
+  "ahab_iae.py": {
+    "origin": "paper/refs/nxp-ele/spsdk-docs/repo/spsdk/image/ahab/ahab_iae.py",
+    "sha256": "0f20156876c90980519811cc288c87dfccb3c10a3a133477d260693e54c5e576",
+    "url": "https://github.com/nxp-mcuxpresso/spsdk/blob/7c8bb3cd/spsdk/image/ahab/ahab_iae.py",
+    "revision": "NXP SPSDK @ 7c8bb3cd (local copy pulled 2026-05-28 per paper/refs/nxp-ele/INDEX.md; not tracked by edge-tee git; URL not re-fetched)",
+    "line_anchors": true
+  }
+}

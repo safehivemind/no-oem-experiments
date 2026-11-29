@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "chain_id": 11155111,
+  "application": "0x6aA1136a52EC5f556834e35Bf8B558a53a0581a4",
+  "source_commit": "c5d4e387b236c371a8b5612505e50b5b771721a0",
+  "verifier": {
+    "address": "0x21EF2824B9bb1a30f68856F5854A242388109301",
+    "runtime_keccak": "0xf0869e4258791db65429ef9194c7bd16531e521d88450e15fc7841d3af15e8ed",
+    "transaction_hash": "0x5c251e56c19dbc767adb5ff9f3cc3bb4deb6150337c4269799bd33a236075b61"
+  },
+  "address": "0x266eB9D201170dA1acb9CdB96B7A6a3e1A8f880d",
+  "runtime_keccak": "0xbdac8e86bbc5c832f2aaaa29ef5e2fafe202d23dd337c386345213398605ec93",
+  "transaction_hash": "0xe05e094178c81b592955bc62b8fdff1bb155914343125aa7dc02d21173cd5cb0",
+  "category": "0xffbf0b87df11911fb0067998be89375b0959ac60c0d6bd2521cd8593ec451eda",
+  "family": "0x4e3a291050157be3b37a3cdd1a0e0257955a39db200c140132df1f8abd9be69b",
+  "policy": "0xc4090baf13bbecf3f2c2c27ee2272c3d6ad49c1ce26324a9de3a4722765ac7de",
+  "category_transaction_hash": "0xe40511bb669733508c48e23bdc5432b8a51f7b73ec7c3f79ac5233d4c0151d2a",
+  "enable_transaction_hash": "0xec571cb7483a0d3114ca4ecbfac1592321323c5aaf30c2ffa9d4a197d7a859f2",
+  "enable_finalized_block": 11773316,
+  "enable_finalized_block_hash": "0xd486884441f30395b59ccb88bc2c37dd6defa10ba6287a66831b0765b24f5bab",
+  "boot_digest": "0x71c8e98df107f53484f364a8cc5978f2c6a4b8b77b8d11fa97ed87520fb5e113",
+  "apk_signer_digest": "0xf1d922f6838dda415e766c3eac92c9f1c05f0b7c350f40711689aa2883470179",
+  "ota_sha256": "33b0c4b8b9fa78ae9859a28cf17ed159ec18efbe46b16158b469818c1b8a7e96",
+  "status": "enabled_finalized_awaiting_device_install"
+}

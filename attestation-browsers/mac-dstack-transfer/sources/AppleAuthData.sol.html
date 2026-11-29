@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>AppleAuthData.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="AppleAuthData.sol">raw file</a></p><h1>AppleAuthData.sol</h1><p>interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/apple/AppleAuthData.sol</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/AppleAuthData.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> /// Narrow canonical CBOR profile observed in macOS 27 App Attest. Unknown</span>
+<span id="L5"><a href="#L5">    5</a> /// extensions reject rather than silently changing admission policy semantics.</span>
+<span id="L6"><a href="#L6">    6</a> library AppleAuthData {</span>
+<span id="L7"><a href="#L7">    7</a>     function head(bytes memory b,uint256 p,uint8 major) internal pure returns(uint256 n,uint256 next){</span>
+<span id="L8"><a href="#L8">    8</a>         require(p&lt;b.length,&quot;CBOR truncated&quot;);uint8 h=uint8(b[p++]);require(h&gt;&gt;5==major,&quot;CBOR type&quot;);</span>
+<span id="L9"><a href="#L9">    9</a>         n=h&amp;31;require(n&lt;26,&quot;CBOR length profile&quot;);</span>
+<span id="L10"><a href="#L10">   10</a>         if(n==24){require(p&lt;b.length,&quot;CBOR truncated&quot;);n=uint8(b[p++]);require(n&gt;=24,&quot;CBOR nonminimal&quot;);}</span>
+<span id="L11"><a href="#L11">   11</a>         else if(n==25){require(p+2&lt;=b.length,&quot;CBOR truncated&quot;);n=(uint256(uint8(b[p]))&lt;&lt;8)|uint8(b[p+1]);p+=2;require(n&gt;255,&quot;CBOR nonminimal&quot;);}</span>
+<span id="L12"><a href="#L12">   12</a>         return(n,p);</span>
+<span id="L13"><a href="#L13">   13</a>     }</span>
+<span id="L14"><a href="#L14">   14</a>     function item(bytes memory b,uint256 p,uint8 major) internal pure returns(bytes memory out,uint256 next){</span>
+<span id="L15"><a href="#L15">   15</a>         (uint256 size,uint256 start)=head(b,p,major);require(start+size&lt;=b.length,&quot;CBOR bounds&quot;);</span>
+<span id="L16"><a href="#L16">   16</a>         out=new bytes(size);for(uint256 i;i&lt;size;i++)out[i]=b[start+i];return(out,start+size);</span>
+<span id="L17"><a href="#L17">   17</a>     }</span>
+<span id="L18"><a href="#L18">   18</a>     function check(bytes memory auth,bytes32 appHash,bytes32 cdhash,bytes16 aaguid,bool enrollment,uint256 x,uint256 y)</span>
+<span id="L19"><a href="#L19">   19</a>         internal pure returns(uint32 counter,bytes32 kid){</span>
+<span id="L20"><a href="#L20">   20</a>         require(auth.length&gt;=37 &amp;&amp; auth.length&lt;=1024,&quot;auth size&quot;);bytes32 rp;</span>
+<span id="L21"><a href="#L21">   21</a>         assembly{rp:=mload(add(auth,32))}require(rp==appHash,&quot;app identity&quot;);</span>
+<span id="L22"><a href="#L22">   22</a>         uint8 flags=uint8(auth[32]);require(flags&amp;0x3e==0 &amp;&amp; flags&amp;0x80!=0,&quot;auth flags&quot;);</span>
+<span id="L23"><a href="#L23">   23</a>         for(uint256 i=33;i&lt;37;i++)counter=(counter&lt;&lt;8)|uint8(auth[i]);</span>
+<span id="L24"><a href="#L24">   24</a>         uint256 p=37;</span>
+<span id="L25"><a href="#L25">   25</a>         if(enrollment){</span>
+<span id="L26"><a href="#L26">   26</a>             require(flags&amp;0x40!=0 &amp;&amp; counter==0 &amp;&amp; auth.length&gt;=164,&quot;enrollment flags/counter&quot;);</span>
+<span id="L27"><a href="#L27">   27</a>             bytes16 guid;assembly{guid:=mload(add(auth,69)) kid:=mload(add(auth,87))}</span>
+<span id="L28"><a href="#L28">   28</a>             require(guid==aaguid &amp;&amp; auth[53]==0 &amp;&amp; auth[54]==0x20,&quot;AAGUID/credential length&quot;);</span>
+<span id="L29"><a href="#L29">   29</a>             require(kid==sha256(abi.encodePacked(bytes1(0x04),x,y)),&quot;credential key&quot;);</span>
+<span id="L30"><a href="#L30">   30</a>             bytes memory cose=abi.encodePacked(hex&quot;a5010203262001215820&quot;,x,hex&quot;225820&quot;,y);</span>
+<span id="L31"><a href="#L31">   31</a>             p=87+cose.length;require(auth.length&gt;=p,&quot;COSE truncated&quot;);</span>
+<span id="L32"><a href="#L32">   32</a>             for(uint256 i;i&lt;cose.length;i++)require(auth[87+i]==cose[i],&quot;COSE key&quot;);</span>
+<span id="L33"><a href="#L33">   33</a>         }</span>
+<span id="L34"><a href="#L34">   34</a>         (uint256 count,uint256 start)=head(auth,p,5);p=start;require(count==3,&quot;extension count&quot;);</span>
+<span id="L35"><a href="#L35">   35</a>         uint256 seen;</span>
+<span id="L36"><a href="#L36">   36</a>         for(uint256 i;i&lt;count;i++){</span>
+<span id="L37"><a href="#L37">   37</a>             bytes memory key;bytes memory value;(key,p)=item(auth,p,3);(value,p)=item(auth,p,2);</span>
+<span id="L38"><a href="#L38">   38</a>             bytes32 h=keccak256(key);uint256 flag;</span>
+<span id="L39"><a href="#L39">   39</a>             if(h==keccak256(&quot;apple_cd_hash_hash_01&quot;)){flag=1;require(value.length==32 &amp;&amp; keccak256(value)==keccak256(abi.encodePacked(cdhash)),&quot;current CDHash&quot;);}</span>
+<span id="L40"><a href="#L40">   40</a>             else if(h==keccak256(&quot;apple_cd_hash_type_01&quot;)){flag=2;require(value.length==1 &amp;&amp; value[0]==0x02,&quot;CDHash type&quot;);}</span>
+<span id="L41"><a href="#L41">   41</a>             else if(h==keccak256(&quot;apple_validation_category_01&quot;)){flag=4;require(value.length==4,&quot;category encoding&quot;);}</span>
+<span id="L42"><a href="#L42">   42</a>             else revert(&quot;unknown extension&quot;);</span>
+<span id="L43"><a href="#L43">   43</a>             require(seen&amp;flag==0,&quot;duplicate extension&quot;);seen|=flag;</span>
+<span id="L44"><a href="#L44">   44</a>         }</span>
+<span id="L45"><a href="#L45">   45</a>         require(seen==7 &amp;&amp; p==auth.length,&quot;auth trailing data&quot;);</span>
+<span id="L46"><a href="#L46">   46</a>     }</span>
+<span id="L47"><a href="#L47">   47</a> }</span></pre>

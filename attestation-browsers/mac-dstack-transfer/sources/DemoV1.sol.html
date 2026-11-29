@@ -1,0 +1,140 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DemoV1.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="DemoV1.sol">raw file</a></p><h1>DemoV1.sol</h1><p>interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/DemoV1.sol</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/DemoV1.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> import {ECDSA} from &quot;openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol&quot;;</span>
+<span id="L4"><a href="#L4">    4</a> import {ReentrancyGuard} from &quot;openzeppelin-contracts/contracts/security/ReentrancyGuard.sol&quot;;</span>
+<span id="L5"><a href="#L5">    5</a> import {IAdmissionV1} from &quot;./IAdmissionV1.sol&quot;;</span>
+<span id="L6"><a href="#L6">    6</a> import {DemoTokenV1, MembershipReceiptV1} from &quot;./DemoAssetsV1.sol&quot;;</span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a> /// Contract integration candidate. Every action requires fresh policy-specific</span>
+<span id="L9"><a href="#L9">    9</a> /// evidence. No permit signer, cached-membership authorization, or plaintext mailbox.</span>
+<span id="L10"><a href="#L10">   10</a> contract DemoV1 is ReentrancyGuard {</span>
+<span id="L11"><a href="#L11">   11</a>     enum Action { Join, Claim, Bootstrap, Receipt }</span>
+<span id="L12"><a href="#L12">   12</a>     struct Category {</span>
+<span id="L13"><a href="#L13">   13</a>         address adapter;</span>
+<span id="L14"><a href="#L14">   14</a>         bytes32 adapterCodeHash;</span>
+<span id="L15"><a href="#L15">   15</a>         bytes32 family;</span>
+<span id="L16"><a href="#L16">   16</a>         bytes32 policy;</span>
+<span id="L17"><a href="#L17">   17</a>         bool overallEligible;</span>
+<span id="L18"><a href="#L18">   18</a>         bool enabled;</span>
+<span id="L19"><a href="#L19">   19</a>     }</span>
+<span id="L20"><a href="#L20">   20</a>     struct Request {</span>
+<span id="L21"><a href="#L21">   21</a>         Action action;</span>
+<span id="L22"><a href="#L22">   22</a>         bytes32 category;</span>
+<span id="L23"><a href="#L23">   23</a>         address owner;</span>
+<span id="L24"><a href="#L24">   24</a>         address memberSigner;</span>
+<span id="L25"><a href="#L25">   25</a>         bytes32 sessionKeyHash;</span>
+<span id="L26"><a href="#L26">   26</a>         uint256 nonce;</span>
+<span id="L27"><a href="#L27">   27</a>         uint64 validUntil;</span>
+<span id="L28"><a href="#L28">   28</a>         bytes32 scope; // zero = overall; otherwise category id</span>
+<span id="L29"><a href="#L29">   29</a>         uint256 keyX;</span>
+<span id="L30"><a href="#L30">   30</a>         uint256 keyY;</span>
+<span id="L31"><a href="#L31">   31</a>         bytes32 envelopeDigest;</span>
+<span id="L32"><a href="#L32">   32</a>     }</span>
+<span id="L33"><a href="#L33">   33</a>     struct Member { address owner; bytes32 category; uint64 lastChecked; bool revoked; }</span>
+<span id="L34"><a href="#L34">   34</a>     struct SharedKey { uint256 x; uint256 y; bytes32 bootstrapMember; bool committed; }</span>
+<span id="L35"><a href="#L35">   35</a>     address public immutable owner;</span>
+<span id="L36"><a href="#L36">   36</a>     DemoTokenV1 public immutable token;</span>
+<span id="L37"><a href="#L37">   37</a>     MembershipReceiptV1 public immutable receipt;</span>
+<span id="L38"><a href="#L38">   38</a>     bool public paused = true;</span>
+<span id="L39"><a href="#L39">   39</a>     mapping(bytes32 =&gt; Category) public categories;</span>
+<span id="L40"><a href="#L40">   40</a>     mapping(bytes32 =&gt; Member) public members;</span>
+<span id="L41"><a href="#L41">   41</a>     mapping(address =&gt; uint256) public nonces;</span>
+<span id="L42"><a href="#L42">   42</a>     mapping(bytes32 =&gt; bool) public claimed;</span>
+<span id="L43"><a href="#L43">   43</a>     mapping(bytes32 =&gt; SharedKey) public sharedKeys;</span>
+<span id="L44"><a href="#L44">   44</a>     uint256 public claimCount;</span>
+<span id="L45"><a href="#L45">   45</a>     event CategoryAdded(bytes32 indexed category, bytes32 family, bytes32 policy, address adapter, bytes32 codeHash, bool overallEligible);</span>
+<span id="L46"><a href="#L46">   46</a>     event CategoryEnabled(bytes32 indexed category, bool enabled);</span>
+<span id="L47"><a href="#L47">   47</a>     event Paused(bool paused);</span>
+<span id="L48"><a href="#L48">   48</a>     event Revoked(bytes32 indexed member);</span>
+<span id="L49"><a href="#L49">   49</a>     event Checked(bytes32 indexed member, bytes32 indexed category, address indexed owner, bytes32 context, bytes32 sessionKeyHash);</span>
+<span id="L50"><a href="#L50">   50</a>     event Claimed(bytes32 indexed member, address indexed recipient);</span>
+<span id="L51"><a href="#L51">   51</a>     event Bootstrapped(bytes32 indexed scope, bytes32 indexed member, uint256 x, uint256 y);</span>
+<span id="L52"><a href="#L52">   52</a>     event KeyReceipt(bytes32 indexed scope, bytes32 indexed member, bytes32 envelopeDigest, bytes32 context);</span>
+<span id="L53"><a href="#L53">   53</a>     error Unauthorized();</span>
+<span id="L54"><a href="#L54">   54</a>     error InvalidRequest();</span>
+<span id="L55"><a href="#L55">   55</a>     error Inactive();</span>
+<span id="L56"><a href="#L56">   56</a>     error InvalidProof();</span>
+<span id="L57"><a href="#L57">   57</a>     modifier onlyOwner() { if (msg.sender != owner) revert Unauthorized(); _; }</span>
+<span id="L58"><a href="#L58">   58</a>     constructor(address admin) {</span>
+<span id="L59"><a href="#L59">   59</a>         if (admin == address(0)) revert InvalidRequest();</span>
+<span id="L60"><a href="#L60">   60</a>         owner = admin;</span>
+<span id="L61"><a href="#L61">   61</a>         token = new DemoTokenV1();</span>
+<span id="L62"><a href="#L62">   62</a>         receipt = new MembershipReceiptV1();</span>
+<span id="L63"><a href="#L63">   63</a>     }</span>
+<span id="L64"><a href="#L64">   64</a>     function addCategory(bytes32 family, bytes32 policy, address adapter, bool overallEligible) external onlyOwner returns (bytes32 id) {</span>
+<span id="L65"><a href="#L65">   65</a>         if (family == 0 || policy == 0 || adapter.code.length == 0) revert InvalidRequest();</span>
+<span id="L66"><a href="#L66">   66</a>         id = keccak256(abi.encode(uint256(1), family, policy));</span>
+<span id="L67"><a href="#L67">   67</a>         if (categories[id].adapter != address(0)) revert InvalidRequest();</span>
+<span id="L68"><a href="#L68">   68</a>         // Adapter must have immutable semantics; proxies are outside this policy.</span>
+<span id="L69"><a href="#L69">   69</a>         categories[id] = Category(adapter, adapter.codehash, family, policy, overallEligible, false);</span>
+<span id="L70"><a href="#L70">   70</a>         emit CategoryAdded(id, family, policy, adapter, adapter.codehash, overallEligible);</span>
+<span id="L71"><a href="#L71">   71</a>     }</span>
+<span id="L72"><a href="#L72">   72</a>     function setCategoryEnabled(bytes32 id, bool enabled) external onlyOwner {</span>
+<span id="L73"><a href="#L73">   73</a>         if (categories[id].adapter == address(0)) revert InvalidRequest();</span>
+<span id="L74"><a href="#L74">   74</a>         categories[id].enabled = enabled;</span>
+<span id="L75"><a href="#L75">   75</a>         emit CategoryEnabled(id, enabled);</span>
+<span id="L76"><a href="#L76">   76</a>     }</span>
+<span id="L77"><a href="#L77">   77</a>     function setPaused(bool value) external onlyOwner { paused = value; emit Paused(value); }</span>
+<span id="L78"><a href="#L78">   78</a>     function revoke(bytes32 id) external onlyOwner { members[id].revoked = true; emit Revoked(id); }</span>
+<span id="L79"><a href="#L79">   79</a>     function isActive(bytes32 id) external view returns (bool) {</span>
+<span id="L80"><a href="#L80">   80</a>         Member memory m = members[id];</span>
+<span id="L81"><a href="#L81">   81</a>         Category memory c = categories[m.category];</span>
+<span id="L82"><a href="#L82">   82</a>         return !paused &amp;&amp; m.owner != address(0) &amp;&amp; !m.revoked &amp;&amp; c.enabled</span>
+<span id="L83"><a href="#L83">   83</a>             &amp;&amp; c.adapter.codehash == c.adapterCodeHash &amp;&amp; block.timestamp &lt; uint256(m.lastChecked) + 60;</span>
+<span id="L84"><a href="#L84">   84</a>     }</span>
+<span id="L85"><a href="#L85">   85</a>     function contextHash(Request calldata r) public view returns (bytes32) {</span>
+<span id="L86"><a href="#L86">   86</a>         return keccak256(abi.encode(&quot;TEE_INTEROP_DEMO_V1&quot;, block.chainid, address(this), r));</span>
+<span id="L87"><a href="#L87">   87</a>     }</span>
+<span id="L88"><a href="#L88">   88</a>     function execute(Request calldata r, bytes calldata proof, bytes calldata memberSignature, bytes calldata groupSignature)</span>
+<span id="L89"><a href="#L89">   89</a>         external nonReentrant returns (bytes32 id)</span>
+<span id="L90"><a href="#L90">   90</a>     {</span>
+<span id="L91"><a href="#L91">   91</a>         Category memory c = categories[r.category];</span>
+<span id="L92"><a href="#L92">   92</a>         if (paused || !c.enabled || c.adapter.code.length == 0 || c.adapter.codehash != c.adapterCodeHash) revert Inactive();</span>
+<span id="L93"><a href="#L93">   93</a>         if (msg.sender != r.owner || r.memberSigner == address(0)) revert Unauthorized();</span>
+<span id="L94"><a href="#L94">   94</a>         if (r.nonce != nonces[r.owner] || r.validUntil &lt;= block.timestamp || r.validUntil &gt; block.timestamp + 60</span>
+<span id="L95"><a href="#L95">   95</a>             || r.sessionKeyHash == 0 || proof.length &gt; 32768) revert InvalidRequest();</span>
+<span id="L96"><a href="#L96">   96</a>         bytes32 digest = contextHash(r);</span>
+<span id="L97"><a href="#L97">   97</a>         if (ECDSA.recover(ECDSA.toEthSignedMessageHash(digest), memberSignature) != r.memberSigner) revert InvalidProof();</span>
+<span id="L98"><a href="#L98">   98</a>         nonces[r.owner]++;</span>
+<span id="L99"><a href="#L99">   99</a>         bytes32 subject = IAdmissionV1(c.adapter).verify(digest, proof);</span>
+<span id="L100"><a href="#L100">  100</a>         if (subject == 0) revert InvalidProof();</span>
+<span id="L101"><a href="#L101">  101</a>         id = keccak256(abi.encode(r.category, subject));</span>
+<span id="L102"><a href="#L102">  102</a>         Member storage m = members[id];</span>
+<span id="L103"><a href="#L103">  103</a>         if (m.revoked || (m.owner != address(0) &amp;&amp; m.owner != r.owner)) revert Unauthorized();</span>
+<span id="L104"><a href="#L104">  104</a>         m.owner = r.owner;</span>
+<span id="L105"><a href="#L105">  105</a>         m.category = r.category;</span>
+<span id="L106"><a href="#L106">  106</a>         m.lastChecked = uint64(block.timestamp);</span>
+<span id="L107"><a href="#L107">  107</a>         emit Checked(id, r.category, r.owner, digest, r.sessionKeyHash);</span>
+<span id="L108"><a href="#L108">  108</a>         if (r.action == Action.Join || r.action == Action.Claim) {</span>
+<span id="L109"><a href="#L109">  109</a>             if (r.scope != 0 || r.keyX != 0 || r.keyY != 0 || r.envelopeDigest != 0 || groupSignature.length != 0) revert InvalidRequest();</span>
+<span id="L110"><a href="#L110">  110</a>             if (r.action == Action.Claim) {</span>
+<span id="L111"><a href="#L111">  111</a>                 if (claimed[id]) revert InvalidRequest();</span>
+<span id="L112"><a href="#L112">  112</a>                 claimed[id] = true;</span>
+<span id="L113"><a href="#L113">  113</a>                 claimCount++;</span>
+<span id="L114"><a href="#L114">  114</a>                 receipt.mint(r.owner, uint256(id), r.category);</span>
+<span id="L115"><a href="#L115">  115</a>                 require(token.transfer(r.owner, 1 ether), &quot;transfer failed&quot;);</span>
+<span id="L116"><a href="#L116">  116</a>                 emit Claimed(id, r.owner);</span>
+<span id="L117"><a href="#L117">  117</a>             }</span>
+<span id="L118"><a href="#L118">  118</a>         } else {</span>
+<span id="L119"><a href="#L119">  119</a>             if (r.scope == 0 ? !c.overallEligible : r.scope != r.category) revert Unauthorized();</span>
+<span id="L120"><a href="#L120">  120</a>             SharedKey storage k = sharedKeys[r.scope];</span>
+<span id="L121"><a href="#L121">  121</a>             if (r.action == Action.Bootstrap) {</span>
+<span id="L122"><a href="#L122">  122</a>                 if (k.committed || r.envelopeDigest != 0) revert InvalidRequest();</span>
+<span id="L123"><a href="#L123">  123</a>                 _groupProof(digest, r.keyX, r.keyY, groupSignature);</span>
+<span id="L124"><a href="#L124">  124</a>                 k.x = r.keyX; k.y = r.keyY; k.bootstrapMember = id; k.committed = true;</span>
+<span id="L125"><a href="#L125">  125</a>                 emit Bootstrapped(r.scope, id, r.keyX, r.keyY);</span>
+<span id="L126"><a href="#L126">  126</a>             } else {</span>
+<span id="L127"><a href="#L127">  127</a>                 if (!k.committed || r.keyX != k.x || r.keyY != k.y || r.envelopeDigest == 0) revert InvalidRequest();</span>
+<span id="L128"><a href="#L128">  128</a>                 _groupProof(digest, k.x, k.y, groupSignature);</span>
+<span id="L129"><a href="#L129">  129</a>                 emit KeyReceipt(r.scope, id, r.envelopeDigest, digest);</span>
+<span id="L130"><a href="#L130">  130</a>             }</span>
+<span id="L131"><a href="#L131">  131</a>         }</span>
+<span id="L132"><a href="#L132">  132</a>     }</span>
+<span id="L133"><a href="#L133">  133</a>     function _groupProof(bytes32 digest, uint256 x, uint256 y, bytes calldata signature) internal view {</span>
+<span id="L134"><a href="#L134">  134</a>         if (signature.length != 64) revert InvalidProof();</span>
+<span id="L135"><a href="#L135">  135</a>         (bytes32 r, bytes32 s) = abi.decode(signature, (bytes32, bytes32));</span>
+<span id="L136"><a href="#L136">  136</a>         // Native RIP-7212. Missing precompile and malformed return fail closed.</span>
+<span id="L137"><a href="#L137">  137</a>         (bool ok, bytes memory result) = address(0x100).staticcall(abi.encode(digest, r, s, x, y));</span>
+<span id="L138"><a href="#L138">  138</a>         if (!ok || result.length != 32 || abi.decode(result, (uint256)) != 1) revert InvalidProof();</span>
+<span id="L139"><a href="#L139">  139</a>     }</span>
+<span id="L140"><a href="#L140">  140</a> }</span></pre>

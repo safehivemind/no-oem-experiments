@@ -1,0 +1,13 @@
+{  / repository view of attest.elf / attest.bin (build 2026-06-04 21:23 EDT) /
+  attest.bin SHA-256 (whole file, not packaged): 7be64892e0c096b852cd4f9774e669427fff7d20c29f44c9a698c11df0c977ce,
+  arm-none-eabi-nm attest.elf: {
+    _sidata: 0x0800f200,
+    _sdata: 0x20000000,
+    _edata: 0x20000080,
+    __wrapped_keys_start__: 0x080ff000
+  },
+  img_end = _sidata + (_edata - _sdata): 0x0800f280,
+  Measured range [0x08000000, img_end): [0x08000000, 0x0800f280) 62080 bytes,
+  SHA-256(measured range): 4875cadb1ef75d29c8afc526536181e1c73d90453185e1a51139693be73b2309,
+  .wrapped_keys: 0x080ff000, outside the measured range; not packaged
+}

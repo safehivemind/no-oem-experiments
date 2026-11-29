@@ -1,0 +1,8 @@
+{
+  "macExport": "0x4af0b990bef333b8e8683161553c237ace0003106e0f8d43c7239b3948263a96",
+  "dstackImport": "0x200aed8b24e687f98c7f925bec81c10c7c9f6ce9e9d8282466f516105b7309b5",
+  "sameOverallPublicKey": true,
+  "crossCategoryReleaseRejected": true,
+  "macCategory": "0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec",
+  "dstackCategory": "0xe742062fdd8a8f85c99828a998d8a0b7d68b80813c09664964d0fc1432774bba"
+}

@@ -1,0 +1,175 @@
+{
+  "DemoV1.sol": {
+    "origin": "tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/DemoV1.sol",
+    "sha256": "8daea8a1b6eb4160197ac584d554a622a7e18f2d71abdf2712cfb8609c8c5213",
+    "url": null,
+    "revision": "interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/DemoV1.sol",
+    "line_anchors": false,
+    "archive_path": "sources/contracts/demo/DemoV1.sol"
+  },
+  "DemoAssetsV1.sol": {
+    "origin": "tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/DemoAssetsV1.sol",
+    "sha256": "3d8cde54cd574851666ac288613a74f1516fc713312298a5ba6899f0550fd86a",
+    "url": null,
+    "revision": "interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/DemoAssetsV1.sol",
+    "line_anchors": false,
+    "archive_path": "sources/contracts/demo/DemoAssetsV1.sol"
+  },
+  "IAdmissionV1.sol": {
+    "origin": "tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/IAdmissionV1.sol",
+    "sha256": "7095429dd5ca5de2ff2db66c35b8c15c622c21e0298489dc91979650ab57aa72",
+    "url": null,
+    "revision": "interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/IAdmissionV1.sol",
+    "line_anchors": false,
+    "archive_path": "sources/contracts/demo/IAdmissionV1.sol"
+  },
+  "DstackAdmissionV1.sol": {
+    "origin": "tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/DstackAdmissionV1.sol",
+    "sha256": "2f48aaafb5ece8a5eee22e289317e261cc79cece540fb12a26e36edbd724d66c",
+    "url": null,
+    "revision": "interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/DstackAdmissionV1.sol",
+    "line_anchors": false,
+    "archive_path": "sources/contracts/demo/DstackAdmissionV1.sol"
+  },
+  "MacAppAttestV1.sol": {
+    "origin": "tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/MacAppAttestV1.sol",
+    "sha256": "8b2b4de2b4f8a9bb258875420c744d34a10f8de63de37c6eccd1e30b3bba2ce4",
+    "url": null,
+    "revision": "interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/apple/MacAppAttestV1.sol",
+    "line_anchors": false,
+    "archive_path": "sources/contracts/demo/apple/MacAppAttestV1.sol"
+  },
+  "AppleAuthData.sol": {
+    "origin": "tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/AppleAuthData.sol",
+    "sha256": "d759ac6c83e7b76cf8ae34d41e4e8c4904a8740f7f894ed78d31012746bc8831",
+    "url": null,
+    "revision": "interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/apple/AppleAuthData.sol",
+    "line_anchors": false,
+    "archive_path": "sources/contracts/demo/apple/AppleAuthData.sol"
+  },
+  "AppleLeaf.sol": {
+    "origin": "tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/AppleLeaf.sol",
+    "sha256": "63a5c6a56005dd608e557bff4fbada34441522bd6ec952a27f3f8c4832cbbb90",
+    "url": null,
+    "revision": "interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/apple/AppleLeaf.sol",
+    "line_anchors": false,
+    "archive_path": "sources/contracts/demo/apple/AppleLeaf.sol"
+  },
+  "P384.sol": {
+    "origin": "tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/P384.sol",
+    "sha256": "9439e509f1d17fdbf718d0e823d7feda6db13f6e106f63fc82a44559999072bb",
+    "url": null,
+    "revision": "interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/apple/P384.sol",
+    "line_anchors": false,
+    "archive_path": "sources/contracts/demo/apple/P384.sol"
+  },
+  "StrictDER.sol": {
+    "origin": "tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/StrictDER.sol",
+    "sha256": "16aafb5c02c1f1dcbdc462e6d39fa341e54bb0343d2ce6fe4d4e33d54334dba5",
+    "url": null,
+    "revision": "interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/apple/StrictDER.sol",
+    "line_anchors": false,
+    "archive_path": "sources/contracts/demo/apple/StrictDER.sol"
+  },
+  "main.swift": {
+    "origin": "apple-workspace/macos/demo/main.swift",
+    "sha256": "28e9f0ef9ccf4e97123c0f50641ce620462a909e6d9b70455f6b9204e3c14e06",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy",
+    "line_anchors": false,
+    "archive_path": "sources/ios-app-attest/macos/demo/main.swift"
+  },
+  "Chain.swift": {
+    "origin": "apple-workspace/macos/demo/Chain.swift",
+    "sha256": "296d967bf3138e6e25556d479ab230e7783ff6f9bf9e92b06d7dc03c052f3f4d",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy",
+    "line_anchors": false,
+    "archive_path": "sources/ios-app-attest/macos/demo/Chain.swift"
+  },
+  "agent.py": {
+    "origin": "demo-integration/dstack/agent.py",
+    "sha256": "61cfdc90ee7817682b3e461e6e5510968d221243c43693bfd9ad52f5f403ebd4",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy",
+    "line_anchors": false,
+    "archive_path": "sources/demo-integration/dstack/agent.py"
+  },
+  "pre-launch.sh": {
+    "origin": "demo-integration/dstack/pre-launch.sh",
+    "sha256": "2558bc2c771e8faa03975b719eda27514bda02b5836181437e2ee75889c0c0ff",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy",
+    "line_anchors": false,
+    "archive_path": "sources/demo-integration/dstack/pre-launch.sh"
+  },
+  "run_interop.py": {
+    "origin": "demo-integration/run_interop.py",
+    "sha256": "c330d8e3a7259a905cfb466c0e494833f67a2e8b44537307d8df83823bab60d7",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy",
+    "line_anchors": false,
+    "archive_path": "sources/demo-integration/run_interop.py"
+  },
+  "restart_mac.py": {
+    "origin": "demo-integration/restart_mac.py",
+    "sha256": "657adfe7ce15762669e861b9ba69d49a00e596aa104c0f2eca25d008524ca7aa",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy",
+    "line_anchors": false,
+    "archive_path": "sources/demo-integration/restart_mac.py"
+  },
+  "recover_mac_category.py": {
+    "origin": "demo-integration/recover_mac_category.py",
+    "sha256": "d7c04c60d4240f6ef9344d21fbb7f99d4efd35f140d126e8d4ea050dba292bc8",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy",
+    "line_anchors": false,
+    "archive_path": "sources/demo-integration/recover_mac_category.py"
+  },
+  "control.py": {
+    "origin": "demo-integration/control.py",
+    "sha256": "c0773bed2d9b46ec102fdc57c2fec05fdb18277d40ed86815f2edee189060909",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy; excerpt: lines 1-12 of 81 (full-file SHA-256 f1ef10ba83b8d7146d22122bea9ba48076e9fd5d074598fe882f757651a4829d); omitted lines hold local paths",
+    "line_anchors": false
+  },
+  "DstackApp.verified.sol": {
+    "origin": "demo-integration/evidence/DstackApp.verified.sol",
+    "sha256": "fe506a9d13c8d6244adb32ef255f89101b902d4fe1604b424ffc03d848a32007",
+    "url": null,
+    "revision": "edge-tee demo-integration/evidence (explorer-verified source of the Base mainnet DstackApp implementation 0x257fF5b0…, retained 2026-09-16)",
+    "line_anchors": false,
+    "archive_path": "evidence/DstackApp.verified.sol"
+  },
+  "core.py": {
+    "origin": "apple-workspace/verifier/core.py",
+    "sha256": "ee822dd0d41900338b0f3bacae945e939c31310b4c4eca2c5a250b06ed8f3c82",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive apple-verifier copy",
+    "line_anchors": false,
+    "archive_path": "apple-verifier/verifier/core.py"
+  },
+  "mac_transfer.py": {
+    "origin": "demo-integration/mac_transfer.py",
+    "sha256": "70bd8822e9a14a69c219a4bec06c2925fd31613b998392e1453ca18b8b4fa2c2",
+    "url": null,
+    "revision": "edge-tee working tree 2026-09-23 (untracked); byte-identical to interop-repo 8b5afc2 archive copy",
+    "line_anchors": false,
+    "archive_path": "sources/demo-integration/mac_transfer.py"
+  },
+  "dstack-security-model.md": {
+    "origin": "Dstack-TEE/dstack checkout (git show 5fb52549:docs/security/security-model.md)",
+    "sha256": "02fdf9dfcc392b5bfca050b681bd9bfc286dc601991f1116aaaeeb24098fef51",
+    "url": "https://github.com/Dstack-TEE/dstack/blob/5fb525490bc34ed41412dd8746d3369a7760815f/docs/security/security-model.md",
+    "revision": "Dstack-TEE/dstack commit 5fb52549 (origin/master of the local clone, 2026-06-28)",
+    "line_anchors": true
+  },
+  "dstack-auth-eth-script-README.md": {
+    "origin": "Dstack-TEE/dstack checkout (git show 5fb52549:kms/auth-eth/script/README.md)",
+    "sha256": "3d8baaa07d9504aba328cacd01ffdeb64bff36d9e689a545ba421e918d34663e",
+    "url": "https://github.com/Dstack-TEE/dstack/blob/5fb525490bc34ed41412dd8746d3369a7760815f/kms/auth-eth/script/README.md",
+    "revision": "Dstack-TEE/dstack commit 5fb52549 (origin/master of the local clone, 2026-06-28)",
+    "line_anchors": true
+  }
+}

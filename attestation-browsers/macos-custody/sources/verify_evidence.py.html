@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>verify_evidence.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="verify_evidence.py">raw file</a></p><h1>verify_evidence.py</h1><p>Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; snapshot saved in the run directory 2026-09-16; identical to apple-workspace/macos/custody/verify_evidence.py</p><p>No public URL. Origin: apple-workspace/macos/custody/custody-20260916T173508Z/sources/verify_evidence.py</p><pre><span id="L1"><a href="#L1">    1</a> &quot;&quot;&quot;Independent public-transcript checks for a completed custody experiment.&quot;&quot;&quot;</span>
+<span id="L2"><a href="#L2">    2</a> import argparse</span>
+<span id="L3"><a href="#L3">    3</a> import base64</span>
+<span id="L4"><a href="#L4">    4</a> import hashlib</span>
+<span id="L5"><a href="#L5">    5</a> import json</span>
+<span id="L6"><a href="#L6">    6</a> from pathlib import Path</span>
+<span id="L7"><a href="#L7">    7</a> import sys</span>
+<span id="L8"><a href="#L8">    8</a> from cryptography.hazmat.primitives import hashes</span>
+<span id="L9"><a href="#L9">    9</a> from cryptography.hazmat.primitives.asymmetric import ec</span>
+<span id="L10"><a href="#L10">   10</a> </span>
+<span id="L11"><a href="#L11">   11</a> sys.path.insert(0, str(Path(__file__).resolve().parents[1]))</span>
+<span id="L12"><a href="#L12">   12</a> from check_evidence import code_directory_hash, policy, root</span>
+<span id="L13"><a href="#L13">   13</a> from verifier.core import verify_attestation</span>
+<span id="L14"><a href="#L14">   14</a> </span>
+<span id="L15"><a href="#L15">   15</a> </span>
+<span id="L16"><a href="#L16">   16</a> def verify(folder, at_time=None):</span>
+<span id="L17"><a href="#L17">   17</a>     summary = json.loads((folder / &#x27;summary.json&#x27;).read_text())</span>
+<span id="L18"><a href="#L18">   18</a>     manifest = json.loads((folder / &#x27;manifest.json&#x27;).read_text())</span>
+<span id="L19"><a href="#L19">   19</a>     for name, digest in manifest.items():</span>
+<span id="L20"><a href="#L20">   20</a>         path = (folder / name).resolve()</span>
+<span id="L21"><a href="#L21">   21</a>         if not path.is_relative_to(folder.resolve()): raise ValueError(&#x27;manifest path escape&#x27;)</span>
+<span id="L22"><a href="#L22">   22</a>         if hashlib.sha256(path.read_bytes()).hexdigest() != digest: raise ValueError(&#x27;manifest mismatch: &#x27; + name)</span>
+<span id="L23"><a href="#L23">   23</a>     fields, digests, configs = {}, {}, {}</span>
+<span id="L24"><a href="#L24">   24</a>     for step in (&#x27;persist-store&#x27;, &#x27;persist-replaced&#x27;, &#x27;volatile-first&#x27;, &#x27;volatile-restart&#x27;, &#x27;volatile-modified&#x27;):</span>
+<span id="L25"><a href="#L25">   25</a>         capture = folder / step</span>
+<span id="L26"><a href="#L26">   26</a>         configs[step] = json.loads((folder / (step + &#x27;.config.json&#x27;)).read_text())</span>
+<span id="L27"><a href="#L27">   27</a>         data = (capture / &#x27;clientData.bin&#x27;).read_bytes()</span>
+<span id="L28"><a href="#L28">   28</a>         fields[step] = json.loads(data)</span>
+<span id="L29"><a href="#L29">   29</a>         assert fields[step][&#x27;session&#x27;] == configs[step][&#x27;session&#x27;]</span>
+<span id="L30"><a href="#L30">   30</a>         assert fields[step][&#x27;nonce&#x27;] == configs[step][&#x27;nonce&#x27;]</span>
+<span id="L31"><a href="#L31">   31</a>         digests[step] = code_directory_hash((capture / &#x27;probe&#x27;).read_bytes())</span>
+<span id="L32"><a href="#L32">   32</a>         verify_attestation((capture / &#x27;attestation.cbor&#x27;).read_bytes(),</span>
+<span id="L33"><a href="#L33">   33</a>             (capture / &#x27;keyId.txt&#x27;).read_text(), data, policy(digests[step]), root(), at_time)</span>
+<span id="L34"><a href="#L34">   34</a>     assert digests[&#x27;persist-store&#x27;] != digests[&#x27;persist-replaced&#x27;]</span>
+<span id="L35"><a href="#L35">   35</a>     assert digests[&#x27;volatile-first&#x27;] == digests[&#x27;volatile-restart&#x27;] != digests[&#x27;volatile-modified&#x27;]</span>
+<span id="L36"><a href="#L36">   36</a>     assert fields[&#x27;volatile-first&#x27;][&#x27;ephemeral_public_key&#x27;] != fields[&#x27;volatile-restart&#x27;][&#x27;ephemeral_public_key&#x27;]</span>
+<span id="L37"><a href="#L37">   37</a>     assert fields[&#x27;persist-store&#x27;][&#x27;public_key&#x27;] == fields[&#x27;persist-replaced&#x27;][&#x27;public_key&#x27;]</span>
+<span id="L38"><a href="#L38">   38</a>     persistent = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), base64.b64decode(fields[&#x27;persist-store&#x27;][&#x27;public_key&#x27;]))</span>
+<span id="L39"><a href="#L39">   39</a>     for step in (&#x27;persist-store&#x27;, &#x27;persist-replaced&#x27;):</span>
+<span id="L40"><a href="#L40">   40</a>         persistent.verify((folder / step / &#x27;signature.der&#x27;).read_bytes(), configs[step][&#x27;nonce&#x27;].encode(), ec.ECDSA(hashes.SHA256()))</span>
+<span id="L41"><a href="#L41">   41</a>     category = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), base64.b64decode(summary[&#x27;category_public_key&#x27;]))</span>
+<span id="L42"><a href="#L42">   42</a>     authority = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), base64.b64decode(summary[&#x27;authority_public_key&#x27;]))</span>
+<span id="L43"><a href="#L43">   43</a>     # This probe embeds the authority as an ASCII Base64 constant. Check it is</span>
+<span id="L44"><a href="#L44">   44</a>     # in the page-hash-verified executable, rather than trusting summary metadata.</span>
+<span id="L45"><a href="#L45">   45</a>     for step in (&#x27;volatile-first&#x27;, &#x27;volatile-restart&#x27;, &#x27;volatile-modified&#x27;):</span>
+<span id="L46"><a href="#L46">   46</a>         assert summary[&#x27;authority_public_key&#x27;].encode() in (folder / step / &#x27;probe&#x27;).read_bytes()</span>
+<span id="L47"><a href="#L47">   47</a>     for step, index in ((&#x27;volatile-first&#x27;, 1), (&#x27;volatile-restart&#x27;, 2)):</span>
+<span id="L48"><a href="#L48">   48</a>         result = json.loads((folder / step / (&#x27;result-&#x27; + str(index) + &#x27;.json&#x27;)).read_text())</span>
+<span id="L49"><a href="#L49">   49</a>         assert result[&#x27;accepted&#x27;] and result[&#x27;public_key&#x27;] == summary[&#x27;category_public_key&#x27;]</span>
+<span id="L50"><a href="#L50">   50</a>         category.verify(base64.b64decode(result[&#x27;signature&#x27;]), configs[step][&#x27;nonce&#x27;].encode(), ec.ECDSA(hashes.SHA256()))</span>
+<span id="L51"><a href="#L51">   51</a>         parcel = json.loads((folder / (step + &#x27;-parcel-&#x27; + str(index) + &#x27;.json&#x27;)).read_text())</span>
+<span id="L52"><a href="#L52">   52</a>         signed = (&#x27;custody-parcel/v1.&#x27; + parcel[&#x27;sender_public_key&#x27;] + &#x27;.&#x27; + parcel[&#x27;ciphertext&#x27;] + &#x27;.&#x27; + fields[step][&#x27;session&#x27;]).encode()</span>
+<span id="L53"><a href="#L53">   53</a>         authority.verify(base64.b64decode(parcel[&#x27;authorization&#x27;]), signed, ec.ECDSA(hashes.SHA256()))</span>
+<span id="L54"><a href="#L54">   54</a>     for step in (&#x27;volatile-restart&#x27;, &#x27;volatile-modified&#x27;):</span>
+<span id="L55"><a href="#L55">   55</a>         result = json.loads((folder / step / &#x27;result-1.json&#x27;).read_text())</span>
+<span id="L56"><a href="#L56">   56</a>         assert not result[&#x27;accepted&#x27;] and not result[&#x27;category_key_present&#x27;]</span>
+<span id="L57"><a href="#L57">   57</a>         replay = json.loads((folder / (step + &#x27;-parcel-1.json&#x27;)).read_text())</span>
+<span id="L58"><a href="#L58">   58</a>         original = json.loads((folder / &#x27;volatile-first-parcel-1.json&#x27;).read_text())</span>
+<span id="L59"><a href="#L59">   59</a>         assert replay[&#x27;sender_public_key&#x27;] == original[&#x27;sender_public_key&#x27;]</span>
+<span id="L60"><a href="#L60">   60</a>         assert replay[&#x27;ciphertext&#x27;] == original[&#x27;ciphertext&#x27;]</span>
+<span id="L61"><a href="#L61">   61</a>         if step == &#x27;volatile-restart&#x27; and summary.get(&#x27;old_ciphertext_reauthorized_for_new_session_still_rejected&#x27;):</span>
+<span id="L62"><a href="#L62">   62</a>             assert result[&#x27;stage&#x27;] == &#x27;transport_decryption&#x27;</span>
+<span id="L63"><a href="#L63">   63</a>             signed = (&#x27;custody-parcel/v1.&#x27; + replay[&#x27;sender_public_key&#x27;] + &#x27;.&#x27; + replay[&#x27;ciphertext&#x27;] + &#x27;.&#x27; + fields[step][&#x27;session&#x27;]).encode()</span>
+<span id="L64"><a href="#L64">   64</a>             authority.verify(base64.b64decode(replay[&#x27;authorization&#x27;]), signed, ec.ECDSA(hashes.SHA256()))</span>
+<span id="L65"><a href="#L65">   65</a>         else:</span>
+<span id="L66"><a href="#L66">   66</a>             assert replay == original</span>
+<span id="L67"><a href="#L67">   67</a>     return {&#x27;status&#x27;: &#x27;public_transcript_verified&#x27;, &#x27;captures&#x27;: 5,</span>
+<span id="L68"><a href="#L68">   68</a>             &#x27;persistent_replacement_signature&#x27;: &#x27;valid_under_original_key&#x27;,</span>
+<span id="L69"><a href="#L69">   69</a>             &#x27;volatile_fresh_checkin_signature&#x27;: &#x27;valid_under_same_category_key&#x27;,</span>
+<span id="L70"><a href="#L70">   70</a>             &#x27;restart_and_denied_release&#x27;: &#x27;recorded_lab_observations_not_cryptographic_erasure_proof&#x27;}</span>
+<span id="L71"><a href="#L71">   71</a> </span>
+<span id="L72"><a href="#L72">   72</a> </span>
+<span id="L73"><a href="#L73">   73</a> if __name__ == &#x27;__main__&#x27;:</span>
+<span id="L74"><a href="#L74">   74</a>     parser = argparse.ArgumentParser(description=__doc__)</span>
+<span id="L75"><a href="#L75">   75</a>     parser.add_argument(&#x27;folder&#x27;, type=Path)</span>
+<span id="L76"><a href="#L76">   76</a>     parser.add_argument(&#x27;--at-time&#x27;, type=int)</span>
+<span id="L77"><a href="#L77">   77</a>     args = parser.parse_args()</span>
+<span id="L78"><a href="#L78">   78</a>     print(json.dumps(verify(args.folder, args.at_time), indent=2))</span></pre>

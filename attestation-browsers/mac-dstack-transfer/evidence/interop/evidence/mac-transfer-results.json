@@ -1,0 +1,18 @@
+[
+  {
+    "scope": "0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec",
+    "export": "0x879d2f21f47758534d308ac1e91deaa19eef5874e9c16aa567915dd7ec61d263",
+    "import": "0xca9fce0a4c5d8166a2e10e6fab3195965b957101db4cec1bfba47963003a2eec",
+    "samePublicKey": true,
+    "physicalDevices": 1,
+    "processes": 2
+  },
+  {
+    "scope": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "export": "0x2a48afbe2f3f744b39dfc8b7a3bd14a21f59fd5f66eb24969048329eb0c81501",
+    "import": "0x18d2ed38b7733aded0ddd8fc00513e6b95178aff7f4ccf1cca05e5fa233dfefb",
+    "samePublicKey": true,
+    "physicalDevices": 1,
+    "processes": 2
+  }
+]

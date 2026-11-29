@@ -1,0 +1,10 @@
+CHAIN OK  — device leaf is signed by ST's published root
+
+  device serial : 01180000000000105f3e
+  leaf subject  : CN=stm32u3xx-usfu-01180000000000105f3e,O=STMicroelectronics nv,C=NL
+  leaf issuer   : CN=ST CA 01 for STM32 User,O=STMicroelectronics nv,C=NL
+  device pubkey : 046fbcbde5a99949a8bed5de2f6c0c2cb6238e45cc6ce65ebd2fe27da884585d44daff16916f84d8b74ae9a2217abe702a6e30ba207dffc097ef0662788aa9b841
+  leaf sig alg  : ecdsa-with-SHA256
+  root subject  : CN=ST CA 01 for STM32 User,O=STMicroelectronics nv,C=NL
+  root SHA-256  : d2d059252ac5ddc49f8c17df89bdce8cb7f42475985c2e36e8c7924af70481c5
+  chain depth   : 2 (device leaf -> ST root)

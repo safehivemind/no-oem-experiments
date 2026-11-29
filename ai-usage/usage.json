@@ -1,0 +1,444 @@
+{
+ "through": "2026-09-24",
+ "units": "tokens; cache reads excluded; fresh = uncached input + cache writes",
+ "sessions": {
+  "core-writing": 62,
+  "core-evidence": 100
+ },
+ "human_prompts": 3037,
+ "subagent_runs": 1053,
+ "totals": {
+  "core-writing": {
+   "out": 9143576,
+   "fresh": 78001471
+  },
+  "core-evidence": {
+   "out": 27762387,
+   "fresh": 164793526
+  }
+ },
+ "cache_read": 9496460968,
+ "by_month": {
+  "2026-03": {
+   "core-evidence_fresh": 585320,
+   "core-evidence_out": 114277,
+   "core-evidence_prompts": 16
+  },
+  "2026-05": {
+   "core-evidence_fresh": 15190714,
+   "core-evidence_out": 3876965,
+   "core-evidence_prompts": 419,
+   "core-writing_fresh": 4882156,
+   "core-writing_out": 592609,
+   "core-writing_prompts": 39
+  },
+  "2026-06": {
+   "core-evidence_fresh": 25263565,
+   "core-evidence_out": 4934443,
+   "core-evidence_prompts": 541,
+   "core-writing_fresh": 10714756,
+   "core-writing_out": 1827307,
+   "core-writing_prompts": 153
+  },
+  "2026-07": {
+   "core-evidence_fresh": 5036288,
+   "core-evidence_out": 1016888,
+   "core-evidence_prompts": 82
+  },
+  "2026-08": {
+   "core-evidence_fresh": 21409709,
+   "core-evidence_out": 4344264,
+   "core-evidence_prompts": 434,
+   "core-writing_fresh": 13625706,
+   "core-writing_out": 1841213,
+   "core-writing_prompts": 233
+  },
+  "2026-09": {
+   "core-evidence_fresh": 97307930,
+   "core-evidence_out": 13475550,
+   "core-evidence_prompts": 1187,
+   "core-writing_fresh": 48778852,
+   "core-writing_out": 4882447,
+   "core-writing_prompts": 632
+  }
+ },
+ "by_activity": {
+  "delegation": {
+   "core-evidence_fresh": 5553282,
+   "core-evidence_out": 942468,
+   "core-evidence_prompts": 96,
+   "core-writing_fresh": 6603666,
+   "core-writing_out": 812283,
+   "core-writing_prompts": 83
+  },
+  "discussion": {
+   "core-evidence_fresh": 36786915,
+   "core-evidence_out": 2472189,
+   "core-evidence_prompts": 1031,
+   "core-writing_fresh": 13282532,
+   "core-writing_out": 802338,
+   "core-writing_prompts": 442
+  },
+  "other-tooling": {
+   "core-evidence_fresh": 17208146,
+   "core-evidence_out": 3045345,
+   "core-evidence_prompts": 360,
+   "core-writing_fresh": 10712601,
+   "core-writing_out": 1171651,
+   "core-writing_prompts": 164
+  },
+  "prototype": {
+   "core-evidence_fresh": 54613797,
+   "core-evidence_out": 12898803,
+   "core-evidence_prompts": 579,
+   "core-writing_fresh": 5585093,
+   "core-writing_out": 962587,
+   "core-writing_prompts": 33
+  },
+  "references": {
+   "core-evidence_fresh": 37032291,
+   "core-evidence_out": 5931638,
+   "core-evidence_prompts": 368,
+   "core-writing_fresh": 29261368,
+   "core-writing_out": 3591743,
+   "core-writing_prompts": 164
+  },
+  "writing": {
+   "core-evidence_fresh": 13599095,
+   "core-evidence_out": 2471945,
+   "core-evidence_prompts": 245,
+   "core-writing_fresh": 12556210,
+   "core-writing_out": 1802973,
+   "core-writing_prompts": 170
+  }
+ },
+ "by_model_family": {
+  "Claude Fable": {
+   "core-evidence_fresh": 8358255,
+   "core-evidence_out": 1640554,
+   "core-evidence_prompts": 136,
+   "core-writing_fresh": 8652130,
+   "core-writing_out": 1129569,
+   "core-writing_prompts": 234
+  },
+  "Claude Haiku": {
+   "core-evidence_fresh": 378538,
+   "core-evidence_out": 31314,
+   "core-evidence_prompts": 0
+  },
+  "Claude Opus": {
+   "core-evidence_fresh": 104422383,
+   "core-evidence_out": 20340590,
+   "core-evidence_prompts": 1890,
+   "core-writing_fresh": 33018997,
+   "core-writing_out": 4488144,
+   "core-writing_prompts": 327
+  },
+  "Claude Sonnet": {
+   "core-evidence_fresh": 1516183,
+   "core-evidence_out": 455932,
+   "core-evidence_prompts": 95,
+   "core-writing_fresh": 3510436,
+   "core-writing_out": 370870,
+   "core-writing_prompts": 0
+  },
+  "GPT (Codex)": {
+   "core-evidence_fresh": 30149788,
+   "core-evidence_out": 5042184,
+   "core-evidence_prompts": 282,
+   "core-writing_fresh": 22731175,
+   "core-writing_out": 3066223,
+   "core-writing_prompts": 429
+  },
+  "codex auto-review": {
+   "core-evidence_fresh": 19968378,
+   "core-evidence_out": 251814,
+   "core-evidence_prompts": 0,
+   "core-writing_fresh": 10072407,
+   "core-writing_out": 88709,
+   "core-writing_prompts": 0
+  }
+ },
+ "by_tool": {
+  "Claude Code": {
+   "core-evidence_fresh": 114675359,
+   "core-evidence_out": 22468389,
+   "core-evidence_prompts": 2382,
+   "core-writing_fresh": 45181563,
+   "core-writing_out": 5988583,
+   "core-writing_prompts": 619
+  },
+  "Codex": {
+   "core-evidence_fresh": 50118167,
+   "core-evidence_out": 5293998,
+   "core-evidence_prompts": 297,
+   "core-writing_fresh": 32819907,
+   "core-writing_out": 3154993,
+   "core-writing_prompts": 438
+  }
+ },
+ "by_week": {
+  "2026-03-09": {
+   "core-evidence|out": 114277
+  },
+  "2026-03-16": {},
+  "2026-03-23": {},
+  "2026-03-30": {},
+  "2026-04-06": {},
+  "2026-04-13": {},
+  "2026-04-20": {},
+  "2026-04-27": {},
+  "2026-05-04": {
+   "core-evidence|out": 472981
+  },
+  "2026-05-11": {
+   "core-evidence|out": 483505
+  },
+  "2026-05-18": {
+   "core-evidence|out": 906167
+  },
+  "2026-05-25": {
+   "core-evidence|out": 2014312,
+   "core-writing|out": 592609
+  },
+  "2026-06-01": {
+   "core-evidence|out": 1795995,
+   "core-writing|out": 1314797
+  },
+  "2026-06-08": {
+   "core-evidence|out": 1434515,
+   "core-writing|out": 512510
+  },
+  "2026-06-15": {
+   "core-evidence|out": 1581398
+  },
+  "2026-06-22": {
+   "core-evidence|out": 122535
+  },
+  "2026-06-29": {},
+  "2026-07-06": {
+   "core-evidence|out": 101380
+  },
+  "2026-07-13": {
+   "core-evidence|out": 69238
+  },
+  "2026-07-20": {
+   "core-evidence|out": 846270
+  },
+  "2026-07-27": {},
+  "2026-08-03": {},
+  "2026-08-10": {},
+  "2026-08-17": {
+   "core-evidence|out": 1025185
+  },
+  "2026-08-24": {
+   "core-writing|out": 1402646,
+   "core-evidence|out": 3056534
+  },
+  "2026-08-31": {
+   "core-evidence|out": 2329854,
+   "core-writing|out": 1108404
+  },
+  "2026-09-07": {
+   "core-evidence|out": 2503807,
+   "core-writing|out": 78089
+  },
+  "2026-09-14": {
+   "core-evidence|out": 826248,
+   "core-writing|out": 1150085
+  },
+  "2026-09-21": {
+   "core-evidence|out": 8078187,
+   "core-writing|out": 2984436
+  }
+ },
+ "by_week_prompts": {
+  "2026-03-09": 16,
+  "2026-03-16": 0,
+  "2026-03-23": 0,
+  "2026-03-30": 0,
+  "2026-04-06": 0,
+  "2026-04-13": 0,
+  "2026-04-20": 0,
+  "2026-04-27": 0,
+  "2026-05-04": 59,
+  "2026-05-11": 50,
+  "2026-05-18": 125,
+  "2026-05-25": 224,
+  "2026-06-01": 292,
+  "2026-06-08": 181,
+  "2026-06-15": 212,
+  "2026-06-22": 9,
+  "2026-06-29": 0,
+  "2026-07-06": 11,
+  "2026-07-13": 17,
+  "2026-07-20": 54,
+  "2026-07-27": 0,
+  "2026-08-03": 0,
+  "2026-08-10": 0,
+  "2026-08-17": 96,
+  "2026-08-24": 495,
+  "2026-08-31": 374,
+  "2026-09-07": 253,
+  "2026-09-14": 295,
+  "2026-09-21": 973
+ },
+ "automated_prompts": 695,
+ "by_task": {
+  "artifact-packaging": {
+   "core-evidence_out": 345691,
+   "core-evidence_prompts": 32,
+   "core-writing_out": 89154,
+   "core-writing_prompts": 11
+  },
+  "buying-hardware": {
+   "core-evidence_out": 347278,
+   "core-evidence_prompts": 67,
+   "core-writing_out": 26834,
+   "core-writing_prompts": 7
+  },
+  "datasheets-docs": {
+   "core-evidence_out": 1557000,
+   "core-evidence_prompts": 223,
+   "core-writing_out": 307475,
+   "core-writing_prompts": 43
+  },
+  "experiment-coding": {
+   "core-evidence_out": 6073980,
+   "core-evidence_prompts": 508,
+   "core-writing_out": 523993,
+   "core-writing_prompts": 55
+  },
+  "figures-tables": {
+   "core-evidence_out": 513665,
+   "core-evidence_prompts": 45,
+   "core-writing_out": 864810,
+   "core-writing_prompts": 137
+  },
+  "hardware-bringup": {
+   "core-evidence_out": 4221403,
+   "core-evidence_prompts": 469,
+   "core-writing_out": 32841,
+   "core-writing_prompts": 6
+  },
+  "infrastructure": {
+   "core-evidence_out": 2400658,
+   "core-evidence_prompts": 302,
+   "core-writing_out": 278613,
+   "core-writing_prompts": 35
+  },
+  "literature-search": {
+   "core-evidence_out": 834464,
+   "core-evidence_prompts": 125,
+   "core-writing_out": 490249,
+   "core-writing_prompts": 89
+  },
+  "paper-drafting": {
+   "core-evidence_out": 753788,
+   "core-evidence_prompts": 125,
+   "core-writing_out": 2276500,
+   "core-writing_prompts": 433
+  },
+  "planning": {
+   "core-evidence_out": 1633774,
+   "core-evidence_prompts": 241,
+   "core-writing_out": 397754,
+   "core-writing_prompts": 85
+  }
+ },
+ "by_tone": {
+  "correcting": {
+   "core-evidence_out": 2826798,
+   "core-evidence_prompts": 334,
+   "core-writing_out": 1161116,
+   "core-writing_prompts": 238
+  },
+  "neutral": {
+   "core-evidence_out": 12916029,
+   "core-evidence_prompts": 1512,
+   "core-writing_out": 3030216,
+   "core-writing_prompts": 498
+  },
+  "praising": {
+   "core-evidence_out": 1974618,
+   "core-evidence_prompts": 187,
+   "core-writing_out": 666440,
+   "core-writing_prompts": 91
+  },
+  "shouting": {
+   "core-evidence_out": 964256,
+   "core-evidence_prompts": 104,
+   "core-writing_out": 430450,
+   "core-writing_prompts": 75
+  }
+ },
+ "by_ask": {
+  "brainstorm": {
+   "core-evidence_out": 723743,
+   "core-evidence_prompts": 73,
+   "core-writing_out": 453401,
+   "core-writing_prompts": 107
+  },
+  "continue": {
+   "core-evidence_out": 4889489,
+   "core-evidence_prompts": 514,
+   "core-writing_out": 548044,
+   "core-writing_prompts": 84
+  },
+  "critique": {
+   "core-evidence_out": 619055,
+   "core-evidence_prompts": 84,
+   "core-writing_out": 483939,
+   "core-writing_prompts": 75
+  },
+  "instruct": {
+   "core-evidence_out": 8281034,
+   "core-evidence_prompts": 728,
+   "core-writing_out": 3067934,
+   "core-writing_prompts": 439
+  },
+  "question": {
+   "core-evidence_out": 4168380,
+   "core-evidence_prompts": 737,
+   "core-writing_out": 734904,
+   "core-writing_prompts": 197
+  }
+ },
+ "tone_by_month": {
+  "2026-03": {
+   "correcting": 2,
+   "neutral": 9,
+   "praising": 3
+  },
+  "2026-05": {
+   "correcting": 69,
+   "neutral": 288,
+   "praising": 36,
+   "shouting": 25
+  },
+  "2026-06": {
+   "correcting": 113,
+   "neutral": 395,
+   "praising": 49,
+   "shouting": 24
+  },
+  "2026-07": {
+   "correcting": 4,
+   "neutral": 47,
+   "praising": 15,
+   "shouting": 2
+  },
+  "2026-08": {
+   "correcting": 172,
+   "neutral": 504,
+   "praising": 60,
+   "shouting": 57
+  },
+  "2026-09": {
+   "correcting": 213,
+   "neutral": 770,
+   "praising": 116,
+   "shouting": 71
+  }
+ }
+}

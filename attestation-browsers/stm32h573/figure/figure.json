@@ -1,0 +1,16 @@
+{
+  "number": "7",
+  "label": "fig:attestation-schematics-mcu",
+  "title": "Four microcontroller interfaces",
+  "caption": "Four microcontroller interfaces. The SiMG301 panel assumes application secure boot is enabled. The U385 application's own code supplies its reported hash. The H573 Secure Manager reports an independently measured application, while ST describes its initial-attestation CA certificate as license-delivered. The issuer chain for the NXP ELE signing key has not been established through our tested interface. Blue marks an independently supplied software measurement; rust marks a self-report or unresolved link. Dashed paths show delivery of authentication material.",
+  "correspondence": "Bottom-left panel, \u201cST \u00b7 H573\u201d (outlined). \u201cEvidence\u201d is the token below; the blue Attester \u2192 App arrow is the NSPE measurement of our application. The dashed \u201cEndorsements \u00b7 restricted\u201d path is ST\u2019s initial-attestation CA certificate, which ST delivers under license. It is not held here: a recovered issuer key stands in, as the recovery object explains.",
+  "highlight": {
+    "x": 1,
+    "y": 46.5,
+    "w": 47.5,
+    "h": 45
+  },
+  "src": "figure/microcontrollers.svg",
+  "manuscript": "Manuscript source: paper/figures/attestation-schematics/diagrams.tex, label fig:attestation-schematics-mcu; numbered from paper/reference-scaffold-2026-09-22.aux (page 30, SHA-256 4395e61da8787fa3\u2026)",
+  "sha256": "1e94d5de1c44f9bc533afe2aa96a1ed7f7025e9b011fb6f0e47ecb9863fc1f74"
+}

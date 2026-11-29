@@ -1,0 +1,18 @@
+[package]
+name = "no-oem-light-client"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+alloy = "=1.0.37"
+eyre = "0.6.8"
+helios-ethereum = { git = "https://github.com/a16z/helios", rev = "89ac422fdf989ac9637bfa646f258316c06fb17d" }
+jni = "=0.22.4"
+no-oem-proof-gate = { path = "../proof-gate" }
+rustls-platform-verifier = "=0.7.0"
+serde_json = "1.0.85"
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }

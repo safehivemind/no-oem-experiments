@@ -1,0 +1,49 @@
+{
+  "chainId": 84532,
+  "block": 46914137,
+  "blockHash": "0x092ccf8d0857dfe21bb424c50780d90b00b0953c85299114f7be31acf75b95ac",
+  "registry": "0xCea3a2E7cBec98d0f2672E1b885f72B2705a24F6",
+  "paused": false,
+  "categories": {
+    "mac": {
+      "category": "0x6be67a62b3fdcc8d78e9a641637614a92c57dabbfdd5cc2dff4ef9dda3f584ec",
+      "policyHash": "0x0064824a99cdc550d4c91691f4673aff5c3833920c9806ea2b0b4499af1620ec",
+      "adapter": "0x296F7ddEE2a5Ecc64DE3Eb05227E746f4808936C",
+      "keyId": "0x94d7948916b84065d9d046a9f76c7beabf872831c8e138d0c80940b281e2740b",
+      "registered": true
+    },
+    "dstack": {
+      "category": "0xe742062fdd8a8f85c99828a998d8a0b7d68b80813c09664964d0fc1432774bba",
+      "policyHash": "0xdd1811ab7c8cf04d9cfdc7230fdd03a25681f45cf0eb833c3e33e0901faebfd5",
+      "adapter": "0x9Ae0b152215abCD150F0F398Cbc7cA2A3230Db4A"
+    }
+  },
+  "claims": {
+    "mac": "0x68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8",
+    "dstack": "0xfc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8"
+  },
+  "claimCount": 2,
+  "owner": "0x97883cb4B2f21530277F86490d8881654E36E6aA",
+  "ownerTokenBalance": "2000000000000000000",
+  "nftOwnersVerified": true,
+  "sharedKeys": {
+    "mac": {
+      "x": "0xc627539934bbc2e7eb8c9fcce4eaf7d7e998f4fce31702acabc9a8d41b4b7109",
+      "y": "0x440bc82cf7bc710613067bae0903a278554ee09622aca71039ebfbaf26d97d65",
+      "bootstrapMember": "68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8"
+    },
+    "dstack": {
+      "x": "0x1aaf57b933a3fcecb69b096938d1272189238558025e93107bf570b10365553f",
+      "y": "0x416e905f88942c8a11d2399aba29bb35873970c12a33fb37aef9701847049d3d",
+      "bootstrapMember": "fc89ae1b1141c6308a653b20f0b5fa0dad17b11b31af13f435bcdb8475acb4f8"
+    },
+    "overall": {
+      "x": "0xf72414af8179ab592c6c45971944296b0b62f2bceced276e8e6fc22d88a9b11",
+      "y": "0x1959123f18294c0cfddc2a95aec21bed2ec5a5665485c243612b295e93a8616a",
+      "bootstrapMember": "68ca8de6f3903bb91730fadecd468349267e51bf527a5ec18a4250185693f8f8"
+    }
+  },
+  "crossCategoryReleaseRejected": true,
+  "sameOverallKeyAcrossMacAndDstack": true,
+  "restartRecovery": true
+}

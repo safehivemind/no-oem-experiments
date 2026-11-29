@@ -1,0 +1,100 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>nspe_measurement.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="nspe_measurement.py">raw file</a></p><h1>nspe_measurement.py</h1><p>Research tool, edge-tee commit 5c3f8cf (2026-08-23)</p><p>No public URL. Origin: stm32h5-stirot/host/nspe_measurement.py</p><pre><span id="L1"><a href="#L1">    1</a> #!/usr/bin/env python3</span>
+<span id="L2"><a href="#L2">    2</a> &quot;&quot;&quot;Compute the expected NSPE measurement for an H573 Secure Manager app.</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> This is the golden hash. Without it the EAT&#x27;s `SW_COMPONENTS[NSPE].measurement`</span>
+<span id="L5"><a href="#L5">    5</a> proves only that *something* was measured; with it, a third party can check that</span>
+<span id="L6"><a href="#L6">    6</a> the measured thing is a specific published application binary.</span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a> The packaged image `appli_enc_sign.bin` is MCUboot-format (magic 0x96f3b83d):</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a>     [ header  hdr_size ][ payload  img_size ][ protected TLVs ][ TLVs ]</span>
+<span id="L11"><a href="#L11">   11</a>                           ^ ENCRYPTED                            ^ carries</span>
+<span id="L12"><a href="#L12">   12</a>                                                                    SHA256 TLV</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a> SMuRoT measures the *plaintext* image, so hashing the packaged file directly does</span>
+<span id="L15"><a href="#L15">   15</a> not reproduce the claim. The digest covers header + plaintext payload (zero-padded</span>
+<span id="L16"><a href="#L16">   16</a> to img_size) + the protected TLV block, i.e. everything MCUboot signs:</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a>     SHA256( header || app.bin || 0x00 * (img_size - len(app.bin)) || protected_tlvs )</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> Verified 2026-08-23 against a live token from die ...1005c2 (see FINDINGS.md).</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a>     python3 nspe_measurement.py appli_enc_sign.bin STM32H573I-DK_SMAK_Appli.bin</span>
+<span id="L23"><a href="#L23">   23</a> &quot;&quot;&quot;</span>
+<span id="L24"><a href="#L24">   24</a> import argparse</span>
+<span id="L25"><a href="#L25">   25</a> import hashlib</span>
+<span id="L26"><a href="#L26">   26</a> import struct</span>
+<span id="L27"><a href="#L27">   27</a> import sys</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> IMAGE_MAGIC = 0x96F3B83D</span>
+<span id="L30"><a href="#L30">   30</a> TLV_INFO_MAGIC = 0x6907</span>
+<span id="L31"><a href="#L31">   31</a> TLV_PROT_INFO_MAGIC = 0x6908</span>
+<span id="L32"><a href="#L32">   32</a> TLV_SHA256 = 0x10</span>
+<span id="L33"><a href="#L33">   33</a> </span>
+<span id="L34"><a href="#L34">   34</a> </span>
+<span id="L35"><a href="#L35">   35</a> def parse_header(image: bytes) -&gt; dict:</span>
+<span id="L36"><a href="#L36">   36</a>     magic, load_addr, hdr_size, prot_tlv_size, img_size, flags = struct.unpack(</span>
+<span id="L37"><a href="#L37">   37</a>         &quot;&lt;IIHHII&quot;, image[:20])</span>
+<span id="L38"><a href="#L38">   38</a>     if magic != IMAGE_MAGIC:</span>
+<span id="L39"><a href="#L39">   39</a>         raise SystemExit(f&quot;not an MCUboot image: magic {magic:#010x}&quot;)</span>
+<span id="L40"><a href="#L40">   40</a>     return dict(load_addr=load_addr, hdr_size=hdr_size,</span>
+<span id="L41"><a href="#L41">   41</a>                 prot_tlv_size=prot_tlv_size, img_size=img_size, flags=flags)</span>
+<span id="L42"><a href="#L42">   42</a> </span>
+<span id="L43"><a href="#L43">   43</a> </span>
+<span id="L44"><a href="#L44">   44</a> def embedded_sha256(image: bytes, h: dict) -&gt; str | None:</span>
+<span id="L45"><a href="#L45">   45</a>     &quot;&quot;&quot;The SHA256 TLV the packaging step wrote into the image trailer.&quot;&quot;&quot;</span>
+<span id="L46"><a href="#L46">   46</a>     off = h[&quot;hdr_size&quot;] + h[&quot;img_size&quot;] + h[&quot;prot_tlv_size&quot;]</span>
+<span id="L47"><a href="#L47">   47</a>     if off + 4 &gt; len(image):</span>
+<span id="L48"><a href="#L48">   48</a>         return None</span>
+<span id="L49"><a href="#L49">   49</a>     magic, _total = struct.unpack(&quot;&lt;HH&quot;, image[off:off + 4])</span>
+<span id="L50"><a href="#L50">   50</a>     if magic not in (TLV_INFO_MAGIC, TLV_PROT_INFO_MAGIC):</span>
+<span id="L51"><a href="#L51">   51</a>         return None</span>
+<span id="L52"><a href="#L52">   52</a>     pos = off + 4</span>
+<span id="L53"><a href="#L53">   53</a>     while pos + 4 &lt;= len(image):</span>
+<span id="L54"><a href="#L54">   54</a>         tlv_type, tlv_len = struct.unpack(&quot;&lt;HH&quot;, image[pos:pos + 4])</span>
+<span id="L55"><a href="#L55">   55</a>         if tlv_type == TLV_SHA256 and tlv_len == 32:</span>
+<span id="L56"><a href="#L56">   56</a>             return image[pos + 4:pos + 36].hex()</span>
+<span id="L57"><a href="#L57">   57</a>         pos += 4 + tlv_len</span>
+<span id="L58"><a href="#L58">   58</a>     return None</span>
+<span id="L59"><a href="#L59">   59</a> </span>
+<span id="L60"><a href="#L60">   60</a> </span>
+<span id="L61"><a href="#L61">   61</a> def measurement(image: bytes, payload: bytes) -&gt; str:</span>
+<span id="L62"><a href="#L62">   62</a>     h = parse_header(image)</span>
+<span id="L63"><a href="#L63">   63</a>     if len(payload) &gt; h[&quot;img_size&quot;]:</span>
+<span id="L64"><a href="#L64">   64</a>         raise SystemExit(f&quot;payload {len(payload)} exceeds img_size {h[&#x27;img_size&#x27;]}&quot;)</span>
+<span id="L65"><a href="#L65">   65</a>     header = image[:h[&quot;hdr_size&quot;]]</span>
+<span id="L66"><a href="#L66">   66</a>     prot_start = h[&quot;hdr_size&quot;] + h[&quot;img_size&quot;]</span>
+<span id="L67"><a href="#L67">   67</a>     prot_tlvs = image[prot_start:prot_start + h[&quot;prot_tlv_size&quot;]]</span>
+<span id="L68"><a href="#L68">   68</a>     padded = payload + b&quot;\x00&quot; * (h[&quot;img_size&quot;] - len(payload))</span>
+<span id="L69"><a href="#L69">   69</a>     return hashlib.sha256(header + padded + prot_tlvs).hexdigest()</span>
+<span id="L70"><a href="#L70">   70</a> </span>
+<span id="L71"><a href="#L71">   71</a> </span>
+<span id="L72"><a href="#L72">   72</a> def main() -&gt; int:</span>
+<span id="L73"><a href="#L73">   73</a>     ap = argparse.ArgumentParser(description=__doc__,</span>
+<span id="L74"><a href="#L74">   74</a>                                  formatter_class=argparse.RawDescriptionHelpFormatter)</span>
+<span id="L75"><a href="#L75">   75</a>     ap.add_argument(&quot;image&quot;, help=&quot;appli_enc_sign.bin (packaged, from postbuild)&quot;)</span>
+<span id="L76"><a href="#L76">   76</a>     ap.add_argument(&quot;payload&quot;, help=&quot;raw application .bin (from the linker)&quot;)</span>
+<span id="L77"><a href="#L77">   77</a>     args = ap.parse_args()</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a>     image = open(args.image, &quot;rb&quot;).read()</span>
+<span id="L80"><a href="#L80">   80</a>     payload = open(args.payload, &quot;rb&quot;).read()</span>
+<span id="L81"><a href="#L81">   81</a>     h = parse_header(image)</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a>     print(f&quot;image   : load {h[&#x27;load_addr&#x27;]:#010x}  hdr {h[&#x27;hdr_size&#x27;]}  &quot;</span>
+<span id="L84"><a href="#L84">   84</a>           f&quot;img {h[&#x27;img_size&#x27;]}  prot_tlv {h[&#x27;prot_tlv_size&#x27;]}  flags {h[&#x27;flags&#x27;]:#x}&quot;)</span>
+<span id="L85"><a href="#L85">   85</a>     print(f&quot;payload : {len(payload)} bytes, zero-padded by {h[&#x27;img_size&#x27;] - len(payload)}&quot;)</span>
+<span id="L86"><a href="#L86">   86</a> </span>
+<span id="L87"><a href="#L87">   87</a>     computed = measurement(image, payload)</span>
+<span id="L88"><a href="#L88">   88</a>     print(f&quot;\nexpected NSPE measurement:\n  {computed}&quot;)</span>
+<span id="L89"><a href="#L89">   89</a> </span>
+<span id="L90"><a href="#L90">   90</a>     embedded = embedded_sha256(image, h)</span>
+<span id="L91"><a href="#L91">   91</a>     if embedded:</span>
+<span id="L92"><a href="#L92">   92</a>         agree = &quot;agrees&quot; if embedded == computed else &quot;DISAGREES&quot;</span>
+<span id="L93"><a href="#L93">   93</a>         print(f&quot;\nimage&#x27;s own SHA256 TLV {agree}:\n  {embedded}&quot;)</span>
+<span id="L94"><a href="#L94">   94</a>         if embedded != computed:</span>
+<span id="L95"><a href="#L95">   95</a>             return 1</span>
+<span id="L96"><a href="#L96">   96</a>     return 0</span>
+<span id="L97"><a href="#L97">   97</a> </span>
+<span id="L98"><a href="#L98">   98</a> </span>
+<span id="L99"><a href="#L99">   99</a> if __name__ == &quot;__main__&quot;:</span>
+<span id="L100"><a href="#L100">  100</a>     sys.exit(main())</span></pre>

@@ -1,0 +1,10 @@
+consensus-config.json: {
+  "chain_id": 11155111,
+  "genesis_root": "d8ea171f3c94aea21ebc42a1ed61052acf3f9209c00e4efbaaddac09ed9b8078",
+  "checkpoint": "fb6d12085c607aacc1b5e0cf15a740714aff4c5ed6567dd608a84f7f18c6c76a",
+  "build_unix": 1790107165,
+  "build_slot": 11197797,
+  "checkpoint_source": "https://lodestar-sepolia.chainsafe.io",
+  "checkpoint_trust": "operator-selected HTTPS source; pinned at build, not independently consensus-verified",
+  "scope": "Sepolia Fulu finalized-only prototype; RAM state, no durable anti-rollback"
+}

@@ -1,0 +1,19 @@
+18([  / COSE_Sign1 /
+  <<{  / protected: bstr .cbor, 3 bytes /
+    1: -7
+  }>>,
+  {  / unprotected /
+  },
+  <<{  / payload: bstr .cbor, 124 bytes /
+    10: h'a9553eadf8557ef4267cd512a55039e51bd0c32f921a1825264de1e7ef1a35ae',  / EAT nonce /
+    256: h'100040000f50364343313000',  / UEID / instance /
+    396: [  / SW components /
+      {
+        1: "U385.fw",  / type /
+        2: h'4875cadb1ef75d29c8afc526536181e1c73d90453185e1a51139693be73b2309'  / measurement /
+      }
+    ],
+    -75000: "PSA_IOT_PROFILE_1"  / PSA profile /
+  }>>,
+  h'52382ec2606a1e412b8548a31b86df19133c81181bddc5ef2e979535391795eb1f14010c6fdfbff4e05be716a78ff5487a7abd3e191f305b6d5783c4c290a403'  / signature /
+])

@@ -1,0 +1,48 @@
+{
+    "OPN": "SIMG301M104LIL",
+    "VERSION": "1.0.0",
+    "mcu_flags": {
+        "SECURE_BOOT_ANTI_ROLLBACK": true,
+        "SECURE_BOOT_ENABLE": true,
+        "SECURE_BOOT_VERIFY_CERTIFICATE": false
+    },
+    "tamper_filter": {
+        "FILTER_PERIOD": 0,
+        "FILTER_THRESHOLD": 0,
+        "RESET_THRESHOLD": 0
+    },
+    "tamper_flags": {
+        "ALIVE_DURING_SLEEP": false,
+        "DGLITCH_ALWAYS_ON": false
+    },
+    "tamper_levels": {
+        "CRYPTO_ERROR": 4,
+        "DCI_AUTH": 0,
+        "DECOUPLE_BOD": 4,
+        "DPLL_FAIL": 0,
+        "ETAMPDET": 0,
+        "FILTER_COUNTER": 0,
+        "GLITCH_DETECTOR": 0,
+        "KSU_1_BIT_ECC_ERROR": 0,
+        "KSU_2_BIT_ECC_ERROR": 4,
+        "L2ICACHE_PARITY_ERROR": 4,
+        "MAILBOX_AUTH": 0,
+        "OTP_ALARM": 4,
+        "PRS0": 0,
+        "PRS1": 0,
+        "PRS2": 0,
+        "QSPI_RESEED_ERROR": 4,
+        "SECURE_BOOT_FAILED": 0,
+        "SECURE_LOCK_ERROR": 4,
+        "SELFTEST_ERROR": 4,
+        "SE_ASSERT": 4,
+        "SE_CPU_MAJOR_FAULT": 4,
+        "SE_ICACHE_ERROR": 4,
+        "SE_RAM_ECC_1BIT": 0,
+        "SE_RAM_ECC_2BIT": 4,
+        "SE_WATCHDOG": 4,
+        "SOCPLL_FAIL": 0,
+        "TEMP_SENSOR": 0,
+        "TRNG_MONITOR": 0
+    }
+}

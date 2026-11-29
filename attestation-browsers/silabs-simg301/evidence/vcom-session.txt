@@ -1,0 +1,300 @@
+    Selected nonce size: 64
+
+Calling sl_se_attestation_get_psa_iat_token...
+SL_STATUS_OK (cycles: 4836208 time: 32241 us)
+
+PSA IAT token
+=============
+-------------------------------------------------------------------
+Raw token:
+d28443a10126a0590151a83a000124ff5840a4327ccd73fb6cb043d20b1ff113db1b9e32cba5907b2e6f6d38d65e4cd78a593e681adf58688f5620ae645ae610cba3e40215b5851983d978732e6e6afdf5c33a000124f7715053415f494f545f50524f46494c455f313a000125005821011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f223a000124f8013a000124f91940013a000124fa58203000020000000000010000004d473330000000000000000000000000000000003a000124fb58204a857c4f283dc3f2c44a0a9ff7c5d9c59d9b7e5b8b38db86690356126b805c683a000124fd82a3016450526f5404683330303330333032025820830385b853d384f713df1bcbf1c5ec7daafce7d4fa783b7220410e3606c42fe6a3016441526f54046830303030303030310258209aeba9ff5301916f82205553e0faedbe4909d30e531cd7138325dbfe662efe5e58409be64356e91ae1eb28cbed1b3d545049752c00921942737b5c8df5ea69c2aa882bd4738cccf1baa5824c84ed192ec995cb5c53aae1ed96acb16fd273c571d70b
+
+COSE_Sign1 structure:
+d2    ; tag(18)
+  84    ; array(4)
+    43    ; byte_str(3)
+      a10126
+    a0    ; map(0)
+    59    ; byte_str(337)
+      a83a000124ff5840a4327ccd73fb6cb043d20b1ff113db1b9e32cba5907b2e6f6d38d65e4cd78a593e681adf58688f5620ae645ae610cba3e40215b5851983d978732e6e6afdf5c33a000124f7715053415f494f545f50524f46494c455f313a000125005821011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f223a000124f8013a000124f91940013a000124fa58203000020000000000010000004d473330000000000000000000000000000000003a000124fb58204a857c4f283dc3f2c44a0a9ff7c5d9c59d9b7e5b8b38db86690356126b805c683a000124fd82a3016450526f5404683330303330333032025820830385b853d384f713df1bcbf1c5ec7daafce7d4fa783b7220410e3606c42fe6a3016441526f54046830303030303030310258209aeba9ff5301916f82205553e0faedbe4909d30e531cd7138325dbfe662efe5e
+    58    ; byte_str(64)
+      9be64356e91ae1eb28cbed1b3d545049752c00921942737b5c8df5ea69c2aa882bd4738cccf1baa5824c84ed192ec995cb5c53aae1ed96acb16fd273c571d70b
+-------------------------------------------------------------------
+Token claims:
+a8    ; map(8)
+  3a    ; int(-75008)
+  58    ; byte_str(64)
+    a4327ccd73fb6cb043d20b1ff113db1b9e32cba5907b2e6f6d38d65e4cd78a593e681adf58688f5620ae645ae610cba3e40215b5851983d978732e6e6afdf5c3
+  3a    ; int(-75000)
+  71    ; text_str(17)
+    "PSA_IOT_PROFILE_1"
+  3a    ; int(-75009)
+  58    ; byte_str(33)
+    011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22
+  3a    ; int(-75001)
+  01    ; int(1)
+  3a    ; int(-75002)
+  19    ; int(16385)
+  3a    ; int(-75003)
+  58    ; byte_str(32)
+    3000020000000000010000004d47333000000000000000000000000000000000
+  3a    ; int(-75004)
+  58    ; byte_str(32)
+    4a857c4f283dc3f2c44a0a9ff7c5d9c59d9b7e5b8b38db86690356126b805c68
+  3a    ; int(-75006)
+  82    ; array(2)
+    a3    ; map(3)
+      01    ; int(1)
+      64    ; text_str(4)
+        "PRoT"
+      04    ; int(4)
+      68    ; text_str(8)
+        "30030302"
+      02    ; int(2)
+      58    ; byte_str(32)
+        830385b853d384f713df1bcbf1c5ec7daafce7d4fa783b7220410e3606c42fe6
+    a3    ; map(3)
+      01    ; int(1)
+      64    ; text_str(4)
+        "ARoT"
+      04    ; int(4)
+      68    ; text_str(8)
+        "00000001"
+      02    ; int(2)
+      58    ; byte_str(32)
+        9aeba9ff5301916f82205553e0faedbe4909d30e531cd7138325dbfe662efe5e
+
+List of claims printed with human-friendly names:
+  ARM PSA Nonce, Claim ID: -75008
+  58    ; byte_str(64)
+    a4327ccd73fb6cb043d20b1ff113db1b9e32cba5907b2e6f6d38d65e4cd78a593e681adf58688f5620ae645ae610cba3e40215b5851983d978732e6e6afdf5c3
+
+  ARM PSA Profile ID, Claim ID: -75000
+  71    ; text_str(17)
+    "PSA_IOT_PROFILE_1"
+
+  ARM PSA / IETF EAT UEID, Claim ID: -75009
+  58    ; byte_str(33)
+    011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22
+
+  ARM PSA Partition ID, Claim ID: -75001
+  01    ; int(1)
+
+  ARM PSA Lifecycle, Claim ID: -75002
+  19    ; int(16385)
+
+  ARM PSA Implementation ID, Claim ID: -75003
+  58    ; byte_str(32)
+    3000020000000000010000004d47333000000000000000000000000000000000
+
+  ARM PSA Boot seed, Claim ID: -75004
+  58    ; byte_str(32)
+    4a857c4f283dc3f2c44a0a9ff7c5d9c59d9b7e5b8b38db86690356126b805c68
+
+  ARM PSA Software components, Claim ID: -75006
+  82    ; array(2)
+    a3    ; map(3)
+      01    ; int(1)
+      64   
+SE Manager Attestation Example - Core running at 150000 kHz.
+Initializing SE Manager...
+SL_STATUS_OK (cycles: 8 time: 0 us)
+
+Select nonce size for the IAT token (32, 48 or 64 bytes).
+Press SPACE to cycle through the options.
+Press ENTER to make a selection.
+    Current nonce size:  32
+    Selected nonce size: 32
+
+Calling sl_se_attestation_get_psa_iat_token...
+SL_STATUS_OK (cycles: 4847544 time: 32316 us)
+
+PSA IAT token
+=============
+-------------------------------------------------------------------
+Raw token:
+d28443a10126a0590131a83a000124ff582010bbe2b9c541b78769b24933e974176110cb91b53726e226d87aa5c3302b121a3a000124f7715053415f494f545f50524f46494c455f313a000125005821011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f223a000124f8013a000124f91940013a000124fa58203000020000000000010000004d473330000000000000000000000000000000003a000124fb58200df8a44af7084b2d27fd6bad938d20a8f7dd22c6749ca23b57bb8e8c3fb4dba13a000124fd82a3016450526f5404683330303330333032025820830385b853d384f713df1bcbf1c5ec7daafce7d4fa783b7220410e3606c42fe6a3016441526f54046830303030303030310258209aeba9ff5301916f82205553e0faedbe4909d30e531cd7138325dbfe662efe5e584093274de8a5de6e202122994bfb509b38af2502be30aee86dad02dff51cf79a2f2a28420fb0dce66082ba7687d11eca2daf2551b790cad4d08c926b8c36c9733a
+
+COSE_Sign1 structure:
+d2    ; tag(18)
+  84    ; array(4)
+    43    ; byte_str(3)
+      a10126
+    a0    ; map(0)
+    59    ; byte_str(305)
+      a83a000124ff582010bbe2b9c541b78769b24933e974176110cb91b53726e226d87aa5c3302b121a3a000124f7715053415f494f545f50524f46494c455f313a000125005821011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f223a000124f8013a000124f91940013a000124fa58203000020000000000010000004d473330000000000000000000000000000000003a000124fb58200df8a44af7084b2d27fd6bad938d20a8f7dd22c6749ca23b57bb8e8c3fb4dba13a000124fd82a3016450526f5404683330303330333032025820830385b853d384f713df1bcbf1c5ec7daafce7d4fa783b7220410e3606c42fe6a3016441526f54046830303030303030310258209aeba9ff5301916f82205553e0faedbe4909d30e531cd7138325dbfe662efe5e
+    58    ; byte_str(64)
+      93274de8a5de6e202122994bfb509b38af2502be30aee86dad02dff51cf79a2f2a28420fb0dce66082ba7687d11eca2daf2551b790cad4d08c926b8c36c9733a
+-------------------------------------------------------------------
+Token claims:
+a8    ; map(8)
+  3a    ; int(-75008)
+  58    ; byte_str(32)
+    10bbe2b9c541b78769b24933e974176110cb91b53726e226d87aa5c3302b121a
+  3a    ; int(-75000)
+  71    ; text_str(17)
+    "PSA_IOT_PROFILE_1"
+  3a    ; int(-75009)
+  58    ; byte_str(33)
+    011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22
+  3a    ; int(-75001)
+  01    ; int(1)
+  3a    ; int(-75002)
+  19    ; int(16385)
+  3a    ; int(-75003)
+  58    ; byte_str(32)
+    3000020000000000010000004d47333000000000000000000000000000000000
+  3a    ; int(-75004)
+  58    ; byte_str(32)
+    0df8a44af7084b2d27fd6bad938d20a8f7dd22c6749ca23b57bb8e8c3fb4dba1
+  3a    ; int(-75006)
+  82    ; array(2)
+    a3    ; map(3)
+      01    ; int(1)
+      64    ; text_str(4)
+        "PRoT"
+      04    ; int(4)
+      68    ; text_str(8)
+        "30030302"
+      02    ; int(2)
+      58    ; byte_str(32)
+        830385b853d384f713df1bcbf1c5ec7daafce7d4fa783b7220410e3606c42fe6
+    a3    ; map(3)
+      01    ; int(1)
+      64    ; text_str(4)
+        "ARoT"
+      04    ; int(4)
+      68    ; text_str(8)
+        "00000001"
+      02    ; int(2)
+      58    ; byte_str(32)
+        9aeba9ff5301916f82205553e0faedbe4909d30e531cd7138325dbfe662efe5e
+
+List of claims printed with human-friendly names:
+  ARM PSA Nonce, Claim ID: -75008
+  58    ; byte_str(32)
+    10bbe2b9c541b78769b24933e974176110cb91b53726e226d87aa5c3302b121a
+
+  ARM PSA Profile ID, Claim ID: -75000
+  71    ; text_str(17)
+    "PSA_IOT_PROFILE_1"
+
+  ARM PSA / IETF EAT UEID, Claim ID: -75009
+  58    ; byte_str(33)
+    011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22
+
+  ARM PSA Partition ID, Claim ID: -75001
+  01    ; int(1)
+
+  ARM PSA Lifecycle, Claim ID: -75002
+  19    ; int(16385)
+
+  ARM PSA Implementation ID, Claim ID: -75003
+  58    ; byte_str(32)
+    3000020000000000010000004d47333000000000000000000000000000000000
+
+  ARM PSA Boot seed, Claim ID: -75004
+  58    ; byte_str(32)
+    0df8a44af7084b2d27fd6bad938d20a8f7dd22c6749ca23b57bb8e8c3fb4dba1
+
+  ARM PSA Software components, Claim ID: -75006
+  82    ; array(2)
+    a3    ; map(3)
+      01    ; int(1)
+      64    ; text_str(4)
+        "PRoT"
+      04    ; int(4)
+      68    ; text_str(8)
+        "30030302"
+      02    ; int(2)
+      58    ; byte_str(32)
+        830385b853d384f713df1bcbf1c5ec7daafce7d4fa783b7220410e3606c42fe6
+    a3    ; map(3)
+      01    ; int(1)
+      64    ; text_str(4)
+        "ARoT"
+      04    ; int(4)
+      68    ; text_str(8)
+        "00000001"
+      02    ; int(2)
+      58    ; byte_str(32)
+        9aeba9ff5301916f82205553e0faedbe4909d30e531cd7138325dbfe662efe5e
+-------------------------------------------------------------------
+
+Calling sl_se_attestation_get_config_token...
+SL_STATUS_OK (cycles: 2778099 time: 18520 us)
+
+Config token
+============
+-------------------------------------------------------------------
+Raw token:
+d28443a10126a0590109a73a000124ff5820c7e23b435f6d202aac3f160f638276097f8419587dfdb6c9a6d12a4273cc01c33a000124f76853494c4142535f313a000125005821011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f223a000128df5828000000010000000000000000ffffffff0000002030030302000000010000000200000001000003053a000128e058180000050000440444000004040444400000400400000000003a000128e15840992e8b57bd8bf3b09cfa5871b14c95ac4ad194b78daea8f9fe75177c99a768801092f53f68c6cde8b2acad7e3686c9c2adc4b52842f0852d8b06701f528726f83a000128e3500044044404000404044440010040040058400e88deaeb0d76f2c42173f380203eb4dccfcd2f67f19d332bcb06da930f65b272c4102742aaa711dc3c0399233abfa3675a0a3c0f5170312fe343d08a9893607
+
+COSE_Sign1 structure:
+d2    ; tag(18)
+  84    ; array(4)
+    43    ; byte_str(3)
+      a10126
+    a0    ; map(0)
+    59    ; byte_str(265)
+      a73a000124ff5820c7e23b435f6d202aac3f160f638276097f8419587dfdb6c9a6d12a4273cc01c33a000124f76853494c4142535f313a000125005821011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f223a000128df5828000000010000000000000000ffffffff0000002030030302000000010000000200000001000003053a000128e058180000050000440444000004040444400000400400000000003a000128e15840992e8b57bd8bf3b09cfa5871b14c95ac4ad194b78daea8f9fe75177c99a768801092f53f68c6cde8b2acad7e3686c9c2adc4b52842f0852d8b06701f528726f83a000128e35000440444040004040444400100400400
+    58    ; byte_str(64)
+      0e88deaeb0d76f2c42173f380203eb4dccfcd2f67f19d332bcb06da930f65b272c4102742aaa711dc3c0399233abfa3675a0a3c0f5170312fe343d08a9893607
+-------------------------------------------------------------------
+Token claims:
+a7    ; map(7)
+  3a    ; int(-75008)
+  58    ; byte_str(32)
+    c7e23b435f6d202aac3f160f638276097f8419587dfdb6c9a6d12a4273cc01c3
+  3a    ; int(-75000)
+  68    ; text_str(8)
+    "SILABS_1"
+  3a    ; int(-75009)
+  58    ; byte_str(33)
+    011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22
+  3a    ; int(-76000)
+  58    ; byte_str(40)
+    000000010000000000000000ffffffff000000203003030200000001000000020000000100000305
+  3a    ; int(-76001)
+  58    ; byte_str(24)
+    000005000044044400000404044440000040040000000000
+  3a    ; int(-76002)
+  58    ; byte_str(64)
+    992e8b57bd8bf3b09cfa5871b14c95ac4ad194b78daea8f9fe75177c99a768801092f53f68c6cde8b2acad7e3686c9c2adc4b52842f0852d8b06701f528726f8
+  3a    ; int(-76004)
+  50    ; byte_str(16)
+    00440444040004040444400100400400
+
+List of claims printed with human-friendly names:
+  ARM PSA Nonce, Claim ID: -75008
+  58    ; byte_str(32)
+    c7e23b435f6d202aac3f160f638276097f8419587dfdb6c9a6d12a4273cc01c3
+
+  ARM PSA Profile ID, Claim ID: -75000
+  68    ; text_str(8)
+    "SILABS_1"
+
+  ARM PSA / IETF EAT UEID, Claim ID: -75009
+  58    ; byte_str(33)
+    011b0a964a111277e3c706e1880b59592ea3bab0ad29e4a26d38cc9d05ad5d3f22
+
+  SE Status, Claim ID: -76000
+  58    ; byte_str(40)
+    000000010000000000000000ffffffff000000203003030200000001000000020000000100000305
+
+  OTP Configuration, Claim ID: -76001
+  58    ; byte_str(24)
+    000005000044044400000404044440000040040000000000
+
+  OTP MCU Boot key, Claim ID: -76002
+  58    ; byte_str(64)
+    992e8b57bd8bf3b09cfa5871b14c95ac4ad194b78daea8f9fe75177c99a768801092f53f68c6cde8b2acad7e3686c9c2adc4b52842f0852d8b06701f528726f8
+
+  Current applied tamper settings, Claim ID: -76004
+  50    ; byte_str(16)
+    00440444040004040444400100400400
+-------------------------------------------------------------------
+
+
+Exiting...
+SL_STATUS_OK (cycles: 8 time: 0 us)

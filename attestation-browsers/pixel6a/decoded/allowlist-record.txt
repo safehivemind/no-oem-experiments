@@ -1,0 +1,7 @@
+{  / repository record assembled from packaged text records; no chain read here /
+  AndroidKeyAttestationVerifier (Base Sepolia, chain 84532): 0x78c8c36EbAC7E2c46aF788558141d050Fb823bE8,
+  addAllowedBootHash transaction for v4: 0x676e2552494800013f4d2da14576611b486e192edb99ebbfaa74aa5ac695c4e3,
+  block: 46215667,
+  allowedBootHashes(bytes32) argument: 0x485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856,
+  allowedBootHashes(bytes32)(bool) result, 2026-09-03T19:31:19Z: true
+}

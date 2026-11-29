@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>session-2026-09-03-excerpt.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="session-2026-09-03-excerpt.txt">raw file</a></p><h1>session-2026-09-03-excerpt.txt</h1><p>excerpt made 2026-09-23 from the private 2026-09-03 session log (log SHA-256 recorded inside). Two lines naming local home paths (log path, cast binary path) replaced by &quot;withheld&quot; notes on 2026-09-23.</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/pixel6a/sources/session-2026-09-03-excerpt.txt</p><pre><span id="L1"><a href="#L1">    1</a> Excerpt from the Claude Code session log of 2026-09-03 that ran the attested-capture demo.</span>
+<span id="L2"><a href="#L2">    2</a> Log file: a private Claude Code session log (path withheld; identified by the hash below)</span>
+<span id="L3"><a href="#L3">    3</a> Log SHA-256 at extraction (2026-09-23): 371aa1a94a2c100d3866df9821c1f62f4ca0721ba355060388fe1bb283e71be0</span>
+<span id="L4"><a href="#L4">    4</a> The log itself is private and is not packaged. Each block below gives the log line numbers,</span>
+<span id="L5"><a href="#L5">    5</a> the tool-call timestamp, a description of the command, and the tool output verbatim.</span>
+<span id="L6"><a href="#L6">    6</a> Device serials, host names and SSH paths in the commands are omitted.</span>
+<span id="L7"><a href="#L7">    7</a> </span>
+<span id="L8"><a href="#L8">    8</a> --- log lines 172-173 · call 2026-09-03T19:22:57.863Z · result 2026-09-03T19:23:08.485Z</span>
+<span id="L9"><a href="#L9">    9</a> Command: on the laptop, python3 -c &quot;import secrets;print(secrets.token_hex(32))&quot;, saved to the session scratch file challenge.txt</span>
+<span id="L10"><a href="#L10">   10</a> Output:</span>
+<span id="L11"><a href="#L11">   11</a> CHALLENGE=8870330317cbbdb7df5be2e84bf46146a9d7a0d5453cc640486d60ba74b6b3cc</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> --- log lines 264-265 · call 2026-09-03T19:30:45.037Z · result 2026-09-03T19:30:46.628Z</span>
+<span id="L14"><a href="#L14">   14</a> Command: adb shell getprop ro.boot.vbmeta.digest on the attached Pixel 6a, then base64-decode the capture&#x27;s verifiedBootHash</span>
+<span id="L15"><a href="#L15">   15</a> Output:</span>
+<span id="L16"><a href="#L16">   16</a> === device ro.boot.vbmeta.digest ===</span>
+<span id="L17"><a href="#L17">   17</a> 485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856</span>
+<span id="L18"><a href="#L18">   18</a> === attestation verifiedBootHash (base64 -&gt; hex) ===</span>
+<span id="L19"><a href="#L19">   19</a> 485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856</span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a> --- log lines 269-270 · call 2026-09-03T19:31:10.532Z · result 2026-09-03T19:31:19.748Z</span>
+<span id="L22"><a href="#L22">   22</a> Command: V=0x78c8c36EbAC7E2c46aF788558141d050Fb823bE8</span>
+<span id="L23"><a href="#L23">   23</a> H=0x485bd4400c97422c3b5c9a748e2336298fb2ad1031bb7ebfa626102917a79856</span>
+<span id="L24"><a href="#L24">   24</a> cast call $V &quot;allowedBootHashes(bytes32)(bool)&quot; $H --rpc-url https://sepolia.base.org</span>
+<span id="L25"><a href="#L25">   25</a> Output:</span>
+<span id="L26"><a href="#L26">   26</a> cast: [path of the cast binary withheld]</span>
+<span id="L27"><a href="#L27">   27</a> Warning: This is a nightly build of Foundry. It is recommended to use the latest stable version. To mute this warning set `FOUNDRY_DISABLE_NIGHTLY_WARNING` in your environment.</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> true</span>
+<span id="L30"><a href="#L30">   30</a> </span>
+<span id="L31"><a href="#L31">   31</a> --- Timeline from the retained files (not from the log)</span>
+<span id="L32"><a href="#L32">   32</a> cap-1788463415503 start entry t = 1788463415503 ms = 2026-09-03T19:23:35.503Z</span>
+<span id="L33"><a href="#L33">   33</a> cap-1788463415503 last entry (gap) t = 1788463431946 ms = 2026-09-03T19:23:51.946Z</span>
+<span id="L34"><a href="#L34">   34</a> node key creationDateTime = 1788463431967 ms = 2026-09-03T19:23:51.967Z</span>
+<span id="L35"><a href="#L35">   35</a> The log&#x27;s tool calls between 19:22:57Z and 19:31:19Z pull and inspect the capture and read</span>
+<span id="L36"><a href="#L36">   36</a> repository files; none reboots, installs or flashes the phone. The v5 OTA (vbmeta digest</span>
+<span id="L37"><a href="#L37">   37</a> 9b87343e...) was built after 20:03Z the same day and sideloaded afterwards.</span></pre>

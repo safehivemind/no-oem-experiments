@@ -1,0 +1,1740 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>an1504-rev0.1.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="an1504-rev0.1.txt">raw file</a></p><h1>an1504-rev0.1.txt</h1><p>AN1504 Rev. 0.1; pdftotext 22.02.0 -layout of silabs-secure-vault/hw/docs/an1504-series-3-security-overview.pdf (PDF SHA-256 8a4ed55e6ed869a838dbb9ff963b120712f00bcad6fa512d896d8d1989aed7e0)</p><p><a href="https://www.silabs.com/documents/public/application-notes/an1504-series-3-security-overview.pdf">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> AN1504: Series 3 Security Overview</span>
+<span id="L2"><a href="#L2">    2</a> This application note provides a high level overview of the security</span>
+<span id="L3"><a href="#L3">    3</a> features included in Series 3 devices.                                                      KEY POINTS</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> Security features on Series 3 devices described in this document are implemented            • Basic overview of Series 3 security fea-</span>
+<span id="L7"><a href="#L7">    7</a> through the Secure Engine.                                                                    tures</span>
+<span id="L8"><a href="#L8">    8</a>                                                                                             • Authenticated execute in-place (AXiP)</span>
+<span id="L9"><a href="#L9">    9</a>                                                                                             • Mailbox/Debug challenge interface</span>
+<span id="L10"><a href="#L10">   10</a>                                                                                             • Automatic tamper responses</span>
+<span id="L11"><a href="#L11">   11</a>                                                                                             • Secure debug lock/unlock</span>
+<span id="L12"><a href="#L12">   12</a>                                                                                             • Secure boot/RTSL</span>
+<span id="L13"><a href="#L13">   13</a>                                                                                             • Secure key storage</span>
+<span id="L14"><a href="#L14">   14</a>                                                                                             • Secure identity</span>
+<span id="L15"><a href="#L15">   15</a>                                                                                             • Cryptographic hardware acceleration</span>
+<span id="L16"><a href="#L16">   16</a>                                                                                             • DPA/DFA countermeasures</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> </span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a>  silabs.com | Building a more connected world.   Copyright © 2025 by Silicon Laboratories                                         Rev. 0.1</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a>                                                                                                                                       AN1504</span>
+<span id="L24"><a href="#L24">   24</a>                                                                                                       Series 3 Device Security Features</span>
+<span id="L25"><a href="#L25">   25</a> </span>
+<span id="L26"><a href="#L26">   26</a> 1     Series 3 Device Security Features</span>
+<span id="L27"><a href="#L27">   27</a> </span>
+<span id="L28"><a href="#L28">   28</a> Protecting IoT devices against security threats is central to a quality product. Silicon Labs offers several security options to help develop-</span>
+<span id="L29"><a href="#L29">   29</a> ers build secure devices, secure application software, and secure paths of communication to manage those devices. Silicon Labs’ security</span>
+<span id="L30"><a href="#L30">   30</a> offerings were significantly enhanced by the introduction of the Series 2 products that included a Secure Engine. Series 3 products</span>
+<span id="L31"><a href="#L31">   31</a> continue to include and expand upon existing Secure Engine technology. The Secure Engine is a tamper-resistant component used to</span>
+<span id="L32"><a href="#L32">   32</a> securely store sensitive data and keys and to execute cryptographic functions and secure services.</span>
+<span id="L33"><a href="#L33">   33</a> </span>
+<span id="L34"><a href="#L34">   34</a> </span>
+<span id="L35"><a href="#L35">   35</a>     1.1        User Assistance</span>
+<span id="L36"><a href="#L36">   36</a> </span>
+<span id="L37"><a href="#L37">   37</a>           In support of these products, we offer the following essential documentation:</span>
+<span id="L38"><a href="#L38">   38</a> </span>
+<span id="L39"><a href="#L39">   39</a> </span>
+<span id="L40"><a href="#L40">   40</a>           Document                                  Summary                                                         Applicability</span>
+<span id="L41"><a href="#L41">   41</a> </span>
+<span id="L42"><a href="#L42">   42</a>           AN1190: Series 2 Secure Debug             How to lock and unlock Series 2 debug access, including         Series 3</span>
+<span id="L43"><a href="#L43">   43</a>                                                     background information about the SE</span>
+<span id="L44"><a href="#L44">   44</a> </span>
+<span id="L45"><a href="#L45">   45</a>           AN1218: Series 2 Secure Boot with         Describes the secure boot process on Series 2 devices using     Series 3</span>
+<span id="L46"><a href="#L46">   46</a>           RTSL                                      SE</span>
+<span id="L47"><a href="#L47">   47</a> </span>
+<span id="L48"><a href="#L48">   48</a>           AN1222: Production Programming of         How to program, provision, and configure security information   Series 3</span>
+<span id="L49"><a href="#L49">   49</a>           Series 2 Devices                          using SE during device production</span>
+<span id="L50"><a href="#L50">   50</a> </span>
+<span id="L51"><a href="#L51">   51</a>           AN1247: Anti-Tamper Protection Con-       How to program, provision, and configure the anti-tamper mod- Series 3</span>
+<span id="L52"><a href="#L52">   52</a>           figuration and Use (this document)        ule</span>
+<span id="L53"><a href="#L53">   53</a> </span>
+<span id="L54"><a href="#L54">   54</a>           AN1268: Authenticating Silicon Labs       How to authenticate a device using secure device certificates   Series 3</span>
+<span id="L55"><a href="#L55">   55</a>           Devices using Device Certificates         and signatures, at any time during the life of the product</span>
+<span id="L56"><a href="#L56">   56</a> </span>
+<span id="L57"><a href="#L57">   57</a>           AN1271: Secure Key Storage                How to securely “wrap” keys so they can be stored in non- vol- Series 3</span>
+<span id="L58"><a href="#L58">   58</a>                                                     atile storage.</span>
+<span id="L59"><a href="#L59">   59</a> </span>
+<span id="L60"><a href="#L60">   60</a> </span>
+<span id="L61"><a href="#L61">   61</a> Note: Documents in the above table were written for Series 2 devices and will be updated for Series 3.</span>
+<span id="L62"><a href="#L62">   62</a> </span>
+<span id="L63"><a href="#L63">   63</a> </span>
+<span id="L64"><a href="#L64">   64</a> </span>
+<span id="L65"><a href="#L65">   65</a> </span>
+<span id="L66"><a href="#L66">   66</a>     silabs.com | Building a more connected world.                                                                                Rev. 0.1 | 2</span>
+<span id="L67"><a href="#L67">   67</a> </span>
+<span id="L68"><a href="#L68">   68</a>                                                                                                                                AN1504</span>
+<span id="L69"><a href="#L69">   69</a>                                                                                                     Series 3 Device Security Features</span>
+<span id="L70"><a href="#L70">   70</a> </span>
+<span id="L71"><a href="#L71">   71</a>     1.2 Key Reference</span>
+<span id="L72"><a href="#L72">   72</a> </span>
+<span id="L73"><a href="#L73">   73</a>     Silicon Labs security implementations use asymmetric key pairs and symmetric keys. The table below clarifies key names,</span>
+<span id="L74"><a href="#L74">   74</a>     applicability, and relevant documentation.</span>
+<span id="L75"><a href="#L75">   75</a> </span>
+<span id="L76"><a href="#L76">   76</a> </span>
+<span id="L77"><a href="#L77">   77</a>      Key Name                               Customer Purpose                                                       Used in</span>
+<span id="L78"><a href="#L78">   78</a>                                            Programmed</span>
+<span id="L79"><a href="#L79">   79</a>      Public Sign key (Public Sign Key)            Yes   Secure Boot binary authentication and/or OTA upgrade       AN1218 (pri-</span>
+<span id="L80"><a href="#L80">   80</a>                                                         payload authentication                                     mary), AN1222</span>
+<span id="L81"><a href="#L81">   81</a> </span>
+<span id="L82"><a href="#L82">   82</a>      Public Command key (Public Com-              Yes   Secure Debug Unlock or Disable Tamper command au-          AN1190 (pri-</span>
+<span id="L83"><a href="#L83">   83</a>      mand Key)                                          thentication                                               mary),</span>
+<span id="L84"><a href="#L84">   84</a>                                                                                                                    AN1222,</span>
+<span id="L85"><a href="#L85">   85</a>                                                                                                                    AN1247</span>
+<span id="L86"><a href="#L86">   86</a>      OTA Decryption key (GBL De-                  Yes   Decrypting GBL payloads used for firmware up- grades       AN1222 (pri-</span>
+<span id="L87"><a href="#L87">   87</a>      cryption key)                                                                                                 mary),</span>
+<span id="L88"><a href="#L88">   88</a>                                                                                                                    UG266/UG489</span>
+<span id="L89"><a href="#L89">   89</a>      Attestation key (Private Device              No    Device authentication for secure identity                  AN1268</span>
+<span id="L90"><a href="#L90">   90</a>      Key)</span>
+<span id="L91"><a href="#L91">   91</a> </span>
+<span id="L92"><a href="#L92">   92</a>      Authenticated eXecute in Place               No    Authentication and encryption/decryption key for AXiP      AN1509</span>
+<span id="L93"><a href="#L93">   93</a>      (AXiP) Key</span>
+<span id="L94"><a href="#L94">   94</a> </span>
+<span id="L95"><a href="#L95">   95</a>      Encrypted eXecute in Place                   No    Encryption/Decryption key for EXIP                         AN1509</span>
+<span id="L96"><a href="#L96">   96</a>      (EXiP) key</span>
+<span id="L97"><a href="#L97">   97</a> </span>
+<span id="L98"><a href="#L98">   98</a> </span>
+<span id="L99"><a href="#L99">   99</a> </span>
+<span id="L100"><a href="#L100">  100</a> </span>
+<span id="L101"><a href="#L101">  101</a>     1.3 SE Firmware</span>
+<span id="L102"><a href="#L102">  102</a> </span>
+<span id="L103"><a href="#L103">  103</a>     We strongly recommend installing the latest SE firmware on Series 3 devices to support the required security features. Refer</span>
+<span id="L104"><a href="#L104">  104</a>     to Example 3.6 for the procedure to upgrade the SE firmware and UG103.05 for the latest SE Firmware shipped with Series</span>
+<span id="L105"><a href="#L105">  105</a>     3 devices and modules.</span>
+<span id="L106"><a href="#L106">  106</a> </span>
+<span id="L107"><a href="#L107">  107</a> </span>
+<span id="L108"><a href="#L108">  108</a>     1.4 Acronyms Used in this Document</span>
+<span id="L109"><a href="#L109">  109</a> </span>
+<span id="L110"><a href="#L110">  110</a>      Acronym        Meaning</span>
+<span id="L111"><a href="#L111">  111</a> </span>
+<span id="L112"><a href="#L112">  112</a>      AXiP           Authenticated execute in-Place</span>
+<span id="L113"><a href="#L113">  113</a> </span>
+<span id="L114"><a href="#L114">  114</a>      DCI            Debug Challenge Interface</span>
+<span id="L115"><a href="#L115">  115</a> </span>
+<span id="L116"><a href="#L116">  116</a>      DFA            Differential Fault Analysis</span>
+<span id="L117"><a href="#L117">  117</a> </span>
+<span id="L118"><a href="#L118">  118</a>      DPA            Differential Power Analysis</span>
+<span id="L119"><a href="#L119">  119</a> </span>
+<span id="L120"><a href="#L120">  120</a>      ECC            Eliiptic Curve Cryptography</span>
+<span id="L121"><a href="#L121">  121</a> </span>
+<span id="L122"><a href="#L122">  122</a>      OTP            One-time programmable</span>
+<span id="L123"><a href="#L123">  123</a> </span>
+<span id="L124"><a href="#L124">  124</a>      SE             Secure Engine</span>
+<span id="L125"><a href="#L125">  125</a> </span>
+<span id="L126"><a href="#L126">  126</a> </span>
+<span id="L127"><a href="#L127">  127</a> </span>
+<span id="L128"><a href="#L128">  128</a> </span>
+<span id="L129"><a href="#L129">  129</a> silabs.com | Building a more connected world.                                                                             Rev. 0.1 | 3</span>
+<span id="L130"><a href="#L130">  130</a> </span>
+<span id="L131"><a href="#L131">  131</a>                                                                                                                                      AN1504</span>
+<span id="L132"><a href="#L132">  132</a>                                                                                                                                Introduction</span>
+<span id="L133"><a href="#L133">  133</a> </span>
+<span id="L134"><a href="#L134">  134</a> 2     Introduction</span>
+<span id="L135"><a href="#L135">  135</a> </span>
+<span id="L136"><a href="#L136">  136</a> Attacks include both logical and physical attacks. Logical attacks attempt to exploit software vulnerabilities over some type of communi-</span>
+<span id="L137"><a href="#L137">  137</a> cation interface such as a wireless protocol or serial communication interface. Physical attacks require an attacker to have physical</span>
+<span id="L138"><a href="#L138">  138</a> access to the device so that they perform attacks such as fault injections and side channel analysis. Defending against these attacks</span>
+<span id="L139"><a href="#L139">  139</a> requires implementing a variety of security features. These include:</span>
+<span id="L140"><a href="#L140">  140</a> </span>
+<span id="L141"><a href="#L141">  141</a>       •    Securing the application firmware using secure boot</span>
+<span id="L142"><a href="#L142">  142</a>       •    Locking access to the debug port using secure debug</span>
+<span id="L143"><a href="#L143">  143</a>       •    Mitigating fault injections using automatic tamper detection and response</span>
+<span id="L144"><a href="#L144">  144</a>       •    Mitigating side channel attacks using dpa, dfa against cryptographic operations</span>
+<span id="L145"><a href="#L145">  145</a>       •    Secure key storage</span>
+<span id="L146"><a href="#L146">  146</a> </span>
+<span id="L147"><a href="#L147">  147</a> </span>
+<span id="L148"><a href="#L148">  148</a>     2.1       Secure Engine Principles</span>
+<span id="L149"><a href="#L149">  149</a> </span>
+<span id="L150"><a href="#L150">  150</a> The following is a list of the various security features found in Series 3. This document is intended to provide an overview of each security</span>
+<span id="L151"><a href="#L151">  151</a> feature. Refer to the linked documents in each section for details, including examples for implementing each feature.</span>
+<span id="L152"><a href="#L152">  152</a> </span>
+<span id="L153"><a href="#L153">  153</a> </span>
+<span id="L154"><a href="#L154">  154</a> 2.1.1 Users and Modes</span>
+<span id="L155"><a href="#L155">  155</a> </span>
+<span id="L156"><a href="#L156">  156</a> The SE has a single user – the product developer. The interfaces to the SE are described in the following section. The SE has two modes,</span>
+<span id="L157"><a href="#L157">  157</a> active and inactive. When the Secure Engine is processing a command, it is active, otherwise it is inactive.</span>
+<span id="L158"><a href="#L158">  158</a> </span>
+<span id="L159"><a href="#L159">  159</a> </span>
+<span id="L160"><a href="#L160">  160</a>     2.2       Mailbox/DCI Interface</span>
+<span id="L161"><a href="#L161">  161</a> </span>
+<span id="L162"><a href="#L162">  162</a> The Secure Engine is accessible to a single user through commands that can be issued using:</span>
+<span id="L163"><a href="#L163">  163</a> </span>
+<span id="L164"><a href="#L164">  164</a>       •    SE Mailbox (from host core) via the SE Manager API.</span>
+<span id="L165"><a href="#L165">  165</a>       •    Debug Challenge Interface (DCI). The Silicon Labs Simplicity Commander tool is the recommended method for using the DCI</span>
+<span id="L166"><a href="#L166">  166</a>            interface. The Simplicity Commander user guide is available here. The recommended version of Simplicity Commander for the</span>
+<span id="L167"><a href="#L167">  167</a>            steps in this application note is v1.17.4, or higher.</span>
+<span id="L168"><a href="#L168">  168</a> </span>
+<span id="L169"><a href="#L169">  169</a> These commands provide access to the following features:</span>
+<span id="L170"><a href="#L170">  170</a> </span>
+<span id="L171"><a href="#L171">  171</a>       •    Key provisioning</span>
+<span id="L172"><a href="#L172">  172</a>       •    Debug port configuration and locking</span>
+<span id="L173"><a href="#L173">  173</a>       •    Secure boot configuration and status reporting</span>
+<span id="L174"><a href="#L174">  174</a>       •    Tamper response configuration</span>
+<span id="L175"><a href="#L175">  175</a>       •    Secure engine (SE) and host firmware updates</span>
+<span id="L176"><a href="#L176">  176</a>       •    Code/data region configuration for EXiP/AXiP</span>
+<span id="L177"><a href="#L177">  177</a>       •    Cryptographic operations</span>
+<span id="L178"><a href="#L178">  178</a> </span>
+<span id="L179"><a href="#L179">  179</a> </span>
+<span id="L180"><a href="#L180">  180</a> 2.2.1 Secure Engine Manager</span>
+<span id="L181"><a href="#L181">  181</a> </span>
+<span id="L182"><a href="#L182">  182</a> The Secure Engine manager provides an interface for users to control all the features mentioned here. Documentation for SE Manager</span>
+<span id="L183"><a href="#L183">  183</a> APIs can be found here. At the time of publication, this document refers to SE Manager API documentation version v5.2.0.</span>
+<span id="L184"><a href="#L184">  184</a> </span>
+<span id="L185"><a href="#L185">  185</a> </span>
+<span id="L186"><a href="#L186">  186</a>     2.3       Authenticated eXecute in Place (AXiP)</span>
+<span id="L187"><a href="#L187">  187</a> The AXiP feature is used to encrypt and authenticate external flash memory to protect the confidentiality and integrity of code and data.</span>
+<span id="L188"><a href="#L188">  188</a> The AXiP feature is configurable in up to 8 regions, and each region can be either unprotected, encrypted (eXiP), or authenticated and</span>
+<span id="L189"><a href="#L189">  189</a> encrypted (AXiP). Each region must be a multiple of 32 KB.</span>
+<span id="L190"><a href="#L190">  190</a> The configuration can be read or changed using either DCI commands or SE manager APIs. The commands are summarized in table</span>
+<span id="L191"><a href="#L191">  191</a> 2.1. The default configuration is to configure region 0 for 32 KB with AXiP enabled and region 1 for the remainder of flash with AXiP</span>
+<span id="L192"><a href="#L192">  192</a> enabled. Unused regions are set to size 0 and start address immediately following the previous region.</span>
+<span id="L193"><a href="#L193">  193</a> </span>
+<span id="L194"><a href="#L194">  194</a> </span>
+<span id="L195"><a href="#L195">  195</a> </span>
+<span id="L196"><a href="#L196">  196</a> </span>
+<span id="L197"><a href="#L197">  197</a>     silabs.com | Building a more connected world.                                                                               Rev. 0.1 | 4</span>
+<span id="L198"><a href="#L198">  198</a> </span>
+<span id="L199"><a href="#L199">  199</a>                                                                                                                                     AN1504</span>
+<span id="L200"><a href="#L200">  200</a>                                                                                                                               Introduction</span>
+<span id="L201"><a href="#L201">  201</a> </span>
+<span id="L202"><a href="#L202">  202</a> 2.3.1 Users and User-controlled Security Parameters</span>
+<span id="L203"><a href="#L203">  203</a> </span>
+<span id="L204"><a href="#L204">  204</a> The user of this feature is the end product developer who configures the feature through the use of the DCI interface or the SE manager</span>
+<span id="L205"><a href="#L205">  205</a> APIs mentioned in table 2.2.</span>
+<span id="L206"><a href="#L206">  206</a> </span>
+<span id="L207"><a href="#L207">  207</a>                                                     Table 2.1. AXiP Security Parameters</span>
+<span id="L208"><a href="#L208">  208</a> </span>
+<span id="L209"><a href="#L209">  209</a> </span>
+<span id="L210"><a href="#L210">  210</a>  Parameter                     Configuration Options                    Description</span>
+<span id="L211"><a href="#L211">  211</a>  Region Start Address          Start address - Integer                  The starting address of one of up to 8 code regions</span>
+<span id="L212"><a href="#L212">  212</a>                                Region size - integer, multiple of 32    The size of the current region 1</span>
+<span id="L213"><a href="#L213">  213</a>  Region Size</span>
+<span id="L214"><a href="#L214">  214</a>                                KB</span>
+<span id="L215"><a href="#L215">  215</a>                                Integer indicating the protection type   The protection mode for the code region. One of the following</span>
+<span id="L216"><a href="#L216">  216</a>  Region Protection Type        for the region                           settings is valid. No encryption, encryption only, authentication</span>
+<span id="L217"><a href="#L217">  217</a>                                                                         with encryption</span>
+<span id="L218"><a href="#L218">  218</a>                                Boolean                                  Closing a code region finalizes the message authentication</span>
+<span id="L219"><a href="#L219">  219</a>  Code Region Closed</span>
+<span id="L220"><a href="#L220">  220</a>                                                                         code (MAC) for that region.</span>
+<span id="L221"><a href="#L221">  221</a>         1. Unused regions default to a size of 0.</span>
+<span id="L222"><a href="#L222">  222</a> </span>
+<span id="L223"><a href="#L223">  223</a>                                                     Table 2.2. SE Manager APIs for AXiP</span>
+<span id="L224"><a href="#L224">  224</a> </span>
+<span id="L225"><a href="#L225">  225</a>  DCI Command(1,2)             SE Manager API                            Usage</span>
+<span id="L226"><a href="#L226">  226</a>                               sl_se_code_region_get_config              Reads the memory region configuration and reports the region</span>
+<span id="L227"><a href="#L227">  227</a>  Read Region Config</span>
+<span id="L228"><a href="#L228">  228</a>                                                                         sizes and protection types</span>
+<span id="L229"><a href="#L229">  229</a>                               sl_se_code_region_close                   Finalizes the message authentication tag (MAC) for the</span>
+<span id="L230"><a href="#L230">  230</a>  Close Region</span>
+<span id="L231"><a href="#L231">  231</a>                                                                         memory region</span>
+<span id="L232"><a href="#L232">  232</a>                               sl_se_code_region_apply_config            Writes the memory region configuration to set the size and</span>
+<span id="L233"><a href="#L233">  233</a>  Apply Region Config                                                    protection type for each region. Some regions can have a size</span>
+<span id="L234"><a href="#L234">  234</a>                                                                         of 0.</span>
+<span id="L235"><a href="#L235">  235</a>  Erase Region                 sl_se_code_region_erase                   Erases a code region</span>
+<span id="L236"><a href="#L236">  236</a>  Get Region Version           sl_se_code_region_get_version             Gets the version of a code region (32bit int)</span>
+<span id="L237"><a href="#L237">  237</a>  Write Region                 sl_se_code_region_write                   Write code region</span>
+<span id="L238"><a href="#L238">  238</a>  Write Region                 sl_se_data_region_write                   Write to a data region</span>
+<span id="L239"><a href="#L239">  239</a>  Erase Region                 sl_se_data_region_erase                   Erase data sectors</span>
+<span id="L240"><a href="#L240">  240</a>  Get Data Region              sl_se_data_region_get_location            Get data region location</span>
+<span id="L241"><a href="#L241">  241</a>  Location</span>
+<span id="L242"><a href="#L242">  242</a>                               sl_se_flash_pause                         Resume the previously paused long-running flash operation</span>
+<span id="L243"><a href="#L243">  243</a>  -</span>
+<span id="L244"><a href="#L244">  244</a>                                                                         and/or re-enable long-running operations.</span>
+<span id="L245"><a href="#L245">  245</a>                               sl_se_flash_resume                        Resume the previously paused long-running flash operation</span>
+<span id="L246"><a href="#L246">  246</a>  -</span>
+<span id="L247"><a href="#L247">  247</a>                                                                         and/or re-enable long-running operations.</span>
+<span id="L248"><a href="#L248">  248</a>                               sl_se_code_region_set_active_banked       Check if a long-running operation (page/region erase, bulk</span>
+<span id="L249"><a href="#L249">  249</a>  -</span>
+<span id="L250"><a href="#L250">  250</a>                                                                         write) is currently being executed on the flash</span>
+<span id="L251"><a href="#L251">  251</a>                               sl_se_flash_is_busy                       Pause the ongoing long-running flash operation (and/or inhibit</span>
+<span id="L252"><a href="#L252">  252</a>                                                                         new</span>
+<span id="L253"><a href="#L253">  253</a>                                                                         long-running operations from starting), which frees up the auto-</span>
+<span id="L254"><a href="#L254">  254</a>  -                                                                      port such</span>
+<span id="L255"><a href="#L255">  255</a>                                                                         that code can run again (unless it tries to access the</span>
+<span id="L256"><a href="#L256">  256</a>                                                                         sector/region being erased, in which case the SE will need to</span>
+<span id="L257"><a href="#L257">  257</a>                                                                         auto-resume).</span>
+<span id="L258"><a href="#L258">  258</a> </span>
+<span id="L259"><a href="#L259">  259</a> </span>
+<span id="L260"><a href="#L260">  260</a> </span>
+<span id="L261"><a href="#L261">  261</a> Note:</span>
+<span id="L262"><a href="#L262">  262</a>         1. Performing these commands over DCI is implemented in Simplicity Commander.</span>
+<span id="L263"><a href="#L263">  263</a>         2. Not all commands exist as both APIs and DCI commands.</span>
+<span id="L264"><a href="#L264">  264</a> </span>
+<span id="L265"><a href="#L265">  265</a> </span>
+<span id="L266"><a href="#L266">  266</a> </span>
+<span id="L267"><a href="#L267">  267</a> </span>
+<span id="L268"><a href="#L268">  268</a>  silabs.com | Building a more connected world.                                                                                Rev. 0.1 | 5</span>
+<span id="L269"><a href="#L269">  269</a> </span>
+<span id="L270"><a href="#L270">  270</a>                                                                                                                                            AN1504</span>
+<span id="L271"><a href="#L271">  271</a>                                                                                                                                     Introduction</span>
+<span id="L272"><a href="#L272">  272</a> </span>
+<span id="L273"><a href="#L273">  273</a>      2.4      Secure Attestation</span>
+<span id="L274"><a href="#L274">  274</a> </span>
+<span id="L275"><a href="#L275">  275</a> The secure attestation feature is used to authenticate a device as a genuine Silicon Labs product. Each device is provisioned with one</span>
+<span id="L276"><a href="#L276">  276</a> certificate to identify the device and another certificate to identify the batch to which the device belongs. Together with Silicon Labs&#x27; root</span>
+<span id="L277"><a href="#L277">  277</a> certificate and factory certificate, a chain of trust is formed which can be used to verify the identity of a device, confirming it to be a genuine</span>
+<span id="L278"><a href="#L278">  278</a> Silicon Labs product. The private key associated with the public key in the device certificate is securely stored on the device to facilitate</span>
+<span id="L279"><a href="#L279">  279</a> signing of random number challenges. Refer to AN1268 for more details.</span>
+<span id="L280"><a href="#L280">  280</a> </span>
+<span id="L281"><a href="#L281">  281</a>                                             Table 2.3. SE Manager APIs for Secure Attestation</span>
+<span id="L282"><a href="#L282">  282</a> </span>
+<span id="L283"><a href="#L283">  283</a>  DCI Command (1,2)                  SE Manager API                                  Usage</span>
+<span id="L284"><a href="#L284">  284</a>                                     sl_se_attestation_get_psa_iat_token             Get the PSA attestation token from the SE with the</span>
+<span id="L285"><a href="#L285">  285</a>  Vault Device Attestation</span>
+<span id="L286"><a href="#L286">  286</a>                                                                                     given nonce.</span>
+<span id="L287"><a href="#L287">  287</a>  Read Device Certificate            sl_se_read_cert                                 Read stored certificates (DER format) in the device.</span>
+<span id="L288"><a href="#L288">  288</a>  Read Public Key from Device        sl_se_read_pubkey                               Read stored Public Device Key in the device.</span>
+<span id="L289"><a href="#L289">  289</a>                                     sl_se_attestation_get_config_token              Get the security configuration token from the SE with</span>
+<span id="L290"><a href="#L290">  290</a>  -</span>
+<span id="L291"><a href="#L291">  291</a>                                                                                     the given nonce.</span>
+<span id="L292"><a href="#L292">  292</a>                                     sl_se_attestation_get_psa_iat_token_size        Get the size of a PSA attestation token with the given</span>
+<span id="L293"><a href="#L293">  293</a>  -</span>
+<span id="L294"><a href="#L294">  294</a>                                                                                     nonce.</span>
+<span id="L295"><a href="#L295">  295</a>                                     sl_se_attestation_get_config_token_size         Get the size of a security configuration token with the</span>
+<span id="L296"><a href="#L296">  296</a>  -</span>
+<span id="L297"><a href="#L297">  297</a>                                                                                     given nonce.</span>
+<span id="L298"><a href="#L298">  298</a>  -                                  sl_se_read_cert_size                            Read the size of stored certificates in the device.</span>
+<span id="L299"><a href="#L299">  299</a> </span>
+<span id="L300"><a href="#L300">  300</a> Note:</span>
+<span id="L301"><a href="#L301">  301</a>            1. Performing these commands over DCI is implemented in Simplicity Commander.</span>
+<span id="L302"><a href="#L302">  302</a>            2. Not all commands exist as both APIs and DCI commands.</span>
+<span id="L303"><a href="#L303">  303</a> </span>
+<span id="L304"><a href="#L304">  304</a> </span>
+<span id="L305"><a href="#L305">  305</a> 2.4.1 Secure Attestation Users and User-controlled Security Parameters</span>
+<span id="L306"><a href="#L306">  306</a> </span>
+<span id="L307"><a href="#L307">  307</a>                                             Table 2.4. Secure Attestation Security Parameters</span>
+<span id="L308"><a href="#L308">  308</a> </span>
+<span id="L309"><a href="#L309">  309</a>  Parameter                          Configuration options                   Description</span>
+<span id="L310"><a href="#L310">  310</a> </span>
+<span id="L311"><a href="#L311">  311</a>  SE Device Identity Certificate     None1                                   X.509 certificate identifying the specific device</span>
+<span id="L312"><a href="#L312">  312</a> </span>
+<span id="L313"><a href="#L313">  313</a>  SE Batch Certificate               None1                                   X.509 certificate identifying the batch of devices</span>
+<span id="L314"><a href="#L314">  314</a> </span>
+<span id="L315"><a href="#L315">  315</a>  SE Device Private Signing</span>
+<span id="L316"><a href="#L316">  316</a>                                     None1                                   ECC P-256 private key used to sign attestation tokens</span>
+<span id="L317"><a href="#L317">  317</a>  Key</span>
+<span id="L318"><a href="#L318">  318</a> </span>
+<span id="L319"><a href="#L319">  319</a> 1 – This parameter is provisioned in the Silicon Labs production facility and cannot be changed by the user of the product.</span>
+<span id="L320"><a href="#L320">  320</a> </span>
+<span id="L321"><a href="#L321">  321</a> </span>
+<span id="L322"><a href="#L322">  322</a>      2.5      Secure Debug</span>
+<span id="L323"><a href="#L323">  323</a> Access to the host core&#x27;s debug port can be securely locked and unlocked. The command public key is stored securely in SE OTP. The</span>
+<span id="L324"><a href="#L324">  324</a> associated command private key signs a certificate that includes the device serial number, permitted debug modes, and a public key</span>
+<span id="L325"><a href="#L325">  325</a> referred to as the certificate public key. The certificate private key is used to sign an access token consisting of the access command, a</span>
+<span id="L326"><a href="#L326">  326</a> debug mode request, and a nonce. The random number challenge is issued by the device and must be correctly signed for the debug</span>
+<span id="L327"><a href="#L327">  327</a> port to be unlocked. The debug port is automatically locked again upon reset. The random challenge can be rolled to a new value to</span>
+<span id="L328"><a href="#L328">  328</a> prevent previous access tokens from being reused by unauthorized parties.</span>
+<span id="L329"><a href="#L329">  329</a> For a detailed description, see AN1190.</span>
+<span id="L330"><a href="#L330">  330</a> </span>
+<span id="L331"><a href="#L331">  331</a> </span>
+<span id="L332"><a href="#L332">  332</a> 2.5.1 Secure Debug Users and User-controlled Security Parameters</span>
+<span id="L333"><a href="#L333">  333</a> </span>
+<span id="L334"><a href="#L334">  334</a> The user of this feature is the end product developer who configures the feature through the DCI interface or the SE manager APIs</span>
+<span id="L335"><a href="#L335">  335</a> mentioned in Table 2.6.</span>
+<span id="L336"><a href="#L336">  336</a> </span>
+<span id="L337"><a href="#L337">  337</a> </span>
+<span id="L338"><a href="#L338">  338</a> </span>
+<span id="L339"><a href="#L339">  339</a> </span>
+<span id="L340"><a href="#L340">  340</a>   silabs.com | Building a more connected world.                                                                                      Rev. 0.1 | 6</span>
+<span id="L341"><a href="#L341">  341</a> </span>
+<span id="L342"><a href="#L342">  342</a>                                                                                                                                 AN1504</span>
+<span id="L343"><a href="#L343">  343</a>                                                                                                                            Introduction</span>
+<span id="L344"><a href="#L344">  344</a> </span>
+<span id="L345"><a href="#L345">  345</a> </span>
+<span id="L346"><a href="#L346">  346</a> </span>
+<span id="L347"><a href="#L347">  347</a>                                             Table 2.5. Secure Debug Security Parameters</span>
+<span id="L348"><a href="#L348">  348</a> </span>
+<span id="L349"><a href="#L349">  349</a> </span>
+<span id="L350"><a href="#L350">  350</a> Parameter                             Configuration Options            Description</span>
+<span id="L351"><a href="#L351">  351</a>                                       Boolean – enable/disable         Enables or disables the ability to securely unlock the debug</span>
+<span id="L352"><a href="#L352">  352</a> Secure Debug Unlock</span>
+<span id="L353"><a href="#L353">  353</a>                                                                        port using a signed access token</span>
+<span id="L354"><a href="#L354">  354</a>                                       ECC public key                   User generated ECC P-256 public key used to verify a</span>
+<span id="L355"><a href="#L355">  355</a> Public Command Key</span>
+<span id="L356"><a href="#L356">  356</a>                                                                        signed certificate</span>
+<span id="L357"><a href="#L357">  357</a>                                       Boolean – enable/disable         One-time programmable option to disable the device erase</span>
+<span id="L358"><a href="#L358">  358</a>                                                                        command. Disabling this command makes it impossible to</span>
+<span id="L359"><a href="#L359">  359</a> Device Erase Command</span>
+<span id="L360"><a href="#L360">  360</a>                                                                        reset the secure debug unlock bit or to unlock the debug</span>
+<span id="L361"><a href="#L361">  361</a>                                                                        port by erasing the device.</span>
+<span id="L362"><a href="#L362">  362</a> Debug lock                            Boolean – enable/disable         This parameter controls the lock state of the debug port.</span>
+<span id="L363"><a href="#L363">  363</a>                                       Boolean – enable/disable         This option enables or disables the ability to perform</span>
+<span id="L364"><a href="#L364">  364</a> Non-secure Zone Invasive Debug</span>
+<span id="L365"><a href="#L365">  365</a>                                                                        invasive debugging on the non-secure memory region. Only</span>
+<span id="L366"><a href="#L366">  366</a> Restriction</span>
+<span id="L367"><a href="#L367">  367</a>                                                                        applies when using TrustZone.</span>
+<span id="L368"><a href="#L368">  368</a>                                       Boolean – enable/disable         This option enables or disables the ability to perform non-</span>
+<span id="L369"><a href="#L369">  369</a> Non-secure Zone Non-Invasive</span>
+<span id="L370"><a href="#L370">  370</a>                                                                        invasive debugging on the non-secure memory region. Only</span>
+<span id="L371"><a href="#L371">  371</a> Debug Restriction</span>
+<span id="L372"><a href="#L372">  372</a>                                                                        applies when using TrustZone.</span>
+<span id="L373"><a href="#L373">  373</a>                                       Boolean – enable/disable         This option enables or disables the ability to perform</span>
+<span id="L374"><a href="#L374">  374</a> Secure Zone Invasive Debug</span>
+<span id="L375"><a href="#L375">  375</a>                                                                        invasive debugging on the secure memory region. Only</span>
+<span id="L376"><a href="#L376">  376</a> Restriction</span>
+<span id="L377"><a href="#L377">  377</a>                                                                        applies when using TrustZone.</span>
+<span id="L378"><a href="#L378">  378</a>                                       Boolean – enable/disable         This option enables or disables the ability to perform non-</span>
+<span id="L379"><a href="#L379">  379</a> Secure Zone Non-Invasive</span>
+<span id="L380"><a href="#L380">  380</a>                                                                        invasive debugging on the secure memory region. Only</span>
+<span id="L381"><a href="#L381">  381</a> Debug Restriction</span>
+<span id="L382"><a href="#L382">  382</a>                                                                        applies when using TrustZone.</span>
+<span id="L383"><a href="#L383">  383</a>                                       Not configurable by the user     128-bit unique identifier provisioned by Silicon Labs</span>
+<span id="L384"><a href="#L384">  384</a> Device Serial Number</span>
+<span id="L385"><a href="#L385">  385</a>                                                                        production process.</span>
+<span id="L386"><a href="#L386">  386</a> </span>
+<span id="L387"><a href="#L387">  387</a> </span>
+<span id="L388"><a href="#L388">  388</a> </span>
+<span id="L389"><a href="#L389">  389</a>                                             Table 2.6. SE Manager APIs for Secure Debug</span>
+<span id="L390"><a href="#L390">  390</a> </span>
+<span id="L391"><a href="#L391">  391</a> </span>
+<span id="L392"><a href="#L392">  392</a> </span>
+<span id="L393"><a href="#L393">  393</a> DCI Command (1)                       SE Manager API                   Usage</span>
+<span id="L394"><a href="#L394">  394</a>                                       sl_se_enable_secure_debug        Enables the ability to securely unlock the debug port using</span>
+<span id="L395"><a href="#L395">  395</a> Enable Secure Debug</span>
+<span id="L396"><a href="#L396">  396</a>                                                                        a signed access token.</span>
+<span id="L397"><a href="#L397">  397</a>                                       sl_se_disable_secure_debug       Disables the ability to securely unlock the debug port using</span>
+<span id="L398"><a href="#L398">  398</a> Disable Secure Debug</span>
+<span id="L399"><a href="#L399">  399</a>                                                                        a signed access token.</span>
+<span id="L400"><a href="#L400">  400</a>                                       sl_se_set_debug_options          Sets options for restricting invasive/non-invasive debug</span>
+<span id="L401"><a href="#L401">  401</a> Set Debug Options</span>
+<span id="L402"><a href="#L402">  402</a>                                                                        access in the secure/non-secure memory regions.</span>
+<span id="L403"><a href="#L403">  403</a>                                       sl_se_disable_device_erase       Disables the device erase SE command. Once enabled, it</span>
+<span id="L404"><a href="#L404">  404</a> Disable Device Erase</span>
+<span id="L405"><a href="#L405">  405</a>                                                                        is impossible to unlock the device through an erase.</span>
+<span id="L406"><a href="#L406">  406</a>                                       sl_se_apply_debug_lock           Locks the debug port. Unlocking depends on the secure</span>
+<span id="L407"><a href="#L407">  407</a> Apply Lock</span>
+<span id="L408"><a href="#L408">  408</a>                                                                        debug lock and disable device erase settings.</span>
+<span id="L409"><a href="#L409">  409</a>               -    (2)                sl_se_get_challenge              Gets a random number challenge from the SE to be signed.</span>
+<span id="L410"><a href="#L410">  410</a>                                       sl_se_roll_challenge             Rolls the random number challenge for unlocking the debug</span>
+<span id="L411"><a href="#L411">  411</a> Roll Challenge</span>
+<span id="L412"><a href="#L412">  412</a>                                                                        port.</span>
+<span id="L413"><a href="#L413">  413</a> Secure Debug Unlock                   sl_se_open_debug                 Unlocks the debug port. Requires a signed certificate.</span>
+<span id="L414"><a href="#L414">  414</a> Read Lock Status                      sl_se_get_debug_lock_status      Returns the current state of the debug port lock.</span>
+<span id="L415"><a href="#L415">  415</a> Disable Device Erase                  sl_se_disable_device_erase       Disables the Erase Device command. This command</span>
+<span id="L416"><a href="#L416">  416</a>                                                                        does not lock the debug interface to the</span>
+<span id="L417"><a href="#L417">  417</a>                                                                        part, but it is an IRREVERSIBLE action for the</span>
+<span id="L418"><a href="#L418">  418</a>                                                                        part.</span>
+<span id="L419"><a href="#L419">  419</a> </span>
+<span id="L420"><a href="#L420">  420</a> </span>
+<span id="L421"><a href="#L421">  421</a> </span>
+<span id="L422"><a href="#L422">  422</a> </span>
+<span id="L423"><a href="#L423">  423</a> silabs.com | Building a more connected world.                                                                              Rev. 0.1 | 7</span>
+<span id="L424"><a href="#L424">  424</a> </span>
+<span id="L425"><a href="#L425">  425</a>                                                                                                                                       AN1504</span>
+<span id="L426"><a href="#L426">  426</a>                                                                                                                                 Introduction</span>
+<span id="L427"><a href="#L427">  427</a> </span>
+<span id="L428"><a href="#L428">  428</a> Note:</span>
+<span id="L429"><a href="#L429">  429</a>     1.   Performing these commands over DCI is implemented in Simplicity Commander.</span>
+<span id="L430"><a href="#L430">  430</a>     2.   Device challenge is retrieved through the secure unlock command.</span>
+<span id="L431"><a href="#L431">  431</a> </span>
+<span id="L432"><a href="#L432">  432</a> </span>
+<span id="L433"><a href="#L433">  433</a>   2.6       Secure Key Storage</span>
+<span id="L434"><a href="#L434">  434</a> </span>
+<span id="L435"><a href="#L435">  435</a> The SE isolates cryptographic functions and data from the host core. The SE is used to accelerate cryptographic operations as</span>
+<span id="L436"><a href="#L436">  436</a> well as provide a method to securely store keys.</span>
+<span id="L437"><a href="#L437">  437</a> The SE contains OTP key storage slots for three specific keys:</span>
+<span id="L438"><a href="#L438">  438</a> 1. The Public Sign Key, used for Secure Boot and Secure Upgrades</span>
+<span id="L439"><a href="#L439">  439</a> 2. The Public Command Key, used for Secure Debug unlock and tamper disable</span>
+<span id="L440"><a href="#L440">  440</a> 3. The Symmetric OTA Decryption Key, used for Over-The-Air updates</span>
+<span id="L441"><a href="#L441">  441</a> These keys are one-time programmable and are persistent for the lifetime of the device.</span>
+<span id="L442"><a href="#L442">  442</a> </span>
+<span id="L443"><a href="#L443">  443</a> </span>
+<span id="L444"><a href="#L444">  444</a> 2.6.1 Secure Key Storage Users and User-controlled Security Parameters</span>
+<span id="L445"><a href="#L445">  445</a> </span>
+<span id="L446"><a href="#L446">  446</a> The user of this feature is the end product developer who configures the feature using the SE manager APIs mentioned in table 2.8 and</span>
+<span id="L447"><a href="#L447">  447</a> DCI commands through Simplicity Commander.</span>
+<span id="L448"><a href="#L448">  448</a> </span>
+<span id="L449"><a href="#L449">  449</a>                                         Table 2.7. Security Parameters for Secure Key Storage</span>
+<span id="L450"><a href="#L450">  450</a> </span>
+<span id="L451"><a href="#L451">  451</a>  Parameter                             Configuration Options                 Description</span>
+<span id="L452"><a href="#L452">  452</a>  Key Size                              Integer – number of bits              Indicates the size of the key in bits</span>
+<span id="L453"><a href="#L453">  453</a>  Key Type                              Integer – type of key                 Indicates the type of key symmetric or asymmetric</span>
+<span id="L454"><a href="#L454">  454</a>                                        Bitfield – allowed uses for the key   A set of flags indicating the permitted uses for the key, the</span>
+<span id="L455"><a href="#L455">  455</a>  Key Permissions                                                             exportability of the key, and whether the key is in volatile or</span>
+<span id="L456"><a href="#L456">  456</a>                                                                              non-volatile memory</span>
+<span id="L457"><a href="#L457">  457</a>                                        Data structure pointing to the        A pointer to the physical location of the key material</span>
+<span id="L458"><a href="#L458">  458</a>  Key Storage                           physical storage location of the      together with a size parameter indicating the size of the key</span>
+<span id="L459"><a href="#L459">  459</a>                                        key                                   material</span>
+<span id="L460"><a href="#L460">  460</a>                                        Data structure                        An optional 8-byte value which, if set, is required to use the</span>
+<span id="L461"><a href="#L461">  461</a>  Key Password</span>
+<span id="L462"><a href="#L462">  462</a>                                                                              key</span>
+<span id="L463"><a href="#L463">  463</a>                                        Data structure                        For ECC asymmetric keys, a set of data that indicates the</span>
+<span id="L464"><a href="#L464">  464</a>  Key Domain</span>
+<span id="L465"><a href="#L465">  465</a>                                                                              parameters for the curve used</span>
+<span id="L466"><a href="#L466">  466</a> </span>
+<span id="L467"><a href="#L467">  467</a> </span>
+<span id="L468"><a href="#L468">  468</a> </span>
+<span id="L469"><a href="#L469">  469</a> 2.6.2 SE Volatile Storage</span>
+<span id="L470"><a href="#L470">  470</a> </span>
+<span id="L471"><a href="#L471">  471</a> The SE also contains four volatile storage slots for other user keys. These slots are not persistent through a reset. In the</span>
+<span id="L472"><a href="#L472">  472</a> case where a key needs persistent storage, the key must be stored wrapped outside of the SE in non-volatile storage. After a device</span>
+<span id="L473"><a href="#L473">  473</a> reset, the key can be loaded into the SE volatile key storage for usage by index or used in-place (passed to the SE on every requested</span>
+<span id="L474"><a href="#L474">  474</a> operation).</span>
+<span id="L475"><a href="#L475">  475</a> </span>
+<span id="L476"><a href="#L476">  476</a> </span>
+<span id="L477"><a href="#L477">  477</a> 2.6.3 Wrapped Keys</span>
+<span id="L478"><a href="#L478">  478</a> </span>
+<span id="L479"><a href="#L479">  479</a> Without any secure key storage mechanism, the user key stored in non-volatile storage is opened to storage-extraction attacks</span>
+<span id="L480"><a href="#L480">  480</a> (such as gaining access to and downloading device flash), as well as application-level attacks (i.e., taking control of the user application</span>
+<span id="L481"><a href="#L481">  481</a> or privileges in a manner that allows access to the keys).</span>
+<span id="L482"><a href="#L482">  482</a> With Secure Key Storage, a user can only access a key from the SE in a “wrapped” format. In this format, the key is encrypted by a</span>
+<span id="L483"><a href="#L483">  483</a> device-unique root key, only available to the SE. This allows a user to store a key confidentially in non-volatile storage to provide key</span>
+<span id="L484"><a href="#L484">  484</a> persistence. Using Secure Key Storage, the plaintext key is never stored in non-volatile memory, preventing storage-extraction attacks</span>
+<span id="L485"><a href="#L485">  485</a> from obtaining the key. After a device reset, the wrapped key can be loaded from non-volatile storage into the SE. The SE then un-</span>
+<span id="L486"><a href="#L486">  486</a> wraps the key and stores it in one of the key storage slots without ever exposing the plaintext key to the application, which also pre-</span>
+<span id="L487"><a href="#L487">  487</a> vents application-level attacks from exposing the key. To perform cryptographic operations using a wrapped key, the key is referred to</span>
+<span id="L488"><a href="#L488">  488</a> by its identifier. Refer to AN1271 for more details.</span>
+<span id="L489"><a href="#L489">  489</a> </span>
+<span id="L490"><a href="#L490">  490</a> </span>
+<span id="L491"><a href="#L491">  491</a> </span>
+<span id="L492"><a href="#L492">  492</a> </span>
+<span id="L493"><a href="#L493">  493</a>  silabs.com | Building a more connected world.                                                                                   Rev. 0.1 | 8</span>
+<span id="L494"><a href="#L494">  494</a> </span>
+<span id="L495"><a href="#L495">  495</a>                                                                                                                                           AN1504</span>
+<span id="L496"><a href="#L496">  496</a>                                                                                                                                  Introduction</span>
+<span id="L497"><a href="#L497">  497</a> </span>
+<span id="L498"><a href="#L498">  498</a> 2.6.4 Key Slot Unit (KSU)</span>
+<span id="L499"><a href="#L499">  499</a> The KSU module provides local key storage for wrapped keys. The SE can unwrap a wrapped key and place it in the KSU for the ap-</span>
+<span id="L500"><a href="#L500">  500</a> propriate AES engine. Each key contains metadata that controls which AES engine may use it. The host cannot read the contents of</span>
+<span id="L501"><a href="#L501">  501</a> the KSU slots directly, it can only reference the keys using their slot identifiers. KSU slots are volatile, meaning their contents are not</span>
+<span id="L502"><a href="#L502">  502</a> visible when the device is powered off.</span>
+<span id="L503"><a href="#L503">  503</a> Note: DFA countermeasures are only available in the SE cryptographic accelerator, not in the host cryptographic accelerators. Any</span>
+<span id="L504"><a href="#L504">  504</a> operations that should be protected against DFA attacks must be restricted to the SE.</span>
+<span id="L505"><a href="#L505">  505</a> </span>
+<span id="L506"><a href="#L506">  506</a> </span>
+<span id="L507"><a href="#L507">  507</a>                                           Table 2.8. SE Manager APIs for Secure Key Storage</span>
+<span id="L508"><a href="#L508">  508</a> </span>
+<span id="L509"><a href="#L509">  509</a> SE Manager API</span>
+<span id="L510"><a href="#L510">  510</a>     SE Manager API                  Usage</span>
+<span id="L511"><a href="#L511">  511</a>     sl_se_generate_key              Generate a new key and store it either in a volatile HSE storage slot or as a wrapped key.</span>
+<span id="L512"><a href="#L512">  512</a>     sl_se_import_key                Import a plaintext key and store it either in a volatile HSE storage slot or as a wrapped key.</span>
+<span id="L513"><a href="#L513">  513</a>     sl_se_export_key                Export a volatile or wrapped key back to plaintext if allowed. It will fail for a key that has been</span>
+<span id="L514"><a href="#L514">  514</a>                                     flagged as SL_SE_KEY_FLAG_NON_EXPORTABLE.</span>
+<span id="L515"><a href="#L515">  515</a>     sl_se_transfer_key              Transfer a volatile or wrapped key to another storage option (volatile HSE storage slot or a</span>
+<span id="L516"><a href="#L516">  516</a>                                     wrapped key) if allowed.</span>
+<span id="L517"><a href="#L517">  517</a>     sl_se_delete_key                Delete a key from a volatile SE storage slot.</span>
+<span id="L518"><a href="#L518">  518</a>     sl_se_generate_key              Generate a new key and store it either in a volatile HSE storage slot or as a wrapped key.</span>
+<span id="L519"><a href="#L519">  519</a>     sl_se_import_key                Import a plaintext key and store it either in a volatile HSE storage slot or as a wrapped key.</span>
+<span id="L520"><a href="#L520">  520</a>     sl_se_export_key                Export a volatile or wrapped key back to plaintext if allowed. It will fail for a key that has been</span>
+<span id="L521"><a href="#L521">  521</a>                                     flagged as SL_SE_KEY_FLAG_NON_EXPORTABLE.</span>
+<span id="L522"><a href="#L522">  522</a>     sl_export_public_key            Export the public part of an ECC keypair.</span>
+<span id="L523"><a href="#L523">  523</a>     sl_se_validate_key              Validates a key descriptor to determine if all of the required properties for that key type have</span>
+<span id="L524"><a href="#L524">  524</a>                                     been set.</span>
+<span id="L525"><a href="#L525">  525</a>     sl_se_get_storage_size          Returns the required storage size for the given key.</span>
+<span id="L526"><a href="#L526">  526</a>     sl_se_init_otp_key              Provision a key to SE OTP. Used for symmetric and public keys.</span>
+<span id="L527"><a href="#L527">  527</a>     sl_se_read_pubkey               Read out a public key from SE OTP.</span>
+<span id="L528"><a href="#L528">  528</a> </span>
+<span id="L529"><a href="#L529">  529</a> </span>
+<span id="L530"><a href="#L530">  530</a> </span>
+<span id="L531"><a href="#L531">  531</a> </span>
+<span id="L532"><a href="#L532">  532</a>  silabs.com | Building a more connected world.                                                                                    Rev. 0.1 | 9</span>
+<span id="L533"><a href="#L533">  533</a> </span>
+<span id="L534"><a href="#L534">  534</a>                                                                                                                                       AN1504</span>
+<span id="L535"><a href="#L535">  535</a>                                                                                                                                 Introduction</span>
+<span id="L536"><a href="#L536">  536</a> </span>
+<span id="L537"><a href="#L537">  537</a>      2.7      Secure Boot and Root of Trust Secure Loader (RTSL)</span>
+<span id="L538"><a href="#L538">  538</a> </span>
+<span id="L539"><a href="#L539">  539</a> One of the most important criteria for a secure product is to ensure that the firmware that defines the behavior of that product is authentic.</span>
+<span id="L540"><a href="#L540">  540</a> Secure boot ensures that firmware is authentic by verifying the signature of that firmware using a tamper-resistant public key. The firmware</span>
+<span id="L541"><a href="#L541">  541</a> is only allowed to run once it has been verified to be authentic. Another important feature of secure boot is roll-back protection. Firmware</span>
+<span id="L542"><a href="#L542">  542</a> rollbacks should be prevented to mitigate an attacker’s ability to take advantage of vulnerabilities in previous firmware versions. Refer</span>
+<span id="L543"><a href="#L543">  543</a> to AN1218 for more details.</span>
+<span id="L544"><a href="#L544">  544</a> </span>
+<span id="L545"><a href="#L545">  545</a> </span>
+<span id="L546"><a href="#L546">  546</a> 2.7.1 Secure Boot Users and User-controlled Security Parameters</span>
+<span id="L547"><a href="#L547">  547</a> </span>
+<span id="L548"><a href="#L548">  548</a> The user of this feature is the end product developer who configures the feature through the use of the SE manager APIs and DCI com-</span>
+<span id="L549"><a href="#L549">  549</a> mands mentioned in table 2.6.</span>
+<span id="L550"><a href="#L550">  550</a> </span>
+<span id="L551"><a href="#L551">  551</a>                                                  Table 2.9. Secure Boot Security Parameters</span>
+<span id="L552"><a href="#L552">  552</a> </span>
+<span id="L553"><a href="#L553">  553</a>  Parameter                             Configuration options                 Description</span>
+<span id="L554"><a href="#L554">  554</a>  Secure Boot Enable                    Boolean – enable/disable              OTP flag to indicate whether secure boot is enforced or not</span>
+<span id="L555"><a href="#L555">  555</a>                                        Boolean – enable/disable              OTP flag to indicate whether rollback protection of host</span>
+<span id="L556"><a href="#L556">  556</a>  Secure Boot Anti-Rollback</span>
+<span id="L557"><a href="#L557">  557</a>                                                                              firmware is enabled or not</span>
+<span id="L558"><a href="#L558">  558</a>                                        Boolean – enable/disable              OTP flag to indicate whether certificate-based signing of</span>
+<span id="L559"><a href="#L559">  559</a>  Secure Boot Verify Certificate</span>
+<span id="L560"><a href="#L560">  560</a>                                                                              host firmware is required or not</span>
+<span id="L561"><a href="#L561">  561</a>                                        ECC P-256 public key                  User-generated ECC P-256 public key. Used to verify either</span>
+<span id="L562"><a href="#L562">  562</a>                                                                              the host firmware certificate when certificate-based secure</span>
+<span id="L563"><a href="#L563">  563</a>  Secure Boot Public Sign Key</span>
+<span id="L564"><a href="#L564">  564</a>                                                                              boot is used, or the host firmware signature itself when</span>
+<span id="L565"><a href="#L565">  565</a>                                                                              certificate-based secure boot is not used</span>
+<span id="L566"><a href="#L566">  566</a>                                        Proprietary data structure            A certificate containing a version and a public key used to</span>
+<span id="L567"><a href="#L567">  567</a>  Secure Boot Certificate                                                     verify host firmware signature. This is injected into the host</span>
+<span id="L568"><a href="#L568">  568</a>                                                                              firmware image binary</span>
+<span id="L569"><a href="#L569">  569</a>                                        ECDSA signature                       User-generated signature created with ECDSA on ECC P-</span>
+<span id="L570"><a href="#L570">  570</a>  Host Firmware Signature                                                     256 curve with the user’s private signing key. Injected into</span>
+<span id="L571"><a href="#L571">  571</a>                                                                              the host firmware image binary</span>
+<span id="L572"><a href="#L572">  572</a> </span>
+<span id="L573"><a href="#L573">  573</a>                                                  Table 2.10. SE Manager APIs for Secure Boot</span>
+<span id="L574"><a href="#L574">  574</a> </span>
+<span id="L575"><a href="#L575">  575</a>  DCI Command(1,2)              SE Manager API                             Usage</span>
+<span id="L576"><a href="#L576">  576</a>                                                                           Provision the configuration settings to OTP. Settings include</span>
+<span id="L577"><a href="#L577">  577</a>                                                                           secure boot enforcement, anti-rollback of host firmware, flash</span>
+<span id="L578"><a href="#L578">  578</a>  Write User Configuration      sl_se_init_otp                             page locking, and tamper response settings. Settings are pro-</span>
+<span id="L579"><a href="#L579">  579</a>                                                                           visioned as a single word. Therefore, all settings must be set in</span>
+<span id="L580"><a href="#L580">  580</a>                                                                           a single operation</span>
+<span id="L581"><a href="#L581">  581</a>  Read User Configuration       sl_se_read_otp                             Read out the OTP settings currently provisioned to the device</span>
+<span id="L582"><a href="#L582">  582</a>                                                                           Read the boot status of the SE. The information retrieved also</span>
+<span id="L583"><a href="#L583">  583</a>  Get Device Status             sl_se_get_status                           includes SE firmware version, state of the debug port lock,</span>
+<span id="L584"><a href="#L584">  584</a>                                                                           tamper status, secure debug configuration</span>
+<span id="L585"><a href="#L585">  585</a>  -                             sl_se_check_se_image                       Validate SE firmware image</span>
+<span id="L586"><a href="#L586">  586</a>  -                             sl_se_apply_se_image                       Apply SE firmware image</span>
+<span id="L587"><a href="#L587">  587</a>  -                             sl_se_get_upgrade_status_se_image          Get upgrade status of SE firmware image</span>
+<span id="L588"><a href="#L588">  588</a>  -                             sl_se_check_host_image                     Validate Host firmware image</span>
+<span id="L589"><a href="#L589">  589</a>  -                             sl_se_apply_host_image                     Apply Host firmware image</span>
+<span id="L590"><a href="#L590">  590</a>                                sl_se_get_upgrade_status_host_im-          Get upgrade status of Host firmware image</span>
+<span id="L591"><a href="#L591">  591</a>  -</span>
+<span id="L592"><a href="#L592">  592</a>                                age</span>
+<span id="L593"><a href="#L593">  593</a> </span>
+<span id="L594"><a href="#L594">  594</a> Note:</span>
+<span id="L595"><a href="#L595">  595</a>            1. Performing these commands over DCI is implemented in Simplicity Commander.</span>
+<span id="L596"><a href="#L596">  596</a>            2. Not all commands exist as both APIs and DCI commands.</span>
+<span id="L597"><a href="#L597">  597</a> </span>
+<span id="L598"><a href="#L598">  598</a> </span>
+<span id="L599"><a href="#L599">  599</a> </span>
+<span id="L600"><a href="#L600">  600</a> </span>
+<span id="L601"><a href="#L601">  601</a>  silabs.com | Building a more connected world.                                                                                 Rev. 0.1 | 10</span>
+<span id="L602"><a href="#L602">  602</a> </span>
+<span id="L603"><a href="#L603">  603</a>                                                                                                                                     AN1504</span>
+<span id="L604"><a href="#L604">  604</a>                                                                                                                               Introduction</span>
+<span id="L605"><a href="#L605">  605</a> </span>
+<span id="L606"><a href="#L606">  606</a> 2.7.2 SE Boot Status</span>
+<span id="L607"><a href="#L607">  607</a> </span>
+<span id="L608"><a href="#L608">  608</a> The SE can be queried through the DCI interface to determine the boot status. Refer to AN1218 section 6 for a full list of the status codes.</span>
+<span id="L609"><a href="#L609">  609</a> </span>
+<span id="L610"><a href="#L610">  610</a> </span>
+<span id="L611"><a href="#L611">  611</a> </span>
+<span id="L612"><a href="#L612">  612</a> </span>
+<span id="L613"><a href="#L613">  613</a>  silabs.com | Building a more connected world.                                                                                Rev. 0.1 | 11</span>
+<span id="L614"><a href="#L614">  614</a> </span>
+<span id="L615"><a href="#L615">  615</a>                                                                                                                                  AN1504</span>
+<span id="L616"><a href="#L616">  616</a>                                                                                                                            Introduction</span>
+<span id="L617"><a href="#L617">  617</a> </span>
+<span id="L618"><a href="#L618">  618</a>   2.8        Cryptographic Acceleration</span>
+<span id="L619"><a href="#L619">  619</a> </span>
+<span id="L620"><a href="#L620">  620</a> </span>
+<span id="L621"><a href="#L621">  621</a> Security Parameters for Cryptographic Acceleration</span>
+<span id="L622"><a href="#L622">  622</a> </span>
+<span id="L623"><a href="#L623">  623</a> Table 2.11. Security Parameters for Cryptographic Algorithms</span>
+<span id="L624"><a href="#L624">  624</a>  Parameter                 Configuration Options                      Description</span>
+<span id="L625"><a href="#L625">  625</a>                            Integer – size depends on algorithm        For ECDSA/EdDDSA algorithms, this is the key used for sign-</span>
+<span id="L626"><a href="#L626">  626</a>  Private Key                                                          ing. For key agreement algorithms, this is the key used to-</span>
+<span id="L627"><a href="#L627">  627</a>                                                                       gether with a peer’s public key for establishing a shared secret.</span>
+<span id="L628"><a href="#L628">  628</a>                                Derived from associated private key    For ECDSA/EdDDSA algorithms, this is the key used for verifi-</span>
+<span id="L629"><a href="#L629">  629</a>                                and elliptic curve                     cation. For key agreement algorithms, this is the key used to-</span>
+<span id="L630"><a href="#L630">  630</a>  Public Key</span>
+<span id="L631"><a href="#L631">  631</a>                                                                       gether with a peer’s private key for establishing a shared se-</span>
+<span id="L632"><a href="#L632">  632</a>                                                                       cret.</span>
+<span id="L633"><a href="#L633">  633</a>                                One of the following:                  A set of parameters that define an elliptic curve. These are</span>
+<span id="L634"><a href="#L634">  634</a>                                    •    P-192                         used to associate a public key with a private key.</span>
+<span id="L635"><a href="#L635">  635</a>  Elliptic Curve</span>
+<span id="L636"><a href="#L636">  636</a>                                    •    P-256</span>
+<span id="L637"><a href="#L637">  637</a>                                    •    Curve25519</span>
+<span id="L638"><a href="#L638">  638</a>                                Key material                           128,192, or 256 bits of key material used for encrypting/de-</span>
+<span id="L639"><a href="#L639">  639</a>  Symmetric Key</span>
+<span id="L640"><a href="#L640">  640</a>                                                                       crypting/authentication.</span>
+<span id="L641"><a href="#L641">  641</a>                                For symmetric algorithms,              The size of the key to be used in AES operations.</span>
+<span id="L642"><a href="#L642">  642</a>  Key Size</span>
+<span id="L643"><a href="#L643">  643</a>                                128, 192, or 256 bits</span>
+<span id="L644"><a href="#L644">  644</a>                                One of the following:                  The cryptographic algorithm to be performed.</span>
+<span id="L645"><a href="#L645">  645</a>                                    •    AES-ECB</span>
+<span id="L646"><a href="#L646">  646</a>                                    •    AES-CFB8</span>
+<span id="L647"><a href="#L647">  647</a>                                    •    AES-CFB128</span>
+<span id="L648"><a href="#L648">  648</a>                                    •    AES-CBC</span>
+<span id="L649"><a href="#L649">  649</a>                                    •    AES-CTR</span>
+<span id="L650"><a href="#L650">  650</a>                                    •    AES-CMAC</span>
+<span id="L651"><a href="#L651">  651</a>  Algorithm                         •    AES-CCM</span>
+<span id="L652"><a href="#L652">  652</a>                                    •    AES-GCM</span>
+<span id="L653"><a href="#L653">  653</a>                                    •    ECDSA</span>
+<span id="L654"><a href="#L654">  654</a>                                    •    EdDSA</span>
+<span id="L655"><a href="#L655">  655</a>                                    •    ECDH</span>
+<span id="L656"><a href="#L656">  656</a>                                    •    SHA1/SHA2/HMAC-AES-</span>
+<span id="L657"><a href="#L657">  657</a>                                         MMO</span>
+<span id="L658"><a href="#L658">  658</a>                                    •    EC-JPAKE</span>
+<span id="L659"><a href="#L659">  659</a>                                    •    HMAC</span>
+<span id="L660"><a href="#L660">  660</a>                                Encrypt or decrypt                     This parameter controls the behavior of algorithms that support</span>
+<span id="L661"><a href="#L661">  661</a>  Operation</span>
+<span id="L662"><a href="#L662">  662</a>                                                                       encryption or decryption through the same API function.</span>
+<span id="L663"><a href="#L663">  663</a>  Nonce                         Data                                   Initialization value for supported cipher algorithms.</span>
+<span id="L664"><a href="#L664">  664</a>                                Integer – allowable values depend on   The length of the nonce passed to the cryptographic algorithm.</span>
+<span id="L665"><a href="#L665">  665</a>  Nonce Length</span>
+<span id="L666"><a href="#L666">  666</a>                                chosen algorithm</span>
+<span id="L667"><a href="#L667">  667</a>  Input Data                    Data                                   The data to be processed by the cryptographic algorithm.</span>
+<span id="L668"><a href="#L668">  668</a>                                Data                                   For supported algorithms, data that is to be used in the genera-</span>
+<span id="L669"><a href="#L669">  669</a>  Associated Data</span>
+<span id="L670"><a href="#L670">  670</a>                                                                       tion of an authentication tag but not encrypted or decrypted.</span>
+<span id="L671"><a href="#L671">  671</a>                                Storage location                       The storage location for the data output by the cryptographic</span>
+<span id="L672"><a href="#L672">  672</a>  Output Data</span>
+<span id="L673"><a href="#L673">  673</a>                                                                       algorithm.</span>
+<span id="L674"><a href="#L674">  674</a>                                Integer – allowable values depend on   The length of the data to be operated on by the cryptographic</span>
+<span id="L675"><a href="#L675">  675</a>  Data Length</span>
+<span id="L676"><a href="#L676">  676</a>                                chosen algorithm                       algorithm. Configurable for all algorithms except AES-ECB.</span>
+<span id="L677"><a href="#L677">  677</a>                                Storage location                       Location where an authentication tag such as a CCM or GCM</span>
+<span id="L678"><a href="#L678">  678</a>  Authentication Tag</span>
+<span id="L679"><a href="#L679">  679</a>                                                                       tag is to be stored.</span>
+<span id="L680"><a href="#L680">  680</a>  Authentication Tag            Integer – allowable values depend on   The length of authentication tag to be generated or verified by</span>
+<span id="L681"><a href="#L681">  681</a>  Length                        chosen algorithm                       the chosen cryptographic algorithm.</span>
+<span id="L682"><a href="#L682">  682</a>  Password                      Data                                   Password for EC-JPAKE.</span>
+<span id="L683"><a href="#L683">  683</a>  Password Length               Integer                                Length of the EC-JPAKE password in bytes.</span>
+<span id="L684"><a href="#L684">  684</a>                                Boolean – client or server             The role for EC-JPAKE. Only values indicating client or server</span>
+<span id="L685"><a href="#L685">  685</a>  Role</span>
+<span id="L686"><a href="#L686">  686</a>                                                                       are allowable.</span>
+<span id="L687"><a href="#L687">  687</a>                                Integer                                The type of hash to use. Supported hashes are SHA1,</span>
+<span id="L688"><a href="#L688">  688</a>  Hash Type</span>
+<span id="L689"><a href="#L689">  689</a>                                                                       SHA2/256/384/512, and HMAC-AES-MMO.</span>
+<span id="L690"><a href="#L690">  690</a> </span>
+<span id="L691"><a href="#L691">  691</a> </span>
+<span id="L692"><a href="#L692">  692</a> </span>
+<span id="L693"><a href="#L693">  693</a> </span>
+<span id="L694"><a href="#L694">  694</a>  silabs.com | Building a more connected world.                                                                             Rev. 0.1 | 12</span>
+<span id="L695"><a href="#L695">  695</a> </span>
+<span id="L696"><a href="#L696">  696</a>                                                                                                                                  AN1504</span>
+<span id="L697"><a href="#L697">  697</a>                                                                                                                            Introduction</span>
+<span id="L698"><a href="#L698">  698</a> </span>
+<span id="L699"><a href="#L699">  699</a> Refer to SE Manager API for more information.</span>
+<span id="L700"><a href="#L700">  700</a> </span>
+<span id="L701"><a href="#L701">  701</a> </span>
+<span id="L702"><a href="#L702">  702</a> 2.8.1 Asymmetric Cryptography</span>
+<span id="L703"><a href="#L703">  703</a> </span>
+<span id="L704"><a href="#L704">  704</a> Asymmetric cryptographic operations, those that operate on public/private keypairs, are always performed by the SE core. The supported</span>
+<span id="L705"><a href="#L705">  705</a> curves and operations are summarized in table 2.12.</span>
+<span id="L706"><a href="#L706">  706</a> </span>
+<span id="L707"><a href="#L707">  707</a>                                              Table 2.12. Supported Curves and Operations</span>
+<span id="L708"><a href="#L708">  708</a> </span>
+<span id="L709"><a href="#L709">  709</a> </span>
+<span id="L710"><a href="#L710">  710</a> </span>
+<span id="L711"><a href="#L711">  711</a>  Curve                                                                Supported Operations</span>
+<span id="L712"><a href="#L712">  712</a> </span>
+<span id="L713"><a href="#L713">  713</a>  P-192,P-256                                                          ECDSA,ECDH, EC-JPAKE</span>
+<span id="L714"><a href="#L714">  714</a> </span>
+<span id="L715"><a href="#L715">  715</a>  Curve25519                                                           ECDH,EdDSA</span>
+<span id="L716"><a href="#L716">  716</a> </span>
+<span id="L717"><a href="#L717">  717</a> </span>
+<span id="L718"><a href="#L718">  718</a> </span>
+<span id="L719"><a href="#L719">  719</a> All operations are available through the mailbox interface. The APIs are summarized in table 2.13.</span>
+<span id="L720"><a href="#L720">  720</a> </span>
+<span id="L721"><a href="#L721">  721</a>                                Table 2.13. SE Manager APIs for Asymmetric Cryptographic Functions</span>
+<span id="L722"><a href="#L722">  722</a> </span>
+<span id="L723"><a href="#L723">  723</a>     SE Manager API                       Usage</span>
+<span id="L724"><a href="#L724">  724</a>     sl_se_ecc_sign                       This function computes Elliptic-Curve Cryptography (ECC) digital signatures</span>
+<span id="L725"><a href="#L725">  725</a>                                           of a message.</span>
+<span id="L726"><a href="#L726">  726</a>     sl_se_ecc_verify                     This function verifies Elliptic-Curve Cryptography (ECC) digital signatures</span>
+<span id="L727"><a href="#L727">  727</a>                                          of a message.</span>
+<span id="L728"><a href="#L728">  728</a>     sl_se_ecdh_com-                      This function computes the shared secret with Elliptic Curve Diffie Hellman</span>
+<span id="L729"><a href="#L729">  729</a>     pute_shared_secret                   (ECDH) algorithm.</span>
+<span id="L730"><a href="#L730">  730</a>     sl_se_ecjpake_check                  Check if an EC J-PAKE context is ready for use.</span>
+<span id="L731"><a href="#L731">  731</a>     sl_se_ecjpake_derive_secret          Derive the shared secret (TLS: Pre-Master Secret).</span>
+<span id="L732"><a href="#L732">  732</a>     sl_se_ecjpake_free                   This clears an EC J-PAKE context and frees any embedded data structure.</span>
+<span id="L733"><a href="#L733">  733</a>     sl_se_ecjpake_init                   Initialize an EC J-PAKE context.</span>
+<span id="L734"><a href="#L734">  734</a>     sl_se_ecjpake_read_round_one         Read and process the first round message (TLS: contents of the Client/ServerHello exten-</span>
+<span id="L735"><a href="#L735">  735</a>                                          sion, excluding extension type and length bytes).</span>
+<span id="L736"><a href="#L736">  736</a>     sl_se_ecjpake_read_round_two         Read and process the second round message (TLS: contents of the Client/Serv-</span>
+<span id="L737"><a href="#L737">  737</a>                                          erKeyExchange).</span>
+<span id="L738"><a href="#L738">  738</a>     sl_se_ecjpake_setup                  Set up an EC J-PAKE context for use.</span>
+<span id="L739"><a href="#L739">  739</a>     sl_se_ecjpake_write_round_one        Generate and write the first round message (TLS: contents of the Client/ServerHello exten-</span>
+<span id="L740"><a href="#L740">  740</a>                                          sion, excluding extension type and length bytes).</span>
+<span id="L741"><a href="#L741">  741</a>     sl_se_ecjpake_write_round_two        Generate and write the second round message (TLS: contents of the Client/Serv-</span>
+<span id="L742"><a href="#L742">  742</a>                                          erKeyExchange).</span>
+<span id="L743"><a href="#L743">  743</a> </span>
+<span id="L744"><a href="#L744">  744</a> </span>
+<span id="L745"><a href="#L745">  745</a> </span>
+<span id="L746"><a href="#L746">  746</a> </span>
+<span id="L747"><a href="#L747">  747</a>  silabs.com | Building a more connected world.                                                                             Rev. 0.1 | 13</span>
+<span id="L748"><a href="#L748">  748</a> </span>
+<span id="L749"><a href="#L749">  749</a>                                                                                                                                 AN1504</span>
+<span id="L750"><a href="#L750">  750</a>                                                                                                                           Introduction</span>
+<span id="L751"><a href="#L751">  751</a> </span>
+<span id="L752"><a href="#L752">  752</a> 2.8.2 Symmetric Cryptography</span>
+<span id="L753"><a href="#L753">  753</a> Symmetric cryptographic operations such as AES and hash operations can be performed by the SE, when high performance on large</span>
+<span id="L754"><a href="#L754">  754</a> blocks with high security is desired or by one of the host cryptographic accelerators. The following symmetric cipher modes are sup-</span>
+<span id="L755"><a href="#L755">  755</a> ported with key sizes of 128/192/256 bits:</span>
+<span id="L756"><a href="#L756">  756</a> </span>
+<span id="L757"><a href="#L757">  757</a>     •    ECB</span>
+<span id="L758"><a href="#L758">  758</a> </span>
+<span id="L759"><a href="#L759">  759</a>     •    CTR</span>
+<span id="L760"><a href="#L760">  760</a> </span>
+<span id="L761"><a href="#L761">  761</a>     •    CBC</span>
+<span id="L762"><a href="#L762">  762</a> </span>
+<span id="L763"><a href="#L763">  763</a>     •    CFB</span>
+<span id="L764"><a href="#L764">  764</a> </span>
+<span id="L765"><a href="#L765">  765</a>     •    CCM</span>
+<span id="L766"><a href="#L766">  766</a> </span>
+<span id="L767"><a href="#L767">  767</a>     •    GCM</span>
+<span id="L768"><a href="#L768">  768</a> </span>
+<span id="L769"><a href="#L769">  769</a>     •    CBC-MAC</span>
+<span id="L770"><a href="#L770">  770</a> The following hashes are supported:</span>
+<span id="L771"><a href="#L771">  771</a> </span>
+<span id="L772"><a href="#L772">  772</a>     •    SHA-1</span>
+<span id="L773"><a href="#L773">  773</a> </span>
+<span id="L774"><a href="#L774">  774</a>     •    SHA-2/256/384/512</span>
+<span id="L775"><a href="#L775">  775</a> </span>
+<span id="L776"><a href="#L776">  776</a>     •    HMAC-AES-MMO</span>
+<span id="L777"><a href="#L777">  777</a> Operations to be performed by the SE use the mailbox interface. The following user-friendly APIs are provided for these operations.</span>
+<span id="L778"><a href="#L778">  778</a> </span>
+<span id="L779"><a href="#L779">  779</a>                                 Table 2.14. SE Manager APIs for Symmetric Cryptographic Functions</span>
+<span id="L780"><a href="#L780">  780</a> </span>
+<span id="L781"><a href="#L781">  781</a> </span>
+<span id="L782"><a href="#L782">  782</a>     SE Manager API                                Usage</span>
+<span id="L783"><a href="#L783">  783</a>     sl_se_aes_crypt_ecb                           AES-ECB block encryption/decryption.</span>
+<span id="L784"><a href="#L784">  784</a>     sl_se_aes_crypt_cbc                           AES-CBC buffer encryption/decryption.</span>
+<span id="L785"><a href="#L785">  785</a>     sl_se_aes_crypt_cfb128                        AES-CFB128 buffer encryption/decryption.</span>
+<span id="L786"><a href="#L786">  786</a>     sl_se_aes_crypt_cfb8                          AES-CFB8 buffer encryption/decryption.</span>
+<span id="L787"><a href="#L787">  787</a>     sl_se_aes_crypt_ctr                           AES-CTR buffer encryption/decryption.</span>
+<span id="L788"><a href="#L788">  788</a>     sl_se_ccm_encrypt_and_tag                     AES-CCM buffer encryption.</span>
+<span id="L789"><a href="#L789">  789</a>     sl_se_ccm_auth_decrypt                        AES-CCM buffer decryption.</span>
+<span id="L790"><a href="#L790">  790</a>     sl_se_ccm_multipart_starts                    Prepare a CCM streaming command context object.</span>
+<span id="L791"><a href="#L791">  791</a>     sl_se_ccm_multipart_update                    This function feeds an input buffer into an ongoing CCM computation.</span>
+<span id="L792"><a href="#L792">  792</a>     sl_se_ccm_multipart_finish                    Finish a CCM streaming operation and return the resulting CCM tag.</span>
+<span id="L793"><a href="#L793">  793</a>     sl_se_gcm_crypt_and_tag                       This function performs GCM encryption or decryption of a buffer.</span>
+<span id="L794"><a href="#L794">  794</a>     sl_se_gcm_auth_decrypt                        This function performs a GCM authenticated decryption of a buffer.</span>
+<span id="L795"><a href="#L795">  795</a>     sl_se_cmac                                    This function calculates the full generic CMAC on the input buffer with</span>
+<span id="L796"><a href="#L796">  796</a>                                                   the provided key.</span>
+<span id="L797"><a href="#L797">  797</a>     sl_se_cmac_multipart_starts                   Prepare a CMAC streaming command context object.</span>
+<span id="L798"><a href="#L798">  798</a>     sl_se_cmac_multipart_update                   This function feeds an input buffer into an ongoing CMAC computation.</span>
+<span id="L799"><a href="#L799">  799</a>     sl_se_cmac_multipart_finish                   Finish a CMAC streaming operation and return the resulting CMAC tag.</span>
+<span id="L800"><a href="#L800">  800</a>     sl_se_gcm_multipart_starts                    Prepare a GCM streaming command context object.</span>
+<span id="L801"><a href="#L801">  801</a>     sl_se_gcm_multipart_update                    This function feeds an input buffer into an ongoing GCM computation.</span>
+<span id="L802"><a href="#L802">  802</a>     sl_se_gcm_multipart_finish                    Finish a GCM streaming operation and return the resulting GCM tag.</span>
+<span id="L803"><a href="#L803">  803</a>     sl_se_hmac                                    Compute an HMAC on a full message.</span>
+<span id="L804"><a href="#L804">  804</a>     sl_se_hmac_multipart_starts                   Prepare an HMAC streaming command context object to be used in subsequent</span>
+<span id="L805"><a href="#L805">  805</a>                                                   HMAC streaming function calls.</span>
+<span id="L806"><a href="#L806">  806</a>     sl_se_hmac_multipart_update                   This function feeds an input buffer into an ongoing HMAC computation.</span>
+<span id="L807"><a href="#L807">  807</a>     sl_se_hmac_multipart_finish                   Finish an HMAC streaming operation and return the resulting HMAC.</span>
+<span id="L808"><a href="#L808">  808</a> </span>
+<span id="L809"><a href="#L809">  809</a> </span>
+<span id="L810"><a href="#L810">  810</a> </span>
+<span id="L811"><a href="#L811">  811</a> </span>
+<span id="L812"><a href="#L812">  812</a>  silabs.com | Building a more connected world.                                                                           Rev. 0.1 | 14</span>
+<span id="L813"><a href="#L813">  813</a> </span>
+<span id="L814"><a href="#L814">  814</a>                                                                                                                                   AN1504</span>
+<span id="L815"><a href="#L815">  815</a>                                                                                                                             Introduction</span>
+<span id="L816"><a href="#L816">  816</a> </span>
+<span id="L817"><a href="#L817">  817</a>      2.9   Countermeasures for Side-channel and Other Physical Attacks</span>
+<span id="L818"><a href="#L818">  818</a> Side channel attacks observe physical quantities such as power consumption to extract information such as secret keys. Physical fault</span>
+<span id="L819"><a href="#L819">  819</a> injection can be used to alter program behavior. Refer to the following section for specific types of fault injection.</span>
+<span id="L820"><a href="#L820">  820</a> </span>
+<span id="L821"><a href="#L821">  821</a> </span>
+<span id="L822"><a href="#L822">  822</a> 2.9.1 Fault Injection</span>
+<span id="L823"><a href="#L823">  823</a> </span>
+<span id="L824"><a href="#L824">  824</a> </span>
+<span id="L825"><a href="#L825">  825</a>              2.9.1.1        Power Supply Glitching</span>
+<span id="L826"><a href="#L826">  826</a> Injecting current into the power supply of a victim device can cause applications to misbehave by altering bits in non-volatile memory.</span>
+<span id="L827"><a href="#L827">  827</a> This type of attack is mitigated using a brown-out detector (BOD) which triggers a configurable automatic response.</span>
+<span id="L828"><a href="#L828">  828</a> </span>
+<span id="L829"><a href="#L829">  829</a> </span>
+<span id="L830"><a href="#L830">  830</a>              2.9.1.2        Electromagnetic Glitching</span>
+<span id="L831"><a href="#L831">  831</a> The presence of an electromagnetic pulse can cause applications to misbehave by altering bits in memory. Glitch detection circuits</span>
+<span id="L832"><a href="#L832">  832</a> detect these fault injections and trigger a configurable automatic response.</span>
+<span id="L833"><a href="#L833">  833</a> </span>
+<span id="L834"><a href="#L834">  834</a> </span>
+<span id="L835"><a href="#L835">  835</a>              2.9.1.3        Temperature Glitching</span>
+<span id="L836"><a href="#L836">  836</a> Applications running on devices operating near their temperature limit may misbehave. A temperature sensor monitors the device tem-</span>
+<span id="L837"><a href="#L837">  837</a> perature and can trigger a configurable automatic tamper response when the temperature is above or below the defined limits.</span>
+<span id="L838"><a href="#L838">  838</a> </span>
+<span id="L839"><a href="#L839">  839</a> </span>
+<span id="L840"><a href="#L840">  840</a>              2.9.1.4        Enclosure Opening</span>
+<span id="L841"><a href="#L841">  841</a> Most attacks in this section require the product&#x27;s enclosure to be opened as a prerequisite. This can be detected with the External Tam-</span>
+<span id="L842"><a href="#L842">  842</a> per Detect (ETAMPDET) module.</span>
+<span id="L843"><a href="#L843">  843</a> </span>
+<span id="L844"><a href="#L844">  844</a> Refer to AN1247 for details on automatic tamper responses.</span>
+<span id="L845"><a href="#L845">  845</a> </span>
+<span id="L846"><a href="#L846">  846</a>                                      Table 2.15. SE Manager APIs for Secure Tamper Responses</span>
+<span id="L847"><a href="#L847">  847</a> </span>
+<span id="L848"><a href="#L848">  848</a>  DCI Command                           SE Manager API                      Usage</span>
+<span id="L849"><a href="#L849">  849</a>                                        sl_se_init_otp                      Initialize SE OTP configuration (including tamper configura-</span>
+<span id="L850"><a href="#L850">  850</a>  Write User Configuration</span>
+<span id="L851"><a href="#L851">  851</a>                                                                            tion on HSE-SVH devices).</span>
+<span id="L852"><a href="#L852">  852</a>                                        sl_se_read_otp                      Read SE OTP configuration (including tamper configuration</span>
+<span id="L853"><a href="#L853">  853</a>  Read User Configuration</span>
+<span id="L854"><a href="#L854">  854</a>                                                                            on HSE-SVH devices).</span>
+<span id="L855"><a href="#L855">  855</a>  Generate Access Certificate           sl_se_get_serialnumber              Read out the serial number (16 bytes) of the HSE device.</span>
+<span id="L856"><a href="#L856">  856</a>                                        sl_se_get_challenge                 Read out the current challenge value (16 bytes) for tamper</span>
+<span id="L857"><a href="#L857">  857</a>  Roll Challenge</span>
+<span id="L858"><a href="#L858">  858</a>                                                                            disable.</span>
+<span id="L859"><a href="#L859">  859</a>                                        sl_se_get_status                    Read the current HSE status (including recorded tamper</span>
+<span id="L860"><a href="#L860">  860</a>  Get Device Status</span>
+<span id="L861"><a href="#L861">  861</a>                                                                            status on HSE-SVH devices).</span>
+<span id="L862"><a href="#L862">  862</a>                                        sl_se_get_tamper_reset_cause        Read the cached value of the EMU-&gt;TAMPERRSTCAUSE</span>
+<span id="L863"><a href="#L863">  863</a>  -</span>
+<span id="L864"><a href="#L864">  864</a>                                                                            register after a tamper reset.</span>
+<span id="L865"><a href="#L865">  865</a>                                        sl_se_disable_tamper                Temporarily disable tamper configuration using the Disable</span>
+<span id="L866"><a href="#L866">  866</a>  -</span>
+<span id="L867"><a href="#L867">  867</a>                                                                            Tamper Token.</span>
+<span id="L868"><a href="#L868">  868</a>                                        sl_se_get_reset_cause               Read the EMU-&gt;RSTCAUSE register from HSE devices af-</span>
+<span id="L869"><a href="#L869">  869</a>  -</span>
+<span id="L870"><a href="#L870">  870</a>                                                                            ter a tamper reset.</span>
+<span id="L871"><a href="#L871">  871</a>                                        sl_se_get_tamper_reset_cause        Read the cached value of the EMU-&gt;TAMPERRSTCAUSE</span>
+<span id="L872"><a href="#L872">  872</a>  -</span>
+<span id="L873"><a href="#L873">  873</a>                                                                            register after a tamper reset.</span>
+<span id="L874"><a href="#L874">  874</a>                                        sl_se_enter_active_mode             Force the SE to remain active to enable the detection of</span>
+<span id="L875"><a href="#L875">  875</a>  -</span>
+<span id="L876"><a href="#L876">  876</a>                                                                            glitch tamper events on the host Cortex-M33 core.</span>
+<span id="L877"><a href="#L877">  877</a> </span>
+<span id="L878"><a href="#L878">  878</a> </span>
+<span id="L879"><a href="#L879">  879</a> </span>
+<span id="L880"><a href="#L880">  880</a> </span>
+<span id="L881"><a href="#L881">  881</a>  silabs.com | Building a more connected world.                                                                              Rev. 0.1 | 15</span>
+<span id="L882"><a href="#L882">  882</a> </span>
+<span id="L883"><a href="#L883">  883</a>                                                                                                                                         AN1504</span>
+<span id="L884"><a href="#L884">  884</a>                                                                                                                                  Introduction</span>
+<span id="L885"><a href="#L885">  885</a> </span>
+<span id="L886"><a href="#L886">  886</a>  -                                     sl_se_exit_active_mode                  Exit active mode and allow the SE to sleep when not per-</span>
+<span id="L887"><a href="#L887">  887</a>                                                                                forming operations. This will prevent the detection of glitch</span>
+<span id="L888"><a href="#L888">  888</a>                                                                                tamper events when the SE is sleeping. This API should</span>
+<span id="L889"><a href="#L889">  889</a>                                                                                only be used if active mode was entered by calling</span>
+<span id="L890"><a href="#L890">  890</a>                                                                                sl_se_enter_active_mode. If active mode is set through a</span>
+<span id="L891"><a href="#L891">  891</a>                                                                                DCI command, it can only be disabled through a DCI com-</span>
+<span id="L892"><a href="#L892">  892</a>                                                                                mand.</span>
+<span id="L893"><a href="#L893">  893</a> </span>
+<span id="L894"><a href="#L894">  894</a> Note:</span>
+<span id="L895"><a href="#L895">  895</a>         1. Performing these commands over DCI is implemented in Simplicity Commander.</span>
+<span id="L896"><a href="#L896">  896</a>         2. Not all commands exist as both APIs and DCI commands.</span>
+<span id="L897"><a href="#L897">  897</a> </span>
+<span id="L898"><a href="#L898">  898</a> </span>
+<span id="L899"><a href="#L899">  899</a> 2.9.2 Differential Power Analysis (DPA)</span>
+<span id="L900"><a href="#L900">  900</a> Observing the power consumption of a device may leak information. DPA attacks are mitigated by “blinding” the power consumption of</span>
+<span id="L901"><a href="#L901">  901</a> the device in a randomized pattern. DPA countermeasures are always on and cannot be disabled.</span>
+<span id="L902"><a href="#L902">  902</a> </span>
+<span id="L903"><a href="#L903">  903</a> </span>
+<span id="L904"><a href="#L904">  904</a> 2.9.3 Differential Fault Analysis (DFA)</span>
+<span id="L905"><a href="#L905">  905</a> Injecting faults during cryptographic operations may leak information about the internal state of the cryptographic accelerator. DFA at-</span>
+<span id="L906"><a href="#L906">  906</a> tacks are mitigated by performing the same cryptographic operation more than once to compare the results. DFA countermeasures are</span>
+<span id="L907"><a href="#L907">  907</a> always on and cannot be disabled.</span>
+<span id="L908"><a href="#L908">  908</a> </span>
+<span id="L909"><a href="#L909">  909</a> </span>
+<span id="L910"><a href="#L910">  910</a> 2.9.4 Secure Tamper Response User-controlled Security Parameters</span>
+<span id="L911"><a href="#L911">  911</a> </span>
+<span id="L912"><a href="#L912">  912</a>                                       Table 2.16. Secure Tamper Response Security Parameters</span>
+<span id="L913"><a href="#L913">  913</a> </span>
+<span id="L914"><a href="#L914">  914</a> </span>
+<span id="L915"><a href="#L915">  915</a>  Parameter                     Configuration options                        Description</span>
+<span id="L916"><a href="#L916">  916</a>                                Integer between 0 - 7                        Determines the filter period. A tamper event is triggered if a</span>
+<span id="L917"><a href="#L917">  917</a>                                                                             number of filtered tamper events equal to or greater than the fil-</span>
+<span id="L918"><a href="#L918">  918</a>  Filter Period</span>
+<span id="L919"><a href="#L919">  919</a>                                                                             ter threshold occurs within the time determined by the filter pe-</span>
+<span id="L920"><a href="#L920">  920</a>                                                                             riod. Filter period is 32 ms *2n</span>
+<span id="L921"><a href="#L921">  921</a>                                Integer between 0 – 31                       Determines the number of events required to trigger a filtered</span>
+<span id="L922"><a href="#L922">  922</a>  Filter Threshold</span>
+<span id="L923"><a href="#L923">  923</a>                                                                             tamper. Threshold = 256/2n</span>
+<span id="L924"><a href="#L924">  924</a>                                Integer between 0 - 255                      Determines the number of times the device is reset due to a</span>
+<span id="L925"><a href="#L925">  925</a>  Reset Threshold                                                            tamper before entering debug mode. Setting to “0” means</span>
+<span id="L926"><a href="#L926">  926</a>                                                                             never enter debug mode.</span>
+<span id="L927"><a href="#L927">  927</a>                                Boolean – enable/disable                     Determines whether tamper detection is active while the device</span>
+<span id="L928"><a href="#L928">  928</a>  Active During Sleep</span>
+<span id="L929"><a href="#L929">  929</a>                                                                             is in sleep mode</span>
+<span id="L930"><a href="#L930">  930</a>  Digital Glitch Always On      Boolean – enable/disable                     Determines whether glitch detection is always active</span>
+<span id="L931"><a href="#L931">  931</a>  Crypto Error                  One of Reset or erase OTP                    Tamper source automatic response</span>
+<span id="L932"><a href="#L932">  932</a>                                One of Ignore, filter, interrupt, reset or</span>
+<span id="L933"><a href="#L933">  933</a>  DCI Authorization</span>
+<span id="L934"><a href="#L934">  934</a>                                erase OTP</span>
+<span id="L935"><a href="#L935">  935</a>  Decouple Brownout De-         One of Reset or erase OTP</span>
+<span id="L936"><a href="#L936">  936</a>  tect</span>
+<span id="L937"><a href="#L937">  937</a>                                One of Ignore, filter, interrupt, reset or</span>
+<span id="L938"><a href="#L938">  938</a>  DPLL Fail</span>
+<span id="L939"><a href="#L939">  939</a>                                erase OTP</span>
+<span id="L940"><a href="#L940">  940</a>                                One of Ignore, filter, interrupt, reset or</span>
+<span id="L941"><a href="#L941">  941</a>  External Tamper Detect</span>
+<span id="L942"><a href="#L942">  942</a>                                erase OTP</span>
+<span id="L943"><a href="#L943">  943</a>                                One of Ignore, filter, interrupt, reset or</span>
+<span id="L944"><a href="#L944">  944</a>  Filter Counter</span>
+<span id="L945"><a href="#L945">  945</a>                                erase OTP</span>
+<span id="L946"><a href="#L946">  946</a>                                One of Ignore, filter, interrupt, reset or</span>
+<span id="L947"><a href="#L947">  947</a>  Glitch Detector</span>
+<span id="L948"><a href="#L948">  948</a>                                erase OTP</span>
+<span id="L949"><a href="#L949">  949</a>                                One of Ignore, filter, interrupt, reset or</span>
+<span id="L950"><a href="#L950">  950</a>  KSU 1-bit ECC Error</span>
+<span id="L951"><a href="#L951">  951</a>                                erase OTP</span>
+<span id="L952"><a href="#L952">  952</a>  KSU 2-bit ECC Error           One of Reset or erase OTP</span>
+<span id="L953"><a href="#L953">  953</a>  L2 ICACHE Parity Error        One of Reset or erase OTP</span>
+<span id="L954"><a href="#L954">  954</a> </span>
+<span id="L955"><a href="#L955">  955</a> </span>
+<span id="L956"><a href="#L956">  956</a> </span>
+<span id="L957"><a href="#L957">  957</a> </span>
+<span id="L958"><a href="#L958">  958</a>  silabs.com | Building a more connected world.                                                                                   Rev. 0.1 | 16</span>
+<span id="L959"><a href="#L959">  959</a> </span>
+<span id="L960"><a href="#L960">  960</a>                                                                                  AN1504</span>
+<span id="L961"><a href="#L961">  961</a>                                                                            Introduction</span>
+<span id="L962"><a href="#L962">  962</a> </span>
+<span id="L963"><a href="#L963">  963</a>                               One of Ignore, filter, interrupt, reset or</span>
+<span id="L964"><a href="#L964">  964</a> Mailbox Authorization</span>
+<span id="L965"><a href="#L965">  965</a>                               erase OTP</span>
+<span id="L966"><a href="#L966">  966</a> OTP Alarm                     One of Reset or erase OTP</span>
+<span id="L967"><a href="#L967">  967</a>                               One of Ignore, filter, interrupt, reset or</span>
+<span id="L968"><a href="#L968">  968</a> PRS0</span>
+<span id="L969"><a href="#L969">  969</a>                               erase OTP</span>
+<span id="L970"><a href="#L970">  970</a>                               One of Ignore, filter, interrupt, reset or</span>
+<span id="L971"><a href="#L971">  971</a> PRS1</span>
+<span id="L972"><a href="#L972">  972</a>                               erase OTP</span>
+<span id="L973"><a href="#L973">  973</a>                               One of Ignore, filter, interrupt, reset or</span>
+<span id="L974"><a href="#L974">  974</a> PRS2</span>
+<span id="L975"><a href="#L975">  975</a>                               erase OTP</span>
+<span id="L976"><a href="#L976">  976</a> QSPI Reseed Error</span>
+<span id="L977"><a href="#L977">  977</a>                               One of Ignore, filter, interrupt, reset or</span>
+<span id="L978"><a href="#L978">  978</a> Secure Boot Fail</span>
+<span id="L979"><a href="#L979">  979</a>                               erase OTP</span>
+<span id="L980"><a href="#L980">  980</a> Secure Lock Error             One of Reset or erase OTP</span>
+<span id="L981"><a href="#L981">  981</a> Selftest Error                One of Reset or erase OTP</span>
+<span id="L982"><a href="#L982">  982</a> SE Assert                     One of Reset or erase OTP</span>
+<span id="L983"><a href="#L983">  983</a> SE CPU Major Fault            One of Reset or erase OTP</span>
+<span id="L984"><a href="#L984">  984</a> SE ICACHE Error               One of Reset or erase OTP</span>
+<span id="L985"><a href="#L985">  985</a>                               One of Ignore, filter, interrupt, reset or</span>
+<span id="L986"><a href="#L986">  986</a> SE RAM ECC 1-bit Error</span>
+<span id="L987"><a href="#L987">  987</a>                               erase OTP</span>
+<span id="L988"><a href="#L988">  988</a> SE RAM ECC 2-bit Error        One of Reset or erase OTP</span>
+<span id="L989"><a href="#L989">  989</a> SE Watchdog                   One of Reset or erase OTP</span>
+<span id="L990"><a href="#L990">  990</a>                               One of Ignore, filter, interrupt, reset or</span>
+<span id="L991"><a href="#L991">  991</a> SOC PLL Fail</span>
+<span id="L992"><a href="#L992">  992</a>                               erase OTP</span>
+<span id="L993"><a href="#L993">  993</a>                               One of Ignore, filter, interrupt, reset or</span>
+<span id="L994"><a href="#L994">  994</a> Temperature Sensor</span>
+<span id="L995"><a href="#L995">  995</a>                               erase OTP</span>
+<span id="L996"><a href="#L996">  996</a>                               One of Ignore, filter, interrupt, reset or</span>
+<span id="L997"><a href="#L997">  997</a> TRNG Monitor</span>
+<span id="L998"><a href="#L998">  998</a>                               erase OTP</span>
+<span id="L999"><a href="#L999">  999</a> </span>
+<span id="L1000"><a href="#L1000"> 1000</a> </span>
+<span id="L1001"><a href="#L1001"> 1001</a> </span>
+<span id="L1002"><a href="#L1002"> 1002</a> </span>
+<span id="L1003"><a href="#L1003"> 1003</a> silabs.com | Building a more connected world.                              Rev. 0.1 | 17</span>
+<span id="L1004"><a href="#L1004"> 1004</a> </span>
+<span id="L1005"><a href="#L1005"> 1005</a>                                                                                                                             AN1504</span>
+<span id="L1006"><a href="#L1006"> 1006</a>                                                                                                                          Examples</span>
+<span id="L1007"><a href="#L1007"> 1007</a> </span>
+<span id="L1008"><a href="#L1008"> 1008</a> 3     Examples</span>
+<span id="L1009"><a href="#L1009"> 1009</a> </span>
+<span id="L1010"><a href="#L1010"> 1010</a> </span>
+<span id="L1011"><a href="#L1011"> 1011</a>     3.1       Provisioning for Security</span>
+<span id="L1012"><a href="#L1012"> 1012</a> </span>
+<span id="L1013"><a href="#L1013"> 1013</a> </span>
+<span id="L1014"><a href="#L1014"> 1014</a>       1.   Run the following command to generate keypairs for secure boot and secure debug:</span>
+<span id="L1015"><a href="#L1015"> 1015</a> </span>
+<span id="L1016"><a href="#L1016"> 1016</a> </span>
+<span id="L1017"><a href="#L1017"> 1017</a> </span>
+<span id="L1018"><a href="#L1018"> 1018</a>     commander util genkey --type ecc-p256 --privkey sign_key.pem --pubkey sign_pubkey.pem</span>
+<span id="L1019"><a href="#L1019"> 1019</a> </span>
+<span id="L1020"><a href="#L1020"> 1020</a> </span>
+<span id="L1021"><a href="#L1021"> 1021</a> </span>
+<span id="L1022"><a href="#L1022"> 1022</a>     Generating ECC P256 key pair...</span>
+<span id="L1023"><a href="#L1023"> 1023</a>     Writing private key file in PEM format to sign_key.pem</span>
+<span id="L1024"><a href="#L1024"> 1024</a>     Writing public key file in PEM format to sign_pubkey.pem</span>
+<span id="L1025"><a href="#L1025"> 1025</a>     DONE</span>
+<span id="L1026"><a href="#L1026"> 1026</a> </span>
+<span id="L1027"><a href="#L1027"> 1027</a> </span>
+<span id="L1028"><a href="#L1028"> 1028</a> </span>
+<span id="L1029"><a href="#L1029"> 1029</a> </span>
+<span id="L1030"><a href="#L1030"> 1030</a>     commander util genkey --type ecc-p256 --privkey command_key.pem --pubkey command_pubkey.pem</span>
+<span id="L1031"><a href="#L1031"> 1031</a> </span>
+<span id="L1032"><a href="#L1032"> 1032</a> </span>
+<span id="L1033"><a href="#L1033"> 1033</a> </span>
+<span id="L1034"><a href="#L1034"> 1034</a>     Generating ECC P256 key pair...</span>
+<span id="L1035"><a href="#L1035"> 1035</a>     Writing private key file in PEM format to command_key.pem</span>
+<span id="L1036"><a href="#L1036"> 1036</a>     Writing public key file in PEM format to command_pubkey.pem</span>
+<span id="L1037"><a href="#L1037"> 1037</a>     DONE</span>
+<span id="L1038"><a href="#L1038"> 1038</a> </span>
+<span id="L1039"><a href="#L1039"> 1039</a> </span>
+<span id="L1040"><a href="#L1040"> 1040</a> </span>
+<span id="L1041"><a href="#L1041"> 1041</a> </span>
+<span id="L1042"><a href="#L1042"> 1042</a>       2.   Provision the Public Sign Key in Simplicity Commander.</span>
+<span id="L1043"><a href="#L1043"> 1043</a> </span>
+<span id="L1044"><a href="#L1044"> 1044</a> To write the Public Sign Key to the device, run the command:</span>
+<span id="L1045"><a href="#L1045"> 1045</a> </span>
+<span id="L1046"><a href="#L1046"> 1046</a> </span>
+<span id="L1047"><a href="#L1047"> 1047</a> </span>
+<span id="L1048"><a href="#L1048"> 1048</a> </span>
+<span id="L1049"><a href="#L1049"> 1049</a>     commander security writekey --sign sign_pubkey.pem --device SIMG301M104LIH --serialno 440048205</span>
+<span id="L1050"><a href="#L1050"> 1050</a> </span>
+<span id="L1051"><a href="#L1051"> 1051</a> </span>
+<span id="L1052"><a href="#L1052"> 1052</a> </span>
+<span id="L1053"><a href="#L1053"> 1053</a>     Device has serial number 000000000000000014b457fffe045a8e</span>
+<span id="L1054"><a href="#L1054"> 1054</a>     ================================================================================</span>
+<span id="L1055"><a href="#L1055"> 1055</a>     Please look through any warnings before proceeding.</span>
+<span id="L1056"><a href="#L1056"> 1056</a>     THIS IS A ONE-TIME command, all code to be run on the device must be signed by this key.</span>
+<span id="L1057"><a href="#L1057"> 1057</a>     Type &#x27;continue&#x27; and hit enter to proceed or Ctrl-C to abort:</span>
+<span id="L1058"><a href="#L1058"> 1058</a>     ================================================================================</span>
+<span id="L1059"><a href="#L1059"> 1059</a>     continue</span>
+<span id="L1060"><a href="#L1060"> 1060</a>     DONE</span>
+<span id="L1061"><a href="#L1061"> 1061</a> </span>
+<span id="L1062"><a href="#L1062"> 1062</a> </span>
+<span id="L1063"><a href="#L1063"> 1063</a> </span>
+<span id="L1064"><a href="#L1064"> 1064</a> </span>
+<span id="L1065"><a href="#L1065"> 1065</a> where sign_pubkey.pem is the Public Sign Key in Privacy Enhanced Mail (PEM) format. A third party cannot change this setting once it</span>
+<span id="L1066"><a href="#L1066"> 1066</a> has been set.</span>
+<span id="L1067"><a href="#L1067"> 1067</a> </span>
+<span id="L1068"><a href="#L1068"> 1068</a> </span>
+<span id="L1069"><a href="#L1069"> 1069</a> </span>
+<span id="L1070"><a href="#L1070"> 1070</a> </span>
+<span id="L1071"><a href="#L1071"> 1071</a>     silabs.com | Building a more connected world.                                                                     Rev. 0.1 | 18</span>
+<span id="L1072"><a href="#L1072"> 1072</a> </span>
+<span id="L1073"><a href="#L1073"> 1073</a>                                                                                                                          AN1504</span>
+<span id="L1074"><a href="#L1074"> 1074</a>                                                                                                                      Examples</span>
+<span id="L1075"><a href="#L1075"> 1075</a> </span>
+<span id="L1076"><a href="#L1076"> 1076</a>     3.   Provisioning the Public Command Key in Simplicity Commander</span>
+<span id="L1077"><a href="#L1077"> 1077</a> </span>
+<span id="L1078"><a href="#L1078"> 1078</a>           To write the Public Command Key to the device, run the command:</span>
+<span id="L1079"><a href="#L1079"> 1079</a> </span>
+<span id="L1080"><a href="#L1080"> 1080</a> </span>
+<span id="L1081"><a href="#L1081"> 1081</a> </span>
+<span id="L1082"><a href="#L1082"> 1082</a>  commander       security       writekey         --command   command_pubkey.pem      --device   SiMG301M104LIH--serialno</span>
+<span id="L1083"><a href="#L1083"> 1083</a>  440048205</span>
+<span id="L1084"><a href="#L1084"> 1084</a> </span>
+<span id="L1085"><a href="#L1085"> 1085</a> </span>
+<span id="L1086"><a href="#L1086"> 1086</a>  Device has serial number 000000000000000014b457fffe045a8e</span>
+<span id="L1087"><a href="#L1087"> 1087</a>  ================================================================================</span>
+<span id="L1088"><a href="#L1088"> 1088</a>  Please look through any warnings before proceeding.</span>
+<span id="L1089"><a href="#L1089"> 1089</a>  THIS IS A ONE-TIME command, all code to be run on the device must be signed by this key.</span>
+<span id="L1090"><a href="#L1090"> 1090</a>  Type &#x27;continue&#x27; and hit enter to proceed or Ctrl-C to abort:</span>
+<span id="L1091"><a href="#L1091"> 1091</a>  ================================================================================</span>
+<span id="L1092"><a href="#L1092"> 1092</a>  continue</span>
+<span id="L1093"><a href="#L1093"> 1093</a>  DONE</span>
+<span id="L1094"><a href="#L1094"> 1094</a> </span>
+<span id="L1095"><a href="#L1095"> 1095</a> </span>
+<span id="L1096"><a href="#L1096"> 1096</a>           where command_pubkey.pem is the Public Command Key in PEM format. A third party cannot change this setting once it has</span>
+<span id="L1097"><a href="#L1097"> 1097</a>           been set.</span>
+<span id="L1098"><a href="#L1098"> 1098</a> </span>
+<span id="L1099"><a href="#L1099"> 1099</a> </span>
+<span id="L1100"><a href="#L1100"> 1100</a> </span>
+<span id="L1101"><a href="#L1101"> 1101</a>     4.   Provisioning the GBL Decryption Key</span>
+<span id="L1102"><a href="#L1102"> 1102</a> </span>
+<span id="L1103"><a href="#L1103"> 1103</a>          To generate the text file for the GBL Decryption Key, run the command:</span>
+<span id="L1104"><a href="#L1104"> 1104</a> </span>
+<span id="L1105"><a href="#L1105"> 1105</a>  commander util genkey --type aes-ccm --outfile aes_key.txt</span>
+<span id="L1106"><a href="#L1106"> 1106</a> </span>
+<span id="L1107"><a href="#L1107"> 1107</a> </span>
+<span id="L1108"><a href="#L1108"> 1108</a>  Using Windows&#x27; Cryptographic random number generator</span>
+<span id="L1109"><a href="#L1109"> 1109</a>  DONE</span>
+<span id="L1110"><a href="#L1110"> 1110</a> </span>
+<span id="L1111"><a href="#L1111"> 1111</a> </span>
+<span id="L1112"><a href="#L1112"> 1112</a> where aes_key.txt contains the randomly generated AES-128 key.</span>
+<span id="L1113"><a href="#L1113"> 1113</a> </span>
+<span id="L1114"><a href="#L1114"> 1114</a>      To write the GBL Decryption Key to the HSE device, run the command:</span>
+<span id="L1115"><a href="#L1115"> 1115</a> </span>
+<span id="L1116"><a href="#L1116"> 1116</a> </span>
+<span id="L1117"><a href="#L1117"> 1117</a> </span>
+<span id="L1118"><a href="#L1118"> 1118</a>  commander security writekey --decrypt aes_key.txt --device                       SiMG301M104LIH--serialno 440048205</span>
+<span id="L1119"><a href="#L1119"> 1119</a> </span>
+<span id="L1120"><a href="#L1120"> 1120</a> </span>
+<span id="L1121"><a href="#L1121"> 1121</a> </span>
+<span id="L1122"><a href="#L1122"> 1122</a> </span>
+<span id="L1123"><a href="#L1123"> 1123</a>  Device has serial number 000000000000000014b457fffe045a8e</span>
+<span id="L1124"><a href="#L1124"> 1124</a>  ================================================================================</span>
+<span id="L1125"><a href="#L1125"> 1125</a>  Please look through any warnings before proceeding.</span>
+<span id="L1126"><a href="#L1126"> 1126</a>  THIS IS A ONE-TIME command, any encrypting of GBL files must be done with this key.</span>
+<span id="L1127"><a href="#L1127"> 1127</a>  Type &#x27;continue&#x27; and hit enter to proceed or Ctrl-C to abort:</span>
+<span id="L1128"><a href="#L1128"> 1128</a>  ================================================================================</span>
+<span id="L1129"><a href="#L1129"> 1129</a>  continue</span>
+<span id="L1130"><a href="#L1130"> 1130</a>  DONE</span>
+<span id="L1131"><a href="#L1131"> 1131</a> </span>
+<span id="L1132"><a href="#L1132"> 1132</a> </span>
+<span id="L1133"><a href="#L1133"> 1133</a> </span>
+<span id="L1134"><a href="#L1134"> 1134</a> </span>
+<span id="L1135"><a href="#L1135"> 1135</a>  silabs.com | Building a more connected world.                                                                     Rev. 0.1 | 19</span>
+<span id="L1136"><a href="#L1136"> 1136</a> </span>
+<span id="L1137"><a href="#L1137"> 1137</a>                                                                                                                                     AN1504</span>
+<span id="L1138"><a href="#L1138"> 1138</a>                                                                                                                                 Examples</span>
+<span id="L1139"><a href="#L1139"> 1139</a> </span>
+<span id="L1140"><a href="#L1140"> 1140</a> 3.2       Enabling Secure Boot and Tamper Configuration</span>
+<span id="L1141"><a href="#L1141"> 1141</a> </span>
+<span id="L1142"><a href="#L1142"> 1142</a>         The Secure Boot feature verifies the integrity and authenticity of the host application before allowing it to execute. Enabling this</span>
+<span id="L1143"><a href="#L1143"> 1143</a>         feature is IRREVERSIBLE, which means once enabled, Secure Boot can no longer be disabled throughout the life of the device.</span>
+<span id="L1144"><a href="#L1144"> 1144</a>         The Secure Boot settings are written to the one-time-programmable (OTP) memory. They cannot be changed once pro-</span>
+<span id="L1145"><a href="#L1145"> 1145</a>         grammed. The anti-tamper configuration is provisioned with Secure Boot settings. The anti-tamper configuration determines</span>
+<span id="L1146"><a href="#L1146"> 1146</a>         the response from the device if a tamper event occurs.</span>
+<span id="L1147"><a href="#L1147"> 1147</a> </span>
+<span id="L1148"><a href="#L1148"> 1148</a> </span>
+<span id="L1149"><a href="#L1149"> 1149</a>         Note:</span>
+<span id="L1150"><a href="#L1150"> 1150</a>         The user_configuration.json is a JSON file that contains the desired Secure Boot settings and anti-tamper configuration. Use</span>
+<span id="L1151"><a href="#L1151"> 1151</a>         the following command on the target device (e.g., SiMG301M104LIH) to generate a default configuration file. The content of the</span>
+<span id="L1152"><a href="#L1152"> 1152</a>         JSON file is device-dependent (--device &lt;device name&gt;).</span>
+<span id="L1153"><a href="#L1153"> 1153</a> </span>
+<span id="L1154"><a href="#L1154"> 1154</a>         The security genconfig command above generates a generic configuration file for SiMG301M104LIH consisting of the properties</span>
+<span id="L1155"><a href="#L1155"> 1155</a>         listed in Table 3.1 Secure Boot Items (mcu_flags) for Series 3 Devices and Table 3.2 Tamper Items for Series 3</span>
+<span id="L1156"><a href="#L1156"> 1156</a>         devices. A text editor can be used to modify the default settings shown below to the desired configuration.</span>
+<span id="L1157"><a href="#L1157"> 1157</a> </span>
+<span id="L1158"><a href="#L1158"> 1158</a> </span>
+<span id="L1159"><a href="#L1159"> 1159</a> commander security genconfig --nostore -o user_configuration.json --device SiMG301M104LIH --seri-</span>
+<span id="L1160"><a href="#L1160"> 1160</a> alno 440048205</span>
+<span id="L1161"><a href="#L1161"> 1161</a> </span>
+<span id="L1162"><a href="#L1162"> 1162</a> </span>
+<span id="L1163"><a href="#L1163"> 1163</a> DONE</span>
+<span id="L1164"><a href="#L1164"> 1164</a> </span>
+<span id="L1165"><a href="#L1165"> 1165</a> </span>
+<span id="L1166"><a href="#L1166"> 1166</a> </span>
+<span id="L1167"><a href="#L1167"> 1167</a> </span>
+<span id="L1168"><a href="#L1168"> 1168</a>                                         Table 3.1. Secure Boot Items (mcu_flags) for Series 3 Devices</span>
+<span id="L1169"><a href="#L1169"> 1169</a> </span>
+<span id="L1170"><a href="#L1170"> 1170</a>                   Name                             Description</span>
+<span id="L1171"><a href="#L1171"> 1171</a>       SECURE_BOOT_ENABLE                           If set, verifies the host image on the Cortex-M33 before releasing the Cortex-</span>
+<span id="L1172"><a href="#L1172"> 1172</a>                                                    M33 from reset.</span>
+<span id="L1173"><a href="#L1173"> 1173</a>       SECURE_BOOT_VERIFY_CERTIFICATE               If set, requires certificate-based signing of the host image.</span>
+<span id="L1174"><a href="#L1174"> 1174</a>       SECURE_BOOT_ANTI_ROLLBACK                    If set, prevents secure upgrading to a host image with a lower version than the</span>
+<span id="L1175"><a href="#L1175"> 1175</a>                                                    image that is currently stored in flash.</span>
+<span id="L1176"><a href="#L1176"> 1176</a> </span>
+<span id="L1177"><a href="#L1177"> 1177</a> </span>
+<span id="L1178"><a href="#L1178"> 1178</a> </span>
+<span id="L1179"><a href="#L1179"> 1179</a> </span>
+<span id="L1180"><a href="#L1180"> 1180</a> silabs.com | Building a more connected world.                                                                                Rev. 0.1 | 20</span>
+<span id="L1181"><a href="#L1181"> 1181</a> </span>
+<span id="L1182"><a href="#L1182"> 1182</a>                                                                                                                AN1504</span>
+<span id="L1183"><a href="#L1183"> 1183</a>                                                                                                            Examples</span>
+<span id="L1184"><a href="#L1184"> 1184</a> </span>
+<span id="L1185"><a href="#L1185"> 1185</a> 3.3     Enabling Anti-Rollback Protection and Certificate-Based Secure Boot</span>
+<span id="L1186"><a href="#L1186"> 1186</a> </span>
+<span id="L1187"><a href="#L1187"> 1187</a>           Enable anti-rollback protection and certificate-based secure boot as follows:</span>
+<span id="L1188"><a href="#L1188"> 1188</a> </span>
+<span id="L1189"><a href="#L1189"> 1189</a>         1. Open the user_config.json file created in the previous step with any text editor.</span>
+<span id="L1190"><a href="#L1190"> 1190</a> </span>
+<span id="L1191"><a href="#L1191"> 1191</a>         2. Change the SECURE_BOOT_VERIFY_CERTIFICATE setting from &#x27;false&#x27; to &#x27;true&#x27; and save the file.</span>
+<span id="L1192"><a href="#L1192"> 1192</a> </span>
+<span id="L1193"><a href="#L1193"> 1193</a> </span>
+<span id="L1194"><a href="#L1194"> 1194</a>  {</span>
+<span id="L1195"><a href="#L1195"> 1195</a>       &quot;OPN&quot;: &quot;SIMG301M104LIH&quot;,</span>
+<span id="L1196"><a href="#L1196"> 1196</a>       &quot;VERSION&quot;: &quot;1.0.0&quot;,</span>
+<span id="L1197"><a href="#L1197"> 1197</a>       &quot;mcu_flags&quot;: {</span>
+<span id="L1198"><a href="#L1198"> 1198</a>          &quot;SECURE_BOOT_ANTI_ROLLBACK&quot;: true,</span>
+<span id="L1199"><a href="#L1199"> 1199</a>          &quot;SECURE_BOOT_ENABLE&quot;: true,</span>
+<span id="L1200"><a href="#L1200"> 1200</a>          &quot;SECURE_BOOT_VERIFY_CERTIFICATE&quot;: true</span>
+<span id="L1201"><a href="#L1201"> 1201</a>       },</span>
+<span id="L1202"><a href="#L1202"> 1202</a>       &quot;tamper_filter&quot;: {</span>
+<span id="L1203"><a href="#L1203"> 1203</a>          &quot;FILTER_PERIOD&quot;: 0,</span>
+<span id="L1204"><a href="#L1204"> 1204</a>          &quot;FILTER_THRESHOLD&quot;: 0,</span>
+<span id="L1205"><a href="#L1205"> 1205</a>          &quot;RESET_THRESHOLD&quot;: 0</span>
+<span id="L1206"><a href="#L1206"> 1206</a>       },</span>
+<span id="L1207"><a href="#L1207"> 1207</a>       &quot;tamper_flags&quot;: {</span>
+<span id="L1208"><a href="#L1208"> 1208</a>          &quot;ALIVE_DURING_SLEEP&quot;: false,</span>
+<span id="L1209"><a href="#L1209"> 1209</a>          &quot;DGLITCH_ALWAYS_ON&quot;: false</span>
+<span id="L1210"><a href="#L1210"> 1210</a>       },</span>
+<span id="L1211"><a href="#L1211"> 1211</a>       &quot;tamper_levels&quot;: {</span>
+<span id="L1212"><a href="#L1212"> 1212</a>          &quot;CRYPTO_ERROR&quot;: 4,</span>
+<span id="L1213"><a href="#L1213"> 1213</a>          &quot;DCI_AUTH&quot;: 0,</span>
+<span id="L1214"><a href="#L1214"> 1214</a>          &quot;DECOUPLE_BOD&quot;: 4,</span>
+<span id="L1215"><a href="#L1215"> 1215</a>          &quot;DPLL_FAIL&quot;: 0,</span>
+<span id="L1216"><a href="#L1216"> 1216</a>          &quot;ETAMPDET&quot;: 0,</span>
+<span id="L1217"><a href="#L1217"> 1217</a>          &quot;FILTER_COUNTER&quot;: 0,</span>
+<span id="L1218"><a href="#L1218"> 1218</a>          &quot;GLITCH_DETECTOR&quot;: 0,</span>
+<span id="L1219"><a href="#L1219"> 1219</a>          &quot;KSU_1_BIT_ECC_ERROR&quot;: 0,</span>
+<span id="L1220"><a href="#L1220"> 1220</a>          &quot;KSU_2_BIT_ECC_ERROR&quot;: 4,</span>
+<span id="L1221"><a href="#L1221"> 1221</a>          &quot;L2ICACHE_PARITY_ERROR&quot;: 4,</span>
+<span id="L1222"><a href="#L1222"> 1222</a>          &quot;MAILBOX_AUTH&quot;: 0,</span>
+<span id="L1223"><a href="#L1223"> 1223</a>          &quot;OTP_ALARM&quot;: 4,</span>
+<span id="L1224"><a href="#L1224"> 1224</a>          &quot;PRS0&quot;: 0,</span>
+<span id="L1225"><a href="#L1225"> 1225</a>          &quot;PRS1&quot;: 0,</span>
+<span id="L1226"><a href="#L1226"> 1226</a>          &quot;PRS2&quot;: 0,</span>
+<span id="L1227"><a href="#L1227"> 1227</a>          &quot;QSPI_RESEED_ERROR&quot;: 4,</span>
+<span id="L1228"><a href="#L1228"> 1228</a>          &quot;SECURE_BOOT_FAILED&quot;: 0,</span>
+<span id="L1229"><a href="#L1229"> 1229</a>          &quot;SECURE_LOCK_ERROR&quot;: 4,</span>
+<span id="L1230"><a href="#L1230"> 1230</a>          &quot;SELFTEST_ERROR&quot;: 4,</span>
+<span id="L1231"><a href="#L1231"> 1231</a>          &quot;SE_ASSERT&quot;: 4,</span>
+<span id="L1232"><a href="#L1232"> 1232</a>          &quot;SE_CPU_MAJOR_FAULT&quot;: 4,</span>
+<span id="L1233"><a href="#L1233"> 1233</a>          &quot;SE_ICACHE_ERROR&quot;: 4,</span>
+<span id="L1234"><a href="#L1234"> 1234</a>          &quot;SE_RAM_ECC_1BIT&quot;: 0,</span>
+<span id="L1235"><a href="#L1235"> 1235</a>          &quot;SE_RAM_ECC_2BIT&quot;: 4,</span>
+<span id="L1236"><a href="#L1236"> 1236</a>          &quot;SE_WATCHDOG&quot;: 4,</span>
+<span id="L1237"><a href="#L1237"> 1237</a>          &quot;SOCPLL_FAIL&quot;: 0,</span>
+<span id="L1238"><a href="#L1238"> 1238</a>          &quot;TEMP_SENSOR&quot;: 0,</span>
+<span id="L1239"><a href="#L1239"> 1239</a>          &quot;TRNG_MONITOR&quot;: 0</span>
+<span id="L1240"><a href="#L1240"> 1240</a>       }</span>
+<span id="L1241"><a href="#L1241"> 1241</a>  }</span>
+<span id="L1242"><a href="#L1242"> 1242</a> </span>
+<span id="L1243"><a href="#L1243"> 1243</a> </span>
+<span id="L1244"><a href="#L1244"> 1244</a> </span>
+<span id="L1245"><a href="#L1245"> 1245</a> </span>
+<span id="L1246"><a href="#L1246"> 1246</a>  silabs.com | Building a more connected world.                                                           Rev. 0.1 | 21</span>
+<span id="L1247"><a href="#L1247"> 1247</a> </span>
+<span id="L1248"><a href="#L1248"> 1248</a>                                                                                                                               AN1504</span>
+<span id="L1249"><a href="#L1249"> 1249</a>                                                                                                                           Examples</span>
+<span id="L1250"><a href="#L1250"> 1250</a> </span>
+<span id="L1251"><a href="#L1251"> 1251</a>                                                 Table 3.2 Tamper Items for Series 3 Devices</span>
+<span id="L1252"><a href="#L1252"> 1252</a> </span>
+<span id="L1253"><a href="#L1253"> 1253</a>                       Name                       Description</span>
+<span id="L1254"><a href="#L1254"> 1254</a>   tamper_levels                                  The tamper levels of different tamper sources.</span>
+<span id="L1255"><a href="#L1255"> 1255</a>   tamper_filter                                  The settings for tamper filters.</span>
+<span id="L1256"><a href="#L1256"> 1256</a>   tamper_flags                                   The settings for tamper flags.</span>
+<span id="L1257"><a href="#L1257"> 1257</a> </span>
+<span id="L1258"><a href="#L1258"> 1258</a>     3. The following command writes the Secure Boot settings and anti-tamper configuration in user_configuration.json file to the</span>
+<span id="L1259"><a href="#L1259"> 1259</a>        device. This command can be executed only once per device.</span>
+<span id="L1260"><a href="#L1260"> 1260</a> </span>
+<span id="L1261"><a href="#L1261"> 1261</a> </span>
+<span id="L1262"><a href="#L1262"> 1262</a> commander security writeconfig --configfile user_configuration.json --device SiMG301M104LIH --serialno 440048205</span>
+<span id="L1263"><a href="#L1263"> 1263</a> </span>
+<span id="L1264"><a href="#L1264"> 1264</a> </span>
+<span id="L1265"><a href="#L1265"> 1265</a> </span>
+<span id="L1266"><a href="#L1266"> 1266</a> </span>
+<span id="L1267"><a href="#L1267"> 1267</a>     4. To check the device&#x27;s Secure Boot settings and anti-tamper configuration, run the security readconfig command.</span>
+<span id="L1268"><a href="#L1268"> 1268</a> </span>
+<span id="L1269"><a href="#L1269"> 1269</a> ================================================================================</span>
+<span id="L1270"><a href="#L1270"> 1270</a> THIS IS A ONE-TIME configuration: Please inspect file before confirming:</span>
+<span id="L1271"><a href="#L1271"> 1271</a> user_configuration.json</span>
+<span id="L1272"><a href="#L1272"> 1272</a> Type &#x27;continue&#x27; and hit enter to proceed or Ctrl-C to abort:</span>
+<span id="L1273"><a href="#L1273"> 1273</a> ================================================================================</span>
+<span id="L1274"><a href="#L1274"> 1274</a> continue</span>
+<span id="L1275"><a href="#L1275"> 1275</a> DONE</span>
+<span id="L1276"><a href="#L1276"> 1276</a> </span>
+<span id="L1277"><a href="#L1277"> 1277</a> </span>
+<span id="L1278"><a href="#L1278"> 1278</a> </span>
+<span id="L1279"><a href="#L1279"> 1279</a> </span>
+<span id="L1280"><a href="#L1280"> 1280</a> silabs.com | Building a more connected world.                                                                           Rev. 0.1 | 22</span>
+<span id="L1281"><a href="#L1281"> 1281</a> </span>
+<span id="L1282"><a href="#L1282"> 1282</a>                                                                                      AN1504</span>
+<span id="L1283"><a href="#L1283"> 1283</a>                                                                                  Examples</span>
+<span id="L1284"><a href="#L1284"> 1284</a> </span>
+<span id="L1285"><a href="#L1285"> 1285</a> </span>
+<span id="L1286"><a href="#L1286"> 1286</a> </span>
+<span id="L1287"><a href="#L1287"> 1287</a> </span>
+<span id="L1288"><a href="#L1288"> 1288</a> commander security readconfig --device SiMG301M104LIH   --serialno 440048205</span>
+<span id="L1289"><a href="#L1289"> 1289</a> </span>
+<span id="L1290"><a href="#L1290"> 1290</a> </span>
+<span id="L1291"><a href="#L1291"> 1291</a> </span>
+<span id="L1292"><a href="#L1292"> 1292</a> </span>
+<span id="L1293"><a href="#L1293"> 1293</a> MCU Flags</span>
+<span id="L1294"><a href="#L1294"> 1294</a> Secure Boot                    : Enabled</span>
+<span id="L1295"><a href="#L1295"> 1295</a> Secure Boot Verify Certificate : Enabled</span>
+<span id="L1296"><a href="#L1296"> 1296</a> Secure Boot Anti Rollback      : Enabled</span>
+<span id="L1297"><a href="#L1297"> 1297</a> Secure Boot Page Lock Narrow   : Disabled</span>
+<span id="L1298"><a href="#L1298"> 1298</a> Secure Boot Page Lock Full     : Disabled</span>
+<span id="L1299"><a href="#L1299"> 1299</a> </span>
+<span id="L1300"><a href="#L1300"> 1300</a> Tamper Levels</span>
+<span id="L1301"><a href="#L1301"> 1301</a> FILTER_COUNTER     : 0</span>
+<span id="L1302"><a href="#L1302"> 1302</a> SE_WATCHDOG        : 4</span>
+<span id="L1303"><a href="#L1303"> 1303</a> CRYPTO_ERROR       : 4</span>
+<span id="L1304"><a href="#L1304"> 1304</a> SE_RAM_ECC_2BIT    : 4</span>
+<span id="L1305"><a href="#L1305"> 1305</a> SE_CPU_MAJOR_FAULT : 4</span>
+<span id="L1306"><a href="#L1306"> 1306</a> L2ICACHE_PARITY_ERROR: 4</span>
+<span id="L1307"><a href="#L1307"> 1307</a> SECURE_BOOT_FAILED : 0</span>
+<span id="L1308"><a href="#L1308"> 1308</a> MAILBOX_AUTH       : 0</span>
+<span id="L1309"><a href="#L1309"> 1309</a> DCI_AUTH           : 0</span>
+<span id="L1310"><a href="#L1310"> 1310</a> SE_ASSERT          : 4</span>
+<span id="L1311"><a href="#L1311"> 1311</a> SELFTEST_ERROR     : 4</span>
+<span id="L1312"><a href="#L1312"> 1312</a> TRNG_MONITOR       : 0</span>
+<span id="L1313"><a href="#L1313"> 1313</a> SECURE_LOCK_ERROR : 4</span>
+<span id="L1314"><a href="#L1314"> 1314</a> GLITCH_DETECTOR    : 0</span>
+<span id="L1315"><a href="#L1315"> 1315</a> OTP_ALARM          : 4</span>
+<span id="L1316"><a href="#L1316"> 1316</a> SE_ICACHE_ERROR    : 4</span>
+<span id="L1317"><a href="#L1317"> 1317</a> SE_RAM_ECC_1BIT    : 0</span>
+<span id="L1318"><a href="#L1318"> 1318</a> DECOUPLE_BOD       : 4</span>
+<span id="L1319"><a href="#L1319"> 1319</a> TEMP_SENSOR        : 0</span>
+<span id="L1320"><a href="#L1320"> 1320</a> DPLL_FAIL          : 0</span>
+<span id="L1321"><a href="#L1321"> 1321</a> SOCPLL_FAIL        : 0</span>
+<span id="L1322"><a href="#L1322"> 1322</a> ETAMPDET           : 0</span>
+<span id="L1323"><a href="#L1323"> 1323</a> KSU_1_BIT_ECC_ERROR: 0</span>
+<span id="L1324"><a href="#L1324"> 1324</a> KSU_2_BIT_ECC_ERROR: 4</span>
+<span id="L1325"><a href="#L1325"> 1325</a> QSPI_RESEED_ERROR : 4</span>
+<span id="L1326"><a href="#L1326"> 1326</a> PRS0               : 0</span>
+<span id="L1327"><a href="#L1327"> 1327</a> PRS1               : 0</span>
+<span id="L1328"><a href="#L1328"> 1328</a> PRS2               : 0</span>
+<span id="L1329"><a href="#L1329"> 1329</a> </span>
+<span id="L1330"><a href="#L1330"> 1330</a> Tamper Filter</span>
+<span id="L1331"><a href="#L1331"> 1331</a> Filter Period   : 0</span>
+<span id="L1332"><a href="#L1332"> 1332</a> Filter Threshold : 0</span>
+<span id="L1333"><a href="#L1333"> 1333</a> Reset Threshold : 0</span>
+<span id="L1334"><a href="#L1334"> 1334</a> </span>
+<span id="L1335"><a href="#L1335"> 1335</a> Tamper Flags</span>
+<span id="L1336"><a href="#L1336"> 1336</a> Digital Glitch Detector Always On: Disabled</span>
+<span id="L1337"><a href="#L1337"> 1337</a> Keep Tamper Alive During Sleep: Disabled</span>
+<span id="L1338"><a href="#L1338"> 1338</a> DONE</span>
+<span id="L1339"><a href="#L1339"> 1339</a> </span>
+<span id="L1340"><a href="#L1340"> 1340</a> </span>
+<span id="L1341"><a href="#L1341"> 1341</a> </span>
+<span id="L1342"><a href="#L1342"> 1342</a> </span>
+<span id="L1343"><a href="#L1343"> 1343</a> silabs.com | Building a more connected world.                                  Rev. 0.1 | 23</span>
+<span id="L1344"><a href="#L1344"> 1344</a> </span>
+<span id="L1345"><a href="#L1345"> 1345</a>                                                                                        AN1504</span>
+<span id="L1346"><a href="#L1346"> 1346</a>                                                                                    Examples</span>
+<span id="L1347"><a href="#L1347"> 1347</a> </span>
+<span id="L1348"><a href="#L1348"> 1348</a> 3.4        Secure Boot</span>
+<span id="L1349"><a href="#L1349"> 1349</a> </span>
+<span id="L1350"><a href="#L1350"> 1350</a>       1.    Create a bootloader project for your chosen device as shown below:</span>
+<span id="L1351"><a href="#L1351"> 1351</a> </span>
+<span id="L1352"><a href="#L1352"> 1352</a> </span>
+<span id="L1353"><a href="#L1353"> 1353</a> </span>
+<span id="L1354"><a href="#L1354"> 1354</a> </span>
+<span id="L1355"><a href="#L1355"> 1355</a>       2.    Open the bootloader project’s slcp file by double-clicking it.</span>
+<span id="L1356"><a href="#L1356"> 1356</a> </span>
+<span id="L1357"><a href="#L1357"> 1357</a> </span>
+<span id="L1358"><a href="#L1358"> 1358</a> </span>
+<span id="L1359"><a href="#L1359"> 1359</a> </span>
+<span id="L1360"><a href="#L1360"> 1360</a>  silabs.com | Building a more connected world.                                   Rev. 0.1 | 24</span>
+<span id="L1361"><a href="#L1361"> 1361</a> </span>
+<span id="L1362"><a href="#L1362"> 1362</a>                                                                                            AN1504</span>
+<span id="L1363"><a href="#L1363"> 1363</a>                                                                                        Examples</span>
+<span id="L1364"><a href="#L1364"> 1364</a> </span>
+<span id="L1365"><a href="#L1365"> 1365</a>   3.   In the bootloader core component, enable the secure boot features as shown:</span>
+<span id="L1366"><a href="#L1366"> 1366</a> </span>
+<span id="L1367"><a href="#L1367"> 1367</a> </span>
+<span id="L1368"><a href="#L1368"> 1368</a> </span>
+<span id="L1369"><a href="#L1369"> 1369</a> </span>
+<span id="L1370"><a href="#L1370"> 1370</a> silabs.com | Building a more connected world.                                        Rev. 0.1 | 25</span>
+<span id="L1371"><a href="#L1371"> 1371</a> </span>
+<span id="L1372"><a href="#L1372"> 1372</a>                                                                                                        AN1504</span>
+<span id="L1373"><a href="#L1373"> 1373</a>                                                                                                    Examples</span>
+<span id="L1374"><a href="#L1374"> 1374</a> </span>
+<span id="L1375"><a href="#L1375"> 1375</a>   4.   Build the bootloader project as shown.</span>
+<span id="L1376"><a href="#L1376"> 1376</a> </span>
+<span id="L1377"><a href="#L1377"> 1377</a> </span>
+<span id="L1378"><a href="#L1378"> 1378</a> </span>
+<span id="L1379"><a href="#L1379"> 1379</a> </span>
+<span id="L1380"><a href="#L1380"> 1380</a>   5.   Create a keypair for a certificate.</span>
+<span id="L1381"><a href="#L1381"> 1381</a> </span>
+<span id="L1382"><a href="#L1382"> 1382</a> commander util genkey --type ecc-p256 --privkey cert_sign_key.pem --pubkey cert_sign_pubkey.pem</span>
+<span id="L1383"><a href="#L1383"> 1383</a> </span>
+<span id="L1384"><a href="#L1384"> 1384</a> </span>
+<span id="L1385"><a href="#L1385"> 1385</a> </span>
+<span id="L1386"><a href="#L1386"> 1386</a> Generating ECC P256 key pair...</span>
+<span id="L1387"><a href="#L1387"> 1387</a> Writing private key file in PEM format to cert_sign_key.pem</span>
+<span id="L1388"><a href="#L1388"> 1388</a> Writing public key file in PEM format to cert_sign_pubkey.pem</span>
+<span id="L1389"><a href="#L1389"> 1389</a> DONE</span>
+<span id="L1390"><a href="#L1390"> 1390</a> </span>
+<span id="L1391"><a href="#L1391"> 1391</a> </span>
+<span id="L1392"><a href="#L1392"> 1392</a>   6.   Create a certificate with the new key, signing the certificate with the BL private key.</span>
+<span id="L1393"><a href="#L1393"> 1393</a> </span>
+<span id="L1394"><a href="#L1394"> 1394</a> </span>
+<span id="L1395"><a href="#L1395"> 1395</a> commander util gencert --cert-type secureboot --cert-version 1 --cert-pubkey cert_sign_pubkey.pem</span>
+<span id="L1396"><a href="#L1396"> 1396</a> --sign sign_key.pem --outfile bl_cert.bin</span>
+<span id="L1397"><a href="#L1397"> 1397</a> </span>
+<span id="L1398"><a href="#L1398"> 1398</a> </span>
+<span id="L1399"><a href="#L1399"> 1399</a> </span>
+<span id="L1400"><a href="#L1400"> 1400</a> Successfully signed certificate</span>
+<span id="L1401"><a href="#L1401"> 1401</a> DONE</span>
+<span id="L1402"><a href="#L1402"> 1402</a> </span>
+<span id="L1403"><a href="#L1403"> 1403</a> </span>
+<span id="L1404"><a href="#L1404"> 1404</a> </span>
+<span id="L1405"><a href="#L1405"> 1405</a> </span>
+<span id="L1406"><a href="#L1406"> 1406</a> silabs.com | Building a more connected world.                                                    Rev. 0.1 | 26</span>
+<span id="L1407"><a href="#L1407"> 1407</a> </span>
+<span id="L1408"><a href="#L1408"> 1408</a>                                                                                                                              AN1504</span>
+<span id="L1409"><a href="#L1409"> 1409</a>                                                                                                                           Examples</span>
+<span id="L1410"><a href="#L1410"> 1410</a> </span>
+<span id="L1411"><a href="#L1411"> 1411</a>   7.   Add the certificate into the bootloader.</span>
+<span id="L1412"><a href="#L1412"> 1412</a> </span>
+<span id="L1413"><a href="#L1413"> 1413</a> </span>
+<span id="L1414"><a href="#L1414"> 1414</a> commander convert bootloader-storage-single.s37 --secureboot --certificate bl_cert.bin --keyfile</span>
+<span id="L1415"><a href="#L1415"> 1415</a> cert_sign_key.pem --outfile bootloader-storage-single-signed-cert-v1.s37</span>
+<span id="L1416"><a href="#L1416"> 1416</a> </span>
+<span id="L1417"><a href="#L1417"> 1417</a> </span>
+<span id="L1418"><a href="#L1418"> 1418</a> </span>
+<span id="L1419"><a href="#L1419"> 1419</a> </span>
+<span id="L1420"><a href="#L1420"> 1420</a> Parsing file bootloader-storage-single.s37...</span>
+<span id="L1421"><a href="#L1421"> 1421</a> Adding certificate to image...</span>
+<span id="L1422"><a href="#L1422"> 1422</a> Private key matches public key in certificate.</span>
+<span id="L1423"><a href="#L1423"> 1423</a> Found Application Properties at 0x0100330c</span>
+<span id="L1424"><a href="#L1424"> 1424</a> Writing Application Properties signature pointer to point to 0x01003810</span>
+<span id="L1425"><a href="#L1425"> 1425</a> Setting signature type in Application Properties: 0x00000001</span>
+<span id="L1426"><a href="#L1426"> 1426</a> Image SHA256: 2e51b2b3f41b5a42f3072bc62e843a3f4406dfe4afd46de20e03b508b662acf7</span>
+<span id="L1427"><a href="#L1427"> 1427</a> R = 15209BFF03BCD42CA05C0C14175D90D2E25A5FAEDB0ADA18B511144B94C79A13</span>
+<span id="L1428"><a href="#L1428"> 1428</a> S = C37886136746A193C78AD4AADE541F373A6D61BDBC462C4D6BAD188610FDF49D</span>
+<span id="L1429"><a href="#L1429"> 1429</a> </span>
+<span id="L1430"><a href="#L1430"> 1430</a> </span>
+<span id="L1431"><a href="#L1431"> 1431</a> </span>
+<span id="L1432"><a href="#L1432"> 1432</a>   8.   Flash the bootloader to the device.</span>
+<span id="L1433"><a href="#L1433"> 1433</a> </span>
+<span id="L1434"><a href="#L1434"> 1434</a> </span>
+<span id="L1435"><a href="#L1435"> 1435</a> commander        flash      bootloader-storage-single-signed-cert-v1.s37                -d     SIMG301M104LIH        --serialno</span>
+<span id="L1436"><a href="#L1436"> 1436</a> 440048205</span>
+<span id="L1437"><a href="#L1437"> 1437</a> </span>
+<span id="L1438"><a href="#L1438"> 1438</a> </span>
+<span id="L1439"><a href="#L1439"> 1439</a> </span>
+<span id="L1440"><a href="#L1440"> 1440</a> </span>
+<span id="L1441"><a href="#L1441"> 1441</a> WARNING: Failed secure boot detected. Issuing a mass erase before flashing to recover the device...</span>
+<span id="L1442"><a href="#L1442"> 1442</a> Parsing file bootloader-storage-single-signed-cert-v1.s37...</span>
+<span id="L1443"><a href="#L1443"> 1443</a> Writing 14280 bytes starting at address 0x01000000</span>
+<span id="L1444"><a href="#L1444"> 1444</a> Erasing range 0x01000000 - 0x01007FFF (1 sector, 32 KB)</span>
+<span id="L1445"><a href="#L1445"> 1445</a> Programming range 0x01000000 - 0x01000FFF (4 KB)</span>
+<span id="L1446"><a href="#L1446"> 1446</a> Programming range 0x01001000 - 0x01001FFF (4 KB)</span>
+<span id="L1447"><a href="#L1447"> 1447</a> Programming range 0x01002000 - 0x01002FFF (4 KB)</span>
+<span id="L1448"><a href="#L1448"> 1448</a> Programming range 0x01003000 - 0x01003FFF (4 KB)</span>
+<span id="L1449"><a href="#L1449"> 1449</a> Programming range 0x01004000 - 0x01004FFF (4 KB)</span>
+<span id="L1450"><a href="#L1450"> 1450</a> Programming range 0x01005000 - 0x01005FFF (4 KB)</span>
+<span id="L1451"><a href="#L1451"> 1451</a> Programming range 0x01006000 - 0x01006FFF (4 KB)</span>
+<span id="L1452"><a href="#L1452"> 1452</a> Programming range 0x01007000 - 0x01007FFF (4 KB)</span>
+<span id="L1453"><a href="#L1453"> 1453</a> JLinkError: Failed to halt CPU.</span>
+<span id="L1454"><a href="#L1454"> 1454</a> Closing region 0 (this consumes one OTP bit, consider --noclose on development/testing devices)</span>
+<span id="L1455"><a href="#L1455"> 1455</a> Flashing completed successfully!</span>
+<span id="L1456"><a href="#L1456"> 1456</a> DONE</span>
+<span id="L1457"><a href="#L1457"> 1457</a> </span>
+<span id="L1458"><a href="#L1458"> 1458</a> </span>
+<span id="L1459"><a href="#L1459"> 1459</a> </span>
+<span id="L1460"><a href="#L1460"> 1460</a> </span>
+<span id="L1461"><a href="#L1461"> 1461</a>   9.   Reset the device to update the boot status of the device. This step is necessary to prevent Simplicity Commander from perform-</span>
+<span id="L1462"><a href="#L1462"> 1462</a>        ing a masserase in the next section.</span>
+<span id="L1463"><a href="#L1463"> 1463</a> </span>
+<span id="L1464"><a href="#L1464"> 1464</a> </span>
+<span id="L1465"><a href="#L1465"> 1465</a> </span>
+<span id="L1466"><a href="#L1466"> 1466</a> </span>
+<span id="L1467"><a href="#L1467"> 1467</a> silabs.com | Building a more connected world.                                                                          Rev. 0.1 | 27</span>
+<span id="L1468"><a href="#L1468"> 1468</a> </span>
+<span id="L1469"><a href="#L1469"> 1469</a>                                                                                               AN1504</span>
+<span id="L1470"><a href="#L1470"> 1470</a>                                                                                           Examples</span>
+<span id="L1471"><a href="#L1471"> 1471</a> </span>
+<span id="L1472"><a href="#L1472"> 1472</a> </span>
+<span id="L1473"><a href="#L1473"> 1473</a>   10. Build an instance of the sample application as shown below:</span>
+<span id="L1474"><a href="#L1474"> 1474</a> </span>
+<span id="L1475"><a href="#L1475"> 1475</a> </span>
+<span id="L1476"><a href="#L1476"> 1476</a> </span>
+<span id="L1477"><a href="#L1477"> 1477</a> </span>
+<span id="L1478"><a href="#L1478"> 1478</a>   11. Sign the resulting executable image with the private BL key.</span>
+<span id="L1479"><a href="#L1479"> 1479</a> </span>
+<span id="L1480"><a href="#L1480"> 1480</a> </span>
+<span id="L1481"><a href="#L1481"> 1481</a> commander convert blink_kernel_freertos_simg301.s37 --secureboot --keyfile sign_key.pem --outfile</span>
+<span id="L1482"><a href="#L1482"> 1482</a> signed-blink.s37</span>
+<span id="L1483"><a href="#L1483"> 1483</a> </span>
+<span id="L1484"><a href="#L1484"> 1484</a> </span>
+<span id="L1485"><a href="#L1485"> 1485</a> </span>
+<span id="L1486"><a href="#L1486"> 1486</a> </span>
+<span id="L1487"><a href="#L1487"> 1487</a> silabs.com | Building a more connected world.                                           Rev. 0.1 | 28</span>
+<span id="L1488"><a href="#L1488"> 1488</a> </span>
+<span id="L1489"><a href="#L1489"> 1489</a>                                                                                                                                AN1504</span>
+<span id="L1490"><a href="#L1490"> 1490</a>                                                                                                                             Examples</span>
+<span id="L1491"><a href="#L1491"> 1491</a> </span>
+<span id="L1492"><a href="#L1492"> 1492</a>       12. Flash the application to the device.</span>
+<span id="L1493"><a href="#L1493"> 1493</a> </span>
+<span id="L1494"><a href="#L1494"> 1494</a> </span>
+<span id="L1495"><a href="#L1495"> 1495</a>  commander flash signed-blink.s37 –device SIMG301M104LIH --serialno 440048205</span>
+<span id="L1496"><a href="#L1496"> 1496</a> </span>
+<span id="L1497"><a href="#L1497"> 1497</a> </span>
+<span id="L1498"><a href="#L1498"> 1498</a> </span>
+<span id="L1499"><a href="#L1499"> 1499</a>  Parsing file blink_kernel_freertos_simg301.s37...</span>
+<span id="L1500"><a href="#L1500"> 1500</a>  Found Application Properties at 0x01018878</span>
+<span id="L1501"><a href="#L1501"> 1501</a>  Writing Application Properties signature pointer to point to 0x010194f0</span>
+<span id="L1502"><a href="#L1502"> 1502</a>  Setting signature type in Application Properties: 0x00000001</span>
+<span id="L1503"><a href="#L1503"> 1503</a>  Image SHA256: 73627f86b624bf0bd52b93e857a7518b0408b71dee2dba639f1fc5c67afff284</span>
+<span id="L1504"><a href="#L1504"> 1504</a>  R = F553D3DE255786FB2629C93EEC40E03F223C831D9E7F93E2074C4C83294ABA10</span>
+<span id="L1505"><a href="#L1505"> 1505</a>  S = AC8BD6AF0E680B4590132E3D1317D09E2CEB9EF89434880E6E96369960C724A8</span>
+<span id="L1506"><a href="#L1506"> 1506</a>  Writing to signed-blink.s37...</span>
+<span id="L1507"><a href="#L1507"> 1507</a>  Overwriting file: signed-blink.s37...</span>
+<span id="L1508"><a href="#L1508"> 1508</a>  DONE</span>
+<span id="L1509"><a href="#L1509"> 1509</a> </span>
+<span id="L1510"><a href="#L1510"> 1510</a> </span>
+<span id="L1511"><a href="#L1511"> 1511</a> </span>
+<span id="L1512"><a href="#L1512"> 1512</a> </span>
+<span id="L1513"><a href="#L1513"> 1513</a> 3.5        Wrapping a Key for Secure Storage</span>
+<span id="L1514"><a href="#L1514"> 1514</a> </span>
+<span id="L1515"><a href="#L1515"> 1515</a> In this example, you’ll generate an asymmetric keypair and wrap it securely.</span>
+<span id="L1516"><a href="#L1516"> 1516</a> </span>
+<span id="L1517"><a href="#L1517"> 1517</a>       1.    Start with any of the available sample applications in the Simplicity SDK.</span>
+<span id="L1518"><a href="#L1518"> 1518</a>       2.    Add the following snippet of code to create storage for the key material and a key descriptor.</span>
+<span id="L1519"><a href="#L1519"> 1519</a> </span>
+<span id="L1520"><a href="#L1520"> 1520</a> </span>
+<span id="L1521"><a href="#L1521"> 1521</a> </span>
+<span id="L1522"><a href="#L1522"> 1522</a> </span>
+<span id="L1523"><a href="#L1523"> 1523</a>  #define ECC_P256_PRIVKEY_SIZE     (SL_SE_KEY_TYPE_ECC_P256 &amp; SL_SE_KEY_TYPE_ATTRIBUTES_MASK)</span>
+<span id="L1524"><a href="#L1524"> 1524</a>  #define ECC_P256_PUBKEY_SIZE       2*ECC_P256_PRIVKEY_SIZE</span>
+<span id="L1525"><a href="#L1525"> 1525</a>  #define OVERHEAD                   (12+16)</span>
+<span id="L1526"><a href="#L1526"> 1526</a>  #define P256_BUFFER_SIZE (ECC_P256_PRIVKEY_SIZE+ECC_P256_PUBKEY_SIZE+OVERHEAD)</span>
+<span id="L1527"><a href="#L1527"> 1527</a> </span>
+<span id="L1528"><a href="#L1528"> 1528</a>  uint8_t key_buffer[P256_BUFFER_SIZE];</span>
+<span id="L1529"><a href="#L1529"> 1529</a>  sl_se_key_descriptor_t example_ecc_key = {</span>
+<span id="L1530"><a href="#L1530"> 1530</a>      .type = SL_SE_KEY_TYPE_ECC_P256,</span>
+<span id="L1531"><a href="#L1531"> 1531</a>      .flags = SL_SE_KEY_FLAG_ASYMMETRIC_BUFFER_HAS_PRIVATE_KEY</span>
+<span id="L1532"><a href="#L1532"> 1532</a>                   | SL_SE_KEY_FLAG_ASYMMETRIC_BUFFER_HAS_PUBLIC_KEY</span>
+<span id="L1533"><a href="#L1533"> 1533</a>                   | SL_SE_KEY_FLAG_ASYMMMETRIC_SIGNING_ONLY,,</span>
+<span id="L1534"><a href="#L1534"> 1534</a>      .storage.method = SL_SE_KEY_STORAGE_EXTERNAL_WRAPPED,</span>
+<span id="L1535"><a href="#L1535"> 1535</a>      .storage.location.buffer.pointer = key_buffer,</span>
+<span id="L1536"><a href="#L1536"> 1536</a>      .storage.location.buffer.size = sizeof(key_buffer)</span>
+<span id="L1537"><a href="#L1537"> 1537</a>  };</span>
+<span id="L1538"><a href="#L1538"> 1538</a> </span>
+<span id="L1539"><a href="#L1539"> 1539</a> </span>
+<span id="L1540"><a href="#L1540"> 1540</a> </span>
+<span id="L1541"><a href="#L1541"> 1541</a>       3.    Add a call to the SE manager init function.</span>
+<span id="L1542"><a href="#L1542"> 1542</a> </span>
+<span id="L1543"><a href="#L1543"> 1543</a> </span>
+<span id="L1544"><a href="#L1544"> 1544</a>  sl_se_init();</span>
+<span id="L1545"><a href="#L1545"> 1545</a> </span>
+<span id="L1546"><a href="#L1546"> 1546</a> </span>
+<span id="L1547"><a href="#L1547"> 1547</a> </span>
+<span id="L1548"><a href="#L1548"> 1548</a>       4.    Set up a context for SE manager command and a status variable to check the return value of the SE manager API function then</span>
+<span id="L1549"><a href="#L1549"> 1549</a>             call the generate key function.</span>
+<span id="L1550"><a href="#L1550"> 1550</a> </span>
+<span id="L1551"><a href="#L1551"> 1551</a> </span>
+<span id="L1552"><a href="#L1552"> 1552</a>  sl_se_command_context_t ctx;</span>
+<span id="L1553"><a href="#L1553"> 1553</a>  sl_status_t status;</span>
+<span id="L1554"><a href="#L1554"> 1554</a>  status = sl_se_generate_key(&amp;ctx,&amp;example_ecc_key);</span>
+<span id="L1555"><a href="#L1555"> 1555</a> </span>
+<span id="L1556"><a href="#L1556"> 1556</a> </span>
+<span id="L1557"><a href="#L1557"> 1557</a> </span>
+<span id="L1558"><a href="#L1558"> 1558</a> </span>
+<span id="L1559"><a href="#L1559"> 1559</a>  silabs.com | Building a more connected world.                                                                           Rev. 0.1 | 29</span>
+<span id="L1560"><a href="#L1560"> 1560</a> </span>
+<span id="L1561"><a href="#L1561"> 1561</a>                                                                                                                                    AN1504</span>
+<span id="L1562"><a href="#L1562"> 1562</a>                                                                                                                                Examples</span>
+<span id="L1563"><a href="#L1563"> 1563</a> </span>
+<span id="L1564"><a href="#L1564"> 1564</a>     5.     Print out the status returned by the API call to confirm that it was successful.</span>
+<span id="L1565"><a href="#L1565"> 1565</a> </span>
+<span id="L1566"><a href="#L1566"> 1566</a> </span>
+<span id="L1567"><a href="#L1567"> 1567</a>  printf(&quot;result of generating a wrapped key is 0x%2.2X\r\n&quot;, status);</span>
+<span id="L1568"><a href="#L1568"> 1568</a> </span>
+<span id="L1569"><a href="#L1569"> 1569</a> </span>
+<span id="L1570"><a href="#L1570"> 1570</a> </span>
+<span id="L1571"><a href="#L1571"> 1571</a> </span>
+<span id="L1572"><a href="#L1572"> 1572</a>  result of generating a wrapped key is 0x00</span>
+<span id="L1573"><a href="#L1573"> 1573</a> </span>
+<span id="L1574"><a href="#L1574"> 1574</a> </span>
+<span id="L1575"><a href="#L1575"> 1575</a> Sign and verify a message with the wrapped key.</span>
+<span id="L1576"><a href="#L1576"> 1576</a> </span>
+<span id="L1577"><a href="#L1577"> 1577</a>     1.     Create a sample message to be signed and a buffer for the signature</span>
+<span id="L1578"><a href="#L1578"> 1578</a> </span>
+<span id="L1579"><a href="#L1579"> 1579</a> </span>
+<span id="L1580"><a href="#L1580"> 1580</a>      char message[] = &quot;message&quot;;</span>
+<span id="L1581"><a href="#L1581"> 1581</a>      uint8_t signature[64];</span>
+<span id="L1582"><a href="#L1582"> 1582</a> </span>
+<span id="L1583"><a href="#L1583"> 1583</a> </span>
+<span id="L1584"><a href="#L1584"> 1584</a> </span>
+<span id="L1585"><a href="#L1585"> 1585</a>      result of signing with the wrapped key is 0x00</span>
+<span id="L1586"><a href="#L1586"> 1586</a> </span>
+<span id="L1587"><a href="#L1587"> 1587</a> </span>
+<span id="L1588"><a href="#L1588"> 1588</a>     2.     Call the API to sign the message using the private part of the key from the previous example and check the return value.</span>
+<span id="L1589"><a href="#L1589"> 1589</a> </span>
+<span id="L1590"><a href="#L1590"> 1590</a>      status = sl_se_ecc_sign(&amp;ctx,</span>
+<span id="L1591"><a href="#L1591"> 1591</a>                        &amp;example_ecc_key,</span>
+<span id="L1592"><a href="#L1592"> 1592</a>                        SL_SE_HASH_SHA256,</span>
+<span id="L1593"><a href="#L1593"> 1593</a>                        false, //message is not hashed</span>
+<span id="L1594"><a href="#L1594"> 1594</a>                        message,</span>
+<span id="L1595"><a href="#L1595"> 1595</a>                        sizeof(message),</span>
+<span id="L1596"><a href="#L1596"> 1596</a>                        signature,</span>
+<span id="L1597"><a href="#L1597"> 1597</a>                        sizeof(signature));</span>
+<span id="L1598"><a href="#L1598"> 1598</a>       printf(&quot;result of signing with the wrapped key is 0x%2.2X\r\n&quot;, status);</span>
+<span id="L1599"><a href="#L1599"> 1599</a> </span>
+<span id="L1600"><a href="#L1600"> 1600</a> </span>
+<span id="L1601"><a href="#L1601"> 1601</a>     3.     Call the API to verify the signature of the message using the public part of the key from the previous example.</span>
+<span id="L1602"><a href="#L1602"> 1602</a> </span>
+<span id="L1603"><a href="#L1603"> 1603</a> </span>
+<span id="L1604"><a href="#L1604"> 1604</a>          status = sl_se_ecc_verify(&amp;ctx,</span>
+<span id="L1605"><a href="#L1605"> 1605</a>                             &amp;example_ecc_key,</span>
+<span id="L1606"><a href="#L1606"> 1606</a>                             SL_SE_HASH_SHA256,</span>
+<span id="L1607"><a href="#L1607"> 1607</a>                             false, //message is not hashed</span>
+<span id="L1608"><a href="#L1608"> 1608</a>                             message,</span>
+<span id="L1609"><a href="#L1609"> 1609</a>                             sizeof(message),</span>
+<span id="L1610"><a href="#L1610"> 1610</a>                             signature,</span>
+<span id="L1611"><a href="#L1611"> 1611</a>                             sizeof(signature));</span>
+<span id="L1612"><a href="#L1612"> 1612</a>           printf(&quot;result of verifying with the wrapped key is 0x%2.2X\r\n&quot;, status);</span>
+<span id="L1613"><a href="#L1613"> 1613</a> </span>
+<span id="L1614"><a href="#L1614"> 1614</a> </span>
+<span id="L1615"><a href="#L1615"> 1615</a> </span>
+<span id="L1616"><a href="#L1616"> 1616</a> </span>
+<span id="L1617"><a href="#L1617"> 1617</a>          result of verifying with the wrapped key is 0x00</span>
+<span id="L1618"><a href="#L1618"> 1618</a> </span>
+<span id="L1619"><a href="#L1619"> 1619</a> </span>
+<span id="L1620"><a href="#L1620"> 1620</a> </span>
+<span id="L1621"><a href="#L1621"> 1621</a> </span>
+<span id="L1622"><a href="#L1622"> 1622</a>  silabs.com | Building a more connected world.                                                                               Rev. 0.1 | 30</span>
+<span id="L1623"><a href="#L1623"> 1623</a> </span>
+<span id="L1624"><a href="#L1624"> 1624</a>                                                                                                                             AN1504</span>
+<span id="L1625"><a href="#L1625"> 1625</a>                                                                                                                         Examples</span>
+<span id="L1626"><a href="#L1626"> 1626</a> </span>
+<span id="L1627"><a href="#L1627"> 1627</a> 3.6        Secure SE Firmware Update</span>
+<span id="L1628"><a href="#L1628"> 1628</a> </span>
+<span id="L1629"><a href="#L1629"> 1629</a> This section describes how to upgrade the SE firmware running on the Series 3 device.</span>
+<span id="L1630"><a href="#L1630"> 1630</a> </span>
+<span id="L1631"><a href="#L1631"> 1631</a>       1.    Locate the SE firmware folder which is typically C:\Users\&lt;user name&gt; \SimplicityStudio\SDKs\simplicity_sdk\util\se_re-</span>
+<span id="L1632"><a href="#L1632"> 1632</a>             lease\public</span>
+<span id="L1633"><a href="#L1633"> 1633</a>       2.    Sign the SE firmware updater application with your private signing key</span>
+<span id="L1634"><a href="#L1634"> 1634</a> </span>
+<span id="L1635"><a href="#L1635"> 1635</a> </span>
+<span id="L1636"><a href="#L1636"> 1636</a>        commander convert --secureboot x301_se_fw_upgrade_app_3v3p1.hex --keyfile rootsign-unsafe-priv-</span>
+<span id="L1637"><a href="#L1637"> 1637</a>        key.pem --outfile x301_se_fw_upgrade_3v3p1_signed.hex</span>
+<span id="L1638"><a href="#L1638"> 1638</a> </span>
+<span id="L1639"><a href="#L1639"> 1639</a> </span>
+<span id="L1640"><a href="#L1640"> 1640</a> </span>
+<span id="L1641"><a href="#L1641"> 1641</a> </span>
+<span id="L1642"><a href="#L1642"> 1642</a>        Parsing file x301_se_fw_upgrade_app_3v3p1.hex...</span>
+<span id="L1643"><a href="#L1643"> 1643</a>        Found Application Properties at 0x01028838</span>
+<span id="L1644"><a href="#L1644"> 1644</a>        Writing Application Properties signature pointer to point to 0x01029334</span>
+<span id="L1645"><a href="#L1645"> 1645</a>        Setting signature type in Application Properties: 0x00000001</span>
+<span id="L1646"><a href="#L1646"> 1646</a>        Image SHA256: 605a1afc8196efecc7f87e0b7444ed8268051a8f9d58878a1d64b27c5c5999d2</span>
+<span id="L1647"><a href="#L1647"> 1647</a>        R = 10267CEBD206C9C1E881C2AD3252EED26416C44B8DCB402C0CBC83679B191026</span>
+<span id="L1648"><a href="#L1648"> 1648</a>        S = B180DA23EF1E6962B967B27E87332994A57A75E3DB09C1B45C6905F34DBC4A32</span>
+<span id="L1649"><a href="#L1649"> 1649</a>        Writing to x301_se_fw_upgrade_3v3p1_signed.hex...</span>
+<span id="L1650"><a href="#L1650"> 1650</a>        DONE</span>
+<span id="L1651"><a href="#L1651"> 1651</a> </span>
+<span id="L1652"><a href="#L1652"> 1652</a>       3.    Flash the signed SE firmware updater application to the device</span>
+<span id="L1653"><a href="#L1653"> 1653</a> </span>
+<span id="L1654"><a href="#L1654"> 1654</a> </span>
+<span id="L1655"><a href="#L1655"> 1655</a> </span>
+<span id="L1656"><a href="#L1656"> 1656</a> </span>
+<span id="L1657"><a href="#L1657"> 1657</a>            commander     flash     x301_se_fw_upgrade_3v3p1_signed.hex               --device   SiMG301M114LIH      --serialno</span>
+<span id="L1658"><a href="#L1658"> 1658</a>            440048205</span>
+<span id="L1659"><a href="#L1659"> 1659</a> </span>
+<span id="L1660"><a href="#L1660"> 1660</a> </span>
+<span id="L1661"><a href="#L1661"> 1661</a> </span>
+<span id="L1662"><a href="#L1662"> 1662</a>       4.    Check the version of the SE firmware to confirm that the update was successful</span>
+<span id="L1663"><a href="#L1663"> 1663</a> </span>
+<span id="L1664"><a href="#L1664"> 1664</a> </span>
+<span id="L1665"><a href="#L1665"> 1665</a> </span>
+<span id="L1666"><a href="#L1666"> 1666</a> </span>
+<span id="L1667"><a href="#L1667"> 1667</a>        commander security status --device SiMG301M114LIH --serialno 440048205</span>
+<span id="L1668"><a href="#L1668"> 1668</a> </span>
+<span id="L1669"><a href="#L1669"> 1669</a> </span>
+<span id="L1670"><a href="#L1670"> 1670</a>        SE ROM version        : 5.2</span>
+<span id="L1671"><a href="#L1671"> 1671</a>        SE Firmware version   : 3.3.1</span>
+<span id="L1672"><a href="#L1672"> 1672</a>        Serial number         : 000000000000000094a081fffe53b457</span>
+<span id="L1673"><a href="#L1673"> 1673</a>        Debug lock            : Disabled</span>
+<span id="L1674"><a href="#L1674"> 1674</a>        Device erase          : Enabled</span>
+<span id="L1675"><a href="#L1675"> 1675</a>        Secure debug unlock   : Disabled</span>
+<span id="L1676"><a href="#L1676"> 1676</a>        Tamper status         : OK</span>
+<span id="L1677"><a href="#L1677"> 1677</a>        Secure boot           : Enabled</span>
+<span id="L1678"><a href="#L1678"> 1678</a>        Boot status           : 0x20 - OK</span>
+<span id="L1679"><a href="#L1679"> 1679</a>        Command key installed : False</span>
+<span id="L1680"><a href="#L1680"> 1680</a>        Sign key installed    : True</span>
+<span id="L1681"><a href="#L1681"> 1681</a>        DONE</span>
+<span id="L1682"><a href="#L1682"> 1682</a> </span>
+<span id="L1683"><a href="#L1683"> 1683</a> </span>
+<span id="L1684"><a href="#L1684"> 1684</a> </span>
+<span id="L1685"><a href="#L1685"> 1685</a> </span>
+<span id="L1686"><a href="#L1686"> 1686</a>  silabs.com | Building a more connected world.                                                                        Rev. 0.1 | 31</span>
+<span id="L1687"><a href="#L1687"> 1687</a> </span>
+<span id="L1688"><a href="#L1688"> 1688</a>                                                                                                                                 AN1504</span>
+<span id="L1689"><a href="#L1689"> 1689</a>                                                                                                                             Examples</span>
+<span id="L1690"><a href="#L1690"> 1690</a> </span>
+<span id="L1691"><a href="#L1691"> 1691</a> 3.7    Enabling and Working with Secure Debug</span>
+<span id="L1692"><a href="#L1692"> 1692</a> The debug lock is an important feature to prevent attackers from using the debug interface to perform illegal operations on the device.</span>
+<span id="L1693"><a href="#L1693"> 1693</a> The following sections describe how to apply three different locks to the Series 3 debug interface. Only secure debug lock is described</span>
+<span id="L1694"><a href="#L1694"> 1694</a> here, for other debug lock modes, refer to AN1190.</span>
+<span id="L1695"><a href="#L1695"> 1695</a> </span>
+<span id="L1696"><a href="#L1696"> 1696</a> </span>
+<span id="L1697"><a href="#L1697"> 1697</a>         1. The following command enables the secure debug unlock.</span>
+<span id="L1698"><a href="#L1698"> 1698</a> </span>
+<span id="L1699"><a href="#L1699"> 1699</a> </span>
+<span id="L1700"><a href="#L1700"> 1700</a> </span>
+<span id="L1701"><a href="#L1701"> 1701</a> </span>
+<span id="L1702"><a href="#L1702"> 1702</a>  commander       security       lockconfig       --secure-debug-unlock enable --device               SIMG301M104LIH--serialno</span>
+<span id="L1703"><a href="#L1703"> 1703</a>  440048205</span>
+<span id="L1704"><a href="#L1704"> 1704</a> </span>
+<span id="L1705"><a href="#L1705"> 1705</a> </span>
+<span id="L1706"><a href="#L1706"> 1706</a>  Secure debug unlock was enabled</span>
+<span id="L1707"><a href="#L1707"> 1707</a>  DONE</span>
+<span id="L1708"><a href="#L1708"> 1708</a> </span>
+<span id="L1709"><a href="#L1709"> 1709</a> </span>
+<span id="L1710"><a href="#L1710"> 1710</a>         2. After enabling the Secure Debug feature, lock the debug interface using the following command.</span>
+<span id="L1711"><a href="#L1711"> 1711</a> </span>
+<span id="L1712"><a href="#L1712"> 1712</a> </span>
+<span id="L1713"><a href="#L1713"> 1713</a> </span>
+<span id="L1714"><a href="#L1714"> 1714</a> </span>
+<span id="L1715"><a href="#L1715"> 1715</a>  commander security lock --device SIMG301M104LIH--serialno 440048205</span>
+<span id="L1716"><a href="#L1716"> 1716</a> </span>
+<span id="L1717"><a href="#L1717"> 1717</a> </span>
+<span id="L1718"><a href="#L1718"> 1718</a> </span>
+<span id="L1719"><a href="#L1719"> 1719</a>  Device is now locked.</span>
+<span id="L1720"><a href="#L1720"> 1720</a>  DONE</span>
+<span id="L1721"><a href="#L1721"> 1721</a> </span>
+<span id="L1722"><a href="#L1722"> 1722</a> </span>
+<span id="L1723"><a href="#L1723"> 1723</a> </span>
+<span id="L1724"><a href="#L1724"> 1724</a> </span>
+<span id="L1725"><a href="#L1725"> 1725</a>  silabs.com | Building a more connected world.                                                                            Rev. 0.1 | 32</span>
+<span id="L1726"><a href="#L1726"> 1726</a> </span>
+<span id="L1727"><a href="#L1727"> 1727</a>                                                               AN1504</span>
+<span id="L1728"><a href="#L1728"> 1728</a>                                                     Revision History</span>
+<span id="L1729"><a href="#L1729"> 1729</a> </span>
+<span id="L1730"><a href="#L1730"> 1730</a> 4     Revision History</span>
+<span id="L1731"><a href="#L1731"> 1731</a> </span>
+<span id="L1732"><a href="#L1732"> 1732</a>            September, 2025</span>
+<span id="L1733"><a href="#L1733"> 1733</a> </span>
+<span id="L1734"><a href="#L1734"> 1734</a>                 •    Initial release.</span>
+<span id="L1735"><a href="#L1735"> 1735</a> </span>
+<span id="L1736"><a href="#L1736"> 1736</a> </span>
+<span id="L1737"><a href="#L1737"> 1737</a> </span>
+<span id="L1738"><a href="#L1738"> 1738</a> </span>
+<span id="L1739"><a href="#L1739"> 1739</a>     silabs.com | Building a more connected world.       Rev. 0.1 | 33</span>
+<span id="L1740"><a href="#L1740"> 1740</a> </span></pre>

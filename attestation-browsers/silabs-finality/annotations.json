@@ -1,0 +1,1025 @@
+{
+  "receipt": {
+    "": {
+      "name": "chip-final-v1 receipt (168 bytes)",
+      "authority": "neutral",
+      "authority_label": "layout",
+      "role": "compared",
+      "meaning": "A fixed transcript the firmware assembles from its own accepted state when the host sends command 47 with a 32-byte challenge. It is not signed directly: the chip hashes it and asks the Secure Engine for a PSA token with that hash as the nonce.",
+      "producer": "Light-client firmware on the SiMG301 application core (fw/app_process.c), 2026-09-22, image with ARoT 6a0fcb9b…; transported as receipt_hex in receipt.json.",
+      "operation": "Concatenate eight fields (integers big-endian) → 168 bytes → SHA-256 → IAT nonce -75008.",
+      "reference": "Layout in the firmware source comment; verify_receipt.py checks the length and the 16-byte domain.",
+      "consumer": "verify_receipt.py (run unchanged by check.py --crypto); this page's decoder splits the same offsets.",
+      "evidence": "executed",
+      "evidence_note": "Length, domain, and every field are checked against the record and the token on the retained bytes.",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "/* Domain16, chain8, checkpoint32, finalized slot8, beacon root32,"
+        },
+        {
+          "source": "app_process.c",
+          "quote": "* execution block8, execution state root32, verifier challenge32. */"
+        }
+      ]
+    },
+    "/domain": {
+      "name": "domain: \"chip-final-v1\"",
+      "authority": "neutral",
+      "authority_label": "layout",
+      "role": "compared",
+      "meaning": "ASCII chip-final-v1 padded with three NUL bytes. Separates this transcript from any other use of the same PSA nonce slot.",
+      "producer": "Firmware constant.",
+      "reference": "verify_receipt.py requires exactly these 16 bytes.",
+      "consumer": "verify_receipt.py; the check is structural, not an authority decision.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "memcpy(receipt,\"chip-final-v1\",13);"
+        },
+        {
+          "source": "verify_receipt.py",
+          "quote": "if len(receipt)!=168 or receipt[:16]!=b'chip-final-v1\\0\\0\\0':raise ValueError('receipt domain/length')"
+        }
+      ]
+    },
+    "/chain": {
+      "name": "chain: 11155111 (Sepolia)",
+      "authority": "neutral",
+      "authority_label": "fixed profile",
+      "role": "compared",
+      "meaning": "Ethereum chain ID 11155111, Sepolia. Hard-coded in the firmware, which supports Sepolia Fulu only.",
+      "producer": "Firmware constant, inside the measured image.",
+      "reference": "verify_receipt.py requires 11155111.",
+      "consumer": "verify_receipt.py.",
+      "authority_note": "The value is fixed by the image the ARoT pins, so it carries no separate authority.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "be64(receipt+16,11155111);"
+        },
+        {
+          "source": "verify_receipt.py",
+          "quote": "if int.from_bytes(receipt[16:24],'big')!=11155111:raise ValueError('chain')"
+        }
+      ]
+    },
+    "/checkpoint": {
+      "name": "checkpoint: build-pinned trust anchor",
+      "authority": "application",
+      "authority_label": "operator pin",
+      "role": "anchor",
+      "meaning": "Beacon block root fb6d1208… (slot 11,187,199). Every later state the chip accepts must descend from it through verified committee signatures. The firmware copies it from the compiled network configuration, not from the host.",
+      "producer": "Operator at build time: host/pack.py fetched a bootstrap from an operator-selected HTTPS beacon endpoint and wrote its root into network.h, which was compiled into the signed image.",
+      "operation": "network.h constant → compiled into the image (measured by ARoT) → copied into receipt[24:56].",
+      "reference": "verify_receipt.py compares it only with the checkpoint field of the same host record. check.py --crypto also compares it with the bytes inside the measured image at {{checkpoint_at}}, with network.h, consensus-config.json, the SSZ root of the bootstrap header, and the firmware's bootstrap log.",
+      "consumer": "Firmware lc_bootstrap refuses a bootstrap whose header root differs. A relying party that pins the ARoT pins this checkpoint as well.",
+      "authority_note": "The operator chose the endpoint and trusted its answer. No Silicon Labs, Ethereum-consensus, or provider signature over the checkpoint is retained. Changing it requires a new image and therefore a new ARoT.",
+      "evidence": "executed",
+      "evidence_note": "Agreement with the six other copies is executed. Whether this root is on the canonical Sepolia chain is not checked here.",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "pinned at build. That initial checkpoint is a trust assumption. Boot does not"
+        },
+        {
+          "source": "pack.py",
+          "quote": "operator-selected HTTPS source; pinned at build, not independently consensus-verified"
+        },
+        {
+          "source": "consensus.c",
+          "quote": "if(!beacon_root(p,root)||memcmp(root,cfg->checkpoint,32))return 4;"
+        }
+      ],
+      "links": [
+        {
+          "label": "Checkpoint inside the measured image",
+          "object": "image",
+          "path": "/network/checkpoint"
+        },
+        {
+          "label": "Build configuration",
+          "object": "checkpoint",
+          "path": "/checkpoint"
+        }
+      ]
+    },
+    "/finalized_slot": {
+      "name": "finalized slot: 11197728",
+      "authority": "neutral",
+      "authority_label": "SSZ root",
+      "role": "compared",
+      "meaning": "Beacon slot of the finalized header the chip accepted last.",
+      "producer": "Firmware lc_update, from the finalized header in the live update.",
+      "reference": "Slot field of the finalized header in the Beacon API update; also the slot in the chip's unsigned serial result.",
+      "consumer": "check.py --crypto compares it with the update JSON; verify_receipt.py compares it with accepted.slot.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "be64(receipt+56,store.finalized_slot);"
+        }
+      ],
+      "links": [
+        {
+          "label": "Finalized header in the update",
+          "object": "update",
+          "path": "/data/finalized_header/beacon/slot"
+        }
+      ]
+    },
+    "/beacon_root": {
+      "name": "beacon root: finalized header",
+      "authority": "neutral",
+      "authority_label": "sync committee",
+      "role": "authenticated",
+      "meaning": "SSZ hash-tree root of the finalized beacon header, 4b1c9279…. The chip accepted it because a finality branch placed it in an attested header that 473 of 512 sync-committee members signed.",
+      "producer": "Firmware lc_update.",
+      "operation": "hash_tree_root(finalized header) → finality branch (gindex 169) → attested header state_root; BLS aggregate over the attested header's signing root.",
+      "reference": "Ethereum's sync committee, reached from the operator checkpoint. check.py replays the header root and the finality branch; the BLS signature and committee chain are not replayed here. The archived Helios 0.11.0 run reports the same header.",
+      "consumer": "Firmware (BLS and Merkle, per its serial log); check.py --crypto (Merkle only); verify_receipt.py (equality with accepted.root).",
+      "authority_note": "The authority is the Sepolia validator set's sync committee, not Silicon Labs or the operator; its reach back to the checkpoint is only as good as that checkpoint.",
+      "evidence": "executed",
+      "evidence_note": "Merkle parts executed; BLS verification observed only as code 0 in the chip's unsigned serial result.",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(!beacon_root(a,ar)||!beacon_root(f,fr)||!branch(fr,finbranch,169,a+48))return 11;"
+        },
+        {
+          "source": "light-client-README.md",
+          "quote": "342/512 participants, valid BLS12-381 points/subgroups, Ethereum's proof-of-"
+        }
+      ],
+      "links": [
+        {
+          "label": "Finalized header in the update",
+          "object": "update",
+          "path": "/data/finalized_header/beacon"
+        }
+      ]
+    },
+    "/execution_block": {
+      "name": "execution block: 11760007",
+      "authority": "neutral",
+      "authority_label": "SSZ branch",
+      "role": "authenticated",
+      "meaning": "Execution-layer block number of the finalized payload.",
+      "producer": "Firmware lc_update, from a compact branch (gindex 38) inside the execution payload.",
+      "reference": "block_number of the finalized execution payload, authenticated through the execution branch to the finalized body root.",
+      "consumer": "Firmware; check.py --crypto (payload root and branch replay); verify_receipt.py (equality with accepted.block).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "be64(receipt+96,store.execution_block);"
+        }
+      ],
+      "links": [
+        {
+          "label": "block_number in the update",
+          "object": "update",
+          "path": "/data/finalized_header/execution/block_number"
+        }
+      ]
+    },
+    "/execution_state_root": {
+      "name": "execution state root",
+      "authority": "neutral",
+      "authority_label": "SSZ branch",
+      "role": "authenticated",
+      "meaning": "Ethereum execution state root c21abec4… at block 11,760,007. A registry storage proof would be checked against this root; none exists in this run.",
+      "producer": "Firmware lc_update.",
+      "operation": "state_root leaf (gindex 34) → execution payload root → execution branch (gindex 25) → finalized body_root.",
+      "reference": "Execution payload of the finalized header. Helios 0.11.0 (archived output) reports the same root.",
+      "consumer": "Firmware; check.py --crypto; verify_receipt.py (equality with accepted.state_root). Nothing downstream consumes it: no account or storage proof is verified against it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(!branch(ex,ex+32,25,f+80) || !branch(ex+160,ex+192,34,ex))return 13;"
+        },
+        {
+          "source": "light-client-README.md",
+          "quote": "`eth_call` result. It does not yet check Ethereum account/storage trie proofs."
+        }
+      ],
+      "links": [
+        {
+          "label": "state_root in the update",
+          "object": "update",
+          "path": "/data/finalized_header/execution/state_root"
+        }
+      ]
+    },
+    "/verifier_challenge": {
+      "name": "verifier challenge",
+      "authority": "neutral",
+      "authority_label": "host nonce",
+      "role": "compared",
+      "meaning": "32 bytes from the host's command 47. In this run host/follow.py drew them with secrets.token_bytes, so the relay that supplied the chain data also chose the challenge.",
+      "producer": "Host script follow.py; copied into receipt[136:168] by the firmware.",
+      "reference": "challenge_hex in the same host record.",
+      "consumer": "verify_receipt.py compares receipt bytes with challenge_hex; both come from the archived record, so this shows binding, not freshness.",
+      "authority_note": "A relying party would have to choose and remember this value itself to learn that the chip answered after its request.",
+      "evidence": "executed",
+      "evidence_note": "Binding executed; freshness not established for this archived receipt.",
+      "sources": [
+        {
+          "source": "follow.py",
+          "quote": "challenge=secrets.token_bytes(32);b.send(47,challenge)"
+        },
+        {
+          "source": "light-client-README.md",
+          "quote": "- A relay can withhold data. A fresh IAT challenge proves current chip execution"
+        }
+      ]
+    },
+    "/sha256": {
+      "name": "SHA-256(receipt) = IAT nonce",
+      "authority": "neutral",
+      "authority_label": "nonce binding",
+      "role": "compared",
+      "meaning": "The only link between the receipt and the Secure Engine signature. The token carries this hash, not the receipt fields; a verifier needs the 168-byte preimage to learn the state.",
+      "producer": "Computed by this decoder; the firmware computes the same hash with mbedTLS before requesting the token.",
+      "operation": "SHA-256(168 receipt bytes) → 32 bytes → PSA nonce -75008 → signed by the SE key.",
+      "reference": "Token claim -75008.",
+      "consumer": "verify_receipt.py (receipt commitment); test_receipt.py mutations of state root and challenge rely on it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "if(mbedtls_sha256(receipt,sizeof receipt,nonce,0) ||"
+        },
+        {
+          "source": "verify_receipt.py",
+          "quote": "if claims[-75008]!=hashlib.sha256(receipt).digest():raise ValueError('receipt commitment')"
+        }
+      ],
+      "links": [
+        {
+          "label": "Nonce in the PSA token",
+          "object": "iat",
+          "path": "/2/-75008"
+        }
+      ]
+    }
+  },
+  "iat": {
+    "": {
+      "name": "PSA token over the receipt hash",
+      "authority": "neutral",
+      "authority_label": "COSE format",
+      "role": "compared",
+      "meaning": "COSE_Sign1 (tag 18, ES256) PSA initial attestation token, 413 bytes, returned by the Secure Engine immediately after the receipt. Same format as the native page's token.",
+      "producer": "Secure Engine, called by the light-client firmware with the receipt hash as a 32-byte nonce.",
+      "operation": "Sig_structure [\"Signature1\", protected, h'', payload] → SHA-256 → ECDSA P-256 with the SE device key.",
+      "reference": "RFC 9052 COSE_Sign1 with ES256 in the protected header.",
+      "consumer": "verify_receipt.py; check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "if cbor2.loads(protected).get(1)!=-7 or len(sig)!=64:raise ValueError('ES256')"
+        }
+      ]
+    },
+    "/2/-75008": {
+      "name": "-75008 nonce = SHA-256(receipt)",
+      "authority": "neutral",
+      "authority_label": "receipt hash",
+      "role": "compared",
+      "meaning": "The receipt hash. The token contains no claim naming the finalized root, state root, or checkpoint: the state is committed only through this nonce. It is not an embedded IAT claim.",
+      "producer": "Secure Engine, echoing the nonce the firmware supplied.",
+      "reference": "SHA-256 of receipt_hex.",
+      "consumer": "verify_receipt.py raises on a mismatch; altering the receipt's state root or checkpoint (with a consistent record) is rejected.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "if claims[-75008]!=hashlib.sha256(receipt).digest():raise ValueError('receipt commitment')"
+        }
+      ],
+      "links": [
+        {
+          "label": "Receipt hash",
+          "object": "receipt",
+          "path": "/sha256"
+        }
+      ]
+    },
+    "/2/-75009": {
+      "name": "-75009 UEID: same SE key as the native page",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "0x01 || SHA-256(X||Y) of the SE device key. Equal to the UEID in the native page's 2026-06-12 token, and the token verifies under the same se.pem leaf.",
+      "producer": "Secure Engine.",
+      "operation": "0x01 || SHA-256(X||Y of se.pem key) → UEID; compared with this token and the native token.",
+      "reference": "Public key of the SE leaf certificate (se.pem, identical file to the native page's).",
+      "consumer": "check.py --crypto. verify_receipt.py does not read this claim; it verifies the signature with the leaf key.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "certs[0].public_key().verify("
+        }
+      ],
+      "links": [
+        {
+          "label": "Device key binding",
+          "object": "device",
+          "path": "/ueid"
+        }
+      ]
+    },
+    "/2/-75002": {
+      "name": "-75002 lifecycle 0x4001 (debug)",
+      "authority": "application",
+      "authority_label": "debug allowed",
+      "role": "compared",
+      "meaning": "16385 = 0x4001, the PSA NON_PSA_ROT_DEBUG band. The board kept debug unlocked; no fuses were changed for this run.",
+      "producer": "Secure Engine.",
+      "reference": "verify_receipt.py requires the SECURED band (0x3xxx) unless the caller passes --allow-debug. The archived result, and check.py's rerun, pass --allow-debug.",
+      "consumer": "verify_receipt.py; test_receipt.py control debug-policy shows the default rejects this token.",
+      "authority_note": "Accepting a debug lifecycle is the verifier operator's choice; it is visible in the command line.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "if not allow_debug and lifecycle>>12!=3:raise ValueError('debug lifecycle')"
+        },
+        {
+          "source": "light-client-README.md",
+          "quote": "- Board debug remains unlocked, lifecycle `0x4001`; secure boot is enabled. No"
+        }
+      ]
+    },
+    "/2/-75006/0/2": {
+      "name": "PRoT hash (Secure Engine firmware)",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "SE firmware 30030302 measurement 830385b8…, identical to the native page's token.",
+      "producer": "Secure Engine.",
+      "reference": "None. No Silicon Labs SE firmware image or published hash is compared.",
+      "consumer": "check.py --crypto only compares it with the native token to confirm the same SE firmware across runs.",
+      "evidence": "executed",
+      "evidence_note": "Equality with the native token executed; no reference value exists here.",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "arot=[c[2].hex() for c in claims[-75006] if c[1]=='ARoT']"
+        }
+      ]
+    },
+    "/2/-75006/1/2": {
+      "name": "ARoT: light-client image hash",
+      "authority": "reconstructed",
+      "authority_label": "image hash",
+      "role": "compared",
+      "meaning": "6a0fcb9b…: SHA-256 of the light-client image up to its signature. Differs from the native page's ARoT (9aeba9ff…) because a different signed application ran.",
+      "producer": "Secure Engine secure boot, measuring the application before starting it.",
+      "operation": "SHA-256(image [0x01000000, signatureLocation)) → ARoT.",
+      "reference": "Recomputed by check.py from the retained signed image and passed to verify_receipt.py as --expected-arot. Passing the native page's ARoT instead is rejected.",
+      "consumer": "verify_receipt.py (image measurement).",
+      "authority_note": "Anyone with the image can recompute it. The image was hashed as retained, not rebuilt from source.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "if arot!=[expected_arot]:raise ValueError('image measurement')"
+        }
+      ],
+      "links": [
+        {
+          "label": "Image hash",
+          "object": "image",
+          "path": "/sha256"
+        }
+      ]
+    },
+    "/2/-75004": {
+      "name": "-75004 boot seed",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "Per-boot random value. Differs from the native token, as expected for a different boot.",
+      "producer": "Secure Engine.",
+      "reference": "None.",
+      "consumer": "No verifier in this path reads it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "- Accepted committees/finalized state currently live in **RAM**. Reset returns"
+        }
+      ]
+    },
+    "/3": {
+      "name": "ES256 signature by the SE device key",
+      "authority": "manufacturer",
+      "authority_label": "Silicon Labs chain",
+      "role": "authenticated",
+      "meaning": "64-byte r||s over the Sig_structure. Verifies under the se.pem key, which the Silicon Labs chain endorses (Device → Batch → Factory → Device Root CA, root pinned by SHA-256).",
+      "producer": "Secure Engine device key, generated during chip production.",
+      "reference": "se.pem public key; chain checked to the pinned Silicon Labs Device Root CA.",
+      "consumer": "verify_receipt.py; check.py --crypto; checking with the Batch key or a flipped signature byte is rejected.",
+      "authority_note": "Silicon Labs endorses the key, not the application, checkpoint, or chain state. Calendar validity and revocation are not checked by verify_receipt.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "Certificate signature links and the SiLabs root pin are checked; calendar-time"
+        }
+      ],
+      "links": [
+        {
+          "label": "Device key and chain files",
+          "object": "device",
+          "path": "/xy"
+        }
+      ]
+    }
+  },
+  "update": {
+    "": {
+      "name": "Live finality update (Beacon API)",
+      "authority": "neutral",
+      "authority_label": "host input",
+      "role": "compared",
+      "meaning": "The light_client/finality_update response the host fetched and packed into 1,137 bytes. Untrusted input: the chip recomputes roots and checks every branch and the aggregate signature itself.",
+      "producer": "A public Sepolia beacon endpoint, fetched by follow.py; retained by input hash.",
+      "reference": "Header roots, branches, and signature as checked by the firmware and, for the Merkle parts, by check.py --crypto.",
+      "consumer": "Firmware lc_update; check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "pack.py",
+          "quote": "\"\"\"Encode beacon API data into bounded firmware messages; never a trust authority."
+        },
+        {
+          "source": "app_process.c",
+          "quote": "* All supplied bytes are untrusted. No RPC/TLS authenticity is assumed here."
+        }
+      ]
+    },
+    "/version": {
+      "name": "version: fulu",
+      "authority": "neutral",
+      "authority_label": "fork pin",
+      "role": "compared",
+      "meaning": "Fork name reported by the endpoint. The firmware ignores this string and fixes the Fulu fork version 0x90000075 in its signing domain.",
+      "producer": "Beacon endpoint.",
+      "reference": "Firmware supports Sepolia Fulu only.",
+      "consumer": "check.py --crypto checks the string; the firmware's domain check is source-level.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "The present firmware deliberately supports **Sepolia Fulu only**, with fork"
+        }
+      ]
+    },
+    "/data/attested_header/beacon/state_root": {
+      "name": "attested header state_root",
+      "authority": "neutral",
+      "authority_label": "SSZ branch",
+      "role": "compared",
+      "meaning": "Root that the finality branch must reach. The attested header is what the sync committee signed.",
+      "producer": "Beacon endpoint.",
+      "reference": "Finality branch from the finalized header root, gindex 169.",
+      "consumer": "Firmware; check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(!beacon_root(a,ar)||!beacon_root(f,fr)||!branch(fr,finbranch,169,a+48))return 11;"
+        }
+      ]
+    },
+    "/data/finalized_header/beacon": {
+      "name": "finalized beacon header",
+      "authority": "neutral",
+      "authority_label": "SSZ root",
+      "role": "compared",
+      "meaning": "Slot 11,197,728. Its SSZ hash-tree root is 4b1c9279…, the receipt's beacon root.",
+      "producer": "Beacon endpoint.",
+      "operation": "hash_tree_root(slot, proposer_index, parent_root, state_root, body_root) → beacon root.",
+      "reference": "Receipt beacon root; archived Helios output gives the same header.",
+      "consumer": "Firmware; check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(!beacon_root(a,ar)||!beacon_root(f,fr)||!branch(fr,finbranch,169,a+48))return 11;"
+        }
+      ],
+      "links": [
+        {
+          "label": "Beacon root in the receipt",
+          "object": "receipt",
+          "path": "/beacon_root"
+        }
+      ]
+    },
+    "/data/finalized_header/beacon/slot": {
+      "name": "finalized slot",
+      "authority": "neutral",
+      "authority_label": "SSZ root",
+      "role": "compared",
+      "meaning": "11197728, inside the header root.",
+      "producer": "Beacon endpoint.",
+      "reference": "Receipt finalized slot.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "be64(receipt+56,store.finalized_slot);"
+        }
+      ]
+    },
+    "/data/finalized_header/execution/block_number": {
+      "name": "execution block_number",
+      "authority": "neutral",
+      "authority_label": "SSZ branch",
+      "role": "compared",
+      "meaning": "11760007, one leaf of the execution payload header.",
+      "producer": "Beacon endpoint.",
+      "reference": "Receipt execution block; payload root replay.",
+      "consumer": "Firmware (gindex 38 branch); check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "be64(receipt+96,store.execution_block);"
+        }
+      ]
+    },
+    "/data/finalized_header/execution/state_root": {
+      "name": "execution state_root",
+      "authority": "neutral",
+      "authority_label": "SSZ branch",
+      "role": "compared",
+      "meaning": "c21abec4…, the value the receipt carries. Flipping one bit here breaks the execution branch.",
+      "producer": "Beacon endpoint.",
+      "reference": "Receipt execution state root.",
+      "consumer": "Firmware; check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(!branch(ex,ex+32,25,f+80) || !branch(ex+160,ex+192,34,ex))return 13;"
+        }
+      ],
+      "links": [
+        {
+          "label": "State root in the receipt",
+          "object": "receipt",
+          "path": "/execution_state_root"
+        }
+      ]
+    },
+    "/data/finalized_header/execution_branch": {
+      "name": "execution_branch (4 nodes)",
+      "authority": "neutral",
+      "authority_label": "SSZ branch",
+      "role": "compared",
+      "meaning": "Siblings from the execution payload root to the finalized header's body_root (gindex 25).",
+      "producer": "Beacon endpoint.",
+      "operation": "hash_tree_root(17-field payload header) → 4-step branch → body_root.",
+      "reference": "body_root of the finalized beacon header.",
+      "consumer": "Firmware; check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(!branch(ex,ex+32,25,f+80) || !branch(ex+160,ex+192,34,ex))return 13;"
+        }
+      ]
+    },
+    "/data/finality_branch": {
+      "name": "finality_branch (7 nodes)",
+      "authority": "neutral",
+      "authority_label": "SSZ branch",
+      "role": "compared",
+      "meaning": "Siblings placing the finalized header root in the attested state (gindex 169).",
+      "producer": "Beacon endpoint.",
+      "reference": "Attested header state_root.",
+      "consumer": "Firmware; check.py --crypto. A flipped node is rejected.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(!beacon_root(a,ar)||!beacon_root(f,fr)||!branch(fr,finbranch,169,a+48))return 11;"
+        }
+      ]
+    },
+    "/data/sync_aggregate/sync_committee_bits": {
+      "name": "sync_committee_bits: {{votes}}/512",
+      "authority": "neutral",
+      "authority_label": "sync committee",
+      "role": "compared",
+      "meaning": "Participation bitfield; {{votes}} of 512 members signed. The firmware requires at least 342.",
+      "producer": "Beacon endpoint (from the signed block).",
+      "reference": "Quorum of 342, fixed in the firmware.",
+      "consumer": "Firmware; check.py --crypto counts the bits.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(votes<342)return 10;"
+        }
+      ]
+    },
+    "/data/sync_aggregate/sync_committee_signature": {
+      "name": "BLS aggregate signature",
+      "authority": "neutral",
+      "authority_label": "sync committee",
+      "role": "authenticated",
+      "meaning": "96-byte BLS12-381 aggregate over the attested header's signing root, by the participating members of the current sync committee.",
+      "producer": "Sepolia sync-committee validators.",
+      "reference": "Committee keys the chip installed from the checkpoint bootstrap and a captured rotation, with domain from the Fulu fork version and the genesis root.",
+      "consumer": "Firmware (blst on the Cortex-M33). Not replayed here; the archived Helios 0.11.0 run accepted the same update.",
+      "authority_note": "This is where Ethereum consensus enters; its link back to real Sepolia history runs through the operator checkpoint.",
+      "evidence": "source-level",
+      "evidence_note": "Implemented in firmware source; acceptance observed only as the unsigned code 0.",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "The chip derives the signing root itself. The host cannot supply a replacement"
+        }
+      ]
+    },
+    "/data/signature_slot": {
+      "name": "signature_slot vs the MCU clock",
+      "authority": "application",
+      "authority_label": "build clock",
+      "role": "compared",
+      "meaning": "11197811. The firmware rejects a signature slot later than its own clock, which starts at the operator's build slot (11,197,797) and advances with the MCU timer. This input was rejected twice as future, then accepted when resent.",
+      "producer": "Beacon endpoint.",
+      "reference": "LC_BUILD_SLOT + elapsed ms / 12000.",
+      "consumer": "Firmware (code 3 on failure).",
+      "authority_note": "The operator's build time sets the clock; the host cannot set it, and it is not a trusted wall clock.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "uint64_t now=LC_BUILD_SLOT+ms()/12000;"
+        }
+      ]
+    },
+    "/data/attested_header/execution": {
+      "name": "attested header execution: not sent to the chip",
+      "authority": "neutral",
+      "authority_label": "not sent",
+      "role": "unchecked",
+      "meaning": "The endpoint returns the attested header's execution payload and branch, but pack.py sends only the attested beacon header. The chip neither checks nor uses these fields.",
+      "producer": "Beacon endpoint.",
+      "reference": "None in this path.",
+      "consumer": "Nothing. The paper records this as an omission from a conformant light client.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "exposition-silabs.tex",
+          "quote": "The compact input omits the attested header's execution proof"
+        }
+      ]
+    }
+  },
+  "checkpoint": {
+    "": {
+      "name": "Build-time checkpoint configuration",
+      "authority": "application",
+      "authority_label": "operator pin",
+      "role": "anchor",
+      "meaning": "Written by pack.py when the operator built the image. Records the pinned checkpoint, the genesis root, the build slot, and the operator's own statement of how much the checkpoint is trusted.",
+      "producer": "host/pack.py on the operator's machine, 2026-09-22.",
+      "reference": "Its checkpoint and genesis equal network.h and the bytes in the measured image.",
+      "consumer": "Build (network.h); follow.py copies the checkpoint into receipt.json.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "pack.py",
+          "quote": "# Build-local configuration: no automatic network checkpoint refresh at boot."
+        }
+      ]
+    },
+    "/checkpoint": {
+      "name": "checkpoint",
+      "authority": "application",
+      "authority_label": "operator pin",
+      "role": "anchor",
+      "meaning": "fb6d1208…, the SSZ root of the retained bootstrap header (slot 11,187,199). The firmware's first log entry reports the same root.",
+      "producer": "pack.py, from the bootstrap it fetched.",
+      "reference": "SSZ root of consensus-bootstrap.json header; a one-field change to that header is rejected.",
+      "consumer": "Firmware lc_bootstrap; check.py --crypto.",
+      "authority_note": "Trusted because the operator selected the endpoint. No independent consensus check.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(!beacon_root(p,root)||memcmp(root,cfg->checkpoint,32))return 4;"
+        }
+      ],
+      "links": [
+        {
+          "label": "Checkpoint in the image",
+          "object": "image",
+          "path": "/network/checkpoint"
+        }
+      ]
+    },
+    "/checkpoint_source": {
+      "name": "checkpoint_source",
+      "authority": "application",
+      "authority_label": "operator pin",
+      "role": "unchecked",
+      "meaning": "The HTTPS beacon endpoint the operator chose. No signed statement from its operator is retained.",
+      "producer": "pack.py (--endpoint).",
+      "reference": "None.",
+      "consumer": "Nothing verifies it.",
+      "authority_note": "Not a provider claim in this page's sense: the endpoint signed nothing. Its answer became trusted by being compiled into the image.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "- The checkpoint was obtained from an operator-selected HTTPS beacon source and"
+        }
+      ]
+    },
+    "/checkpoint_trust": {
+      "name": "checkpoint_trust",
+      "authority": "application",
+      "authority_label": "operator pin",
+      "role": "unchecked",
+      "meaning": "The operator's own record that the checkpoint is not independently consensus-verified.",
+      "producer": "pack.py constant.",
+      "reference": "None.",
+      "consumer": "Documentation only.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "pack.py",
+          "quote": "operator-selected HTTPS source; pinned at build, not independently consensus-verified"
+        }
+      ]
+    },
+    "/genesis_root": {
+      "name": "genesis_root",
+      "authority": "neutral",
+      "authority_label": "genesis pin",
+      "role": "compared",
+      "meaning": "Sepolia genesis validators root, used in the signing domain. Compiled into the image next to the checkpoint.",
+      "producer": "pack.py constant.",
+      "reference": "network.h and the measured image.",
+      "consumer": "Firmware signing-domain computation; check.py --crypto (equality).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "The build pins a recent trusted beacon checkpoint and Sepolia's genesis root."
+        }
+      ]
+    },
+    "/build_slot": {
+      "name": "build_slot",
+      "authority": "application",
+      "authority_label": "build clock",
+      "role": "unchecked",
+      "meaning": "11197797, compiled as LC_BUILD_SLOT. The MCU clock starts here after each reset.",
+      "producer": "pack.py from the build host's wall clock.",
+      "reference": "network.h LC_BUILD_SLOT.",
+      "consumer": "Firmware time gate.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "app_process.c",
+          "quote": "uint64_t now=LC_BUILD_SLOT+ms()/12000;"
+        }
+      ]
+    },
+    "/scope": {
+      "name": "scope",
+      "authority": "neutral",
+      "authority_label": "no reference",
+      "role": "unchecked",
+      "meaning": "Operator's scope note: finalized-only Sepolia Fulu, RAM state, no durable anti-rollback.",
+      "producer": "pack.py constant.",
+      "reference": "None.",
+      "consumer": "Documentation only.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "- Accepted committees/finalized state currently live in **RAM**. Reset returns"
+        }
+      ]
+    }
+  },
+  "image": {
+    "/sha256": {
+      "name": "Expected ARoT: SHA-256 of the measured range",
+      "authority": "reconstructed",
+      "authority_label": "image hash",
+      "role": "compared",
+      "meaning": "6a0fcb9b…, recomputed here from the retained light-client image. Equals the token's ARoT and the value Commander printed when signing.",
+      "producer": "Native decoder (hashlib SHA-256).",
+      "operation": "SHA-256(flash [0x01000000, signatureLocation)) → expected ARoT.",
+      "reference": "Token ARoT; passed to verify_receipt.py as --expected-arot.",
+      "consumer": "verify_receipt.py; a flipped image byte is rejected.",
+      "authority_note": "Recomputed from the image as retained; the image was not rebuilt from the light-client source.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "if arot!=[expected_arot]:raise ValueError('image measurement')"
+        }
+      ],
+      "links": [
+        {
+          "label": "ARoT in the token",
+          "object": "iat",
+          "path": "/2/-75006/1/2"
+        }
+      ]
+    },
+    "/network": {
+      "name": "Checkpoint compiled into the image",
+      "authority": "application",
+      "authority_label": "operator pin",
+      "role": "compared",
+      "meaning": "The 64-byte lc_config {checkpoint, genesis} from network.h occurs once in the measured range, at {{checkpoint_at}}. The ARoT therefore covers the checkpoint: a verifier that pins this ARoT also pins this operator-chosen anchor.",
+      "producer": "Compiler, from the operator's network.h.",
+      "operation": "Byte search of the measured range for checkpoint||genesis.",
+      "reference": "Receipt checkpoint and consensus-config.json.",
+      "consumer": "check.py --crypto; an altered checkpoint is absent from the image.",
+      "authority_note": "The operator chose the value; secure boot and the ARoT only make the choice visible and fixed.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "pack.py",
+          "quote": "# Build-local configuration: no automatic network checkpoint refresh at boot."
+        }
+      ],
+      "links": [
+        {
+          "label": "Checkpoint in the receipt",
+          "object": "receipt",
+          "path": "/checkpoint"
+        }
+      ]
+    },
+    "/network/checkpoint": {
+      "name": "checkpoint bytes in the image",
+      "authority": "application",
+      "authority_label": "operator pin",
+      "role": "compared",
+      "meaning": "fb6d1208…, equal to receipt[24:56].",
+      "producer": "Compiler.",
+      "reference": "Receipt checkpoint.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "consensus.c",
+          "quote": "if(!beacon_root(p,root)||memcmp(root,cfg->checkpoint,32))return 4;"
+        }
+      ]
+    },
+    "/signature": {
+      "name": "Owner signature (secure boot)",
+      "authority": "application",
+      "authority_label": "owner key",
+      "role": "authenticated",
+      "meaning": "ECDSA P-256 over the image hash, by the owner key already fused into OTP (the native page's owner key). Authorizes boot; it is outside the measured range.",
+      "producer": "Simplicity Commander with the owner's private key (not included).",
+      "reference": "Owner public key; verified by check.py --crypto. The SE key is rejected as signer.",
+      "consumer": "The chip's secure boot; check.py --crypto.",
+      "authority_note": "The same owner key signed the native page's different image. The key decides what may boot; the ARoT says which image did.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "existing secure-boot signing key; keys are never release inputs."
+        }
+      ]
+    },
+    "/file_sha256": {
+      "name": "S-record file SHA-256",
+      "authority": "neutral",
+      "authority_label": "file hash",
+      "role": "unchecked",
+      "meaning": "Hash of the retained .s37 file. The file came from the ignored build/ tree; its identity to the flashed image rests on the ARoT match, not on a retained file hash.",
+      "producer": "Native decoder.",
+      "reference": "None recorded at run time.",
+      "consumer": "Provenance only.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "SHA256 and flash `build/light_client_signed.s37` using the existing board workflow."
+        }
+      ]
+    }
+  },
+  "device": {
+    "": {
+      "name": "SE device key: link to the native page",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "The same four certificate files as the native SiMG301 page (linked under Related pages). The finality token and the native 2026-06-12 token verify under this one key.",
+      "producer": "Repository view built from se.pem and the native token.",
+      "reference": "The native page's chain object and PSA token.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "if len(certs)!=4 or hashlib.sha256(certs[-1].public_bytes(serialization.Encoding.DER)).hexdigest()!=ROOT_PIN:raise ValueError('root pin')"
+        }
+      ]
+    },
+    "/xy": {
+      "name": "SE leaf public key",
+      "authority": "manufacturer",
+      "authority_label": "Silicon Labs chain",
+      "role": "authenticated",
+      "meaning": "P-256 key of the Secure Engine, certified by Silicon Labs through the Batch and Factory certificates.",
+      "producer": "Secure Engine, generated in production; certificate read from the chip.",
+      "reference": "Device Root CA pin; the chain is checked by verify_receipt.py.",
+      "consumer": "verify_receipt.py verifies the token with this key.",
+      "authority_note": "The native page shows the chain in full and checks validity dates; this page does not repeat it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "if c.issuer!=parent.subject:raise ValueError('issuer')"
+        }
+      ]
+    },
+    "/ueid": {
+      "name": "UEID derived from the key",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "0x01 || SHA-256(X||Y). Equal to -75009 in both the finality token and the native token.",
+      "producer": "Repository decoder.",
+      "operation": "0x01 || SHA-256(X||Y) → UEID.",
+      "reference": "Token -75009 claims.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "certs[0].public_key().verify("
+        }
+      ],
+      "links": [
+        {
+          "label": "UEID in the finality token",
+          "object": "iat",
+          "path": "/2/-75009"
+        }
+      ]
+    },
+    "/native_ueid": {
+      "name": "Native page token UEID",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "From the PSA token on the native page, signed 2026-06-12 by the same chip running a different application. Same key, different run.",
+      "producer": "Secure Engine (native run).",
+      "reference": "Derived UEID above.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "light-client-README.md",
+          "quote": "- Board debug remains unlocked, lifecycle `0x4001`; secure boot is enabled. No"
+        }
+      ]
+    },
+    "/root_pin": {
+      "name": "Device Root CA pin",
+      "authority": "manufacturer",
+      "authority_label": "root pin",
+      "role": "anchor",
+      "meaning": "SHA-256 of the Silicon Labs Device Root CA certificate (DER), the same constant in verify_receipt.py and the native checker.",
+      "producer": "Silicon Labs; public certificate.",
+      "reference": "ROOT_PIN in verify_receipt.py.",
+      "consumer": "verify_receipt.py; wrong-chain-order control is rejected.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verify_receipt.py",
+          "quote": "if len(certs)!=4 or hashlib.sha256(certs[-1].public_bytes(serialization.Encoding.DER)).hexdigest()!=ROOT_PIN:raise ValueError('root pin')"
+        }
+      ]
+    }
+  }
+}

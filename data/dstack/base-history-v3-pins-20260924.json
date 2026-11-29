@@ -1,0 +1,16 @@
+{
+  "app_id": "0x5D539872804F477585A6D5dFC6d3b86DF1F04eBB",
+  "app_implementation": "0x257fF5b049c27Cf99037217927daF7BB0802b0D9",
+  "app_implementation_runtime_keccak": "0x5f964edbfc8bf8d0a540529acefb64ed0c23c7bacde59e6814a245b6de6e17f0",
+  "chain_id": 8453,
+  "checkpoint_block": 51732550,
+  "checkpoint_hash": "0x7030b3259ab523f2e8cbb9e1568925882575f76326735287f80d6a4df1a4d330",
+  "compose_hash": "0x1b23967f841609f223445d07da7876bc4137f1cf4c74f804353198c53cc34429",
+  "creation_block": 51731250,
+  "creation_txid": "0x3ecb7542bc79e481a15285bd6623bc764979b9feada7924fb34db4b7322140e0",
+  "device_id": "0x2a956c8638b89eb161b879ba9ff7b2a76d5bf19b1a40fddda74201be771cf19f",
+  "expected_state": "locked",
+  "kms_manager": "0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C",
+  "kms_manager_runtime_keccak": "0xee8a105971995661291a9f284262a87abf2381b3cdc93b2c8fbeffe4cd636dd9",
+  "kms_root": "0x52d3CF51c8A37A2CCfC79bBb98c7810d7Dd4CE51"
+}

@@ -1,0 +1,105 @@
+{
+  "attestation.rs": {
+    "origin": "Dstack-TEE/dstack: ra-tls/src/attestation.rs",
+    "sha256": "6f06b797eac95c2e31faf7f3c3eec4f58ddfaca57b4444a9978e5982ce61bdfb",
+    "url": "https://github.com/Dstack-TEE/dstack/blob/3e4e462cac2a57c204698d2443d252d13e75cd29/ra-tls/src/attestation.rs",
+    "revision": "Dstack-TEE/dstack @ 3e4e462cac2a57c204698d2443d252d13e75cd29",
+    "line_anchors": true
+  },
+  "kms-service.rs": {
+    "origin": "Dstack-TEE/dstack: kms/src/main_service.rs",
+    "sha256": "f33d40a77f2149146447d59eca5ff24dcee8570e01b7c7d54c2664d63a7dbf46",
+    "url": "https://github.com/Dstack-TEE/dstack/blob/3e4e462cac2a57c204698d2443d252d13e75cd29/kms/src/main_service.rs",
+    "revision": "Dstack-TEE/dstack @ 3e4e462cac2a57c204698d2443d252d13e75cd29",
+    "line_anchors": true
+  },
+  "kms.toml": {
+    "origin": "Dstack-TEE/dstack: kms/kms.toml",
+    "sha256": "eb5a38b8822b43acb1e912d3bdfaf0b74efae1b3e2d100bfa49f3d973f317f09",
+    "url": "https://github.com/Dstack-TEE/dstack/blob/3e4e462cac2a57c204698d2443d252d13e75cd29/kms/kms.toml",
+    "revision": "Dstack-TEE/dstack @ 3e4e462cac2a57c204698d2443d252d13e75cd29",
+    "line_anchors": true
+  },
+  "DstackKms.sol": {
+    "origin": "Dstack-TEE/dstack: kms/auth-eth/contracts/DstackKms.sol",
+    "sha256": "49b336c532b5f4d96667b5a1a046ea1a01cafe7aa795ed881d48399a8e4a45d4",
+    "url": "https://github.com/Dstack-TEE/dstack/blob/3e4e462cac2a57c204698d2443d252d13e75cd29/kms/auth-eth/contracts/DstackKms.sol",
+    "revision": "Dstack-TEE/dstack @ 3e4e462cac2a57c204698d2443d252d13e75cd29",
+    "line_anchors": true
+  },
+  "DstackApp.sol": {
+    "origin": "Dstack-TEE/dstack: kms/auth-eth/contracts/DstackApp.sol",
+    "sha256": "1ec7839fd41468f41ec6268317722712ed7d42914aee396a7d4746cb1cd2149b",
+    "url": "https://github.com/Dstack-TEE/dstack/blob/3e4e462cac2a57c204698d2443d252d13e75cd29/kms/auth-eth/contracts/DstackApp.sol",
+    "revision": "Dstack-TEE/dstack @ 3e4e462cac2a57c204698d2443d252d13e75cd29",
+    "line_anchors": true
+  },
+  "eventlog.rs": {
+    "origin": "Dstack-TEE/dstack: cc-eventlog/src/lib.rs",
+    "sha256": "f6041aa0923675e38a639f750b3e98ea781b8995c50f4bd249fdde388eebc474",
+    "url": "https://github.com/Dstack-TEE/dstack/blob/3e4e462cac2a57c204698d2443d252d13e75cd29/cc-eventlog/src/lib.rs",
+    "revision": "Dstack-TEE/dstack @ 3e4e462cac2a57c204698d2443d252d13e75cd29",
+    "line_anchors": true
+  },
+  "qvl-verify.rs": {
+    "origin": "dcap-qvl 0.3.0 crate: src/verify.rs",
+    "sha256": "ad5e89e632de0526da48dfe88fc9eedaa7c1075be518dcbb069b5da5dbce86f5",
+    "url": "https://docs.rs/crate/dcap-qvl/0.3.0/source/src/verify.rs",
+    "revision": "dcap-qvl 0.3.0; Cargo.lock archive SHA256 32ef42eade99e79b9fb9d31532041a0a380a7e849d3486950a40b1afd5bf417c",
+    "line_anchors": false
+  },
+  "trust-hardware.ts": {
+    "origin": "Phala-Network/trust-center: packages/verifier/src/verification/hardwareVerification.ts",
+    "sha256": "0e4f8b127d6041fe12aa1ddd5e09f02b04f3bcdf566c3d0a422be188894ae077",
+    "url": "https://github.com/Phala-Network/trust-center/blob/b2cf9eff3226ed503ccab13e51747b26d37e3a5a/packages/verifier/src/verification/hardwareVerification.ts",
+    "revision": "Phala-Network/trust-center @ b2cf9eff3226ed503ccab13e51747b26d37e3a5a",
+    "line_anchors": true
+  },
+  "trust-os.ts": {
+    "origin": "Phala-Network/trust-center: packages/verifier/src/verification/osVerification.ts",
+    "sha256": "19482221aa56cf1206f430092b3fe54f1c925b6846b977661bd435d03ecf473f",
+    "url": "https://github.com/Phala-Network/trust-center/blob/b2cf9eff3226ed503ccab13e51747b26d37e3a5a/packages/verifier/src/verification/osVerification.ts",
+    "revision": "Phala-Network/trust-center @ b2cf9eff3226ed503ccab13e51747b26d37e3a5a",
+    "line_anchors": true
+  },
+  "trust-compose.ts": {
+    "origin": "Phala-Network/trust-center: packages/verifier/src/verification/sourceCodeVerification.ts",
+    "sha256": "37d8c8f928d6a7a6a3709b864da9ed19c1cf41d583ed408d444fa259c748f51f",
+    "url": "https://github.com/Phala-Network/trust-center/blob/b2cf9eff3226ed503ccab13e51747b26d37e3a5a/packages/verifier/src/verification/sourceCodeVerification.ts",
+    "revision": "Phala-Network/trust-center @ b2cf9eff3226ed503ccab13e51747b26d37e3a5a",
+    "line_anchors": true
+  },
+  "trust-eventlog.ts": {
+    "origin": "Phala-Network/trust-center: packages/verifier/src/verification/eventLogVerification.ts",
+    "sha256": "a1b09923276a204f3dfb360717753644f2cd1c79a95d11a34786fbc2e27b639c",
+    "url": "https://github.com/Phala-Network/trust-center/blob/b2cf9eff3226ed503ccab13e51747b26d37e3a5a/packages/verifier/src/verification/eventLogVerification.ts",
+    "revision": "Phala-Network/trust-center @ b2cf9eff3226ed503ccab13e51747b26d37e3a5a",
+    "line_anchors": true
+  },
+  "dstack-verifier-verify.rs": {
+    "origin": "Dstack-TEE/dstack: dstack/verifier/src/verification.rs",
+    "sha256": "a8554490f26cc9b8c344896ceb226fe4cbc2c16a9f94208a13630b678fd68686",
+    "url": "https://github.com/Dstack-TEE/dstack/blob/174d85819a94cbc3af111a7cd7bb526bbd57c7e9/dstack/verifier/src/verification.rs",
+    "revision": "Dstack-TEE/dstack @ 174d85819a94cbc3af111a7cd7bb526bbd57c7e9 (later upstream service implementation; not the pinned historical dstack/KMS source revision or evidence of the deployed Trust Center binary)",
+    "line_anchors": true
+  },
+  "qvl-collateral.rs": {
+    "origin": "dcap-qvl 0.3.0 crate: src/collateral.rs (VCS 1833f889)",
+    "sha256": "8b40a4245ed6bb5f23ca844cbdd3d75af5e2d05671bcbbb19d512b652a9f8248",
+    "url": "https://docs.rs/crate/dcap-qvl/0.3.0/source/src/collateral.rs",
+    "revision": "dcap-qvl 0.3.0, the crate whose src/verify.rs is pinned as qvl-verify.rs (same SHA-256); .cargo_vcs_info sha1 1833f88995919d8d987a1d8e94c14164489d7e37",
+    "line_anchors": false
+  },
+  "quote-layout.txt": {
+    "origin": "paper/supplement/inputs/Intel-TDX-DCAP-Quote-Spec.txt, characters 117955-125772 (Appendix A.3-A.3.2); extraction SHA-256 5109313cfb99ec6204a1b89b1099f1e37f80a1c6315b5155412629b40aae8263 of PDF SHA-256 5f96d40eaf2bfc82031749e9ccb5f88187b051da667a8f36c6942a650b1ed004",
+    "sha256": "d256695986bb2c5f090e19f4ee639a4769232f492e97732187d3c9fa58f931bf",
+    "url": "https://download.01.org/intel-sgx/latest/dcap-latest/linux/docs/Intel_TDX_DCAP_Quoting_Library_API.pdf",
+    "revision": "Intel TDX DCAP Quoting Library API, Rev 0.9, May 2025; Appendix A.3 excerpt of a text extraction"
+  },
+  "DstackAdmissionV1.sol": {
+    "origin": "contracts/dstack/DstackAdmissionV1.sol in this repository (commit 56241ec)",
+    "sha256": "6523886e6f1382f2a7017963bc945b684642a717551a3c48c53e41006532625b",
+    "url": null,
+    "revision": "no-oem-experiments 56241ec"
+  }
+}

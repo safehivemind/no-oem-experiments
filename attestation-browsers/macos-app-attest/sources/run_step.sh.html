@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>run_step.sh</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="run_step.sh">raw file</a></p><h1>run_step.sh</h1><p>Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; capture driver run on the Mac, 2026-09-16</p><p>No public URL. Origin: apple-workspace/macos/run_step.sh</p><pre><span id="L1"><a href="#L1">    1</a> #!/bin/bash</span>
+<span id="L2"><a href="#L2">    2</a> set -euo pipefail</span>
+<span id="L3"><a href="#L3">    3</a> cd &quot;$(dirname &quot;$0&quot;)&quot;</span>
+<span id="L4"><a href="#L4">    4</a> step=${1:?step name}</span>
+<span id="L5"><a href="#L5">    5</a> case &quot;$step&quot; in</span>
+<span id="L6"><a href="#L6">    6</a>   a-enroll) variant=honest; mode=enroll; key=a;;</span>
+<span id="L7"><a href="#L7">    7</a>   a-assert) variant=honest; mode=assert; key=a;;</span>
+<span id="L8"><a href="#L8">    8</a>   b-old-key) variant=modified; mode=assert; key=a;;</span>
+<span id="L9"><a href="#L9">    9</a>   b-enroll) variant=modified; mode=enroll; key=b;;</span>
+<span id="L10"><a href="#L10">   10</a>   b-assert) variant=modified; mode=assert; key=b;;</span>
+<span id="L11"><a href="#L11">   11</a>   a-restored) variant=honest; mode=assert; key=a;;</span>
+<span id="L12"><a href="#L12">   12</a>   *) exit 64;;</span>
+<span id="L13"><a href="#L13">   13</a> esac</span>
+<span id="L14"><a href="#L14">   14</a> out=&quot;$PWD/captures/$step&quot;</span>
+<span id="L15"><a href="#L15">   15</a> if [ -e &quot;$out&quot; ]; then echo &#x27;Refusing to overwrite a previous capture&#x27;; exit 1; fi</span>
+<span id="L16"><a href="#L16">   16</a> mkdir -p &quot;$PWD/active&quot; &quot;$out&quot;</span>
+<span id="L17"><a href="#L17">   17</a> app=&quot;$PWD/active/CodeBindingProbe.app&quot;</span>
+<span id="L18"><a href="#L18">   18</a> ditto &quot;build/$variant/CodeBindingProbe.app&quot; &quot;$app&quot;</span>
+<span id="L19"><a href="#L19">   19</a> codesign --verify --strict &quot;$app&quot;</span>
+<span id="L20"><a href="#L20">   20</a> codesign -d --verbose=4 &quot;$app&quot; 2&gt; &quot;$out/codesign.txt&quot;</span>
+<span id="L21"><a href="#L21">   21</a> cp &quot;$app/Contents/MacOS/probe&quot; &quot;$out/probe&quot;</span>
+<span id="L22"><a href="#L22">   22</a> cp &quot;$app/Contents/Info.plist&quot; &quot;$out/Info.plist&quot;</span>
+<span id="L23"><a href="#L23">   23</a> cp &quot;build/$variant/entitlements.plist&quot; &quot;$out/entitlements.plist&quot;</span>
+<span id="L24"><a href="#L24">   24</a> open -n -W &quot;$app&quot; --args &quot;$mode&quot; &quot;$out&quot; &quot;$PWD/$step.challenge&quot; &quot;$PWD/$key.keyId.txt&quot;</span>
+<span id="L25"><a href="#L25">   25</a> if [ -f &quot;$out/error.txt&quot; ]; then cat &quot;$out/error.txt&quot;; exit 1; fi</span>
+<span id="L26"><a href="#L26">   26</a> test -f &quot;$out/done.txt&quot;</span>
+<span id="L27"><a href="#L27">   27</a> cat &quot;$out/runtime.json&quot;</span></pre>

@@ -1,0 +1,16 @@
+{  / repository view of pack2_board1.bin @ CERT_CHIP_PACK2_ADDR 0x0BF9FC00 /
+  DUA_USER_FU: {
+    [0x000, 0x00c): h'880000003435343033333137',  / no offset defined in stm32u385xx.h /
+    PUB_KEY @0x00c: h'dd6c5d29df5ce2a52dd3edfc9480e776bc2ac62f9b156289ef99f3314aaf929c505779f38d9c1e02b6b0e963b98aa1ba8dc43be79bb024186f7f03fb779918b4',  / X || Y /
+    SIGN @0x04c: h'63703e188b1151b52fb406c5c5c8b396ea4d00834ff13cbf1b1893298e200c623fbca56a6ab87eb98a95528fa9f86f398113ffb9148f26f7772c5c5212df5f2c',  / r || s /
+    SERIAL @0x08c: h'01180000000000105f3a'
+  },
+  DUA_USER_LU: {
+    [0x096, 0x0a2): h'880000003435343033343137',  / no offset defined in stm32u385xx.h /
+    PUB_KEY @0x0a2: h'7ce9dc2803f398436db469c64ab8d066a54e2f72c2b75882d9447479d31f55f0a52673f4b9b1ef24d8041536186a69dbaad83909ddb0dbf3eb07865f477294d8',  / X || Y /
+    SIGN @0x0e2: h'6d218f30caeaa5888d11b170928e9825ea9fda705dcf73c4d97dca807b59b51ece06915916c3c12048e6df37b9e7a6d6e12cedcdc42d74c8a108c5fc43d2beb2',  / r || s /
+    SERIAL @0x122: h'02180000000000105f3a'
+  },
+  [0x12c, 0x1fc): 208 bytes, all 0xfe,
+  [0x1fc, 0x200): h'0002f26f'  / no offset defined in stm32u385xx.h /
+}

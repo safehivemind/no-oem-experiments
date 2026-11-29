@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>IAdmissionV1.sol</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="IAdmissionV1.sol">raw file</a></p><h1>IAdmissionV1.sol</h1><p>interop-repo 8b5afc2 (local commit, not on origin at inspection 2026-09-23) contracts/demo/IAdmissionV1.sol</p><p>No public URL. Origin: tools/paper_review/attestation_browsers/mac_dstack_transfer/interop-repo/IAdmissionV1.sol</p><pre><span id="L1"><a href="#L1">    1</a> // SPDX-License-Identifier: MIT</span>
+<span id="L2"><a href="#L2">    2</a> pragma solidity ^0.8.21;</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> /// An immutable, policy-specific adapter. Must authenticate expectedContext in</span>
+<span id="L5"><a href="#L5">    5</a> /// current evidence and return an authenticated subject, never an unsigned hint.</span>
+<span id="L6"><a href="#L6">    6</a> interface IAdmissionV1 {</span>
+<span id="L7"><a href="#L7">    7</a>     function verify(bytes32 expectedContext, bytes calldata proof) external returns (bytes32 subject);</span>
+<span id="L8"><a href="#L8">    8</a> }</span></pre>

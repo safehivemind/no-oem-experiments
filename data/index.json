@@ -1,0 +1,1943 @@
+{
+  "schema": 1,
+  "status": "private-collected-data",
+  "collection_complete": false,
+  "scope": "Selected original local experiment data and required trust material; wider paper data intake remains tracked in README. Not a complete fresh network run or an anonymous release.",
+  "files": [
+    {
+      "path": "data/silabs/identity/se.pem",
+      "sha256": "7cce63a4de59b2dcf39cc028c18f25839aca837423d558b6013ce942b19610b6",
+      "bytes": 691,
+      "kind": "certificate",
+      "experiment": "silabs-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/identity/batch.pem",
+      "sha256": "3c201f3ae4cd9a1ab02f700cd9a661bccbb43b6b3dc80414c7cb04cedc179bbe",
+      "bytes": 699,
+      "kind": "certificate",
+      "experiment": "silabs-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/identity/factory-prod.pem",
+      "sha256": "540dc0a9232d4bddbff963e19d2ca19ebd0deaf96fb1bdbd76bce458e1d45bb4",
+      "bytes": 874,
+      "kind": "certificate",
+      "experiment": "silabs-identity",
+      "origin": "published-trust-material",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/identity/device-root-prod.pem",
+      "sha256": "d18b2b45382260b05e4e7680fe2c854ab71311197c92e2a6fd07e0002a4177a6",
+      "bytes": 893,
+      "kind": "certificate",
+      "experiment": "silabs-identity",
+      "origin": "published-trust-material",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/identity/token-iat-AROT.hex",
+      "sha256": "bc65ae6ee1299d73a82b96595d38d8e08d6e9cb059e3d48c1a0a40f13266c181",
+      "bytes": 826,
+      "kind": "signed-token",
+      "experiment": "silabs-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/identity/token-iat-AROT-2.hex",
+      "sha256": "f123fb1200e2f52f3aaec9cabc747d4efedbca70fac4ba148e864fdf7cae835f",
+      "bytes": 762,
+      "kind": "signed-token",
+      "experiment": "silabs-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/identity/device-info.txt",
+      "sha256": "9e361a2cc769d0006b3a36bbbe8eb47c3a4cd4a8d54db883c78c4e29ebe4a878",
+      "bytes": 159,
+      "kind": "observation",
+      "experiment": "silabs-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/identity/security-status.txt",
+      "sha256": "5af63c0725131ba361cd420d206314e8ac0b4e6d277054ea1db3d78c15b140e9",
+      "bytes": 407,
+      "kind": "observation",
+      "experiment": "silabs-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/identity/AROT-verification.txt",
+      "sha256": "ade4a2a2a333cf6600127627ab1fe1ce73061c4c48b91889383f62e04def52ef",
+      "bytes": 874,
+      "kind": "observation",
+      "experiment": "silabs-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/identity/token-verification.txt",
+      "sha256": "344661858fbb42f7e20dc99aa4f29dbb21f7581abd0ab620938dffa4e438053a",
+      "bytes": 1340,
+      "kind": "observation",
+      "experiment": "silabs-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/finality/follow/receipt.json",
+      "sha256": "138fc0f22514171a771f9f66dfcdd88550f7ca9abb05617d39e80645bb4d7f30",
+      "bytes": 1782,
+      "kind": "signed-token",
+      "experiment": "silabs-finality",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/finality/receipt-verified.json",
+      "sha256": "2d34b522754b68510c27bae3d5b69225242b5e9ed29c996ee962eaa2a8c294a7",
+      "bytes": 251,
+      "kind": "observation",
+      "experiment": "silabs-finality",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/finality/helios-live-reference.json",
+      "sha256": "624fa5dd1a95d1c7b7393fbdec6ab8d5ccbb8134501111c82af58d3115e6bf89",
+      "bytes": 2617,
+      "kind": "observation",
+      "experiment": "silabs-finality",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/finality/consensus-final-image.json",
+      "sha256": "58704844c092c10de09da2304d85388792c86dfbf2221179c50423d1be821247",
+      "bytes": 11736,
+      "kind": "observation",
+      "experiment": "silabs-finality",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/finality/bls-hardware.json",
+      "sha256": "b650324c318151f05fbf47bfc133b5a97fb33476dda1daf1d81e2966fda10b6e",
+      "bytes": 2467,
+      "kind": "observation",
+      "experiment": "silabs-finality",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/finality/subgroup-hardware.json",
+      "sha256": "6f9ba5206e721e9bacc9da24e5581d8e81de3a0cf7d70815d80b161823f63e30",
+      "bytes": 224,
+      "kind": "observation",
+      "experiment": "silabs-finality",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/silabs/finality/receipt-negative.json",
+      "sha256": "00fb2e3419b616bef31377991b3e31e88f90f2230c31c91a8f819ceb2cccd9bb",
+      "bytes": 733,
+      "kind": "observation",
+      "experiment": "silabs-finality",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/nxp/evk/a.hex",
+      "sha256": "97471055c28f7df2a7db96c8302433fb43620b416cb2f3dafb57fccd4be3c1a8",
+      "bytes": 544,
+      "kind": "signed-token",
+      "experiment": "nxp-ele",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/nxp/evk/b.hex",
+      "sha256": "37edad27bbb26e6c13ce1938740f8bb3577e7b4c0d22b3b3054804a46d64471f",
+      "bytes": 544,
+      "kind": "signed-token",
+      "experiment": "nxp-ele",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/nxp/frdm-rt1186/a.hex",
+      "sha256": "b551b3df0626eafe8a079507232cab0bac845d8e19603237603104f8f7e508cf",
+      "bytes": 544,
+      "kind": "signed-token",
+      "experiment": "nxp-ele",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/nxp/frdm-rt1186/b.hex",
+      "sha256": "95e0921c9508fff773468c09666bde279e01efa070d2ff60b0baccb8b0cf0c4e",
+      "bytes": 544,
+      "kind": "signed-token",
+      "experiment": "nxp-ele",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/nxp/imx93/imx93_deadbeef.hex",
+      "sha256": "0e6001d077efc9707375418d850dc701f1426ad026def1499cb0f00c36496a1c",
+      "bytes": 553,
+      "kind": "signed-token",
+      "experiment": "nxp-ele",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/nxp/imx93/imx93_cafe1234.hex",
+      "sha256": "23358408a864d7ac23e2aa9639c6cb203080e92c98620b224c5f6b95edcf82d0",
+      "bytes": 553,
+      "kind": "signed-token",
+      "experiment": "nxp-ele",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/h573_dua_initattest_leaf.pem",
+      "sha256": "dcaa33cb4167e0f9eba63ed8abb72db8287ed26a84bfdabc3dadb00bc1273460",
+      "bytes": 692,
+      "kind": "certificate",
+      "experiment": "stm32h573-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/h573_dua_user_leaf.pem",
+      "sha256": "7d01f9ff888c53d6ba69ce8582b35cf4d21638ed02d56f0abf434f2080754aee",
+      "bytes": 652,
+      "kind": "certificate",
+      "experiment": "stm32h573-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/recovered-issuer.pem",
+      "sha256": "dc397b1caa6af77bbbe414a5364e2bfe6fd803066701b0b25884118e2ce9e0da",
+      "bytes": 178,
+      "kind": "public-key",
+      "experiment": "stm32h573-identity",
+      "origin": "derived-from-signed-leaves",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/manual-reference-leaf.pem",
+      "sha256": "71a960a8ab24b75e88575917dc90fa413fb5f99fa09da58d45d9b8b239eafd14",
+      "bytes": 692,
+      "kind": "certificate",
+      "experiment": "stm32h573-identity",
+      "origin": "published-reference-sample",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/eat_closed_20260823.hex",
+      "sha256": "86caa1261eb54a73137bec60be47b38990e06326815c40172173e70efff02ba4",
+      "bytes": 1160,
+      "kind": "signed-token",
+      "experiment": "stm32h573-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/eat_live_20260823.hex",
+      "sha256": "e6cf00a699e6fd5d04c16d715bb4448eb0c707da23a8bdd96df6e9bfcccb76fd",
+      "bytes": 1160,
+      "kind": "signed-token",
+      "experiment": "stm32h573-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/eat_nonced_20260823.hex",
+      "sha256": "dc3fa6b88a68efb23c3fb22f9b4b1039d7265c8424a72e32273ea699c379b56e",
+      "bytes": 1164,
+      "kind": "signed-token",
+      "experiment": "stm32h573-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/h573_pack1_initattest.bin",
+      "sha256": "0e4097358ad95fe7235aef3d7d66eda6a8bbaaf51e17037c28ca1117e9551c1a",
+      "bytes": 512,
+      "kind": "certificate-pack",
+      "experiment": "stm32h573-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/h573_pack2_user.bin",
+      "sha256": "180040f669b71fc05c2cd03e3b3e5514ef355abcba6eb71ad967f8673c0dbafd",
+      "bytes": 512,
+      "kind": "certificate-pack",
+      "experiment": "stm32h573-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32h573/board-overview.png",
+      "sha256": "ead9a84c6a0b5aa75d8c3d17afe1f241a5b4ce497eed92868c9eb9abdd01f4d1",
+      "bytes": 599426,
+      "kind": "photograph",
+      "experiment": "stm32h573-identity",
+      "origin": "author-supplied-photo-2026-09-22",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/dua_fu_leaf_u385.pem",
+      "sha256": "df387c697e3ce1de6560e54f3db703747771b1495f030a96240d467d1f77bb4d",
+      "bytes": 652,
+      "kind": "certificate",
+      "experiment": "stm32u3-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/dua_fu_leaf_board1.pem",
+      "sha256": "d3cee2f274a71064b7d875d07155ecc9cc73c2a87c2f31db08f148a5a355c2f0",
+      "bytes": 652,
+      "kind": "certificate",
+      "experiment": "stm32u3-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/dua_fu_leaf_u3c5.pem",
+      "sha256": "3cc5a82c889ed7b1310d288d585330ce21a2cdcf1cc017976723c551ba72dfe3",
+      "bytes": 652,
+      "kind": "certificate",
+      "experiment": "stm32u3-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/st_ca_01_root.pem",
+      "sha256": "b03fed2096d7e7e7342685498f98b0c20d20dfc2ad4c6bffe2af930ab721d940",
+      "bytes": 627,
+      "kind": "certificate",
+      "experiment": "stm32u3-identity",
+      "origin": "published-trust-material",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/u3c5-root.pem",
+      "sha256": "a26ed4441309538d5eb9ecca0de82172af81a875d83e75ede6dffd2457732de2",
+      "bytes": 627,
+      "kind": "certificate",
+      "experiment": "stm32u3-identity",
+      "origin": "published-trust-material",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/proof_bundle.json",
+      "sha256": "e4c6825f3f5848bbe38d265dd29e7ba572fd4bd4b3565b9ea573cf3b51e019cc",
+      "bytes": 2334,
+      "kind": "signed-token",
+      "experiment": "stm32u3-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/u385_identity_bundle.json",
+      "sha256": "2c6c0f57bfb37513ee35c7110c649b45eaa0e2d5cd42322ab4b534ad10f1c123",
+      "bytes": 1606,
+      "kind": "signed-token",
+      "experiment": "stm32u3-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/eat_board1.hex",
+      "sha256": "4d9aa33d97d9af02d272fdd17d9cc6e340e95cdacc5d5f8c7bfbeb38771c6688",
+      "bytes": 398,
+      "kind": "signed-token",
+      "experiment": "stm32u3-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/nonce_board1.hex",
+      "sha256": "760cd7fef97a93ddbd34e58570c6214d7070069ca6a9dfb72c71eeba8c7edd3d",
+      "bytes": 64,
+      "kind": "observation",
+      "experiment": "stm32u3-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/pack2_board1.bin",
+      "sha256": "937a9e9587b2a3bb0c80848f6ee5542c66625e3c58998dc3ce7a7ede37a585ac",
+      "bytes": 512,
+      "kind": "certificate-pack",
+      "experiment": "stm32u3-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/stm32u3/pack2_u385.bin",
+      "sha256": "940b822daf8128a6e404318b5a7a130c5d68e632f22a4242aac014613b5dc9e3",
+      "bytes": 512,
+      "kind": "certificate-pack",
+      "experiment": "stm32u3-identity",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/evil.pem",
+      "sha256": "ab3e056b7d58fe8971bc09b95fc6a9b4efe64097aa2819a5f0bd1eafd4b954ea",
+      "bytes": 4955,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/legit.pem",
+      "sha256": "05c7923aa1e7dc03a8959b6278727ecabd42b731a83486ae86a71de90c8ba11c",
+      "bytes": 4959,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel6a_20260603_stock_locked.pem",
+      "sha256": "63cb7b3c1e345f1fe947023f328037d1a88b9e6625283c590a360ee22cb67f29",
+      "bytes": 3480,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel6a_20260603_stock_locked_apk.pem",
+      "sha256": "68a5a81deab5846958bc8bdb51bf0b6109e4554df396945a6eaa169334e7dfab",
+      "bytes": 4983,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel6a_new_GX7AS_android16.pem",
+      "sha256": "c72d3c9bcf91f7eef35f820d5ca68dd86837b35225955e4fb1454118d17751a4",
+      "bytes": 3480,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_attestation_20260520_182150.pem",
+      "sha256": "6a0f5e00f4bc59079f9e787899c553a45ccbddbcd5b15f431dd7bf0a62183fef",
+      "bytes": 3471,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_attestation_20260520_182209.pem",
+      "sha256": "0279b79935c4dc0fe8e5e547a01f85f58a087e93e3d14148f11a3bf26be18226",
+      "bytes": 4983,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_attestation_20260602_160038.pem",
+      "sha256": "4addf2cbf4837e2394836dce31e92142dc09d6345e0d39d1e8567745ae681f81",
+      "bytes": 4963,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_attestation_20260616_122553.pem",
+      "sha256": "45b6e438a29047221118dd47e6da7942231844826bc23e402c0481571823a31c",
+      "bytes": 4963,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_attestation_20260616_140253.pem",
+      "sha256": "08fee8169cf632613d845dd853cce38ad9065860e4efeddf90669a58ee94583f",
+      "bytes": 4967,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_attestation_20260616_140343.pem",
+      "sha256": "55e893f9f66a2f6e6c189183b05f581c990476352460e79e8928ffa96771b3d1",
+      "bytes": 4967,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_attestation_20260712_135625.pem",
+      "sha256": "947f3723e683f45d7281458330b8c6ceca190f6150735eb9cfd2a48ef913416a",
+      "bytes": 3484,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_live_attestation.pem",
+      "sha256": "8aae016d21fd0d7d3a3a3a624561dc1fe730f0115f1d2776f6025ba4660dd286",
+      "bytes": 4975,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_node.pem",
+      "sha256": "5de3f3d294b8276c005048872cf2d8d48af099448307a946542422a8befac8ed",
+      "bytes": 4971,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/certificates/pixel_svc_attestation.pem",
+      "sha256": "ff9bfba29b92ea35f0f864d66afa0cb2a93fc46671198c6d649b256e4cb738af",
+      "bytes": 4976,
+      "kind": "certificate",
+      "experiment": "pixel-key-attestation",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/attestation.json",
+      "sha256": "5139e1085f7a822cfba14ea0d438da43228681a602f3c67475ba24b54e1d34de",
+      "bytes": 1246,
+      "kind": "capture-component",
+      "experiment": "pixel-supervisor",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/chain.pem",
+      "sha256": "307087c794f7ab1190eeaa8c8761b224ff008c24b6177917b2b4e7a98aa9a690",
+      "bytes": 4948,
+      "kind": "certificate",
+      "experiment": "pixel-supervisor",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/head.sig",
+      "sha256": "aab14111474801e4c458588c365f24689f2227058f6dff3b13d562f89503128e",
+      "bytes": 70,
+      "kind": "capture-component",
+      "experiment": "pixel-supervisor",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/head.signed",
+      "sha256": "e7d9b96663b092511d21214c6b62e8b3c13b7808d256e00300401a00afa84bc4",
+      "bytes": 152,
+      "kind": "capture-component",
+      "experiment": "pixel-supervisor",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/head.txt",
+      "sha256": "1423c545c43929670f6046003f39a151b74c30453bac5e567866f42cb4714aca",
+      "bytes": 64,
+      "kind": "capture-component",
+      "experiment": "pixel-supervisor",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/img_chain.pem",
+      "sha256": "c42c80451517e730be64616ac4b7cda42fc3677bad5e7879cab5d9483bcc23b0",
+      "bytes": 5009,
+      "kind": "certificate",
+      "experiment": "pixel-supervisor",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/link.sig",
+      "sha256": "760668281711c7e05ad3af62b2da04759448db687e12ec4778b8efc58c0e7ed5",
+      "bytes": 71,
+      "kind": "capture-component",
+      "experiment": "pixel-supervisor",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/link.signed",
+      "sha256": "a9d058d92a3f4aa8e8071a6dd51ed0505e8763a7b9e202012105fe8333531e17",
+      "bytes": 281,
+      "kind": "capture-component",
+      "experiment": "pixel-supervisor",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/transcript.json",
+      "sha256": "c15be29c793ae461d819f734cc86bcd60264add6cb046a9f43cbd808155652c8",
+      "bytes": 2720,
+      "kind": "capture-component",
+      "experiment": "pixel-supervisor",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/a-enroll.challenge",
+      "sha256": "d2f2297dc3434137e22d97c00244f42df1cdeb5b10bf89dd5e5376be367e206e",
+      "bytes": 156,
+      "kind": "challenge",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-enroll/attestation.cbor",
+      "sha256": "1099e6e5860627659c049e3cba32e2b745516c1b92051cea729c2058bd721809",
+      "bytes": 5933,
+      "kind": "signed-token",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-enroll/clientData.bin",
+      "sha256": "d2f2297dc3434137e22d97c00244f42df1cdeb5b10bf89dd5e5376be367e206e",
+      "bytes": 156,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-enroll/keyId.txt",
+      "sha256": "090d572ae7cadc97a6499bf03e393df9aeef30b29c19526e0dff83fdd103fd90",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-enroll/entitlements.plist",
+      "sha256": "45b65faf8e764951def71845434d2634978e75d9fe829d9d1577c05eaec2f205",
+      "bytes": 509,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-enroll/Info.plist",
+      "sha256": "e5d47931d8f7d3b8dda5ba6a15d0de438a8f071debb1abe0a9efcfcc9650a220",
+      "bytes": 601,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/a-assert.challenge",
+      "sha256": "37d63422ad1d5b7254c58a66751327220754e0da5f7bd39a1e26cf84aa301800",
+      "bytes": 156,
+      "kind": "challenge",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-assert/assertion.cbor",
+      "sha256": "1aad390e50805dfdfc18111349ff9272601af9a66a498920bea92355dbfc3ca4",
+      "bytes": 256,
+      "kind": "signed-token",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-assert/clientData.bin",
+      "sha256": "37d63422ad1d5b7254c58a66751327220754e0da5f7bd39a1e26cf84aa301800",
+      "bytes": 156,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-assert/keyId.txt",
+      "sha256": "090d572ae7cadc97a6499bf03e393df9aeef30b29c19526e0dff83fdd103fd90",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-assert/entitlements.plist",
+      "sha256": "45b65faf8e764951def71845434d2634978e75d9fe829d9d1577c05eaec2f205",
+      "bytes": 509,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-assert/Info.plist",
+      "sha256": "e5d47931d8f7d3b8dda5ba6a15d0de438a8f071debb1abe0a9efcfcc9650a220",
+      "bytes": 601,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/b-old-key.challenge",
+      "sha256": "4bd70c40b4afb23cd54fc72cce978c2cbc5d55e57fc5442d87fc485d3d20f3da",
+      "bytes": 157,
+      "kind": "challenge",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-old-key/assertion.cbor",
+      "sha256": "25504469695afa5ccdebbe9ed1f10105261c842907354997aabe90c7ef45a611",
+      "bytes": 257,
+      "kind": "signed-token",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-old-key/clientData.bin",
+      "sha256": "4bd70c40b4afb23cd54fc72cce978c2cbc5d55e57fc5442d87fc485d3d20f3da",
+      "bytes": 157,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-old-key/keyId.txt",
+      "sha256": "090d572ae7cadc97a6499bf03e393df9aeef30b29c19526e0dff83fdd103fd90",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-old-key/entitlements.plist",
+      "sha256": "45b65faf8e764951def71845434d2634978e75d9fe829d9d1577c05eaec2f205",
+      "bytes": 509,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-old-key/Info.plist",
+      "sha256": "e5d47931d8f7d3b8dda5ba6a15d0de438a8f071debb1abe0a9efcfcc9650a220",
+      "bytes": 601,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/b-enroll.challenge",
+      "sha256": "ffb32b98045afeca84599c354906dd8fa7fc01561c98a1e37875aae7e809177c",
+      "bytes": 156,
+      "kind": "challenge",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-enroll/attestation.cbor",
+      "sha256": "0828ddd1ddcdc0a72fba1c91937fd27eeaef38159e7d6f030aa10e80cab80369",
+      "bytes": 5935,
+      "kind": "signed-token",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-enroll/clientData.bin",
+      "sha256": "ffb32b98045afeca84599c354906dd8fa7fc01561c98a1e37875aae7e809177c",
+      "bytes": 156,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-enroll/keyId.txt",
+      "sha256": "191e6d075120e7fe347ba6a941fd982e9b9be094abeb8e520289ad66000e3337",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-enroll/entitlements.plist",
+      "sha256": "45b65faf8e764951def71845434d2634978e75d9fe829d9d1577c05eaec2f205",
+      "bytes": 509,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-enroll/Info.plist",
+      "sha256": "e5d47931d8f7d3b8dda5ba6a15d0de438a8f071debb1abe0a9efcfcc9650a220",
+      "bytes": 601,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/b-assert.challenge",
+      "sha256": "dc597234f570f363c167694044558392af34579313d983f0f57c7075370a2326",
+      "bytes": 156,
+      "kind": "challenge",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-assert/assertion.cbor",
+      "sha256": "4d40b941ca70f7d6fe44c4103a08b3c20ee49416fc093842513031815cca379b",
+      "bytes": 257,
+      "kind": "signed-token",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-assert/clientData.bin",
+      "sha256": "dc597234f570f363c167694044558392af34579313d983f0f57c7075370a2326",
+      "bytes": 156,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-assert/keyId.txt",
+      "sha256": "191e6d075120e7fe347ba6a941fd982e9b9be094abeb8e520289ad66000e3337",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-assert/entitlements.plist",
+      "sha256": "45b65faf8e764951def71845434d2634978e75d9fe829d9d1577c05eaec2f205",
+      "bytes": 509,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/b-assert/Info.plist",
+      "sha256": "e5d47931d8f7d3b8dda5ba6a15d0de438a8f071debb1abe0a9efcfcc9650a220",
+      "bytes": 601,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/a-restored.challenge",
+      "sha256": "0f91a99d46a9c341232caf7c4729718d1c083a7993dc4159a5cf7ae3cab75a50",
+      "bytes": 158,
+      "kind": "challenge",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-restored/assertion.cbor",
+      "sha256": "abdee95e4c8b84c9972d86e7bb4381c64e3464b71a03c29037b12dbc2523c9f7",
+      "bytes": 257,
+      "kind": "signed-token",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-restored/clientData.bin",
+      "sha256": "0f91a99d46a9c341232caf7c4729718d1c083a7993dc4159a5cf7ae3cab75a50",
+      "bytes": 158,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-restored/keyId.txt",
+      "sha256": "090d572ae7cadc97a6499bf03e393df9aeef30b29c19526e0dff83fdd103fd90",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-restored/entitlements.plist",
+      "sha256": "45b65faf8e764951def71845434d2634978e75d9fe829d9d1577c05eaec2f205",
+      "bytes": 509,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/code-substitution/captures/a-restored/Info.plist",
+      "sha256": "e5d47931d8f7d3b8dda5ba6a15d0de438a8f071debb1abe0a9efcfcc9650a220",
+      "bytes": 601,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/apple-app-attestation-root.pem",
+      "sha256": "c778d09ac341f7fd9f8f3b19e2b815af6aed4ad4490e1e92c05cb355212a5013",
+      "bytes": 798,
+      "kind": "certificate",
+      "experiment": "macos-cdhash",
+      "origin": "published-trust-material",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/dstack/historical-20260916/dstack-platform-attestation.json",
+      "sha256": "47c75d228f650dfa8da8b5ad17c9d5a9a71feebe2cd5c231bfa9e5a25590177b",
+      "bytes": 22460,
+      "kind": "historical-network-record",
+      "experiment": "dstack-historical",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false,
+      "redaction": {
+        "original_sha256": "8af44a9319d2ff2acec0fc79a92c9bd85545e7dffd6ba519b013f7d4a80b6e69",
+        "original_bytes": 26021,
+        "omitted_fields": [
+          "tcb_info.app_compose",
+          "compose_file"
+        ],
+        "omitted_text_sha256": "4c9af7aa2ff6eecbcaec4f7476e46fc672c38bc62893c918a62bca28d582c7fa",
+        "reason": "The measured app-compose text names the author's container registry account in its image reference. It is omitted rather than edited because its SHA-256 is the compose-hash event extended into RTMR3 and the quote's MRCONFIGID. The quote, the RTMR3 event log (which carries only the hash) and all other fields are unchanged."
+      }
+    },
+    {
+      "path": "data/dstack/historical-20260916/dstack-live-admission-check.json",
+      "sha256": "98779598a56c0da178a4e11af493fb17165caaf3cc4ab68d962fa85f556f9ae6",
+      "bytes": 3082,
+      "kind": "historical-network-record",
+      "experiment": "dstack-historical",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/dstack/historical-20260916/dstack-peer-info.json",
+      "sha256": "cbee676b492aef7c8d14a2947c82616f8102446a1f0947f5fb28b452bb3f578e",
+      "bytes": 627,
+      "kind": "historical-network-record",
+      "experiment": "dstack-historical",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/dstack/historical-20260916/dstack-policy-locked.json",
+      "sha256": "b70e508788dbe2bdc05cb38552307c0aa7e4f9a5ed823d39a039c1ad091382a7",
+      "bytes": 269,
+      "kind": "historical-network-record",
+      "experiment": "dstack-historical",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/dstack/historical-20260916/dstack-join.receipt.json",
+      "sha256": "c2388de84003ae0eae0cd6b99a0402f50d8e73cc301f8a337cba9f3e2e7ad084",
+      "bytes": 2161,
+      "kind": "historical-network-record",
+      "experiment": "dstack-historical",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/nxp/evk/recovered-public-key.pem",
+      "sha256": "12e4ee6e9ad9a19765c4e81689ade26d197a384a5a8a5dad4295cd1d6d2f7939",
+      "bytes": 215,
+      "kind": "public-key",
+      "experiment": "nxp-ele",
+      "origin": "derived-from-captured-signatures",
+      "derived_from": [
+        "data/nxp/evk/a.hex",
+        "data/nxp/evk/b.hex"
+      ],
+      "hash_algorithm": "sha384",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/nxp/frdm-rt1186/recovered-public-key.pem",
+      "sha256": "4fa0d6265983bea94da77eafd7fa444a884dd92db8982443f4dee705b96ff37f",
+      "bytes": 215,
+      "kind": "public-key",
+      "experiment": "nxp-ele",
+      "origin": "derived-from-captured-signatures",
+      "derived_from": [
+        "data/nxp/frdm-rt1186/a.hex",
+        "data/nxp/frdm-rt1186/b.hex"
+      ],
+      "hash_algorithm": "sha384",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/nxp/imx93/imx93_ele_signer_p384.pem",
+      "sha256": "8f6b307b35766a6a00c330a4e26ff2f4ad515d389bd75e65d33e5e30fc732b31",
+      "bytes": 215,
+      "kind": "public-key",
+      "experiment": "nxp-ele",
+      "origin": "derived-from-captured-signatures",
+      "derived_from": [
+        "data/nxp/imx93/imx93_deadbeef.hex",
+        "data/nxp/imx93/imx93_cafe1234.hex"
+      ],
+      "hash_algorithm": "sha384",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/NetworkKey.swift",
+      "sha256": "d1e1bd6b6ca6f3ff9429953c3e28a155a20a5a43d18c06d7c5268af76eb8acae",
+      "bytes": 120,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/manifest.json",
+      "sha256": "3706d676b74106b7eab6635e5d0a635fb6ec157bd6012c3b20a814c96a8b11de",
+      "bytes": 7353,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-replaced/attestation.cbor",
+      "sha256": "75a66065bbe70ec08ef26dbc58e375c533a120803f4915489dbefaad6e8ae53d",
+      "bytes": 5934,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-replaced/clientData.bin",
+      "sha256": "ce8a99ea9d77aca0acdb8d36d293e7475e4ab0dc78d5fbfbfb6f9b31eb415735",
+      "bytes": 271,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-replaced/custody.json",
+      "sha256": "027b56dc5bef9a6bfc755e397e715fbbea56e002c2dbb2650fc8a90a20f911f8",
+      "bytes": 220,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-replaced/done.txt",
+      "sha256": "eebbf6457e46a7f63acdf9b97390f790ba443d60cfa44b607da7e5c40aa1cc1d",
+      "bytes": 8,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-replaced/keyId.txt",
+      "sha256": "3c330c57a0e952be109a969cd84cdf34ddac9f76ff6b3268e3e3e644566b1ec5",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-replaced/publicKey.bin",
+      "sha256": "e497b5fbd1e00d6cebd91a806389b46a4e844de81a3d83cccda7dfb4ed1d75d6",
+      "bytes": 65,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-replaced/ready.txt",
+      "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+      "bytes": 5,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-replaced/runtime.json",
+      "sha256": "8b70863f84e618db19b10df8701e1f4e489aa9ea424e6352f5cfeb0104a9fc06",
+      "bytes": 69,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-replaced/signature.der",
+      "sha256": "74bfb4cfe737d1d4d3b7c6db9e623529fbbf5bcd682efdcd871112c1dcee842c",
+      "bytes": 70,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-store/attestation.cbor",
+      "sha256": "f71a50960e126648348d6ed54719f6a6080fdad1fd21408cb014643c70f1f6a4",
+      "bytes": 5935,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-store/clientData.bin",
+      "sha256": "107c59560bf4fc06995e2f8634edc6f31bc06c00757ec259cddc80648587c266",
+      "bytes": 268,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-store/custody.json",
+      "sha256": "6cde84d2d45a0ad28af8f3fbdecd7ab5a1d71a730be87c0c9e83e090cd4662d8",
+      "bytes": 221,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-store/done.txt",
+      "sha256": "eebbf6457e46a7f63acdf9b97390f790ba443d60cfa44b607da7e5c40aa1cc1d",
+      "bytes": 8,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-store/keyId.txt",
+      "sha256": "5e69ea1fbe5aaf57ce7feff477139f2fdf69861c8465c8dce2905bcd1b6a8665",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-store/publicKey.bin",
+      "sha256": "e497b5fbd1e00d6cebd91a806389b46a4e844de81a3d83cccda7dfb4ed1d75d6",
+      "bytes": 65,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-store/ready.txt",
+      "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+      "bytes": 5,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-store/runtime.json",
+      "sha256": "6e61c23ba30f2f1627c9a93206a4805b79c42282638377cd0f8cc46f82036cc7",
+      "bytes": 67,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/persist-store/signature.der",
+      "sha256": "886b94ecfc2ad42ea5fd83d871d9cdc923e913ad8085d5f612b7400e3efb63d1",
+      "bytes": 70,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/sources/Custody.swift",
+      "sha256": "df8b3aabfc0b61c54d4609f86afb8df525bed701bfc208f3c2f891272bb4089d",
+      "bytes": 7971,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/sources/check_evidence.py",
+      "sha256": "af719156e1fc341d64560c8b234a5de25156cb324423a89c6208ed9692803b4d",
+      "bytes": 4135,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/sources/verifier-core.py",
+      "sha256": "ee822dd0d41900338b0f3bacae945e939c31310b4c4eca2c5a250b06ed8f3c82",
+      "bytes": 12424,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/sources/verify_evidence.py",
+      "sha256": "4fd34dcbf776225ed1dd5656712c8d9f1cb2b93e3d64346db8bfdaa1095f60d6",
+      "bytes": 5256,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/summary.json",
+      "sha256": "5891775c04e71772f22922e7052e5493681bf9b4886ec8be2adab4f3d7c2076e",
+      "bytes": 1988,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-first/attestation.cbor",
+      "sha256": "1a3f08a9da85bb8b65a36507ce03effbbcaa7a7a7b38f1a68b2cbfafadcfb263",
+      "bytes": 5936,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-first/clientData.bin",
+      "sha256": "4bf72a1cc5e159ae67be128b0a3e96f5eb0cd5bb3214bbfa03ab9814463f385e",
+      "bytes": 281,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-first/keyId.txt",
+      "sha256": "592b90fa87f987b06866569e602f4c7e73085562d6f44f4531bc559ed9201f98",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-first/ready.txt",
+      "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+      "bytes": 5,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-first/result-1.json",
+      "sha256": "09129dd0dae1e4b834462942b02c5e6a1959762533704231bdbca94a87d99859",
+      "bytes": 301,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-first/runtime.json",
+      "sha256": "4979e767b334d2789a11282be6781d9f04755fe12d8dc282bacfd8eb7e860e4e",
+      "bytes": 67,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-modified/attestation.cbor",
+      "sha256": "65b1f47a0b5ada79e79022b9d25f4cc826304ce6e85398a91a405072fb5282c0",
+      "bytes": 5935,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-modified/clientData.bin",
+      "sha256": "cbcdd1a4b1efb4c6261195870de51521e67ab9c4d9b5ec9d899d6a0a69bee487",
+      "bytes": 281,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-modified/done.txt",
+      "sha256": "eebbf6457e46a7f63acdf9b97390f790ba443d60cfa44b607da7e5c40aa1cc1d",
+      "bytes": 8,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-modified/keyId.txt",
+      "sha256": "705e76ca5cae85138fd6c9fd5cf1d2513e64f2e04ba75888e78dd60876818be8",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-modified/ready.txt",
+      "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+      "bytes": 5,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-modified/result-1.json",
+      "sha256": "9860c78c932b1dc760a7c1e7ef22fda84180ca3c3e88347a833a9c854bac6c49",
+      "bytes": 160,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-modified/runtime.json",
+      "sha256": "7a9b750ed2c07b2b4a4679e5b9ae1296b7525c1284529a1dfbed2985c0418e05",
+      "bytes": 69,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-modified/stop.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-restart/attestation.cbor",
+      "sha256": "f4852c53348dd9bb943db0a96b5b13082036d5eacc5f30cba713457aaf6c0744",
+      "bytes": 5937,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-restart/clientData.bin",
+      "sha256": "348e04bb6ae34adab8612d330357d6809f7abbbecd3aa330bae5d709dbcd34ba",
+      "bytes": 280,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-restart/done.txt",
+      "sha256": "eebbf6457e46a7f63acdf9b97390f790ba443d60cfa44b607da7e5c40aa1cc1d",
+      "bytes": 8,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-restart/keyId.txt",
+      "sha256": "c36998e21b99c27e59600d62315547446c413381d777cf9d77fade67604a04de",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-restart/ready.txt",
+      "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+      "bytes": 5,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-restart/result-1.json",
+      "sha256": "f409f2de6f9accf65fc205642c11a25b857fd14c864864b630ac235d24dbf506",
+      "bytes": 171,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-restart/result-2.json",
+      "sha256": "ef281094174d585a892bc317d9416aafac6db4fd1847ec3e3f62b955c57d64de",
+      "bytes": 301,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/custody/volatile-restart/runtime.json",
+      "sha256": "22a80fc763ee36fb99b44ac5ad88d4baefbfba12e4a0e74aff2dbfd5fa708408",
+      "bytes": 67,
+      "kind": "capture-component",
+      "experiment": "macos-custody",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/roots.json",
+      "sha256": "b79beef96dd68073f1975bab90970ae85d1ae56d451a819ece6bff3d4e253ab4",
+      "bytes": 2690,
+      "kind": "trust-bundle",
+      "experiment": "pixel-key-attestation",
+      "origin": "published-trust-material",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/measured-supervisor/build-facts.txt",
+      "sha256": "d2d873b80df58f871f180cab6949f70e46a224e3b42be1cbeef8b8b17a9d288c",
+      "bytes": 603,
+      "kind": "observation",
+      "experiment": "pixel-supervisor",
+      "origin": "local-build-observation",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/dstack/historical-20260916/dstack-policy.json",
+      "sha256": "c7c0c529e568c1a649562d7ff4e60cc27f56a8500374633b3ef6ea0470e1fe60",
+      "bytes": 1262,
+      "kind": "historical-network-record",
+      "experiment": "dstack-historical",
+      "origin": "recorded-policy",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/assert-out/assertion.cbor",
+      "sha256": "fb8d02089cfc53c4dbdd0b71e52706544bc10999107e83d01b8fd6ff02a7dd20",
+      "bytes": 257,
+      "kind": "signed-token",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/assert-out/clientData.bin",
+      "sha256": "424271d41e06b8ac65c248f3196bbdf03f6e54e19f680b89116a3609b607033a",
+      "bytes": 32,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/assert-out/done.txt",
+      "sha256": "eebbf6457e46a7f63acdf9b97390f790ba443d60cfa44b607da7e5c40aa1cc1d",
+      "bytes": 8,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/assert-out/keyId.txt",
+      "sha256": "848c130c8b9f21ea1c2744e5017b55607304add1f851cf2fd087cd46c0bbb949",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/enroll-out/attestation.cbor",
+      "sha256": "ef98fe8823e1e40dc253d4ee249e428c0e408edccc5196292581206552954fd5",
+      "bytes": 5936,
+      "kind": "signed-token",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/enroll-out/clientData.bin",
+      "sha256": "61b5346c5fdf3e0e44e77c8d0d4068690129f4a20d3402c000df669867337986",
+      "bytes": 32,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/enroll-out/done.txt",
+      "sha256": "eebbf6457e46a7f63acdf9b97390f790ba443d60cfa44b607da7e5c40aa1cc1d",
+      "bytes": 8,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/enroll-out/keyId.txt",
+      "sha256": "848c130c8b9f21ea1c2744e5017b55607304add1f851cf2fd087cd46c0bbb949",
+      "bytes": 44,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/CONTROLS.json",
+      "sha256": "6f05e1ecbc27a39b96421ec2f358278f33fe9f6baf5c43c7767c729b1364a071",
+      "bytes": 1906,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/Info.plist",
+      "sha256": "c382b75496d87fb59f2ce116666a0f313e22a6ba4e78ba34fad08ba0df75de53",
+      "bytes": 602,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/assert.challenge",
+      "sha256": "424271d41e06b8ac65c248f3196bbdf03f6e54e19f680b89116a3609b607033a",
+      "bytes": 32,
+      "kind": "challenge",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/enroll.challenge",
+      "sha256": "61b5346c5fdf3e0e44e77c8d0d4068690129f4a20d3402c000df669867337986",
+      "bytes": 32,
+      "kind": "challenge",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/macos/provider2-20260922/entitlements.signed.plist",
+      "sha256": "815a0d90f247c911bf189644784a32befbe59a97261c0e46c243840677f13dca",
+      "bytes": 523,
+      "kind": "capture-component",
+      "experiment": "macos-cdhash",
+      "origin": "local-device-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/dstack/live-20260923/attestation.json",
+      "sha256": "57b9698d3acdee3d6ad03df8f979cdbd51dbe6b252abbb700de3dc2657a30c15",
+      "bytes": 22460,
+      "kind": "signed-attestation",
+      "experiment": "dstack-fresh-sepolia",
+      "origin": "local-cvm-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": true,
+      "redaction": {
+        "original_sha256": "14ff0eb0f3b923af019eba3fcbb8ba2f99c2265b7999e1ca082574980b79d424",
+        "original_bytes": 26193,
+        "omitted_fields": [
+          "tcb_info.app_compose",
+          "compose_file"
+        ],
+        "omitted_text_sha256": "df0bb8db595769d4ec9c0d6bb073e968133575184b62da5fd35022ca26d6c00f",
+        "reason": "The measured app-compose text names the author's container registry account in its image reference. It is omitted rather than edited because its SHA-256 is the compose-hash event extended into RTMR3 and the quote's MRCONFIGID. The quote, the RTMR3 event log (which carries only the hash) and all other fields are unchanged."
+      }
+    },
+    {
+      "path": "data/dstack/live-20260923/intel-collateral.json",
+      "sha256": "98eac6c064cf1c4469bcb78046bdd927bea410a8af447f20d9a13ff6eb7f6c24",
+      "bytes": 20190,
+      "kind": "trust-material",
+      "experiment": "dstack-fresh-sepolia",
+      "origin": "published-intel-collateral",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": true
+    },
+    {
+      "path": "data/dstack/live-20260923/boot-baseline.json",
+      "sha256": "86f0c8e4cecaa63559d90d4fbdc4d3c4cbd6ac52a01d21a92c48999662ba6a12",
+      "bytes": 3066,
+      "kind": "derived-measurement",
+      "experiment": "dstack-fresh-sepolia",
+      "origin": "independent-os-reconstruction",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": true
+    },
+    {
+      "path": "data/dstack/live-20260923/pre-launch.sh",
+      "sha256": "2558bc2c771e8faa03975b719eda27514bda02b5836181437e2ee75889c0c0ff",
+      "bytes": 859,
+      "kind": "measured-launch-input",
+      "experiment": "dstack-fresh-sepolia",
+      "origin": "local-cvm-deployment",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": true,
+      "scope": "The pre_launch_script field of the omitted app-compose text; with that text withheld it is not bound to the quote offline."
+    },
+    {
+      "path": "data/dstack/base-history-archive-20260923.json",
+      "sha256": "b8021ea6c638bdab937be5ae7eea92182d54e62172dc3a2d683328e9cd268c9f",
+      "bytes": 26592,
+      "kind": "chain-history-capture",
+      "experiment": "dstack-fresh-sepolia",
+      "origin": "operator-collected-base-rpc-responses",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": true,
+      "scope": "Historical policy for the superseded first Sepolia-run CVM; not the exact-parcel replacement or member admission."
+    },
+    {
+      "path": "data/dstack/base-history-pins-20260923.json",
+      "sha256": "4a0c65f8ae5d7450bdcc4a314263435ae73c3dfbe9d605d4d7dd2df48049cbf2",
+      "bytes": 900,
+      "kind": "verification-policy",
+      "experiment": "dstack-fresh-sepolia",
+      "origin": "operator-selected-base-policy-pins",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": true,
+      "scope": "Historical policy for the superseded first Sepolia-run CVM; not the exact-parcel replacement or member admission."
+    },
+    {
+      "path": "data/dstack/tdx-sample-20260923/attestation.json",
+      "sha256": "8a5930035dff6cb5d376969677922a5a05399bdacefa4955302615891994d39d",
+      "bytes": 25691,
+      "kind": "signed-attestation",
+      "experiment": "dstack-tdx-sample",
+      "origin": "local-cvm-collection",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false,
+      "scope": "Short-lived anonymous Phala Cloud CVM (Phala KMS) captured for the Intel TDX attestation browser; not part of the historical or L1 demonstration runs."
+    },
+    {
+      "path": "data/dstack/tdx-sample-20260923/compose.yaml",
+      "sha256": "21973d93c1564c85a89818117d6258e8239c5d1af36080304324c60a078296c7",
+      "bytes": 354,
+      "kind": "measured-launch-input",
+      "experiment": "dstack-tdx-sample",
+      "origin": "local-cvm-deployment",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false,
+      "scope": "Short-lived anonymous Phala Cloud CVM (Phala KMS) captured for the Intel TDX attestation browser; not part of the historical or L1 demonstration runs."
+    },
+    {
+      "path": "data/dstack/tdx-sample-20260923/pre-launch.sh",
+      "sha256": "bb1a159ffccc3b5d661d3bcf675ebd4b6e4d6a5de6f14e95dede79e66db3e70f",
+      "bytes": 697,
+      "kind": "measured-launch-input",
+      "experiment": "dstack-tdx-sample",
+      "origin": "local-cvm-deployment",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false,
+      "scope": "Short-lived anonymous Phala Cloud CVM (Phala KMS) captured for the Intel TDX attestation browser; not part of the historical or L1 demonstration runs."
+    },
+    {
+      "path": "data/dstack/tdx-sample-20260923/capture.json",
+      "sha256": "7764f25e3fe97656a71a9449ab19a57ecc364b1fe6380cadff9e0f233628f306",
+      "bytes": 2607,
+      "kind": "observation",
+      "experiment": "dstack-tdx-sample",
+      "origin": "local-cvm-deployment",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false,
+      "scope": "Short-lived anonymous Phala Cloud CVM (Phala KMS) captured for the Intel TDX attestation browser; not part of the historical or L1 demonstration runs."
+    },
+    {
+      "path": "data/silabs/chain/v1-retirement-finality-20260923.json",
+      "sha256": "d45f00589855be2d6ec0ac9e0c89ff5910ec98d9e2cd875e02011152e0665edd",
+      "bytes": 98250,
+      "kind": "chain-rpc-capture",
+      "experiment": "silabs-v2-policy-migration",
+      "origin": "first-hand-sepolia-https-rpc-responses",
+      "anonymous_review": "public-chain-only",
+      "fresh_demo_evidence": false,
+      "scope": "Finalized V1 category retirement with raw transaction, receipt, block, historical state and runtime responses; HTTPS provider trust, no member admission."
+    },
+    {
+      "path": "data/sgx/gramine-rsademo-2024/quote.hex",
+      "sha256": "ed46e207c3a44921f64d77616fc2c2401f60ffc1d39ce87df5842aa5719e503b",
+      "bytes": 9200,
+      "kind": "signed-attestation",
+      "experiment": "sgx-gramine-rsademo",
+      "origin": "author-sgx-capture-2024-08",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false,
+      "scope": "SGX DCAP v3 quote (ECDSA P-256) from a 2024 Gramine RSA trusted-setup demo; original hex copied byte-for-byte."
+    },
+    {
+      "path": "data/sgx/gramine-rsademo-2024/intel-collateral.json",
+      "sha256": "8e8176a787baf746a72611ad9bc8936d57be483eca1d214742e55e62250069b7",
+      "bytes": 22983,
+      "kind": "trust-material",
+      "experiment": "sgx-gramine-rsademo",
+      "origin": "published-intel-collateral",
+      "anonymous_review": "pending",
+      "fresh_demo_evidence": false,
+      "scope": "Intel PCS collateral for FMSPC 00906EA10000 fetched 2026-09-24 by dcap-qvl 0.3.13; verification with it is historical at the chosen time."
+    }
+  ]
+}

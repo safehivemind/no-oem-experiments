@@ -1,0 +1,106 @@
+\section{The No-OEM paradigm}
+\label{sec:no-oem}
+
+Imagine a confidential auction whose bids arrive encrypted. Its public contract
+can order rounds and publish the result, but some executor must see the bids to
+compute a winner. A node run by an unknown operator could perform that work if
+users could establish which program receives their bids and which boundary
+protects them from that operator. Remote attestation supplies part of this
+answer: evidence authenticated by a manufacturer-endorsed key can identify the
+executing environment and the software it measures. The verifier still has to
+decide whether those measurements, and that environment's physical and software
+protections, suffice for the particular auction~\cite{rfc9334,delignatlavaud2023whytrust}.
+
+We call the desired allocation of authority \emph{No-OEM}. We accept a
+manufacturer's continuing responsibility for the chip, its immutable root,
+manufacturer-supplied security firmware, endorsement keys, and signed security
+status. We do not require the manufacturer to approve the program, issue a special
+certificate to its author, operate its verifier, or select its node operators.
+The program's source and accepted binary measurements can be public. Its author
+can disappear: a different person can build it, buy a device through an ordinary
+sales channel, and try to join. The manufacturer's endorsement authenticates
+the attesting root; evidence from that root reports the software it actually
+measures. Public application policy answers \emph{whether that software may act
+for this network}. These are different decisions, even when an attestation service
+combines them in one API~\cite{rfc9334,asokan2008onboard,kostiainen2009open}.
+
+
+The operator owns and may reset, replace, or stop the machine. For a device to
+hold other users' private data, its relevant protection boundary must resist
+the operator actions included in the application's threat model. This must be
+established for each configuration; a valid signature alone says nothing about
+resistance to physical probing. Nor does the ability to launch arbitrary code
+mean that arbitrary code should join. The verifier checks the issuer chain,
+freshness, security state, and the full measurement path to the program or to
+an identified loader that enforces the program policy. It also checks the
+program's exact reference value, or an update rule that the network has
+accepted. A signer certificate can stand in for the program only if the policy
+deliberately grants its holder authority over future images. That grant would
+give a privileged developer the ability to substitute code after users entrusted
+it with secrets~\cite{sealing2022,delignatlavaud2023whytrust}.
+
+This definition is about \emph{discretion}, not the absence of a manufacturer.
+A publicly obtainable certificate and an independently implemented verifier can
+remove a vendor's per-instance appraisal role while leaving it the issuer of
+future endorsements and status updates. Conversely, a publicly downloadable
+software development kit does not suffice if the attestation issuer certificate
+requires an OEM contract, or if only a manufacturer-hosted service can decide
+whether a report is valid. Figure~\ref{fig:no-oem-model} separates these
+powers. The hardware cases below ask which power each interface actually gives
+to a manufacturer, OEM, developer, operator, and independent verifier. The
+distinction also explains why device identity and sealing matter: a network
+cannot infer one physical device per member from a freely generated application
+key. Even a device-bound identity may change on factory reset. An approved
+program also needs to know which replacement program can unseal a secret after
+restart.
+
+\paragraph{From attestation to a network.}
+Figure~\ref{fig:no-oem-protocol} follows admission and key delivery through
+the recipient's decryption and key check.
+\input{figures/no-oem-protocol}
+
+Our target is a peer network that uses an existing blockchain for public
+coordination while eligible devices perform private computation. A contract
+records admission policy, accepted attestation families, exact software
+reference values, membership events, and commitments to shared public keys.
+Each attestation family and exact policy forms an \emph{admission category}.
+The verifier for that category has to map vendor evidence and endorsements to
+the common decision: an authenticated, current, approved workload controls the
+session key named in the join request. A category might accept a measured
+microcontroller application, another an approved boot image on a phone, and
+another a confidential VM. These paths need different verifiers and may provide
+different isolation. Their acceptance is a policy choice, not a claim that the
+devices are security-equivalent~\cite{ott2023universal,karanjai2023dhtee}.
+
+An admitted instance may generate a category signing key and commit its public
+half. Subsequent approved instances receive copies of that private key from a
+surviving holder over an authenticated, encrypted channel. A separately
+authorized set of categories may share an overall key. The receiving process
+generates a fresh ephemeral transport key; its attestation binds that public
+key, the challenge, the intended contract and chain, and the requested key
+scope. The donor checks current eligibility and encrypts the secret for this
+session and scope. The receiver checks the donor's authorization and that the
+delivered key matches the public commitment before it acts. A relay may carry
+evidence and ciphertext without learning the transferred secret. Replaying an
+old parcel to a newly started process should fail because the new process has a
+different receiver key. This design lets a new holder join without a developer
+retaining a master key; it also makes availability depend on at least one
+surviving holder. The keys are replicated in full, so compromise of one holder
+exposes its category key and every overall key that category holds.
+
+The contract's role must be stated precisely. It can make accepted policy and
+key commitments public, and it can check signatures from admitted identities.
+It cannot by itself erase a secret already released, enforce freshness of a
+remote machine after that release, or make a vulnerable device physically safe.
+The admission rule therefore includes a policy for security-status changes,
+software updates, and revocation; a past membership receipt is not proof that
+a process still runs approved code. Whether operations need fresh platform
+evidence or a time-bounded admission record is a protocol choice whose costs
+depend on the platform's collateral lifecycle. A network that uses authenticated
+HTTPS RPC rather than a blockchain light client must also state that dependency.
+
+Section~\ref{sec:testnet-faucet} presents a testnet faucet that makes these
+operations visible: participants claim test tokens and membership receipts,
+share scoped signing keys, and rejoin after restart. Its versioned admission
+categories accommodate the different hardware paths developed below, while
+keeping their platform and service trust assumptions explicit~\cite{faucet-design}.
