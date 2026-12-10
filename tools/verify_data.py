@@ -172,9 +172,58 @@ def finality_receipt(root):
     return 'Hardware token commits the archived finality receipt under the selected historical ARoT; development/debug lifecycle explicitly accepted; no current freshness or complete consensus replay'
 
 
+def nxp_key_export(root):
+    p=root/'data/nxp/key-export';exports=[]
+    for board,log in [('evk','evk-pubexp.log'),('frdm-rt1186','frdm-pubexp.log')]:
+        text=(p/log).read_bytes().decode('latin-1').replace('\r','')
+        reports=[bytes.fromhex(h) for h in re.findall(r'ATTEST_BEGIN k=\d status=0\n([0-9a-f]+)\n',text)]
+        require(len(reports)==2 and recover(reports)[1].to_pem()==(root/'data/nxp'/board/'recovered-public-key.pem').read_bytes(),'key-export log signer differs from recovered key: '+board)
+        probes={int(i,16):(s,n,k) for i,s,n,k in re.findall(r'PUBKEY_BEGIN id=\s*([0-9a-f]+) status=(\d) outSize=(\d+)\n([0-9a-f]*)\n',text)}
+        require(len(probes)==26 and all((s,n,k)==('1','0','') for i,(s,n,k) in probes.items() if i!=0x70000000) and probes[0x70000000][:2]==('0','64'),'unexpected key-export probe results: '+board)
+        exports.append(probes[0x70000000][2])
+    require(len(set(exports))==1,'0x70000000 export differs between boards')
+    return 'Recorded UART logs: on both RT1180 boards 25 of 26 probed key IDs refuse export; 0x70000000 exports one 64-byte P-256 key identical on both boards; same-boot reports recover each board\'s known, different P-384 signer. Does not show that no key ID holds the report signer'
+
+
+def _excerpt(root,rel):
+    return {e['line']:e for e in json.loads((root/rel).read_text())['entries']}
+
+
+def pixel_helios_gate(root):
+    import ast
+    e=_excerpt(root,'data/pixel/helios-gate-v4-run/transcript-excerpt.json');t=lambda n:e[n]['text'].strip()
+    run=json.loads((root/'data/run/live-v4-20260924.json').read_text())
+    claim=run['claims']['pixel']['chain_evidence']['transaction_hash']
+    boot=[a['chain_evidence']['transaction_hash'] for a in run['scope_actions'] if a['participant']=='pixel' and a['action']=='bootstrap']
+    receipts={x['params'][0].lower():int(x['response']['result']['blockNumber'],16) for x in json.loads((root/'data/run/live-v4-chain-archive-20260924.json').read_text())['entries'] if x['method']=='eth_getTransactionReceipt'}
+    props=t(11958).split('\n')
+    require(props[1:4]==['1','yellow',json.loads((root/'data/run/pixel-measured-pins-v4.json').read_text())['pins']['boot_hash'][2:]],'phone was not the locked run image')
+    require(claim in e[12090]['text'] and ast.literal_eval(t(12093))['block']==receipts[claim.lower()],'Claim differs from run')
+    require(t(12100).endswith('RuntimeError: SecurityException: peer membership proof failed'),'no refusal')
+    require(ast.literal_eval(t(12424))['finalized']<receipts[claim.lower()]<=ast.literal_eval(t(12501).split('\n')[1])['beacon_finalized_execution_block'],'finality order differs')
+    require(len(boot)==1 and json.loads(t(12604))['transaction_hash']==boot[0][2:] and ast.literal_eval(t(12618))['block']==receipts[boot[0].lower()],'Bootstrap differs from run')
+    require([e[n]['timestamp'] for n in sorted(e)]==sorted(e[n]['timestamp'] for n in e),'excerpt out of order')
+    return 'Transcript excerpt, not a signed capture: the locked phone on the run image refused Bootstrap ("peer membership proof failed") while RPC finality was below the run Claim block, and the Bootstrap in the run archive followed once the Beacon finality update covered it; the phone\'s own finalized view and any Helios output are not recorded'
+
+
+def pixel_pvm(root):
+    log=(root/'data/pixel/pvm-pixel9pro/run.log').read_text()
+    e=_excerpt(root,'data/pixel/pvm-pixel9pro/transcript-excerpt.json')
+    require(e[272]['result'].split('\n')[:2]==['Pixel 9 Pro','caiman'] and 'flash.locked = 1' in e[272]['result'] and 'protected_vm.supported = 1' in e[272]['result'],'device props differ')
+    require('vm run-app -p --debug full' in e[431]['command'] and 'EDGETEE_PVM: requestAttestation status=-10003' in log and 'DICE derivation for payload' in log,'pVM log differs')
+    return 'Recorded console of a debuggable protected VM on the locked Pixel 9 Pro: payload DICE-derived, requestAttestation returns -10003; device identity from a transcript excerpt'
+
+
+def silabs_zktls_bench(root):
+    rows=[json.loads(l) for e in _excerpt(root,'data/silabs/zktls-bench/transcript-excerpt.json').values() if 'result' in e for l in e['result'].split('\n') if l.startswith('{"size"')]
+    hs=[r['t_handshake'] for r in rows if 't_handshake' in r];att=[r['t_attest'] for r in rows if 't_upload' in r]
+    require(hs and att,'no bench rows')
+    return f'Transcript excerpt of host-timed bench rows: t_handshake (NET_OPEN to first chip ciphertext byte, not a full TLS handshake) {min(hs):.3f}-{max(hs):.3f} s; t_attest (response end to token) {min(att):.3f}-{max(att):.3f} s'
+
+
 def verify(root):
     results=[]
-    checks=[('inventory',lambda: f'{inventory(root)} original/derived data files match the indexed bytes'),('nxp.signer-recovery',lambda:nxp(root)),('silabs.identity',lambda:silabs(root)),('stm32h573.signatures',lambda:st_h573(root)),('stm32u3.signatures',lambda:st_u3(root)),('macos.cdhash',lambda:apple(root)),('macos.custody',lambda:apple(root,True)),('pixel.capture-bindings',lambda:pixel(root)),('dstack.identity-chain',lambda:dstack(root)),('silabs.finality-receipt',lambda:finality_receipt(root))]
+    checks=[('inventory',lambda: f'{inventory(root)} original/derived data files match the indexed bytes'),('nxp.signer-recovery',lambda:nxp(root)),('silabs.identity',lambda:silabs(root)),('stm32h573.signatures',lambda:st_h573(root)),('stm32u3.signatures',lambda:st_u3(root)),('macos.cdhash',lambda:apple(root)),('macos.custody',lambda:apple(root,True)),('pixel.capture-bindings',lambda:pixel(root)),('dstack.identity-chain',lambda:dstack(root)),('silabs.finality-receipt',lambda:finality_receipt(root)),('nxp.key-export-logs',lambda:nxp_key_export(root)),('pixel.helios-gate-log',lambda:pixel_helios_gate(root)),('pixel.pvm-log',lambda:pixel_pvm(root)),('silabs.zktls-bench-log',lambda:silabs_zktls_bench(root))]
     for name,fn in checks:
         try: results.append(dict(check=name,status='PASS',detail=fn()))
         except Exception as e:results.append(dict(check=name,status='FAIL',detail=type(e).__name__+': '+str(e)))

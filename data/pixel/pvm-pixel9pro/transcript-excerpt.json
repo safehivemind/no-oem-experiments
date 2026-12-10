@@ -1,0 +1,34 @@
+{
+ "schema": 1,
+ "kind": "transcript-excerpt",
+ "note": "Claude Code session of 2026-06-02. Tool command and result copied verbatim except the listed redactions.",
+ "source": {
+  "path": "~/.claude/projects/<edge-tee-project>/ff12fa9f-1241-4681-b10a-c453438aa661.jsonl",
+  "sha256": "23e45d04bbff995da8dc9e99051219b6e03fda7b48dc05b58eb0418bb6173bad",
+  "bytes": 1127554,
+  "line_numbering": "1-based JSONL lines"
+ },
+ "entries": [
+  {
+   "line": 272,
+   "timestamp": "2026-06-02T20:31:11.601Z",
+   "uuid": "401779da-ce5b-4f1a-8acd-2fbb4338205a",
+   "role": "device identity and AVF/boot props of the phone attached at 20:31Z",
+   "command": "adb shell 'getprop ro.product.model; getprop ro.product.name; getprop ro.build.version.release; echo \"--- AVF / protected-VM ---\"; echo \"feature:\"; pm list features | grep -iE \"virtual|vm\"; echo \"protected_vm.supported = $(getprop ro.boot.hypervisor.protected_vm.supported)\"; echo \"hypervisor.version = $(getprop ro.boot.hypervisor.version)\"; echo \"hypervisor.vm.supported = $(getprop ro.boot.hypervisor.vm.supported)\"; echo \"virt apex:\"; ls /apex/com.android.virt >/dev/null 2>&1 && echo present || echo absent; echo \"--- (info only, not changing) boot state ---\"; echo \"flash.locked = $(getprop ro.boot.flash.locked)\"; echo \"verifiedbootstate = $(getprop ro.boot.verifiedbootstate)\"'",
+   "result": "Pixel 9 Pro\ncaiman\n16\n--- AVF / protected-VM ---\nfeature:\nfeature:android.software.virtualization_framework\nprotected_vm.supported = 1\nhypervisor.version = kvm.arm-protected\nhypervisor.vm.supported = 1\nvirt apex:\npresent\n--- (info only, not changing) boot state ---\nflash.locked = 1\nverifiedbootstate = green",
+   "redactions": []
+  },
+  {
+   "line": 431,
+   "timestamp": "2026-06-02T21:17:24.925Z",
+   "uuid": "37a13b63-8a10-4645-b117-e5cbca545b02",
+   "role": "the command that wrote run.log, and its filtered output",
+   "command": "cd <workspace>/pixel-attest/pvm-dice\ntimeout 120 adb shell '/apex/com.android.virt/bin/vm run-app -p --debug full --ephemeral \\\n  --instance-id-file /data/local/tmp/edgetee_iid \\\n  --payload-binary-name libedgetee_pvm.so \\\n  /data/local/tmp/edgetee-pvm.apk /data/local/tmp/edgetee-pvm.apk.idsig \\\n  /data/local/tmp/edgetee_instance.img 2>&1' > run.log\necho \"=== our payload output ===\"; grep \"EDGETEE_PVM\" run.log\necho \"=== DICE / attestation related ===\"; grep -iE \"DICE|attest|secret\" run.log | grep -v \"Access denied\" | head\necho \"=== exit / shutdown ===\"; grep -iE \"payload finished|exit|shutdown|onPayloadFinished|crash\" run.log | head; echo \"(total lines: $(wc -l < run.log))\"",
+   "result": "=== our payload output ===\n[    1.188940][   T61] EDGETEE_PVM: payload entered\r\n[    1.203767][   T61] EDGETEE_PVM: requestAttestation status=-10003 (Remote attestation is not supported in the current environment.)\r\n[    1.204756][   T61] EDGETEE_PVM: instance_secret[0:8]=<redacted>\r\n[    1.204756][   T61] EDGETEE_PVM: done\r\n=== DICE / attestation related ===\n06-02 21:17:26.122    43    43 I microdroid_manager: dice_driver: Creating DiceDriver backed by \"/dev/open-dice0\" driver\r\n06-02 21:17:26.122    43    43 I microdroid_manager: dice_driver: Using DICE values from driver\r\n06-02 21:17:26.147    43    43 I microdroid_manager: microdroid_manager: DICE derivation for payload\r\n06-02 21:17:26.367    61    61 E vm_payload: vm_payload: Remote attestation failed: Status(-7, EX_UNSUPPORTED_OPERATION): 'AVF remotely provisioned component service is not declared'\r\n[    1.203767][   T61] EDGETEE_PVM: requestAttestation status=-10003 (Remote attestation is not supported in the current environment.)\r\n[    1.204756][   T61] EDGETEE_PVM: instance_secret[0:8]=<redacted>\r\n=== exit / shutdown ===\n[    0.651475][    T1] init: Service 'init_debug_policy' (pid 40) exited with status 0 waiting took 0.042000 seconds\r\n06-02 21:17:26.103    43    43 I microdroid_manager: microdroid_manager: crashkernel for ramdump is loaded: requested=true, forced=false\r\n[    1.156472][    T1] init: Service 'apexd-vm' (pid 50) exited with status 0 oneshot service took 0.168000 seconds in background\r\n06-02 21:17:26.370    43    43 I microdroid_manager: microdroid_manager: Process 61 exited with Exited(Pid(61), 0)\r\n06-02 21:17:26.371    43    43 I microdroid_manager: microdroid_manager: notifying payload finished\r\npayload finished with exit code 0\n[    1.211761][   T37] init: Received sys.powerctl='shutdown' from pid: 43 (/system/bin/microdroid_manager)\r\n[    1.212354][    T1] init: Got shutdown_command 'shutdown' Calling HandlePowerctlMessage()\r\n[    1.212792][    T1] init: Clear action queue and start shutdown trigger\r\n[    1.213676][    T1] init: Entering shutdown mode\r\n(total lines: 365)",
+   "redactions": [
+    "<workspace>/",
+    "instance_secret[0:8]=<redacted>"
+   ]
+  }
+ ]
+}
