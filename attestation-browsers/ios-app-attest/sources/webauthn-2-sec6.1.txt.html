@@ -1,0 +1,71 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>webauthn-2-sec6.1.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="webauthn-2-sec6.1.txt">raw file</a></p><h1>webauthn-2-sec6.1.txt</h1><p>W3C Web Authentication Level 2, Recommendation 8 April 2021, fetched 2026-12-10; §6.1 Authenticator Data, tags stripped</p><p><a href="https://www.w3.org/TR/webauthn-2/#sctn-authenticator-data">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> Web Authentication: An API for accessing Public Key Credentials Level 2, W3C Recommendation, https://www.w3.org/TR/webauthn-2/ fetched 2026-12-10; section 6.1 extracted from the HTML</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> 6.1. Authenticator Data</span>
+<span id="L4"><a href="#L4">    4</a> The authenticator data structure encodes contextual bindings made by the authenticator. These bindings are</span>
+<span id="L5"><a href="#L5">    5</a> controlled by the authenticator itself, and derive their trust from the WebAuthn Relying Party&#x27;s assessment of the security properties of the</span>
+<span id="L6"><a href="#L6">    6</a> authenticator. In one extreme case, the authenticator may be embedded in the client, and its bindings may be no more trustworthy</span>
+<span id="L7"><a href="#L7">    7</a> than the client data. At the other extreme, the authenticator may be a discrete entity with high-security hardware and</span>
+<span id="L8"><a href="#L8">    8</a> software, connected to the client over a secure channel. In both cases, the Relying Party receives the authenticator data in the same</span>
+<span id="L9"><a href="#L9">    9</a> format, and uses its knowledge of the authenticator to make trust decisions.</span>
+<span id="L10"><a href="#L10">   10</a> The authenticator data has a compact but extensible encoding. This is desired since authenticators can be devices with</span>
+<span id="L11"><a href="#L11">   11</a> limited capabilities and low power requirements, with much simpler software stacks than the client platform.</span>
+<span id="L12"><a href="#L12">   12</a> The authenticator data structure is a byte array of 37 bytes or more,</span>
+<span id="L13"><a href="#L13">   13</a> laid out as shown in Table .</span>
+<span id="L14"><a href="#L14">   14</a> Name</span>
+<span id="L15"><a href="#L15">   15</a> Length (in bytes)</span>
+<span id="L16"><a href="#L16">   16</a> Description</span>
+<span id="L17"><a href="#L17">   17</a> rpIdHash</span>
+<span id="L18"><a href="#L18">   18</a> 32</span>
+<span id="L19"><a href="#L19">   19</a> SHA-256 hash of the RP ID the credential is scoped to.</span>
+<span id="L20"><a href="#L20">   20</a> flags</span>
+<span id="L21"><a href="#L21">   21</a> 1</span>
+<span id="L22"><a href="#L22">   22</a> Flags (bit 0 is the least significant bit):</span>
+<span id="L23"><a href="#L23">   23</a> Bit 0: User Present (UP) result.</span>
+<span id="L24"><a href="#L24">   24</a> 1 means the user is present.</span>
+<span id="L25"><a href="#L25">   25</a> 0 means the user is not present.</span>
+<span id="L26"><a href="#L26">   26</a> Bit 1: Reserved for future use (RFU1).</span>
+<span id="L27"><a href="#L27">   27</a> Bit 2: User Verified (UV) result.</span>
+<span id="L28"><a href="#L28">   28</a> 1 means the user is verified.</span>
+<span id="L29"><a href="#L29">   29</a> 0 means the user is not verified.</span>
+<span id="L30"><a href="#L30">   30</a> Bits 3-5: Reserved for future use (RFU2).</span>
+<span id="L31"><a href="#L31">   31</a> Bit 6: Attested credential data included (AT).</span>
+<span id="L32"><a href="#L32">   32</a> Indicates whether the authenticator added attested credential data.</span>
+<span id="L33"><a href="#L33">   33</a> Bit 7: Extension data included (ED).</span>
+<span id="L34"><a href="#L34">   34</a> Indicates if the authenticator data has extensions.</span>
+<span id="L35"><a href="#L35">   35</a> signCount</span>
+<span id="L36"><a href="#L36">   36</a> 4</span>
+<span id="L37"><a href="#L37">   37</a> Signature counter, 32-bit unsigned big-endian integer.</span>
+<span id="L38"><a href="#L38">   38</a> attestedCredentialData</span>
+<span id="L39"><a href="#L39">   39</a> variable (if present)</span>
+<span id="L40"><a href="#L40">   40</a> attested credential data (if present). See § 6.5.1 Attested Credential Data for details. Its length depends on</span>
+<span id="L41"><a href="#L41">   41</a> the length of the credential ID and credential public</span>
+<span id="L42"><a href="#L42">   42</a> key being attested.</span>
+<span id="L43"><a href="#L43">   43</a> extensions</span>
+<span id="L44"><a href="#L44">   44</a> variable (if present)</span>
+<span id="L45"><a href="#L45">   45</a> Extension-defined authenticator data. This is a CBOR [RFC8949] map with extension identifiers as keys,</span>
+<span id="L46"><a href="#L46">   46</a> and authenticator extension outputs as values. See § 9 WebAuthn Extensions for details.</span>
+<span id="L47"><a href="#L47">   47</a> Authenticator data layout. The names in the Name column are only for reference within this document, and are not</span>
+<span id="L48"><a href="#L48">   48</a> present in the actual representation of the authenticator data.</span>
+<span id="L49"><a href="#L49">   49</a> The RP ID is originally received from the client when the credential is created, and again when an assertion is generated.</span>
+<span id="L50"><a href="#L50">   50</a> However, it differs from other client data in some important ways. First, unlike the client data, the RP ID of a</span>
+<span id="L51"><a href="#L51">   51</a> credential does not change between operations but instead remains the same for the lifetime of that credential. Secondly, it is</span>
+<span id="L52"><a href="#L52">   52</a> validated by the authenticator during the authenticatorGetAssertion operation, by verifying that the RP ID that</span>
+<span id="L53"><a href="#L53">   53</a> the requested credential is scoped to exactly matches the RP ID supplied by the client.</span>
+<span id="L54"><a href="#L54">   54</a> Authenticators perform the following steps to generate an authenticator data structure:</span>
+<span id="L55"><a href="#L55">   55</a> Hash RP ID using SHA-256 to generate the rpIdHash.</span>
+<span id="L56"><a href="#L56">   56</a> The UP flag SHALL be set if and only if the authenticator performed a test of user presence.</span>
+<span id="L57"><a href="#L57">   57</a> The UV flag SHALL be set if and only if the authenticator performed user verification.</span>
+<span id="L58"><a href="#L58">   58</a> The RFU bits SHALL be set to zero.</span>
+<span id="L59"><a href="#L59">   59</a> Note: If the authenticator performed both a test of user presence and user verification,</span>
+<span id="L60"><a href="#L60">   60</a> possibly combined in a single authorization gesture,</span>
+<span id="L61"><a href="#L61">   61</a> then the authenticator will set both the UP flag and the UV flag.</span>
+<span id="L62"><a href="#L62">   62</a> For attestation signatures, the authenticator MUST set the AT flag and include the attestedCredentialData.</span>
+<span id="L63"><a href="#L63">   63</a> For assertion signatures, the AT flag MUST NOT be set and the attestedCredentialData MUST NOT be included.</span>
+<span id="L64"><a href="#L64">   64</a> If the authenticator does not include any extension data, it MUST set the ED flag to zero, and to one if extension data is included.</span>
+<span id="L65"><a href="#L65">   65</a> Figure  shows a visual representation of the authenticator data structure.</span>
+<span id="L66"><a href="#L66">   66</a> Authenticator data layout.</span>
+<span id="L67"><a href="#L67">   67</a> Note: authenticator data describes its own length: If the AT and ED flags are not set, it is always 37 bytes long.</span>
+<span id="L68"><a href="#L68">   68</a> The attested credential data (which is only present if the AT flag is set) describes its own length. If the ED flag is set, then the total length is 37 bytes plus the length of the attested credential data (if the AT flag is set), plus the length of the extensions output (a CBOR map) that</span>
+<span id="L69"><a href="#L69">   69</a> follows.</span>
+<span id="L70"><a href="#L70">   70</a> Determining attested credential data&#x27;s length, which is variable, involves determining credentialPublicKey’s beginning location given the preceding credentialId’s length, and then determining the credentialPublicKey’s length (see also Section 7 of [RFC8152]).</span>
+<span id="L71"><a href="#L71">   71</a> &lt;h4 class=&quot;heading settled&quot; data-level=&quot;6.1.1&quot;</span></pre>

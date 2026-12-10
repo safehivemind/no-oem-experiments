@@ -251,7 +251,36 @@
       "check_scope": {
         "executed": "unchanged check_evidence.py and replay_matrix.py at the historical time, independent chain/nonce/key/CDHash/assertion checks, pair predicates, negative controls; at current time the chain is rejected (expected)",
         "build_time": "none recorded",
-        "source_level": "Apple receipt and fraud-metric service; not checked: revocation, strict codesign verification, iOS behaviour"
+        "source_level": "Apple receipt and fraud-metric service; not checked: revocation, strict codesign verification, iOS behaviour (iPhone page)"
+      }
+    },
+    {
+      "id": "ios-app-attest",
+      "kind": "native",
+      "group": "Apple App Attest",
+      "title": "iPhone App Attest: enrollment, assertions, CDHash",
+      "summary": "iOS 27.2 beta (24B5089g) puts the 32-byte CDHash of the running app inside the signed authenticator data; a modified build that kept the key reported its own CDHash and failed an approved-hash policy. iOS 18.5 reports a 20-byte cdHash outside both signatures.",
+      "paper": "Section 4.2; Table 1 row “iOS 27 App Attest”; Fig. 3c",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3",
+          "cbor2==5.6.5"
+        ],
+        "baseline_stdlib_only": false,
+        "tools": {
+          "baseline": [
+            "openssl"
+          ],
+          "crypto": [
+            "openssl"
+          ]
+        }
+      },
+      "check_scope": {
+        "executed": "objects vs the snapshot rows, CodeDirectory re-parsed from the released IPA; --crypto: both unchanged data/ios replays at their historical times (iOS 27 at 1790209000), os_version.py, independent nonce/CDHash checks, negative controls, slot -2 / CMS effect of the release redaction",
+        "build_time": "none recorded",
+        "source_level": "receipt and fraud-metric service; extension 8.6 on the iOS 27 leaf (undecoded)"
       }
     },
     {
@@ -378,13 +407,6 @@
       "missing": "The same token and verdict, plus the developer decryption and verification keys, which are issued only once the app is distributed on Play.",
       "held": "Only Google's documented format (JWE wrapping JWS) and Java sample are held. Local decoding needs keys the developer holds, so a third party cannot verify it.",
       "status": "documentary-only"
-    },
-    {
-      "group": "Apple App Attest",
-      "title": "iPhone App Attest",
-      "missing": "An annotated browser page for the iPhone capture.",
-      "held": "The iPhone capture (iOS 27.2 beta 24B5089g: enrollments, fresh assertions, and the rejected replacement build) and the iPhone XS iOS 18.5 capture were added after submission under data/ios/, each with replay.py and its recorded output.",
-      "status": "capture held, page not built"
     },
     {
       "group": "Google Pixel 6a",

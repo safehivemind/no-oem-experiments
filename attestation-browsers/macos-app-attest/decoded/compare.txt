@@ -15,7 +15,7 @@ a-assert vs b-old-key:   / honest vs modified code, both key A /
     SHA-256(CodeDirectory) of retained probe:
       a-assert: 67dfc08f0eca771ae2787870ab3bffc7dfb39a7fac4db6b0c087e58c2f488d70
       b-old-key: d91322464a3b4e528f8faec1b6ff8bb4d7b102a9a578f7ba997000750f43521c
-    code-page hash slots that differ: 0 (of 6)  / page 0 = first 16 KiB /
+    code-page hash slots that differ: slot 0 of 6 code-page slots  / page 0 = first 16 KiB /
     authenticatorData.signCount:
       a-assert: 1
       b-old-key: 2

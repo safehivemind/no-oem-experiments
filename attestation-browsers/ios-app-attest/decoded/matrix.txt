@@ -1,0 +1,17 @@
+replay.py:   / verification_time 1790209000 /
+  reference_cdhashes:   / recomputed from the IPAs /
+    honest: 5395bf39ecded47ab804eb78b7f878c246baa4860ca32cad1c63ed468783b591
+    modified: 85678f245cf838860723c1374e78a9321fa4c87c91900e4921e5877ed0f31b2c
+  rows:   / evidence table, in capture order /
+    row 1: attestation · key A · honest build · counter – · CDHash 5395bf39… · identity-only accept · approved-hash accept
+    row 2: assertion · key A · honest build · counter 1 · CDHash 5395bf39… · identity-only accept · approved-hash accept
+    row 3: attestation · key B · modified build · counter – · CDHash 85678f24… · identity-only accept · approved-hash cdhash_policy_failed
+    row 4: assertion · key B · modified build · counter 1 · CDHash 85678f24… · identity-only accept · approved-hash cdhash_policy_failed
+    row 5: assertion · key B · honest build · counter 2 · CDHash 5395bf39… · identity-only accept · approved-hash accept
+    row 6: attestation · key C · honest build · counter – · CDHash 5395bf39… · identity-only accept · approved-hash accept
+    row 7: assertion · key C · honest build · counter 1 · CDHash 5395bf39… · identity-only accept · approved-hash accept
+    row 8: attestation · key D · modified build · counter – · CDHash 85678f24… · identity-only accept · approved-hash cdhash_policy_failed
+    row 9: assertion · key D · modified build · counter 1 · CDHash 85678f24… · identity-only accept · approved-hash cdhash_policy_failed
+    row 10: attestation · key E · honest build · counter – · CDHash 5395bf39… · identity-only accept · approved-hash accept
+    row 11: assertion · key E · honest build · counter 1 · CDHash 5395bf39… · identity-only accept · approved-hash accept
+    row 12: assertion · key E · modified build · counter 2 · CDHash 85678f24… · identity-only accept · approved-hash cdhash_policy_failed

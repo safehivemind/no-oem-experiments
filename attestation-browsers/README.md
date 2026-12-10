@@ -106,6 +106,7 @@ page directories.
 | [`pixel6a`](pixel6a/) | `cryptography==43.0.3`, `pyasn1==0.6.3` | stdlib | crypto |
 | [`pixel-loader`](pixel-loader/) | `cryptography==43.0.3`, `pycryptodome==3.23.0` | stdlib | crypto |
 | [`macos-app-attest`](macos-app-attest/) | `cryptography==43.0.3`, `cbor2==5.6.5` | no | crypto |
+| [`ios-app-attest`](ios-app-attest/) | `cryptography==43.0.3`, `cbor2==5.6.5` | no | baseline + crypto |
 | [`macos-custody`](macos-custody/) | `cryptography==43.0.3`, `cbor2==5.6.5` | no | baseline + crypto |
 | [`mac-dstack-transfer`](mac-dstack-transfer/) | `cryptography==43.0.3`, `cbor2==5.6.5`, `eth-abi==6.0.0b1`, `eth-utils==5.3.1`, `eth-keys==0.7.0` | no | crypto |
 | [`github-actions`](github-actions/) | `cryptography==43.0.3`, `sigstore==4.2.0` | no | baseline + crypto |

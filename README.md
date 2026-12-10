@@ -147,7 +147,7 @@ needs Foundry (adds one PASS). Details in [docs/VERIFY.md](docs/VERIFY.md).
 | Table 1, §7.1 | dstack TDX quote verified with Intel collateral against a boot baseline | `data/dstack/live-20260924/attestation.json`, `data/dstack/live-20260923/{intel-collateral,boot-baseline}.json` | `participants.dstack.quote`; standalone `tools/verify_dstack_quote.py` (args in VERIFY.md §2) |
 | §4.1, Table 1 | Pixel 6a: owner-signed relocked image; attestation reports StrongBox, locked, yellow, VBMeta digest `485bd440…`, four-cert chain to a Google root | `attestation-browsers/pixel6a/` (`evidence/vbmeta-v4.img`), `data/pixel/measured-supervisor/chain.pem` | `attestation-browsers/pixel6a/check.py --crypto` (recomputes the digest with avbtool) |
 | §4.2, §6 | App Attest reports the running build's CDHash; a replacement build reusing the key is rejected | `attestation-browsers/macos-app-attest/`, `data/macos/` | `macos-app-attest/check.py --crypto` |
-| §4.2 | iPhone, iOS 27.2 beta: the same, on an ad hoc build; on iOS 18.5 the hash is reported outside the signed data (added after submission) | `data/ios/` | `data/ios/*/replay.py`, `data/ios/os_version.py` ([data/ios/README.md](data/ios/README.md)) |
+| §4.2 | iPhone, iOS 27.2 beta: the same, on an ad hoc build; on iOS 18.5 the hash is reported outside the signed data (added after submission) | `attestation-browsers/ios-app-attest/`, `data/ios/` | `ios-app-attest/check.py --crypto`; `data/ios/*/replay.py`, `data/ios/os_version.py` ([data/ios/README.md](data/ios/README.md)) |
 | §5.1, Table 1 | SiXG301: owner boot key, secure boot, ARoT equals SHA-256 of the image, chain to the published root | `attestation-browsers/silabs-simg301/` (`evidence/se_manager_attestation-signed.s37`), `data/silabs/identity/` | `silabs-simg301/check.py --crypto` |
 | §7.1, App. G | Chip consensus verifier: 113,800 B flash, 231,828 B static, 10,740 B stack, ~27 s / ~1.4 s, matches Helios 0.11.0 | `attestation-browsers/silabs-finality/evidence/run/summary.json`, `data/silabs/finality/` | `silabs-finality/check.py --crypto`; `silabs/light-client/`, `fixtures/sepolia/` |
 | §7.1 | Pixel light client: Helios consensus core, registry storage proofs | `pixel/light-client/`, `pixel/tests/evidence/` | Rust `replay_capture` example (VERIFY.md §3); `run.pixel_consensus` is MISSING for the run |
@@ -190,7 +190,8 @@ list; that list is part of the result.
   images the run admitted.
 - **Not in the submitted tree.** The iPhone App Attest captures (§4.2) were
   added after submission, with device identifiers and the signing team's name
-  removed, in [data/ios/](data/ios/README.md). They have no browser page.
+  removed, in [data/ios/](data/ios/README.md); their browser page is
+  [attestation-browsers/ios-app-attest/](attestation-browsers/ios-app-attest/README.md).
   The Pixel 9 Pro pVM log (§4.1), the MEE benchmark (§7.1), the SiMG301 TLS
   and token timings (§7.2), and the daemon-side substitution (App. E) have no
   files here.

@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>os_version.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="os_version.py">raw file</a></p><h1>os_version.py</h1><p>This repository; decoder for extension 1.2.840.113635.100.8.7 written for the release</p><p>No public URL. Origin: data/ios/os_version.py</p><pre><span id="L1"><a href="#L1">    1</a> &quot;&quot;&quot;Print the OS fields Apple puts in each App Attest leaf certificate (extension 1.2.840.113635.100.8.7).&quot;&quot;&quot;</span>
+<span id="L2"><a href="#L2">    2</a> import base64</span>
+<span id="L3"><a href="#L3">    3</a> import json</span>
+<span id="L4"><a href="#L4">    4</a> import sqlite3</span>
+<span id="L5"><a href="#L5">    5</a> import sys</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> import cbor2</span>
+<span id="L8"><a href="#L8">    8</a> from cryptography import x509</span>
+<span id="L9"><a href="#L9">    9</a> </span>
+<span id="L10"><a href="#L10">   10</a> # Context tags inside the extension. Apple does not document them; the four names describe the observed values, other tags print by number.</span>
+<span id="L11"><a href="#L11">   11</a> NAMES = {1400: &#x27;os_version&#x27;, 1403: &#x27;os_build&#x27;, 1029: &#x27;release_type&#x27;, 1026: &#x27;os_family&#x27;}</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a> def der(data, i):</span>
+<span id="L15"><a href="#L15">   15</a>     tag, i = data[i], i + 1</span>
+<span id="L16"><a href="#L16">   16</a>     if tag &amp; 0x1f == 0x1f:</span>
+<span id="L17"><a href="#L17">   17</a>         number = 0</span>
+<span id="L18"><a href="#L18">   18</a>         while data[i] &amp; 0x80:</span>
+<span id="L19"><a href="#L19">   19</a>             number, i = number &lt;&lt; 7 | data[i] &amp; 0x7f, i + 1</span>
+<span id="L20"><a href="#L20">   20</a>         number, i = number &lt;&lt; 7 | data[i], i + 1</span>
+<span id="L21"><a href="#L21">   21</a>     else:</span>
+<span id="L22"><a href="#L22">   22</a>         number = tag &amp; 0x1f</span>
+<span id="L23"><a href="#L23">   23</a>     size, i = data[i], i + 1</span>
+<span id="L24"><a href="#L24">   24</a>     if size &amp; 0x80:</span>
+<span id="L25"><a href="#L25">   25</a>         n = size &amp; 0x7f</span>
+<span id="L26"><a href="#L26">   26</a>         size, i = int.from_bytes(data[i:i + n], &#x27;big&#x27;), i + n</span>
+<span id="L27"><a href="#L27">   27</a>     return tag, number, data[i:i + size], i + size</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> </span>
+<span id="L30"><a href="#L30">   30</a> def os_fields(leaf):</span>
+<span id="L31"><a href="#L31">   31</a>     ext = leaf.extensions.get_extension_for_oid(x509.ObjectIdentifier(&#x27;1.2.840.113635.100.8.7&#x27;)).value.value</span>
+<span id="L32"><a href="#L32">   32</a>     _, _, body, _ = der(ext, 0)</span>
+<span id="L33"><a href="#L33">   33</a>     fields, i = {}, 0</span>
+<span id="L34"><a href="#L34">   34</a>     while i &lt; len(body):</span>
+<span id="L35"><a href="#L35">   35</a>         _, number, inner, i = der(body, i)</span>
+<span id="L36"><a href="#L36">   36</a>         kind, _, value, _ = der(inner, 0)</span>
+<span id="L37"><a href="#L37">   37</a>         fields[NAMES.get(number, str(number))] = value.decode() if kind == 0x04 else int.from_bytes(value, &#x27;big&#x27;)</span>
+<span id="L38"><a href="#L38">   38</a>     return fields</span>
+<span id="L39"><a href="#L39">   39</a> </span>
+<span id="L40"><a href="#L40">   40</a> </span>
+<span id="L41"><a href="#L41">   41</a> for database in sys.argv[1:]:</span>
+<span id="L42"><a href="#L42">   42</a>     for row, request in sqlite3.connect(database).execute(</span>
+<span id="L43"><a href="#L43">   43</a>             &quot;SELECT id, request_json FROM evidence WHERE endpoint = &#x27;attestation&#x27; ORDER BY id&quot;):</span>
+<span id="L44"><a href="#L44">   44</a>         statement = cbor2.loads(base64.b64decode(json.loads(request)[&#x27;attestation&#x27;]))[&#x27;attStmt&#x27;]</span>
+<span id="L45"><a href="#L45">   45</a>         print(json.dumps(dict(database=database.split(&#x27;/&#x27;)[-1], row=row,</span>
+<span id="L46"><a href="#L46">   46</a>                               **os_fields(x509.load_der_x509_certificate(statement[&#x27;x5c&#x27;][0])))))</span></pre>

@@ -1,0 +1,134 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>data-ios-README.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="data-ios-README.md">raw file</a></p><h1>data-ios-README.md</h1><p>This repository, data/ios/README.md as of this page build (redaction record)</p><p>No public URL. Origin: data/ios/README.md</p><pre><span id="L1"><a href="#L1">    1</a> # iPhone App Attest captures (§4.2)</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> Two iPhone captures behind the paper&#x27;s App Attest claims, added after</span>
+<span id="L4"><a href="#L4">    4</a> submission. They were not in the submitted artifact (tag</span>
+<span id="L5"><a href="#L5">    5</a> `submitted-2026-09-25`); the Mac capture in</span>
+<span id="L6"><a href="#L6">    6</a> [`attestation-browsers/macos-app-attest/`](../../attestation-browsers/macos-app-attest/README.md)</span>
+<span id="L7"><a href="#L7">    7</a> was.</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> | Directory | Device and OS (from the leaf certificate) | What it shows |</span>
+<span id="L10"><a href="#L10">   10</a> | --- | --- | --- |</span>
+<span id="L11"><a href="#L11">   11</a> | `iphone-20260923/` | iPhone, iOS 27.2 beta, build 24B5089g | With the CDhash opt-in, enrollment and every assertion carry the SHA-256 CodeDirectory hash of the running executable inside the signed authenticator data. A modified build installed over the honest one reuses the honest build&#x27;s key; its assertion verifies under that key, reports the modified hash, and is rejected by an approved-hash policy. [RESULTS.md](iphone-20260923/RESULTS.md) |</span>
+<span id="L12"><a href="#L12">   12</a> | `iphone-20261005-xs18/` | iPhone XS, iOS 18.5, build 22F75 | The same opt-in yields a 20-byte `cdHash` map at the top level of the attestation object and the assertion, outside both signatures. Flipping a byte of it leaves both objects valid. [RESULTS.md](iphone-20261005-xs18/RESULTS.md) |</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a> ## Replay</span>
+<span id="L15"><a href="#L15">   15</a> </span>
+<span id="L16"><a href="#L16">   16</a> Python 3.10 with `cryptography` and `cbor2` (the pins in</span>
+<span id="L17"><a href="#L17">   17</a> `attestation-browsers/requirements.txt` work) and `openssl` on the path. Both</span>
+<span id="L18"><a href="#L18">   18</a> replays use the repository&#x27;s copies of the verifier the captures were taken</span>
+<span id="L19"><a href="#L19">   19</a> with: `data/macos/custody/sources/verifier-core.py` and</span>
+<span id="L20"><a href="#L20">   20</a> `attestation-browsers/macos-app-attest/evidence/macos/check_evidence.py`,</span>
+<span id="L21"><a href="#L21">   21</a> under the Apple App Attestation root in `data/macos/`.</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a> ```sh</span>
+<span id="L24"><a href="#L24">   24</a> python3 data/ios/iphone-20260923/replay.py --at-time 1790209000</span>
+<span id="L25"><a href="#L25">   25</a> python3 data/ios/iphone-20261005-xs18/replay.py --at-time 1791227400</span>
+<span id="L26"><a href="#L26">   26</a> python3 data/ios/os_version.py data/ios/*/captures/*-snapshot.sqlite</span>
+<span id="L27"><a href="#L27">   27</a> ```</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> `iphone-20260923/replay.py` recomputes each build&#x27;s CodeDirectory hash from</span>
+<span id="L30"><a href="#L30">   30</a> the main executable in its IPA, checking every code-page hash against the</span>
+<span id="L31"><a href="#L31">   31</a> file, then verifies all twelve evidence rows under an identity-only policy</span>
+<span id="L32"><a href="#L32">   32</a> and under an approved-hash policy that allows only the honest build. It</span>
+<span id="L33"><a href="#L33">   33</a> asserts that each row&#x27;s attested hash is the hash of the build running at</span>
+<span id="L34"><a href="#L34">   34</a> that row, and that the approved-hash policy accepts exactly the honest rows.</span>
+<span id="L35"><a href="#L35">   35</a> Row 12 is the substitution: key E, enrolled by the honest build, asserted by</span>
+<span id="L36"><a href="#L36">   36</a> the modified build at counter 2, rejected with `cdhash_policy_failed`. The</span>
+<span id="L37"><a href="#L37">   37</a> leaf certificates expired on 2026-09-25, so the replay needs `--at-time`</span>
+<span id="L38"><a href="#L38">   38</a> (2026-09-24 00:16 UTC). Output, 2026-11-29:</span>
+<span id="L39"><a href="#L39">   39</a> [replay-output-at-1790209000.json](iphone-20260923/replay-output-at-1790209000.json).</span>
+<span id="L40"><a href="#L40">   40</a> It equals the output recorded on 2026-09-23</span>
+<span id="L41"><a href="#L41">   41</a> ([replay-expected.json](iphone-20260923/replay-expected.json)) except</span>
+<span id="L42"><a href="#L42">   42</a> `verification_time`. Without `--at-time` it now stops with</span>
+<span id="L43"><a href="#L43">   43</a> `certificate_chain_failed`.</span>
+<span id="L44"><a href="#L44">   44</a> </span>
+<span id="L45"><a href="#L45">   45</a> `iphone-20261005-xs18/replay.py` was written for this release. It verifies</span>
+<span id="L46"><a href="#L46">   46</a> the attestation (chain, nonce, key) and the assertion (signature, counter)</span>
+<span id="L47"><a href="#L47">   47</a> with the same verifier, checks that neither authenticator data sets the</span>
+<span id="L48"><a href="#L48">   48</a> extension flag (flags `0x40`), that the verifier finds no signed extensions,</span>
+<span id="L49"><a href="#L49">   49</a> and that both objects still verify after one byte of the top-level `cdHash`</span>
+<span id="L50"><a href="#L50">   50</a> is flipped. Output:</span>
+<span id="L51"><a href="#L51">   51</a> [replay-output-at-1791227400.json](iphone-20261005-xs18/replay-output-at-1791227400.json)</span>
+<span id="L52"><a href="#L52">   52</a> (2026-10-05 19:10 UTC). This leaf is valid until 2027-06-24, so the replay</span>
+<span id="L53"><a href="#L53">   53</a> also passes without `--at-time` until then. The 20 bytes were not compared</span>
+<span id="L54"><a href="#L54">   54</a> with a computed hash: the TestFlight build Apple re-signed was not retrieved.</span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> `os_version.py` decodes extension 1.2.840.113635.100.8.7 of each enrollment</span>
+<span id="L57"><a href="#L57">   57</a> leaf. It reads the certificate without verifying it; the replays verify the</span>
+<span id="L58"><a href="#L58">   58</a> chains. Output: [os_version-output.jsonl](os_version-output.jsonl). All five</span>
+<span id="L59"><a href="#L59">   59</a> iOS 27 enrollments read `27.2`, build `24B5089g`, release type `Beta`; the</span>
+<span id="L60"><a href="#L60">   60</a> XS reads `18.5`, build `22F75`.</span>
+<span id="L61"><a href="#L61">   61</a> </span>
+<span id="L62"><a href="#L62">   62</a> ## Changes from the captured files</span>
+<span id="L63"><a href="#L63">   63</a> </span>
+<span id="L64"><a href="#L64">   64</a> The iOS 27 builds were signed with the team&#x27;s Apple Distribution</span>
+<span id="L65"><a href="#L65">   65</a> certificate under an ad hoc profile that lists the team&#x27;s registered</span>
+<span id="L66"><a href="#L66">   66</a> devices; the XS ran a TestFlight build. This release removes the device</span>
+<span id="L67"><a href="#L67">   67</a> identifiers and the team&#x27;s legal name and keeps every byte the replays</span>
+<span id="L68"><a href="#L68">   68</a> check.</span>
+<span id="L69"><a href="#L69">   69</a> </span>
+<span id="L70"><a href="#L70">   70</a> Left out:</span>
+<span id="L71"><a href="#L71">   71</a> </span>
+<span id="L72"><a href="#L72">   72</a> - the provisioning profiles (`honest/prof.plist`, `modified/prof.plist`) and</span>
+<span id="L73"><a href="#L73">   73</a>   each IPA&#x27;s `embedded.mobileprovision`. A profile lists the UDID of every</span>
+<span id="L74"><a href="#L74">   74</a>   device it admits and embeds the developer certificate;</span>
+<span id="L75"><a href="#L75">   75</a> - the build and packaging logs (`build-*.log`, `export/Packaging.log`,</span>
+<span id="L76"><a href="#L76">   76</a>   `export/DistributionSummary.plist`), which name the signing certificate,</span>
+<span id="L77"><a href="#L77">   77</a>   the profile and local paths;</span>
+<span id="L78"><a href="#L78">   78</a> - the install pages and their copies of the IPAs (`install/`), the duplicate</span>
+<span id="L79"><a href="#L79">   79</a>   `AppAttestLab.v1.ipa`, the verifier host&#x27;s TLS and ACME account material</span>
+<span id="L80"><a href="#L80">   80</a>   (`tls/`), the XS verifier log (it records a LAN address), and the live</span>
+<span id="L81"><a href="#L81">   81</a>   databases, which kept receiving rows after the snapshots were taken.</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a> Renamed: the iOS 27 snapshot is `captures/iphone-20260923-snapshot.sqlite`</span>
+<span id="L84"><a href="#L84">   84</a> here; its file name as captured carried the phone user&#x27;s nickname. Its bytes</span>
+<span id="L85"><a href="#L85">   85</a> are unchanged; both snapshots match the hashes</span>
+<span id="L86"><a href="#L86">   86</a> the RESULTS files record (`bd2f6186…da51f4c7`, `7ea0443a…`). Neither database</span>
+<span id="L87"><a href="#L87">   87</a> contains a UDID, serial number or name.</span>
+<span id="L88"><a href="#L88">   88</a> </span>
+<span id="L89"><a href="#L89">   89</a> Changed, with the SHA-256 of the file as captured and as released:</span>
+<span id="L90"><a href="#L90">   90</a> </span>
+<span id="L91"><a href="#L91">   91</a> | File | Change | Original SHA-256 | Released SHA-256 |</span>
+<span id="L92"><a href="#L92">   92</a> | --- | --- | --- | --- |</span>
+<span id="L93"><a href="#L93">   93</a> | `iphone-20260923/honest/export/AppAttestLab.ipa` | see below | `d5b92f8cf11f0d3b280ada2de106487400a81ad833c564838f01552a1a2eb55b` | `890d6b40b3c7a0d1a79cdf2b2d20a1a6047cacb52c53cf54c2c7df942a74b82e` |</span>
+<span id="L94"><a href="#L94">   94</a> | `iphone-20260923/modified/export/AppAttestLab.ipa` | see below | `a123059fb8b624657c8a4830ec5799c824e3d4f1d3b1bf37b43695dc732d0262` | `0cb9d4f52fcf0c0b0875e2ae641695d9a37f6bc27792ebf979f49a359728bc2b` |</span>
+<span id="L95"><a href="#L95">   95</a> | `iphone-20260923/digests.json` | key naming the phone user renamed `test_iphone_udid_included`, UDID value replaced by `&lt;redacted&gt;`. The `ipa_sha256` values are the original IPAs&#x27; | `e558ab28f1fdccaa04a7295db380a85cea5092f5b779f99d3d35437e309b70f5` | `88049d2d450cbd6ae94b995af1c245d9ac28bde38ae40862cf47a7efe5ad0e27` |</span>
+<span id="L96"><a href="#L96">   96</a> | `iphone-20260923/RESULTS.md` | UDID, the phone user&#x27;s nickname and the team name removed; links and replay command point to this repository; the iOS build corrected from &quot;unconfirmed&quot; to the certificate&#x27;s 27.2 beta, 24B5089g | `bc1f5a9d48c8b839b3b012effcc920f8d05b9b1dbfbc1e6811d92ba58d78fd69` | `ca4ac7fb046f646da0e3e1354b6d67c030129e91818bfbe8e384604e40d65f66` |</span>
+<span id="L97"><a href="#L97">   97</a> | `iphone-20260923/BUILD.md` | home-directory path and UDID removed | `6c67ac3ce6a2a3de787c9b0db609653124f511f9cc94301c6ac6f1b3202e2222` | `f58a47a2f7e9c1ae69c95463db6a48abb4437be4b337a49d1686e1944001fffa` |</span>
+<span id="L98"><a href="#L98">   98</a> | `iphone-20260923/DOCS.md` | link to the Mac results; iOS build corrected as in RESULTS.md | `4cde1de0b11d7405b24b11760c206292fe1254aa108fe8e1031fda9881188cf1` | `89d49ad042ef64d3705bdbdcf3dc4a8268e0fa176af820d8025665b1c7cbfcf0` |</span>
+<span id="L99"><a href="#L99">   99</a> | `iphone-20260923/replay.py` | import paths, the default database name, and no `.pyc` writing (so `data/` stays as indexed); the checks are unchanged | `550374f261fd3b838847997d371e8967980dbf2b271000bd56ef34268d609824` | `3fe5ed67f70cccb57e3d5317c5dd468e37ce1652815be2f77b1dc4a1bcd74d41` |</span>
+<span id="L100"><a href="#L100">  100</a> | `iphone-20261005-xs18/RESULTS.md` | UDID removed | `e68f4a156e6e19f772407081c829196585bcce0c6b11024c8526fde2b571c847` | `efcc30b386b07e2b9a7cb0e8de42ee8564c6568924ea2b81acf248b8fa89401b` |</span>
+<span id="L101"><a href="#L101">  101</a> </span>
+<span id="L102"><a href="#L102">  102</a> The other files (`replay-expected.json`, `codedirectory.json`, `ent.plist`,</span>
+<span id="L103"><a href="#L103">  103</a> `export.plist`, `ExportOptions.plist`) are byte-identical to the captured</span>
+<span id="L104"><a href="#L104">  104</a> ones.</span>
+<span id="L105"><a href="#L105">  105</a> </span>
+<span id="L106"><a href="#L106">  106</a> ### What changed inside the IPAs</span>
+<span id="L107"><a href="#L107">  107</a> </span>
+<span id="L108"><a href="#L108">  108</a> Each IPA was rewritten with the same entries, names and timestamps, minus</span>
+<span id="L109"><a href="#L109">  109</a> `Payload/AppAttestLab.app/embedded.mobileprovision` (14,554 bytes, SHA-256</span>
+<span id="L110"><a href="#L110">  110</a> `f4d3723d…`, the same file in both). In the main executable</span>
+<span id="L111"><a href="#L111">  111</a> `Payload/AppAttestLab.app/AppAttestLab` (182,208 bytes in both builds) the</span>
+<span id="L112"><a href="#L112">  112</a> 28-byte team name was overwritten with `X` bytes at three offsets:</span>
+<span id="L113"><a href="#L113">  113</a> </span>
+<span id="L114"><a href="#L114">  114</a> | Offset | Blob in the embedded signature | What the bytes were |</span>
+<span id="L115"><a href="#L115">  115</a> | --- | --- | --- |</span>
+<span id="L116"><a href="#L116">  116</a> | 165243 | Requirements (special slot -2) | the designated requirement `certificate leaf[subject.CN] = &quot;Apple Distribution: … (DC9JH5DRMY)&quot;` |</span>
+<span id="L117"><a href="#L117">  117</a> | 166511 | CMS signature (slot 0x10000) | Apple Distribution certificate, subject CN |</span>
+<span id="L118"><a href="#L118">  118</a> | 166584 | CMS signature (slot 0x10000) | Apple Distribution certificate, subject O |</span>
+<span id="L119"><a href="#L119">  119</a> </span>
+<span id="L120"><a href="#L120">  120</a> All three lie inside the embedded signature (offset 164368, length 17840),</span>
+<span id="L121"><a href="#L121">  121</a> after the last byte the code pages cover (`code_limit` 164368) and outside</span>
+<span id="L122"><a href="#L122">  122</a> the CodeDirectory blob. The code pages and the CodeDirectory are therefore</span>
+<span id="L123"><a href="#L123">  123</a> unchanged, and so is the CDHash `replay.py` recomputes (`5395bf39…` honest,</span>
+<span id="L124"><a href="#L124">  124</a> `85678f24…` modified). Two things no longer hold for the released bytes:</span>
+<span id="L125"><a href="#L125">  125</a> special slot -2 in the CodeDirectory (`db8bd126…`) is the hash of the</span>
+<span id="L126"><a href="#L126">  126</a> original requirements blob, and the released blob hashes to `2e044d61…`; and</span>
+<span id="L127"><a href="#L127">  127</a> the developer certificate inside the CMS blob no longer verifies under Apple&#x27;s</span>
+<span id="L128"><a href="#L128">  128</a> WWDR intermediate, whose signature covered the original subject. The CMS</span>
+<span id="L129"><a href="#L129">  129</a> signer signature over the CodeDirectory still verifies under that</span>
+<span id="L130"><a href="#L130">  130</a> certificate&#x27;s key (`openssl cms -verify -noverify` with the CodeDirectory as</span>
+<span id="L131"><a href="#L131">  131</a> content). `codesign --verify` will reject the released bundles. Team ID `DC9JH5DRMY` is unchanged;</span>
+<span id="L132"><a href="#L132">  132</a> it is part of the App ID the evidence carries. The executables as captured</span>
+<span id="L133"><a href="#L133">  133</a> hash to `7fcc0b96…` (honest) and `e72c8afe…` (modified); after redaction,</span>
+<span id="L134"><a href="#L134">  134</a> `8d5900a8…` and `94064709…`.</span></pre>

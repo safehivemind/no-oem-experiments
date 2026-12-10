@@ -28,12 +28,7 @@ def resolve_figure(paper, out):
     (out / 'apple-app-attest-iphone.svg').write_bytes((paper / FIG / 'apple-app-attest-iphone.svg').read_bytes())
     return {'number': number, 'label': LABEL, 'title': 'App Attest on iPhone (the paper has no Mac figure)',
             'caption': lib.tex_caption((paper / TEX).read_text(), LABEL).replace('~', ' '),
-            'correspondence': ('This is the paper’s iPhone schematic, shown only for the protocol App Attest shares on both platforms: '
-                               'Apple issues a certificate for an app-bound Secure Enclave key, and the verifier checks it against '
-                               'Apple’s public root. No figure in the paper depicts the Mac path. The outline marks where the Mac differs: '
-                               'on the tested macOS 27 Mac, the broken link to “App code” is replaced by an optional current CDHash '
-                               'that the Secure Enclave key authenticates in every enrollment and assertion, and the credential '
-                               'certificate also carries a Mac key-ACL extension. That CDHash is a macOS observation; it does not show that iOS supplies one.'),
+            'correspondence': 'This is the paper’s iPhone schematic (Fig. 3c), shown for the protocol App Attest shares on both platforms: Apple issues a certificate for an app-bound Secure Enclave key, and the verifier checks it against Apple’s public root. No figure in the paper depicts the Mac path. The outlined blue arrow, “Opt-in reports current CDHash”, holds on the tested macOS 27 Mac as well: the Secure Enclave key authenticates the current CDHash in every enrollment and assertion. The Mac credential certificate also carries a key-ACL extension. The iPhone captures are on the iPhone App Attest page.',
             'highlight': {'x': 13, 'y': 74, 'w': 64, 'h': 23}, 'src': 'figure/apple-app-attest-iphone.svg',
             'manuscript': (f'Manuscript source: paper/{TEX}, label {LABEL}; numbered from paper/{lib.AUX} '
                            f'(page {page}, SHA-256 {lib.sha256((paper / lib.AUX).read_bytes())[:16]}…)')}
@@ -154,7 +149,7 @@ def main():
                  'chooses the app identity; the expected CDHash comes from the executable we kept.'),
         'figure': fig,
         'scope': [{'label': 'What it does not show',
-                   'text': ('That iOS supplies a CDHash, or that a rejected CDHash revokes a secret already released. An App Attest key '
+                   'text': ('iPhone behaviour (see the iPhone App Attest page), or that a rejected CDHash revokes a secret already released. An App Attest key '
                             'identifies an app installation, not a unique Mac. credCert expired on 2026-09-18, so checks run at the '
                             f'historical time; at the current time check_evidence returns “{facts["current_time"]}”.')}],
         'routes': [
@@ -164,7 +159,9 @@ def main():
              'text': 'The verifier chooses the App ID (Team ID + signing identifier), production environment, and validation category 3. Apple assigns the Team ID; this policy decides which one is accepted.'},
             {'authority': 'reconstructed', 'label': 'Retained binary · expected CDHash',
              'text': 'The approved CDHash is SHA-256 of the CodeDirectory cut from the kept executable, whose code pages were checked against it at the original build. It is not rebuilt from Probe.swift.'}],
-        'related': [{'label': 'macOS Keychain custody', 'path': '../macos-custody/index.html',
+        'related': [{'label': 'iPhone App Attest', 'path': '../ios-app-attest/index.html',
+                     'text': 'The same opt-in on an iPhone: iOS 27.2 beta signs the CDHash; iOS 18.5 reports it outside the signatures.'},
+                    {'label': 'macOS Keychain custody', 'path': '../macos-custody/index.html',
                      'text': 'The separate custody run: modified code under the same Team ID and bundle ID read the Keychain item stored by the honest build.'}],
         'objects': objects,
         'notes': [

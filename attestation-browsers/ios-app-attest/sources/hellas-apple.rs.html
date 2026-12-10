@@ -1,0 +1,476 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>hellas-apple.rs</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="hellas-apple.rs">raw file</a></p><h1>hellas-apple.rs</h1><p>hellas-ai/hellas crates/attestation/src/apple.rs at commit 6d2ef383 (the commit the paper cites, bib hellas-appattest-code), fetched 2026-12-10</p><p><a href="https://github.com/hellas-ai/hellas/blob/6d2ef383d90d7db7d25578aea9b17e82ac290f36/crates/attestation/src/apple.rs">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> use std::collections::BTreeMap;</span>
+<span id="L2"><a href="#L2">    2</a> use std::io::Cursor;</span>
+<span id="L3"><a href="#L3">    3</a> use std::sync::OnceLock;</span>
+<span id="L4"><a href="#L4">    4</a> use std::time::Duration;</span>
+<span id="L5"><a href="#L5">    5</a> </span>
+<span id="L6"><a href="#L6">    6</a> use base64::Engine as _;</span>
+<span id="L7"><a href="#L7">    7</a> use base64::engine::general_purpose::STANDARD;</span>
+<span id="L8"><a href="#L8">    8</a> use hellas_rpc::{ContentId, DagCborEncoder};</span>
+<span id="L9"><a href="#L9">    9</a> use p256::ecdsa::signature::Verifier;</span>
+<span id="L10"><a href="#L10">   10</a> use p256::ecdsa::{Signature, VerifyingKey};</span>
+<span id="L11"><a href="#L11">   11</a> use rustls_pki_types::{CertificateDer, UnixTime};</span>
+<span id="L12"><a href="#L12">   12</a> use serde::Deserialize;</span>
+<span id="L13"><a href="#L13">   13</a> use serde_bytes::ByteBuf;</span>
+<span id="L14"><a href="#L14">   14</a> use sha2::{Digest as _, Sha256};</span>
+<span id="L15"><a href="#L15">   15</a> use webpki::{EndEntityCert, KeyUsage, anchor_from_trusted_cert, ring};</span>
+<span id="L16"><a href="#L16">   16</a> use x509_cert::Certificate;</span>
+<span id="L17"><a href="#L17">   17</a> </span>
+<span id="L18"><a href="#L18">   18</a> use x509_cert::der::Decode;</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> use crate::{AnchorTime, AttestationError};</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a> /// Canonical tag of an Apple App Attest credential.</span>
+<span id="L23"><a href="#L23">   23</a> const CREDENTIAL_TAG: &amp;str = &quot;hellas.apple.app-attest.credential.v1&quot;;</span>
+<span id="L24"><a href="#L24">   24</a> </span>
+<span id="L25"><a href="#L25">   25</a> const APP_ATTEST_EKU: &amp;[u8] = &amp;[0x2a, 0x86, 0x48, 0x86, 0xf7, 0x63, 0x64, 0x04, 0x18];</span>
+<span id="L26"><a href="#L26">   26</a> const APP_ATTEST_EKU_DER: &amp;[u8] = &amp;[</span>
+<span id="L27"><a href="#L27">   27</a>     0x30, 0x0b, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x63, 0x64, 0x04, 0x18,</span>
+<span id="L28"><a href="#L28">   28</a> ];</span>
+<span id="L29"><a href="#L29">   29</a> const NONCE_OID: &amp;str = &quot;1.2.840.113635.100.8.2&quot;;</span>
+<span id="L30"><a href="#L30">   30</a> const PLATFORM_OID: &amp;str = &quot;1.2.840.113635.100.8.7&quot;;</span>
+<span id="L31"><a href="#L31">   31</a> const ACL_OID: &amp;str = &quot;1.2.840.113635.100.8.6&quot;;</span>
+<span id="L32"><a href="#L32">   32</a> const ACL: &amp;[u8] = &amp;[</span>
+<span id="L33"><a href="#L33">   33</a>     0x30, 0x46, 0xa3, 0x44, 0x04, 0x42, 0x30, 0x40, 0x0c, 0x02, 0x31, 0x31, 0x30, 0x3a, 0x30, 0x09,</span>
+<span id="L34"><a href="#L34">   34</a>     0x0c, 0x02, 0x6f, 0x6b, 0xa1, 0x03, 0x01, 0x01, 0xff, 0x30, 0x09, 0x0c, 0x02, 0x6f, 0x61, 0xa1,</span>
+<span id="L35"><a href="#L35">   35</a>     0x03, 0x01, 0x01, 0xff, 0x30, 0x0b, 0x0c, 0x04, 0x6f, 0x64, 0x65, 0x6c, 0xa1, 0x03, 0x01, 0x01,</span>
+<span id="L36"><a href="#L36">   36</a>     0xff, 0x30, 0x15, 0x0c, 0x04, 0x6f, 0x73, 0x67, 0x6e, 0xa0, 0x06, 0x0c, 0x04, 0x72, 0x73, 0x65,</span>
+<span id="L37"><a href="#L37">   37</a>     0x63, 0x30, 0x05, 0xa6, 0x03, 0x02, 0x01, 0x01,</span>
+<span id="L38"><a href="#L38">   38</a> ];</span>
+<span id="L39"><a href="#L39">   39</a> const PRODUCTION_AAGUID: &amp;[u8; 16] = b&quot;appattest\0\0\0\0\0\0\0&quot;;</span>
+<span id="L40"><a href="#L40">   40</a> const AUTH_DATA_FLAGS: u8 = 0xc0;</span>
+<span id="L41"><a href="#L41">   41</a> const APP_ATTEST_ROOT_CA_BASE64: &amp;str = &quot;MIICITCCAaegAwIBAgIQC/O+DvHN0uD7jG5yH2IXmDAKBggqhkjOPQQDAzBSMSYwJAYDVQQDDB1BcHBsZSBBcHAgQXR0ZXN0YXRpb24gUm9vdCBDQTETMBEGA1UECgwKQXBwbGUgSW5jLjETMBEGA1UECAwKQ2FsaWZvcm5pYTAeFw0yMDAzMTgxODMyNTNaFw00NTAzMTUwMDAwMDBaMFIxJjAkBgNVBAMMHUFwcGxlIEFwcCBBdHRlc3RhdGlvbiBSb290IENBMRMwEQYDVQQKDApBcHBsZSBJbmMuMRMwEQYDVQQIDApDYWxpZm9ybmlhMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAERTHhmLW07ATaFQIEVwTtT4dyctdhNbJhFs/Ii2FdCgAHGbpphY3+d8qjuDngIN3WVhQUBHAoMeQ/cLiP1sOUtgjqK9auYen1mMEvRq9Sk3Jm5X8U62H+xTD3FE9TgS41o0IwQDAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBSskRBTM72+aEH/pwyp5frq5eWKoTAOBgNVHQ8BAf8EBAMCAQYwCgYIKoZIzj0EAwMDaAAwZQIwQgFGnByvsiVbpTKwSga0kP0e8EeDS4+sQmTvb7vn53O5+FRXgeLhpJ06ysC5PrOyAjEAp5U4xDgEgllF7En3VcE3iexZZtKeYnpqtijVoyFraWVIyd/dganmrduC1bmTBGwD&quot;;</span>
+<span id="L42"><a href="#L42">   42</a> </span>
+<span id="L43"><a href="#L43">   43</a> /// Apple&#x27;s pinned App Attestation Root CA in DER form.</span>
+<span id="L44"><a href="#L44">   44</a> pub fn apple_app_attest_root_ca() -&gt; &amp;&#x27;static [u8] {</span>
+<span id="L45"><a href="#L45">   45</a>     static ROOT: OnceLock&lt;Vec&lt;u8&gt;&gt; = OnceLock::new();</span>
+<span id="L46"><a href="#L46">   46</a>     ROOT.get_or_init(|| {</span>
+<span id="L47"><a href="#L47">   47</a>         STANDARD</span>
+<span id="L48"><a href="#L48">   48</a>             .decode(APP_ATTEST_ROOT_CA_BASE64)</span>
+<span id="L49"><a href="#L49">   49</a>             .expect(&quot;embedded Apple App Attestation Root CA is valid base64&quot;)</span>
+<span id="L50"><a href="#L50">   50</a>     })</span>
+<span id="L51"><a href="#L51">   51</a> }</span>
+<span id="L52"><a href="#L52">   52</a> </span>
+<span id="L53"><a href="#L53">   53</a> /// Compute the WebAuthn RP-ID hash for the pinned Apple application identity.</span>
+<span id="L54"><a href="#L54">   54</a> pub fn apple_app_id_hash(team_id_and_bundle_id: &amp;str) -&gt; [u8; 32] {</span>
+<span id="L55"><a href="#L55">   55</a>     Sha256::digest(team_id_and_bundle_id.as_bytes()).into()</span>
+<span id="L56"><a href="#L56">   56</a> }</span>
+<span id="L57"><a href="#L57">   57</a> </span>
+<span id="L58"><a href="#L58">   58</a> /// Apple App Attest&#x27;s `clientDataHash` for protocol-owned statement bytes.</span>
+<span id="L59"><a href="#L59">   59</a> pub fn apple_client_data_hash(data: &amp;[u8]) -&gt; [u8; 32] {</span>
+<span id="L60"><a href="#L60">   60</a>     Sha256::digest(data).into()</span>
+<span id="L61"><a href="#L61">   61</a> }</span>
+<span id="L62"><a href="#L62">   62</a> </span>
+<span id="L63"><a href="#L63">   63</a> pub struct AppleCredential {</span>
+<span id="L64"><a href="#L64">   64</a>     pub attestation: Vec&lt;u8&gt;,</span>
+<span id="L65"><a href="#L65">   65</a>     pub client_data_hash: [u8; 32],</span>
+<span id="L66"><a href="#L66">   66</a> }</span>
+<span id="L67"><a href="#L67">   67</a> </span>
+<span id="L68"><a href="#L68">   68</a> impl AppleCredential {</span>
+<span id="L69"><a href="#L69">   69</a>     pub fn content_id(&amp;self) -&gt; ContentId {</span>
+<span id="L70"><a href="#L70">   70</a>         let mut e = DagCborEncoder::new();</span>
+<span id="L71"><a href="#L71">   71</a>         e.array(3);</span>
+<span id="L72"><a href="#L72">   72</a>         e.str(CREDENTIAL_TAG);</span>
+<span id="L73"><a href="#L73">   73</a>         e.bytes(&amp;self.attestation);</span>
+<span id="L74"><a href="#L74">   74</a>         e.bytes(&amp;self.client_data_hash);</span>
+<span id="L75"><a href="#L75">   75</a>         ContentId::hash(&amp;e.into_bytes())</span>
+<span id="L76"><a href="#L76">   76</a>     }</span>
+<span id="L77"><a href="#L77">   77</a> }</span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a> /// The persistable output of one successful Apple credential registration.</span>
+<span id="L80"><a href="#L80">   80</a> #[derive(Clone, Debug, PartialEq, Eq)]</span>
+<span id="L81"><a href="#L81">   81</a> pub struct RegisteredAppleCredential {</span>
+<span id="L82"><a href="#L82">   82</a>     pub id: ContentId,</span>
+<span id="L83"><a href="#L83">   83</a>     pub public_key: [u8; 33],</span>
+<span id="L84"><a href="#L84">   84</a> }</span>
+<span id="L85"><a href="#L85">   85</a> </span>
+<span id="L86"><a href="#L86">   86</a> #[derive(Clone, Copy, Debug, PartialEq, Eq)]</span>
+<span id="L87"><a href="#L87">   87</a> pub struct AppleCredentialIdentity {</span>
+<span id="L88"><a href="#L88">   88</a>     pub public_key: [u8; 33],</span>
+<span id="L89"><a href="#L89">   89</a>     pub rp_id_hash: [u8; 32],</span>
+<span id="L90"><a href="#L90">   90</a>     pub cd_hash: [u8; 32],</span>
+<span id="L91"><a href="#L91">   91</a> }</span>
+<span id="L92"><a href="#L92">   92</a> </span>
+<span id="L93"><a href="#L93">   93</a> /// Persistent high-water-mark port for live Apple assertion counters.</span>
+<span id="L94"><a href="#L94">   94</a> pub trait AssertionCounterStore {</span>
+<span id="L95"><a href="#L95">   95</a>     fn advance(&amp;self, public_key: &amp;[u8; 33], counter: u32) -&gt; Result&lt;(), AttestationError&gt;;</span>
+<span id="L96"><a href="#L96">   96</a> }</span>
+<span id="L97"><a href="#L97">   97</a> </span>
+<span id="L98"><a href="#L98">   98</a> /// A provisioned app instance on a Full-Security/SIP Mac endorsed the statement.</span>
+<span id="L99"><a href="#L99">   99</a> /// This does not prove that the computation was performed or performed correctly.</span>
+<span id="L100"><a href="#L100">  100</a> #[derive(Debug, PartialEq, Eq)]</span>
+<span id="L101"><a href="#L101">  101</a> pub struct AppleClaims {</span>
+<span id="L102"><a href="#L102">  102</a>     pub cd_hash: [u8; 32],</span>
+<span id="L103"><a href="#L103">  103</a>     pub counter: u32,</span>
+<span id="L104"><a href="#L104">  104</a> }</span>
+<span id="L105"><a href="#L105">  105</a> </span>
+<span id="L106"><a href="#L106">  106</a> pub struct ApplePolicy {</span>
+<span id="L107"><a href="#L107">  107</a>     pub expected_rp_id_hash: [u8; 32],</span>
+<span id="L108"><a href="#L108">  108</a>     pub allowed_cd_hashes: Vec&lt;[u8; 32]&gt;,</span>
+<span id="L109"><a href="#L109">  109</a> }</span>
+<span id="L110"><a href="#L110">  110</a> </span>
+<span id="L111"><a href="#L111">  111</a> #[derive(Debug, PartialEq, Eq)]</span>
+<span id="L112"><a href="#L112">  112</a> pub enum AppleVerdict {</span>
+<span id="L113"><a href="#L113">  113</a>     Accepted,</span>
+<span id="L114"><a href="#L114">  114</a>     CodeDenied,</span>
+<span id="L115"><a href="#L115">  115</a> }</span>
+<span id="L116"><a href="#L116">  116</a> </span>
+<span id="L117"><a href="#L117">  117</a> pub fn appraise_apple(claims: &amp;AppleClaims, policy: &amp;ApplePolicy) -&gt; AppleVerdict {</span>
+<span id="L118"><a href="#L118">  118</a>     if policy.allowed_cd_hashes.contains(&amp;claims.cd_hash) {</span>
+<span id="L119"><a href="#L119">  119</a>         AppleVerdict::Accepted</span>
+<span id="L120"><a href="#L120">  120</a>     } else {</span>
+<span id="L121"><a href="#L121">  121</a>         AppleVerdict::CodeDenied</span>
+<span id="L122"><a href="#L122">  122</a>     }</span>
+<span id="L123"><a href="#L123">  123</a> }</span>
+<span id="L124"><a href="#L124">  124</a> </span>
+<span id="L125"><a href="#L125">  125</a> pub fn register_apple(</span>
+<span id="L126"><a href="#L126">  126</a>     credential: &amp;AppleCredential,</span>
+<span id="L127"><a href="#L127">  127</a>     expected_rp_id_hash: [u8; 32],</span>
+<span id="L128"><a href="#L128">  128</a>     root: &amp;[u8],</span>
+<span id="L129"><a href="#L129">  129</a>     anchor: AnchorTime,</span>
+<span id="L130"><a href="#L130">  130</a> ) -&gt; Result&lt;RegisteredAppleCredential, AttestationError&gt; {</span>
+<span id="L131"><a href="#L131">  131</a>     let object: AttestationObject = cbor(&amp;credential.attestation, &quot;Apple attestation&quot;)?;</span>
+<span id="L132"><a href="#L132">  132</a>     if object.fmt != &quot;apple-appattest&quot; || object.statement.certificates.len() != 2 {</span>
+<span id="L133"><a href="#L133">  133</a>         return Err(AttestationError::Credential);</span>
+<span id="L134"><a href="#L134">  134</a>     }</span>
+<span id="L135"><a href="#L135">  135</a>     let leaf = verify_chain(&amp;object.statement.certificates, root, anchor)?;</span>
+<span id="L136"><a href="#L136">  136</a>     let auth = attestation_auth_data(&amp;object.auth_data, expected_rp_id_hash)?;</span>
+<span id="L137"><a href="#L137">  137</a>     let extensions = leaf</span>
+<span id="L138"><a href="#L138">  138</a>         .tbs_certificate()</span>
+<span id="L139"><a href="#L139">  139</a>         .extensions()</span>
+<span id="L140"><a href="#L140">  140</a>         .ok_or(AttestationError::Credential)?;</span>
+<span id="L141"><a href="#L141">  141</a>     let extension = |oid: &amp;str| {</span>
+<span id="L142"><a href="#L142">  142</a>         extensions</span>
+<span id="L143"><a href="#L143">  143</a>             .iter()</span>
+<span id="L144"><a href="#L144">  144</a>             .find(|extension| extension.extn_id.to_string() == oid)</span>
+<span id="L145"><a href="#L145">  145</a>             .map(|extension| extension.extn_value.as_bytes())</span>
+<span id="L146"><a href="#L146">  146</a>             .ok_or(AttestationError::Credential)</span>
+<span id="L147"><a href="#L147">  147</a>     };</span>
+<span id="L148"><a href="#L148">  148</a>     if extension(ACL_OID)? != ACL || !extension(PLATFORM_OID)?.ends_with(b&quot;\x04\x06macosx&quot;) {</span>
+<span id="L149"><a href="#L149">  149</a>         return Err(AttestationError::Credential);</span>
+<span id="L150"><a href="#L150">  150</a>     }</span>
+<span id="L151"><a href="#L151">  151</a>     let nonce =</span>
+<span id="L152"><a href="#L152">  152</a>         Sha256::digest([object.auth_data.as_slice(), &amp;credential.client_data_hash].concat());</span>
+<span id="L153"><a href="#L153">  153</a>     let nonce_extension = extension(NONCE_OID)?;</span>
+<span id="L154"><a href="#L154">  154</a>     if nonce_extension.len() != 38</span>
+<span id="L155"><a href="#L155">  155</a>         || nonce_extension[..6] != [0x30, 0x24, 0xa1, 0x22, 0x04, 0x20]</span>
+<span id="L156"><a href="#L156">  156</a>         || nonce_extension[6..] != nonce[..]</span>
+<span id="L157"><a href="#L157">  157</a>     {</span>
+<span id="L158"><a href="#L158">  158</a>         return Err(AttestationError::Credential);</span>
+<span id="L159"><a href="#L159">  159</a>     }</span>
+<span id="L160"><a href="#L160">  160</a>     let compressed = public_key(&amp;leaf, auth.credential_id)?;</span>
+<span id="L161"><a href="#L161">  161</a>     Ok(RegisteredAppleCredential {</span>
+<span id="L162"><a href="#L162">  162</a>         id: credential.content_id(),</span>
+<span id="L163"><a href="#L163">  163</a>         public_key: compressed,</span>
+<span id="L164"><a href="#L164">  164</a>     })</span>
+<span id="L165"><a href="#L165">  165</a> }</span>
+<span id="L166"><a href="#L166">  166</a> </span>
+<span id="L167"><a href="#L167">  167</a> pub fn apple_credential_identity(</span>
+<span id="L168"><a href="#L168">  168</a>     attestation: &amp;[u8],</span>
+<span id="L169"><a href="#L169">  169</a> ) -&gt; Result&lt;AppleCredentialIdentity, AttestationError&gt; {</span>
+<span id="L170"><a href="#L170">  170</a>     let object: AttestationObject = cbor(attestation, &quot;Apple attestation&quot;)?;</span>
+<span id="L171"><a href="#L171">  171</a>     let rp_id_hash = object</span>
+<span id="L172"><a href="#L172">  172</a>         .auth_data</span>
+<span id="L173"><a href="#L173">  173</a>         .get(..32)</span>
+<span id="L174"><a href="#L174">  174</a>         .and_then(|value| value.try_into().ok())</span>
+<span id="L175"><a href="#L175">  175</a>         .ok_or(AttestationError::Credential)?;</span>
+<span id="L176"><a href="#L176">  176</a>     let auth = attestation_auth_data(&amp;object.auth_data, rp_id_hash)?;</span>
+<span id="L177"><a href="#L177">  177</a>     let leaf = object</span>
+<span id="L178"><a href="#L178">  178</a>         .statement</span>
+<span id="L179"><a href="#L179">  179</a>         .certificates</span>
+<span id="L180"><a href="#L180">  180</a>         .first()</span>
+<span id="L181"><a href="#L181">  181</a>         .ok_or(AttestationError::Credential)?;</span>
+<span id="L182"><a href="#L182">  182</a>     let leaf = Certificate::from_der(leaf).map_err(|_| AttestationError::Credential)?;</span>
+<span id="L183"><a href="#L183">  183</a>     let cd_hash = attestation_cd_hash(auth.credential_data)?;</span>
+<span id="L184"><a href="#L184">  184</a>     Ok(AppleCredentialIdentity {</span>
+<span id="L185"><a href="#L185">  185</a>         public_key: public_key(&amp;leaf, auth.credential_id)?,</span>
+<span id="L186"><a href="#L186">  186</a>         rp_id_hash,</span>
+<span id="L187"><a href="#L187">  187</a>         cd_hash,</span>
+<span id="L188"><a href="#L188">  188</a>     })</span>
+<span id="L189"><a href="#L189">  189</a> }</span>
+<span id="L190"><a href="#L190">  190</a> </span>
+<span id="L191"><a href="#L191">  191</a> fn attestation_cd_hash(credential_data: &amp;[u8]) -&gt; Result&lt;[u8; 32], AttestationError&gt; {</span>
+<span id="L192"><a href="#L192">  192</a>     let mut cursor = Cursor::new(credential_data);</span>
+<span id="L193"><a href="#L193">  193</a>     let _: ciborium::Value = ciborium::from_reader(&amp;mut cursor)</span>
+<span id="L194"><a href="#L194">  194</a>         .map_err(|_| AttestationError::Malformed(&quot;Apple credential public key&quot;))?;</span>
+<span id="L195"><a href="#L195">  195</a>     let extensions = credential_data</span>
+<span id="L196"><a href="#L196">  196</a>         .get(cursor.position() as usize..)</span>
+<span id="L197"><a href="#L197">  197</a>         .ok_or(AttestationError::Credential)?;</span>
+<span id="L198"><a href="#L198">  198</a>     apple_cd_hash(extensions, &quot;Apple attestation extensions&quot;)</span>
+<span id="L199"><a href="#L199">  199</a> }</span>
+<span id="L200"><a href="#L200">  200</a> </span>
+<span id="L201"><a href="#L201">  201</a> fn public_key(</span>
+<span id="L202"><a href="#L202">  202</a>     certificate: &amp;Certificate,</span>
+<span id="L203"><a href="#L203">  203</a>     credential_id: &amp;[u8],</span>
+<span id="L204"><a href="#L204">  204</a> ) -&gt; Result&lt;[u8; 33], AttestationError&gt; {</span>
+<span id="L205"><a href="#L205">  205</a>     let public_key = certificate</span>
+<span id="L206"><a href="#L206">  206</a>         .tbs_certificate()</span>
+<span id="L207"><a href="#L207">  207</a>         .subject_public_key_info()</span>
+<span id="L208"><a href="#L208">  208</a>         .subject_public_key</span>
+<span id="L209"><a href="#L209">  209</a>         .as_bytes()</span>
+<span id="L210"><a href="#L210">  210</a>         .ok_or(AttestationError::Credential)?;</span>
+<span id="L211"><a href="#L211">  211</a>     if Sha256::digest(public_key).as_slice() != credential_id {</span>
+<span id="L212"><a href="#L212">  212</a>         return Err(AttestationError::Credential);</span>
+<span id="L213"><a href="#L213">  213</a>     }</span>
+<span id="L214"><a href="#L214">  214</a>     let key =</span>
+<span id="L215"><a href="#L215">  215</a>         VerifyingKey::from_sec1_bytes(public_key).map_err(|_| AttestationError::Credential)?;</span>
+<span id="L216"><a href="#L216">  216</a>     key.to_sec1_point(true)</span>
+<span id="L217"><a href="#L217">  217</a>         .as_bytes()</span>
+<span id="L218"><a href="#L218">  218</a>         .try_into()</span>
+<span id="L219"><a href="#L219">  219</a>         .map_err(|_| AttestationError::Credential)</span>
+<span id="L220"><a href="#L220">  220</a> }</span>
+<span id="L221"><a href="#L221">  221</a> </span>
+<span id="L222"><a href="#L222">  222</a> pub fn verify_apple_assertion(</span>
+<span id="L223"><a href="#L223">  223</a>     assertion: &amp;[u8],</span>
+<span id="L224"><a href="#L224">  224</a>     client_data_hash: &amp;[u8; 32],</span>
+<span id="L225"><a href="#L225">  225</a>     credential: &amp;RegisteredAppleCredential,</span>
+<span id="L226"><a href="#L226">  226</a>     policy: &amp;ApplePolicy,</span>
+<span id="L227"><a href="#L227">  227</a> ) -&gt; Result&lt;AppleClaims, AttestationError&gt; {</span>
+<span id="L228"><a href="#L228">  228</a>     let assertion: Assertion = cbor(assertion, &quot;Apple assertion&quot;)?;</span>
+<span id="L229"><a href="#L229">  229</a>     let rp_id_hash = assertion</span>
+<span id="L230"><a href="#L230">  230</a>         .authenticator_data</span>
+<span id="L231"><a href="#L231">  231</a>         .get(..32)</span>
+<span id="L232"><a href="#L232">  232</a>         .ok_or(AttestationError::Binding)?;</span>
+<span id="L233"><a href="#L233">  233</a>     if rp_id_hash != policy.expected_rp_id_hash {</span>
+<span id="L234"><a href="#L234">  234</a>         return Err(AttestationError::Binding);</span>
+<span id="L235"><a href="#L235">  235</a>     }</span>
+<span id="L236"><a href="#L236">  236</a>     let signature =</span>
+<span id="L237"><a href="#L237">  237</a>         Signature::from_der(&amp;assertion.signature).map_err(|_| AttestationError::Signature)?;</span>
+<span id="L238"><a href="#L238">  238</a>     let key = VerifyingKey::from_sec1_bytes(&amp;credential.public_key)</span>
+<span id="L239"><a href="#L239">  239</a>         .map_err(|_| AttestationError::Credential)?;</span>
+<span id="L240"><a href="#L240">  240</a>     let digest =</span>
+<span id="L241"><a href="#L241">  241</a>         Sha256::digest([assertion.authenticator_data.as_slice(), client_data_hash].concat());</span>
+<span id="L242"><a href="#L242">  242</a>     key.verify(&amp;digest, &amp;signature)</span>
+<span id="L243"><a href="#L243">  243</a>         .map_err(|_| AttestationError::Signature)?;</span>
+<span id="L244"><a href="#L244">  244</a>     let claims = assertion_auth_data(&amp;assertion.authenticator_data)?;</span>
+<span id="L245"><a href="#L245">  245</a>     if !policy.allowed_cd_hashes.contains(&amp;claims.cd_hash) {</span>
+<span id="L246"><a href="#L246">  246</a>         return Err(AttestationError::Credential);</span>
+<span id="L247"><a href="#L247">  247</a>     }</span>
+<span id="L248"><a href="#L248">  248</a>     Ok(claims)</span>
+<span id="L249"><a href="#L249">  249</a> }</span>
+<span id="L250"><a href="#L250">  250</a> </span>
+<span id="L251"><a href="#L251">  251</a> fn verify_chain(</span>
+<span id="L252"><a href="#L252">  252</a>     certificates: &amp;[ByteBuf],</span>
+<span id="L253"><a href="#L253">  253</a>     root: &amp;[u8],</span>
+<span id="L254"><a href="#L254">  254</a>     anchor: AnchorTime,</span>
+<span id="L255"><a href="#L255">  255</a> ) -&gt; Result&lt;Certificate, AttestationError&gt; {</span>
+<span id="L256"><a href="#L256">  256</a>     let leaf = CertificateDer::from(certificates[0].as_ref());</span>
+<span id="L257"><a href="#L257">  257</a>     let intermediate = CertificateDer::from(certificates[1].as_ref());</span>
+<span id="L258"><a href="#L258">  258</a>     let root = CertificateDer::from(root);</span>
+<span id="L259"><a href="#L259">  259</a>     let end = EndEntityCert::try_from(&amp;leaf).map_err(|_| AttestationError::Credential)?;</span>
+<span id="L260"><a href="#L260">  260</a>     let anchors = [anchor_from_trusted_cert(&amp;root).map_err(|_| AttestationError::Credential)?];</span>
+<span id="L261"><a href="#L261">  261</a>     let intermediates = [intermediate];</span>
+<span id="L262"><a href="#L262">  262</a>     #[allow(deprecated)]</span>
+<span id="L263"><a href="#L263">  263</a>     let algorithms = [</span>
+<span id="L264"><a href="#L264">  264</a>         ring::ECDSA_P256_SHA256,</span>
+<span id="L265"><a href="#L265">  265</a>         ring::ECDSA_P384_SHA256,</span>
+<span id="L266"><a href="#L266">  266</a>         ring::ECDSA_P384_SHA384,</span>
+<span id="L267"><a href="#L267">  267</a>     ];</span>
+<span id="L268"><a href="#L268">  268</a>     end.verify_for_usage(</span>
+<span id="L269"><a href="#L269">  269</a>         &amp;algorithms,</span>
+<span id="L270"><a href="#L270">  270</a>         &amp;anchors,</span>
+<span id="L271"><a href="#L271">  271</a>         &amp;intermediates,</span>
+<span id="L272"><a href="#L272">  272</a>         UnixTime::since_unix_epoch(Duration::from_secs(anchor.0)),</span>
+<span id="L273"><a href="#L273">  273</a>         KeyUsage::required_if_present(APP_ATTEST_EKU),</span>
+<span id="L274"><a href="#L274">  274</a>         None,</span>
+<span id="L275"><a href="#L275">  275</a>         None,</span>
+<span id="L276"><a href="#L276">  276</a>     )</span>
+<span id="L277"><a href="#L277">  277</a>     .map_err(|_| AttestationError::Credential)?;</span>
+<span id="L278"><a href="#L278">  278</a>     let leaf = Certificate::from_der(&amp;certificates[0]).map_err(|_| AttestationError::Credential)?;</span>
+<span id="L279"><a href="#L279">  279</a>     let eku = leaf</span>
+<span id="L280"><a href="#L280">  280</a>         .tbs_certificate()</span>
+<span id="L281"><a href="#L281">  281</a>         .extensions()</span>
+<span id="L282"><a href="#L282">  282</a>         .and_then(|extensions| {</span>
+<span id="L283"><a href="#L283">  283</a>             extensions</span>
+<span id="L284"><a href="#L284">  284</a>                 .iter()</span>
+<span id="L285"><a href="#L285">  285</a>                 .find(|extension| extension.extn_id.to_string() == &quot;2.5.29.37&quot;)</span>
+<span id="L286"><a href="#L286">  286</a>         })</span>
+<span id="L287"><a href="#L287">  287</a>         .ok_or(AttestationError::Credential)?;</span>
+<span id="L288"><a href="#L288">  288</a>     if eku.extn_value.as_bytes() != APP_ATTEST_EKU_DER {</span>
+<span id="L289"><a href="#L289">  289</a>         return Err(AttestationError::Credential);</span>
+<span id="L290"><a href="#L290">  290</a>     }</span>
+<span id="L291"><a href="#L291">  291</a>     Ok(leaf)</span>
+<span id="L292"><a href="#L292">  292</a> }</span>
+<span id="L293"><a href="#L293">  293</a> </span>
+<span id="L294"><a href="#L294">  294</a> struct AttestationAuth&lt;&#x27;a&gt; {</span>
+<span id="L295"><a href="#L295">  295</a>     credential_id: &amp;&#x27;a [u8],</span>
+<span id="L296"><a href="#L296">  296</a>     credential_data: &amp;&#x27;a [u8],</span>
+<span id="L297"><a href="#L297">  297</a> }</span>
+<span id="L298"><a href="#L298">  298</a> </span>
+<span id="L299"><a href="#L299">  299</a> fn attestation_auth_data(</span>
+<span id="L300"><a href="#L300">  300</a>     data: &amp;[u8],</span>
+<span id="L301"><a href="#L301">  301</a>     rp_id_hash: [u8; 32],</span>
+<span id="L302"><a href="#L302">  302</a> ) -&gt; Result&lt;AttestationAuth&lt;&#x27;_&gt;, AttestationError&gt; {</span>
+<span id="L303"><a href="#L303">  303</a>     if data.len() &lt; 55</span>
+<span id="L304"><a href="#L304">  304</a>         || data[..32] != rp_id_hash</span>
+<span id="L305"><a href="#L305">  305</a>         || data[32] != AUTH_DATA_FLAGS</span>
+<span id="L306"><a href="#L306">  306</a>         || data[33..37] != [0; 4]</span>
+<span id="L307"><a href="#L307">  307</a>     {</span>
+<span id="L308"><a href="#L308">  308</a>         return Err(AttestationError::Credential);</span>
+<span id="L309"><a href="#L309">  309</a>     }</span>
+<span id="L310"><a href="#L310">  310</a>     if data[37..53] != *PRODUCTION_AAGUID {</span>
+<span id="L311"><a href="#L311">  311</a>         return Err(AttestationError::Credential);</span>
+<span id="L312"><a href="#L312">  312</a>     }</span>
+<span id="L313"><a href="#L313">  313</a>     let credential_len = u16::from_be_bytes([data[53], data[54]]) as usize;</span>
+<span id="L314"><a href="#L314">  314</a>     let credential_end = 55_usize</span>
+<span id="L315"><a href="#L315">  315</a>         .checked_add(credential_len)</span>
+<span id="L316"><a href="#L316">  316</a>         .ok_or(AttestationError::Credential)?;</span>
+<span id="L317"><a href="#L317">  317</a>     let credential_id = data</span>
+<span id="L318"><a href="#L318">  318</a>         .get(55..credential_end)</span>
+<span id="L319"><a href="#L319">  319</a>         .ok_or(AttestationError::Credential)?;</span>
+<span id="L320"><a href="#L320">  320</a>     if credential_id.len() != 32 {</span>
+<span id="L321"><a href="#L321">  321</a>         return Err(AttestationError::Credential);</span>
+<span id="L322"><a href="#L322">  322</a>     }</span>
+<span id="L323"><a href="#L323">  323</a>     Ok(AttestationAuth {</span>
+<span id="L324"><a href="#L324">  324</a>         credential_id,</span>
+<span id="L325"><a href="#L325">  325</a>         credential_data: &amp;data[credential_end..],</span>
+<span id="L326"><a href="#L326">  326</a>     })</span>
+<span id="L327"><a href="#L327">  327</a> }</span>
+<span id="L328"><a href="#L328">  328</a> </span>
+<span id="L329"><a href="#L329">  329</a> fn assertion_auth_data(data: &amp;[u8]) -&gt; Result&lt;AppleClaims, AttestationError&gt; {</span>
+<span id="L330"><a href="#L330">  330</a>     if data.len() &lt; 37 || data[32] != AUTH_DATA_FLAGS {</span>
+<span id="L331"><a href="#L331">  331</a>         return Err(AttestationError::Binding);</span>
+<span id="L332"><a href="#L332">  332</a>     }</span>
+<span id="L333"><a href="#L333">  333</a>     let cd_hash = apple_cd_hash(&amp;data[37..], &quot;Apple authenticator extensions&quot;)?;</span>
+<span id="L334"><a href="#L334">  334</a>     Ok(AppleClaims {</span>
+<span id="L335"><a href="#L335">  335</a>         cd_hash,</span>
+<span id="L336"><a href="#L336">  336</a>         counter: u32::from_be_bytes(data[33..37].try_into().unwrap()),</span>
+<span id="L337"><a href="#L337">  337</a>     })</span>
+<span id="L338"><a href="#L338">  338</a> }</span>
+<span id="L339"><a href="#L339">  339</a> </span>
+<span id="L340"><a href="#L340">  340</a> fn apple_cd_hash(bytes: &amp;[u8], name: &amp;&#x27;static str) -&gt; Result&lt;[u8; 32], AttestationError&gt; {</span>
+<span id="L341"><a href="#L341">  341</a>     if bytes.is_empty() {</span>
+<span id="L342"><a href="#L342">  342</a>         return Err(AttestationError::AppleCdHashMissing);</span>
+<span id="L343"><a href="#L343">  343</a>     }</span>
+<span id="L344"><a href="#L344">  344</a>     let extensions: BTreeMap&lt;String, ByteBuf&gt; = cbor(bytes, name)?;</span>
+<span id="L345"><a href="#L345">  345</a>     let cd_hash: [u8; 32] = extensions</span>
+<span id="L346"><a href="#L346">  346</a>         .get(&quot;apple_cd_hash_hash_01&quot;)</span>
+<span id="L347"><a href="#L347">  347</a>         .and_then(|value| value.as_ref().try_into().ok())</span>
+<span id="L348"><a href="#L348">  348</a>         .ok_or(AttestationError::AppleCdHashMissing)?;</span>
+<span id="L349"><a href="#L349">  349</a>     if extensions.get(&quot;apple_cd_hash_type_01&quot;).map(ByteBuf::as_ref) != Some(&amp;[2])</span>
+<span id="L350"><a href="#L350">  350</a>         || extensions</span>
+<span id="L351"><a href="#L351">  351</a>             .get(&quot;apple_validation_category_01&quot;)</span>
+<span id="L352"><a href="#L352">  352</a>             .map(ByteBuf::as_ref)</span>
+<span id="L353"><a href="#L353">  353</a>             != Some(&amp;[6, 0, 0, 0])</span>
+<span id="L354"><a href="#L354">  354</a>     {</span>
+<span id="L355"><a href="#L355">  355</a>         return Err(AttestationError::Credential);</span>
+<span id="L356"><a href="#L356">  356</a>     }</span>
+<span id="L357"><a href="#L357">  357</a>     Ok(cd_hash)</span>
+<span id="L358"><a href="#L358">  358</a> }</span>
+<span id="L359"><a href="#L359">  359</a> </span>
+<span id="L360"><a href="#L360">  360</a> fn cbor&lt;T: for&lt;&#x27;de&gt; Deserialize&lt;&#x27;de&gt;&gt;(</span>
+<span id="L361"><a href="#L361">  361</a>     bytes: &amp;[u8],</span>
+<span id="L362"><a href="#L362">  362</a>     name: &amp;&#x27;static str,</span>
+<span id="L363"><a href="#L363">  363</a> ) -&gt; Result&lt;T, AttestationError&gt; {</span>
+<span id="L364"><a href="#L364">  364</a>     let mut cursor = Cursor::new(bytes);</span>
+<span id="L365"><a href="#L365">  365</a>     let value =</span>
+<span id="L366"><a href="#L366">  366</a>         ciborium::from_reader(&amp;mut cursor).map_err(|_| AttestationError::Malformed(name))?;</span>
+<span id="L367"><a href="#L367">  367</a>     if cursor.position() as usize != bytes.len() {</span>
+<span id="L368"><a href="#L368">  368</a>         return Err(AttestationError::Malformed(name));</span>
+<span id="L369"><a href="#L369">  369</a>     }</span>
+<span id="L370"><a href="#L370">  370</a>     Ok(value)</span>
+<span id="L371"><a href="#L371">  371</a> }</span>
+<span id="L372"><a href="#L372">  372</a> </span>
+<span id="L373"><a href="#L373">  373</a> #[derive(Deserialize)]</span>
+<span id="L374"><a href="#L374">  374</a> struct AttestationObject {</span>
+<span id="L375"><a href="#L375">  375</a>     fmt: String,</span>
+<span id="L376"><a href="#L376">  376</a>     #[serde(rename = &quot;attStmt&quot;)]</span>
+<span id="L377"><a href="#L377">  377</a>     statement: AttestationStatement,</span>
+<span id="L378"><a href="#L378">  378</a>     #[serde(rename = &quot;authData&quot;)]</span>
+<span id="L379"><a href="#L379">  379</a>     auth_data: ByteBuf,</span>
+<span id="L380"><a href="#L380">  380</a> }</span>
+<span id="L381"><a href="#L381">  381</a> </span>
+<span id="L382"><a href="#L382">  382</a> #[derive(Deserialize)]</span>
+<span id="L383"><a href="#L383">  383</a> struct AttestationStatement {</span>
+<span id="L384"><a href="#L384">  384</a>     #[serde(rename = &quot;x5c&quot;)]</span>
+<span id="L385"><a href="#L385">  385</a>     certificates: Vec&lt;ByteBuf&gt;,</span>
+<span id="L386"><a href="#L386">  386</a> }</span>
+<span id="L387"><a href="#L387">  387</a> </span>
+<span id="L388"><a href="#L388">  388</a> #[derive(Deserialize)]</span>
+<span id="L389"><a href="#L389">  389</a> struct Assertion {</span>
+<span id="L390"><a href="#L390">  390</a>     #[serde(rename = &quot;authenticatorData&quot;)]</span>
+<span id="L391"><a href="#L391">  391</a>     authenticator_data: ByteBuf,</span>
+<span id="L392"><a href="#L392">  392</a>     signature: ByteBuf,</span>
+<span id="L393"><a href="#L393">  393</a> }</span>
+<span id="L394"><a href="#L394">  394</a> </span>
+<span id="L395"><a href="#L395">  395</a> /// Verify the reusable provider genesis assertion under an already registered</span>
+<span id="L396"><a href="#L396">  396</a> /// Apple credential. Enrollment assertions never advance the live Open counter.</span>
+<span id="L397"><a href="#L397">  397</a> pub fn verify_apple_provider_genesis(</span>
+<span id="L398"><a href="#L398">  398</a>     genesis: &amp;hellas_rpc::SignedProviderGenesis,</span>
+<span id="L399"><a href="#L399">  399</a>     credential: &amp;RegisteredAppleCredential,</span>
+<span id="L400"><a href="#L400">  400</a>     policy: &amp;ApplePolicy,</span>
+<span id="L401"><a href="#L401">  401</a> ) -&gt; Result&lt;(), AttestationError&gt; {</span>
+<span id="L402"><a href="#L402">  402</a>     use hellas_auth::PublicKey;</span>
+<span id="L403"><a href="#L403">  403</a>     use hellas_rpc::{PlatformCredential, RootKind, RootProof};</span>
+<span id="L404"><a href="#L404">  404</a>     let statement = &amp;genesis.statement;</span>
+<span id="L405"><a href="#L405">  405</a>     if statement.root_kind != RootKind::SecureEnclave</span>
+<span id="L406"><a href="#L406">  406</a>         || statement.platform_credential != PlatformCredential::Registered(credential.id)</span>
+<span id="L407"><a href="#L407">  407</a>         || statement.root_public_key != PublicKey::P256(credential.public_key)</span>
+<span id="L408"><a href="#L408">  408</a>     {</span>
+<span id="L409"><a href="#L409">  409</a>         return Err(AttestationError::Credential);</span>
+<span id="L410"><a href="#L410">  410</a>     }</span>
+<span id="L411"><a href="#L411">  411</a>     let RootProof::AppleAppAttest(assertion) = &amp;genesis.root_proof else {</span>
+<span id="L412"><a href="#L412">  412</a>         return Err(AttestationError::RootProofKind);</span>
+<span id="L413"><a href="#L413">  413</a>     };</span>
+<span id="L414"><a href="#L414">  414</a>     verify_apple_assertion(</span>
+<span id="L415"><a href="#L415">  415</a>         assertion,</span>
+<span id="L416"><a href="#L416">  416</a>         &amp;apple_client_data_hash(&amp;statement.canonical_bytes()),</span>
+<span id="L417"><a href="#L417">  417</a>         credential,</span>
+<span id="L418"><a href="#L418">  418</a>         policy,</span>
+<span id="L419"><a href="#L419">  419</a>     )?;</span>
+<span id="L420"><a href="#L420">  420</a>     Ok(())</span>
+<span id="L421"><a href="#L421">  421</a> }</span>
+<span id="L422"><a href="#L422">  422</a> </span>
+<span id="L423"><a href="#L423">  423</a> #[cfg(test)]</span>
+<span id="L424"><a href="#L424">  424</a> mod chain_tests {</span>
+<span id="L425"><a href="#L425">  425</a>     use super::*;</span>
+<span id="L426"><a href="#L426">  426</a>     use rcgen::{</span>
+<span id="L427"><a href="#L427">  427</a>         BasicConstraints, CertificateParams, CertifiedIssuer, CustomExtension,</span>
+<span id="L428"><a href="#L428">  428</a>         ExtendedKeyUsagePurpose, IsCa, KeyPair, KeyUsagePurpose,</span>
+<span id="L429"><a href="#L429">  429</a>     };</span>
+<span id="L430"><a href="#L430">  430</a> </span>
+<span id="L431"><a href="#L431">  431</a>     #[test]</span>
+<span id="L432"><a href="#L432">  432</a>     fn generated_chain_requires_selected_root_time_and_attestation_eku() {</span>
+<span id="L433"><a href="#L433">  433</a>         fn ca_params(name: &amp;str) -&gt; CertificateParams {</span>
+<span id="L434"><a href="#L434">  434</a>             let mut params = CertificateParams::default();</span>
+<span id="L435"><a href="#L435">  435</a>             params</span>
+<span id="L436"><a href="#L436">  436</a>                 .distinguished_name</span>
+<span id="L437"><a href="#L437">  437</a>                 .push(rcgen::DnType::CommonName, name);</span>
+<span id="L438"><a href="#L438">  438</a>             params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);</span>
+<span id="L439"><a href="#L439">  439</a>             params.key_usages = vec![KeyUsagePurpose::KeyCertSign];</span>
+<span id="L440"><a href="#L440">  440</a>             params</span>
+<span id="L441"><a href="#L441">  441</a>         }</span>
+<span id="L442"><a href="#L442">  442</a>         let valid_time = AnchorTime(1_790_996_283);</span>
+<span id="L443"><a href="#L443">  443</a>         let root =</span>
+<span id="L444"><a href="#L444">  444</a>             CertifiedIssuer::self_signed(ca_params(&quot;test root&quot;), KeyPair::generate().unwrap())</span>
+<span id="L445"><a href="#L445">  445</a>                 .unwrap();</span>
+<span id="L446"><a href="#L446">  446</a>         let intermediate = CertifiedIssuer::signed_by(</span>
+<span id="L447"><a href="#L447">  447</a>             ca_params(&quot;test intermediate&quot;),</span>
+<span id="L448"><a href="#L448">  448</a>             KeyPair::generate().unwrap(),</span>
+<span id="L449"><a href="#L449">  449</a>             &amp;root,</span>
+<span id="L450"><a href="#L450">  450</a>         )</span>
+<span id="L451"><a href="#L451">  451</a>         .unwrap();</span>
+<span id="L452"><a href="#L452">  452</a>         let key = KeyPair::generate().unwrap();</span>
+<span id="L453"><a href="#L453">  453</a>         let mut params = CertificateParams::default();</span>
+<span id="L454"><a href="#L454">  454</a>         params</span>
+<span id="L455"><a href="#L455">  455</a>             .custom_extensions</span>
+<span id="L456"><a href="#L456">  456</a>             .push(CustomExtension::from_oid_content(</span>
+<span id="L457"><a href="#L457">  457</a>                 &amp;[2, 5, 29, 37],</span>
+<span id="L458"><a href="#L458">  458</a>                 APP_ATTEST_EKU_DER.to_vec(),</span>
+<span id="L459"><a href="#L459">  459</a>             ));</span>
+<span id="L460"><a href="#L460">  460</a>         let leaf = params.signed_by(&amp;key, &amp;intermediate).unwrap();</span>
+<span id="L461"><a href="#L461">  461</a>         let chain = vec![</span>
+<span id="L462"><a href="#L462">  462</a>             ByteBuf::from(leaf.der().to_vec()),</span>
+<span id="L463"><a href="#L463">  463</a>             ByteBuf::from(intermediate.der().to_vec()),</span>
+<span id="L464"><a href="#L464">  464</a>         ];</span>
+<span id="L465"><a href="#L465">  465</a>         assert!(verify_chain(&amp;chain, root.der(), valid_time).is_ok());</span>
+<span id="L466"><a href="#L466">  466</a>         assert!(verify_chain(&amp;chain, apple_app_attest_root_ca(), valid_time).is_err());</span>
+<span id="L467"><a href="#L467">  467</a>         assert!(verify_chain(&amp;chain, root.der(), AnchorTime(0)).is_err());</span>
+<span id="L468"><a href="#L468">  468</a>         let mut wrong_usage = CertificateParams::default();</span>
+<span id="L469"><a href="#L469">  469</a>         wrong_usage</span>
+<span id="L470"><a href="#L470">  470</a>             .extended_key_usages</span>
+<span id="L471"><a href="#L471">  471</a>             .push(ExtendedKeyUsagePurpose::ServerAuth);</span>
+<span id="L472"><a href="#L472">  472</a>         let leaf = wrong_usage.signed_by(&amp;key, &amp;intermediate).unwrap();</span>
+<span id="L473"><a href="#L473">  473</a>         let chain = vec![ByteBuf::from(leaf.der().to_vec()), chain[1].clone()];</span>
+<span id="L474"><a href="#L474">  474</a>         assert!(verify_chain(&amp;chain, root.der(), valid_time).is_err());</span>
+<span id="L475"><a href="#L475">  475</a>     }</span>
+<span id="L476"><a href="#L476">  476</a> }</span></pre>

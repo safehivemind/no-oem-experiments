@@ -159,7 +159,7 @@ def comparison(results):
         {'p': '/changed', 'k': 'changed', 'o': '', 'm': 'decoded', 'c': [
             pair('changed', 'extensions.apple_cd_hash_hash_01', {s: hx(ext[s]['apple_cd_hash_hash_01']) for s in PAIR}, n=32),
             pair('changed', 'SHA-256(CodeDirectory) of retained probe', {s: cd[s]['cdhash'] for s in PAIR}),
-            {'p': '/changed/code-pages', 'k': 'code-page hash slots that differ', 'v': ', '.join(changed_pages) + f" (of {cd[PAIR[0]]['n_code_slots']})",
+            {'p': '/changed/code-pages', 'k': 'code-page hash slots that differ', 'v': 'slot ' + ', '.join(changed_pages) + f" of {cd[PAIR[0]]['n_code_slots']} code-page slots",
              'm': 'page 0 = first 16 KiB'},
             pair('changed', 'authenticatorData.signCount', {s: str(int.from_bytes(auth[s][33:37], 'big')) for s in PAIR}),
             pair('changed', 'clientData.step', {s: json.dumps(client[s]['step']) for s in PAIR}, 'one challenge per step'),
@@ -411,7 +411,7 @@ def crypto(root):
                         'freshness today: archived challenges show transcript binding only', 'CMS signature and developer certificate inside the probe',
                         'resource-directory slot -3 (CodeResources not retained)', 'rebuild of Probe.swift to the same CodeDirectory',
                         'strict bundle codesign verification (performed on the Mac only)',
-                        'iOS behaviour', 'a second, independent developer team', 'Keychain custody (separate page)'],
+                        'iOS behaviour (separate page)', 'a second, independent developer team', 'Keychain custody (separate page)'],
     }
 
 

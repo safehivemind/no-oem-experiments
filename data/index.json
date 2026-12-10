@@ -1941,8 +1941,8 @@
     },
     {
       "path": "data/ios/README.md",
-      "sha256": "51955fb3d189680c05f3caa6b470e2236369deea1ea2deb2e6aa85a7f917d42f",
-      "bytes": 9155,
+      "sha256": "671cf8f345a915cf21ec4da86e3b3dadf66a798276e984244c5dd17d1bfeb67c",
+      "bytes": 9394,
       "kind": "capture-component",
       "experiment": "ios-cdhash-tools",
       "origin": "public-release-addition-2026-11-29",

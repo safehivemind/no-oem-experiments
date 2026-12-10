@@ -1,0 +1,273 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>tn3126.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="tn3126.txt">raw file</a></p><h1>tn3126.txt</h1><p>Apple TN3126 “Inside Code Signing: Hashes”, DocC JSON fetched 2026-12-10, primary content reduced to text (paper bib apple-codesigning-hashes)</p><p><a href="https://developer.apple.com/documentation/technotes/tn3126-inside-code-signing-hashes">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> # TN3126: Inside Code Signing: Hashes</span>
+<span id="L2"><a href="#L2">    2</a> Look inside a code signature to see how it uses hashes to protect the code’s executable pages, resources, and metadata from tampering.</span>
+<span id="L3"><a href="#L3">    3</a> </span>
+<span id="L4"><a href="#L4">    4</a> ## Overview</span>
+<span id="L5"><a href="#L5">    5</a> The vast majority of developers don’t need to know how code signing works.  They use Xcode, or the codesign tool, and those take care of all the fiddly details.  If they run into problems, those problems usually relate to high-level concepts—signing identities, entitlements, provisioning profiles—not the core code signing implementation.</span>
+<span id="L6"><a href="#L6">    6</a> However, that’s not always the case.  Every now and again an issue crops up where you actually need to understand how code signing works.  For example:</span>
+<span id="L7"><a href="#L7">    7</a> - Using the latest code signature format has a diagnostic process that involves code signing hash slots.  While that process is actionable in and of itself, it makes more sense if you know what those hash slots hold.</span>
+<span id="L8"><a href="#L8">    8</a> - The issue covered by Updating Mac Software makes more sense once you understand code signing’s lazy per-page signature checking.</span>
+<span id="L9"><a href="#L9">    9</a> This technote explains how code signing uses hashes to protect the code’s executable pages, resources, and metadata from tampering.  This technology is absolutely central to code signing’s core function: protecting code from malicious modification.</span>
+<span id="L10"><a href="#L10">   10</a> This description isn’t comprehensive.  It skips over some details, sometimes because they’re only of historical interest but mostly because they’re not necessary to explain the core concepts.</span>
+<span id="L11"><a href="#L11">   11</a> The examples in this technote are taken from macOS, but these concepts apply to all Apple platforms.</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> ### About this technote series</span>
+<span id="L14"><a href="#L14">   14</a> Code signing is a foundational technology on all Apple platforms.  Many documents that discuss code signing focus on solving a specific problem.  The Inside Code Signing technotes peek behind the code signing curtain, to give you a better understanding of how it works.  For a list of all the technotes in this series, see the introduction in TN3125: Inside Code Signing: Provisioning Profiles.</span>
+<span id="L15"><a href="#L15">   15</a> The Inside Code Signing technotes discuss code signing details that aren’t considered API.  The structure of a code signature has changed numerous times in the past and may well change again in the future.  Don’t encode this information in your product.  When signing code, use Xcode (all platforms) or the codesign tool (macOS only).  To get information or validate a code signature, use the codesign tool or the Code Signing Services API.  Apple updates these facilities to accommodate any changes to the code signature structure as they roll out.</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> ## Code signature storage</span>
+<span id="L18"><a href="#L18">   18</a> The code signature for an item is stored in one of four ways:</span>
+<span id="L19"><a href="#L19">   19</a> - If the item is a Mach-O image, or is a bundle wrapped around a Mach-O image, the code signature is stored within the image using the LC_CODE_SIGNATURE load command:</span>
+<span id="L20"><a href="#L20">   20</a> % otool -l &quot;AppWithTool.app/Contents/MacOS/AppWithTool&quot; | grep LC_CODE_SIGNATURE -B 1 -A 3 </span>
+<span id="L21"><a href="#L21">   21</a> Load command 35</span>
+<span id="L22"><a href="#L22">   22</a>       cmd LC_CODE_SIGNATURE</span>
+<span id="L23"><a href="#L23">   23</a>   cmdsize 16</span>
+<span id="L24"><a href="#L24">   24</a>   dataoff 55120</span>
+<span id="L25"><a href="#L25">   25</a>  datasize 19536</span>
+<span id="L26"><a href="#L26">   26</a> - To build the AppWithTool app used in this example, follow the instructions in Embedding a command-line tool in a sandboxed app.</span>
+<span id="L27"><a href="#L27">   27</a> - In a universal binary, each architecture is signed independently.  For details on the signature of a specific architecture, pass the -arch option to otool.</span>
+<span id="L28"><a href="#L28">   28</a> - If the item is a bundle without a Mach-O image, the code signature is stored in the bundle’s _CodeSignature directory:</span>
+<span id="L29"><a href="#L29">   29</a> % codesign --display -vvv Codeless.bundle  </span>
+<span id="L30"><a href="#L30">   30</a> …</span>
+<span id="L31"><a href="#L31">   31</a> Format=bundle</span>
+<span id="L32"><a href="#L32">   32</a> …</span>
+<span id="L33"><a href="#L33">   33</a> Authority=Apple Development: …</span>
+<span id="L34"><a href="#L34">   34</a> …</span>
+<span id="L35"><a href="#L35">   35</a> % find Codeless.bundle </span>
+<span id="L36"><a href="#L36">   36</a> Codeless.bundle</span>
+<span id="L37"><a href="#L37">   37</a> Codeless.bundle/Contents</span>
+<span id="L38"><a href="#L38">   38</a> Codeless.bundle/Contents/_CodeSignature</span>
+<span id="L39"><a href="#L39">   39</a> Codeless.bundle/Contents/_CodeSignature/CodeResources</span>
+<span id="L40"><a href="#L40">   40</a> Codeless.bundle/Contents/_CodeSignature/CodeDirectory</span>
+<span id="L41"><a href="#L41">   41</a> Codeless.bundle/Contents/_CodeSignature/CodeRequirements-1</span>
+<span id="L42"><a href="#L42">   42</a> Codeless.bundle/Contents/_CodeSignature/CodeSignature</span>
+<span id="L43"><a href="#L43">   43</a> Codeless.bundle/Contents/_CodeSignature/CodeRequirements</span>
+<span id="L44"><a href="#L44">   44</a> Codeless.bundle/Contents/Resources</span>
+<span id="L45"><a href="#L45">   45</a> Codeless.bundle/Contents/Resources/config.txt</span>
+<span id="L46"><a href="#L46">   46</a> Codeless.bundle/Contents/Info.plist</span>
+<span id="L47"><a href="#L47">   47</a> - To build the Codeless bundle used in this example, use Xcode to create a new project from the macOS &gt; Bundle template, then add an empty config.txt file to it.</span>
+<span id="L48"><a href="#L48">   48</a> - If the item exists within a bundle, it’s covered by the bundle’s code signature.  For details on how that works, see Resources.</span>
+<span id="L49"><a href="#L49">   49</a> - Otherwise, the code signature is stored in extended attributes (EAs) on the item:</span>
+<span id="L50"><a href="#L50">   50</a> % cat hello.txt </span>
+<span id="L51"><a href="#L51">   51</a> Hello Cruel World!</span>
+<span id="L52"><a href="#L52">   52</a> % codesign --sign &quot;Apple Development: …&quot; hello.txt</span>
+<span id="L53"><a href="#L53">   53</a> % codesign --display -vvv hello.txt</span>
+<span id="L54"><a href="#L54">   54</a> …</span>
+<span id="L55"><a href="#L55">   55</a> Format=generic</span>
+<span id="L56"><a href="#L56">   56</a> …</span>
+<span id="L57"><a href="#L57">   57</a> Authority=Apple Development: …</span>
+<span id="L58"><a href="#L58">   58</a> …</span>
+<span id="L59"><a href="#L59">   59</a> % ls -l@ hello.txt </span>
+<span id="L60"><a href="#L60">   60</a> -rw-r--r--@ 1 quinn  staff  19  8 Apr 12:46 hello.txt</span>
+<span id="L61"><a href="#L61">   61</a>     com.apple.cs.CodeDirectory      129 </span>
+<span id="L62"><a href="#L62">   62</a>     com.apple.cs.CodeRequirements   168 </span>
+<span id="L63"><a href="#L63">   63</a>     com.apple.cs.CodeRequirements-1 165 </span>
+<span id="L64"><a href="#L64">   64</a>     com.apple.cs.CodeSignature      4860 </span>
+<span id="L65"><a href="#L65">   65</a> Storing a code signature in EAs is brittle because many file transfer mechanisms drop these.  To avoid this potential pitfall, follow the rules in Placing content in a bundle.</span>
+<span id="L66"><a href="#L66">   66</a> For more information about the tools used in these examples, read their man pages.  If you’re unfamiliar with that process, see TN3215: Reading man pages.  Specifically, the codesign man page is the key reference if you’re working at this level.</span>
+<span id="L67"><a href="#L67">   67</a> </span>
+<span id="L68"><a href="#L68">   68</a> ## Code directory</span>
+<span id="L69"><a href="#L69">   69</a> The central concept in a code signature is the code directory.  This is a data structure that holds all of the info about the code that was signed.  It’s this data structure that’s signed as part of the signing process.  Hashes within this data structure seal the executable pages, resources, and metadata of the code.</span>
+<span id="L70"><a href="#L70">   70</a> The final code signature uses Cryptographic Message Syntax.  To learn more about this implementation detail, see TN3161: Inside Code Signing: Certificates.</span>
+<span id="L71"><a href="#L71">   71</a> In a universal binary, each architecture is signed independently, each with its own code directory.</span>
+<span id="L72"><a href="#L72">   72</a> Hashing a code directory results in a code directory hash, or cdhash.  This value uniquely identifies the code being signed.  It crops up in a variety of places, most notably notarization.  A notarized ticket is a set of cdhash values, signed by the notary service to confirm that it has checked that code for malicious components.</span>
+<span id="L73"><a href="#L73">   73</a> The code may have multiple code directories, each associated with a different hash algorithm.  This hash algorithm is used both to seal the code directory itself and to seal the executable pages, resources, and metadata of the code.  This approach allows the code to run more securely on modern systems while maintaining compatibility with legacy systems that only support legacy hashing.  The detailed mechanics of that are beyond the scope of this technote.</span>
+<span id="L74"><a href="#L74">   74</a> Code that targets macOS 10.12 or later has a single code directory that uses SHA-256 hashing:</span>
+<span id="L75"><a href="#L75">   75</a> % codesign --display -vvv &quot;AppWithTool.app&quot;</span>
+<span id="L76"><a href="#L76">   76</a> …</span>
+<span id="L77"><a href="#L77">   77</a> Hash type=sha256 size=32</span>
+<span id="L78"><a href="#L78">   78</a> CandidateCDHash sha256=ff19a91b272a49d1a0f16ee54c672da60f0e116f</span>
+<span id="L79"><a href="#L79">   79</a> CandidateCDHashFull sha256=ff19a91b272a49d1a0f16ee54c672da60f0e116fae890512a3609913a01b488c</span>
+<span id="L80"><a href="#L80">   80</a> Hash choices=sha256</span>
+<span id="L81"><a href="#L81">   81</a> …</span>
+<span id="L82"><a href="#L82">   82</a> CDHash=ff19a91b272a49d1a0f16ee54c672da60f0e116f</span>
+<span id="L83"><a href="#L83">   83</a> …</span>
+<span id="L84"><a href="#L84">   84</a> If you change the code’s deploying target to include macOS 10.11, the signature includes both a SHA-256 and a legacy SHA-1 code directory:</span>
+<span id="L85"><a href="#L85">   85</a> % codesign --display -vvv --arch x86_64 &quot;AppWithTool for macOS 10.11.app&quot; </span>
+<span id="L86"><a href="#L86">   86</a> …</span>
+<span id="L87"><a href="#L87">   87</a> Hash type=sha256 size=32</span>
+<span id="L88"><a href="#L88">   88</a> CandidateCDHash sha1=4dbc916a07fb02653ceecef8bef09f43e55cf436</span>
+<span id="L89"><a href="#L89">   89</a> CandidateCDHashFull sha1=4dbc916a07fb02653ceecef8bef09f43e55cf436</span>
+<span id="L90"><a href="#L90">   90</a> CandidateCDHash sha256=dec2275a0e3800fefd1c84c76cd01756984a74c1</span>
+<span id="L91"><a href="#L91">   91</a> CandidateCDHashFull sha256=dec2275a0e3800fefd1c84c76cd01756984a74c1d4cbfb2e97b5ebe7a06e3ce3</span>
+<span id="L92"><a href="#L92">   92</a> Hash choices=sha1,sha256</span>
+<span id="L93"><a href="#L93">   93</a> …</span>
+<span id="L94"><a href="#L94">   94</a> CDHash=dec2275a0e3800fefd1c84c76cd01756984a74c1</span>
+<span id="L95"><a href="#L95">   95</a> …</span>
+<span id="L96"><a href="#L96">   96</a> The command above includes the --arch x86_64 option to show the Intel code signature.  Without that codesign shows the code signature for the architecture on which you run the command.  So, if you’re on Apple silicon, you’ll see the Apple silicon code signature.  Apple silicon debuted with macOS 11, and thus Apple silicon code never includes a legacy SHA-1 code directory.</span>
+<span id="L97"><a href="#L97">   97</a> The CDHash property is the cdhash value used by this Mac; it’s the strongest CandidateCDHash value understood by this version of macOS.  The CandidateCDHash and CandidateCDHashFull properties are alternative cdhash values, each specifying a hash algorithm.  The Full variant includes the full hash, while the other variant is truncated to 20 bytes to match SHA-1.</span>
+<span id="L98"><a href="#L98">   98</a> Each architecture in a universal binary is signed independently and so has different hash values.  To get the hashes for a specific architecture, supply the --arch argument:</span>
+<span id="L99"><a href="#L99">   99</a> % codesign --display -vvv --arch arm64 &quot;AppWithTool.app&quot;</span>
+<span id="L100"><a href="#L100">  100</a> …</span>
+<span id="L101"><a href="#L101">  101</a> CDHash=118bb46834dd39dad5bc1bc30d991b6467c1be2e</span>
+<span id="L102"><a href="#L102">  102</a> …</span>
+<span id="L103"><a href="#L103">  103</a> % codesign --display -vvv --arch x86_64 &quot;AppWithTool.app&quot;</span>
+<span id="L104"><a href="#L104">  104</a> …</span>
+<span id="L105"><a href="#L105">  105</a> CDHash=ff19a91b272a49d1a0f16ee54c672da60f0e116f</span>
+<span id="L106"><a href="#L106">  106</a> …</span>
+<span id="L107"><a href="#L107">  107</a> </span>
+<span id="L108"><a href="#L108">  108</a> ## Per-page hashes</span>
+<span id="L109"><a href="#L109">  109</a> Within a code directory there are a set of hash slots.  For a summary, look at the CodeDirectory property:</span>
+<span id="L110"><a href="#L110">  110</a> % codesign --display -vvv &quot;AppWithTool.app&quot;             </span>
+<span id="L111"><a href="#L111">  111</a> …</span>
+<span id="L112"><a href="#L112">  112</a> CodeDirectory v=20500 size=820 flags=0x10000(runtime) hashes=14+7 location=embedded</span>
+<span id="L113"><a href="#L113">  113</a> …</span>
+<span id="L114"><a href="#L114">  114</a> This means there are 14 per-page hash slots and 7 special hash slots.  For a dump of these hashes, increase the verbosity to the maximum level by adding three more -v options:</span>
+<span id="L115"><a href="#L115">  115</a> % codesign --display -vvvvvv &quot;AppWithTool.app&quot;        </span>
+<span id="L116"><a href="#L116">  116</a> …</span>
+<span id="L117"><a href="#L117">  117</a> Page size=4096</span>
+<span id="L118"><a href="#L118">  118</a>     -7=662d7e12de97b1d9bf3a9e4574652bc4d1927f4b989a6b7a1d1380e542f2b4f9</span>
+<span id="L119"><a href="#L119">  119</a>     -6=0000000000000000000000000000000000000000000000000000000000000000</span>
+<span id="L120"><a href="#L120">  120</a>     -5=2198747bee96847909af4417876f446cea964f842bd1fbbdea39f53ff947e0d8</span>
+<span id="L121"><a href="#L121">  121</a>     -4=0000000000000000000000000000000000000000000000000000000000000000</span>
+<span id="L122"><a href="#L122">  122</a>     -3=0244f72a51483d010cda907fb8cb22983d372ca57812abe8c3635cedd42ad8bd</span>
+<span id="L123"><a href="#L123">  123</a>     -2=ef927ca54639a460b9519bd5493c1fb192f521a16e0115060b7cb7bf15ff0217</span>
+<span id="L124"><a href="#L124">  124</a>     -1=e3fc08cfb2a658bc588ac603f8bfc04a54a62f5893d586f710f3005a5a763ad2</span>
+<span id="L125"><a href="#L125">  125</a>      0=7bfc0c37d35be00553e99db6c99ce5670cdb53ce7d9314f0019efd8d73f6c1d3</span>
+<span id="L126"><a href="#L126">  126</a>      1=5fd93dda8b09dd27db333a6743c7da8418b637780fd70ee58c725fe00b7d0e76</span>
+<span id="L127"><a href="#L127">  127</a>      2=5b542d3e7e43ec8328307ae7006fadb6ada0ed4d494e1b8a6ef63d899ef458fe</span>
+<span id="L128"><a href="#L128">  128</a>      3=6671e862ed46786ea31773c13605ebd5cef22d01fb7fbb01cfafd188aef4da99</span>
+<span id="L129"><a href="#L129">  129</a>      4=bb31c395959971aa64e9f04770282377b0e9901de85fbf17ac181990caa99848</span>
+<span id="L130"><a href="#L130">  130</a>      5=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7</span>
+<span id="L131"><a href="#L131">  131</a>      6=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7</span>
+<span id="L132"><a href="#L132">  132</a>      7=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7</span>
+<span id="L133"><a href="#L133">  133</a>      8=36932b34d11fe626253a65b73dd11e9269f4e976ef7df8d56b24098cbb14d462</span>
+<span id="L134"><a href="#L134">  134</a>      9=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7</span>
+<span id="L135"><a href="#L135">  135</a>     10=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7</span>
+<span id="L136"><a href="#L136">  136</a>     11=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7</span>
+<span id="L137"><a href="#L137">  137</a>     12=98257719ba902d349f1644c2e856df9ff887f70f5c2da9387369ddc41a5964f8</span>
+<span id="L138"><a href="#L138">  138</a>     13=1fa1c2d0d552c0e016ca088a31892411bb206e9926e399b6a64ebc4408a296c5</span>
+<span id="L139"><a href="#L139">  139</a> …</span>
+<span id="L140"><a href="#L140">  140</a> The negative slots are special.  For the details, see Special slots.</span>
+<span id="L141"><a href="#L141">  141</a> The non-negative slots are for per-page hashes: 0 is the hash for the first page of code, 1 for the second, and so on.</span>
+<span id="L142"><a href="#L142">  142</a> This per-page architecture allows the kernel to check each page as it’s loaded into memory.  If a process takes a page fault on a memory mapped file that’s code signed then, as part of satisfying that fault, the kernel may choose to verify the hash of the page’s contents.  This allows the system to run a code-signed executable and check its code signature lazily (in the computer science sense of that word).</span>
+<span id="L143"><a href="#L143">  143</a> macOS doesn’t always check code as it’s paged in.  One key feature of the hardened runtime is that it opts the process into this checking by default.  The Disable Executable Memory Protection Entitlement opts you out of this and other security features.  Don’t do that!</span>
+<span id="L144"><a href="#L144">  144</a> The Disable Executable Memory Protection Entitlement only has this effect on Intel code. For Apple silicon code, this entitlement leaves page protection enabled, making it equivalent to the Allow Unsigned Executable Memory Entitlement.</span>
+<span id="L145"><a href="#L145">  145</a> </span>
+<span id="L146"><a href="#L146">  146</a> ## Special slots</span>
+<span id="L147"><a href="#L147">  147</a> Within the code directory the negative hash slots are special.  They don’t correspond to code but rather to other data structures.  Each slot number corresponds to a specific type of data.  Here are some highlights:</span>
+<span id="L148"><a href="#L148">  148</a> - Slot -1 holds a hash of the Info.plist.</span>
+<span id="L149"><a href="#L149">  149</a> - Slot -3 holds a hash of the resources.</span>
+<span id="L150"><a href="#L150">  150</a> - Slot -5 holds a hash of the entitlements.</span>
+<span id="L151"><a href="#L151">  151</a> Consider this:</span>
+<span id="L152"><a href="#L152">  152</a> % codesign --display -vvvvvv &quot;AppWithTool.app&quot;        </span>
+<span id="L153"><a href="#L153">  153</a> …</span>
+<span id="L154"><a href="#L154">  154</a> Page size=4096</span>
+<span id="L155"><a href="#L155">  155</a>     …</span>
+<span id="L156"><a href="#L156">  156</a>     -1=e3fc08cfb2a658bc588ac603f8bfc04a54a62f5893d586f710f3005a5a763ad2</span>
+<span id="L157"><a href="#L157">  157</a>     …</span>
+<span id="L158"><a href="#L158">  158</a> % shasum -a 256 &quot;AppWithTool.app/Contents/Info.plist&quot;</span>
+<span id="L159"><a href="#L159">  159</a> e3fc08cfb2a658bc588ac603f8bfc04a54a62f5893d586f710f3005a5a763ad2 …</span>
+<span id="L160"><a href="#L160">  160</a> The Info.plist hash matches the value in its hash slot.  Neat-o!</span>
+<span id="L161"><a href="#L161">  161</a> Now consider this advice from Using the latest code signature format:</span>
+<span id="L162"><a href="#L162">  162</a> If -5 contains a value and -7 contains a zero value, or is not present, you need to re-sign your app to include the new DER entitlements.</span>
+<span id="L163"><a href="#L163">  163</a> You should now have a better handle on this diagnostic.  Slot -5 holds the hash for the legacy property list entitlements, while slot -7 holds the hash for the new-style DER-encoded entitlements.  If you have an iOS app whose signature has an entry in -5 but no entry in -7, then it has entitlements but it’s missing the new-style DER-encoded entitlements and you must re-sign it to be compatible with iOS 15.</span>
+<span id="L164"><a href="#L164">  164</a> </span>
+<span id="L165"><a href="#L165">  165</a> ## Resources</span>
+<span id="L166"><a href="#L166">  166</a> If your code exist in a bundle then the code signature protects not just your code but the resources in your bundle.  Central to this is the CodeResources file.  Slot -3 in the code directory holds the hash of that file:</span>
+<span id="L167"><a href="#L167">  167</a> % codesign --display -vvvvvv &quot;AppWithTool.app&quot;        </span>
+<span id="L168"><a href="#L168">  168</a> …</span>
+<span id="L169"><a href="#L169">  169</a> Page size=4096</span>
+<span id="L170"><a href="#L170">  170</a>     …</span>
+<span id="L171"><a href="#L171">  171</a>     -3=0244f72a51483d010cda907fb8cb22983d372ca57812abe8c3635cedd42ad8bd</span>
+<span id="L172"><a href="#L172">  172</a>     …</span>
+<span id="L173"><a href="#L173">  173</a> …</span>
+<span id="L174"><a href="#L174">  174</a> % shasum -a 256 &quot;AppWithTool.app/Contents/_CodeSignature/CodeResources&quot; </span>
+<span id="L175"><a href="#L175">  175</a> 0244f72a51483d010cda907fb8cb22983d372ca57812abe8c3635cedd42ad8bd …</span>
+<span id="L176"><a href="#L176">  176</a> So, if that file changes, the code directory hash changes and you break the seal on the code signature.</span>
+<span id="L177"><a href="#L177">  177</a> Now let’s look at that file:</span>
+<span id="L178"><a href="#L178">  178</a> % plutil -convert xml1 -o - &quot;AppWithTool.app/Contents/_CodeSignature/CodeResources&quot;</span>
+<span id="L179"><a href="#L179">  179</a> …</span>
+<span id="L180"><a href="#L180">  180</a> &lt;dict&gt;</span>
+<span id="L181"><a href="#L181">  181</a>   &lt;key&gt;files&lt;/key&gt;</span>
+<span id="L182"><a href="#L182">  182</a>   &lt;dict&gt;</span>
+<span id="L183"><a href="#L183">  183</a>     …</span>
+<span id="L184"><a href="#L184">  184</a>   &lt;/dict&gt;</span>
+<span id="L185"><a href="#L185">  185</a>   &lt;key&gt;files2&lt;/key&gt;</span>
+<span id="L186"><a href="#L186">  186</a>   &lt;dict&gt;</span>
+<span id="L187"><a href="#L187">  187</a>     …</span>
+<span id="L188"><a href="#L188">  188</a>   &lt;/dict&gt;</span>
+<span id="L189"><a href="#L189">  189</a>   &lt;key&gt;rules&lt;/key&gt;</span>
+<span id="L190"><a href="#L190">  190</a>   &lt;dict&gt;</span>
+<span id="L191"><a href="#L191">  191</a>     …</span>
+<span id="L192"><a href="#L192">  192</a>   &lt;/dict&gt;</span>
+<span id="L193"><a href="#L193">  193</a>   &lt;key&gt;rules2&lt;/key&gt;</span>
+<span id="L194"><a href="#L194">  194</a>   &lt;dict&gt;</span>
+<span id="L195"><a href="#L195">  195</a>     …</span>
+<span id="L196"><a href="#L196">  196</a>   &lt;/dict&gt;</span>
+<span id="L197"><a href="#L197">  197</a> &lt;/dict&gt;</span>
+<span id="L198"><a href="#L198">  198</a> &lt;/plist&gt;</span>
+<span id="L199"><a href="#L199">  199</a> It’s a property list with four top-level dictionaries: files, files2, rules, and rules2.  Amusingly, three out of four of these items are vestigial.  The one that matters is files2.</span>
+<span id="L200"><a href="#L200">  200</a> The files dictionary contains SHA-1 hashes and is present for compatibility purposes.  The rules and rules2 dictionaries contain resource rules, a concept that’s now obsolete.  For more on the move away from resource rules, see Technote 2206 macOS Code Signing In Depth.</span>
+<span id="L201"><a href="#L201">  201</a> The files2 dictionary contains two kinds of items.  The first kind of item is a reference to a resource file.  For example:</span>
+<span id="L202"><a href="#L202">  202</a> % plutil -convert xml1 -o - &quot;AppWithTool.app/Contents/_CodeSignature/CodeResources&quot;</span>
+<span id="L203"><a href="#L203">  203</a> …</span>
+<span id="L204"><a href="#L204">  204</a> &lt;dict&gt;</span>
+<span id="L205"><a href="#L205">  205</a>   …</span>
+<span id="L206"><a href="#L206">  206</a>   &lt;key&gt;files2&lt;/key&gt;</span>
+<span id="L207"><a href="#L207">  207</a>   &lt;dict&gt;</span>
+<span id="L208"><a href="#L208">  208</a>     …</span>
+<span id="L209"><a href="#L209">  209</a>     &lt;key&gt;Resources/Base.lproj/Main.storyboardc/MainMenu.nib&lt;/key&gt;</span>
+<span id="L210"><a href="#L210">  210</a>     &lt;dict&gt;</span>
+<span id="L211"><a href="#L211">  211</a>       &lt;key&gt;hash2&lt;/key&gt;</span>
+<span id="L212"><a href="#L212">  212</a>       &lt;data&gt;</span>
+<span id="L213"><a href="#L213">  213</a>       5kxOZMmHqiN+QhVFpWQ8xdn5gPGYk+Yanxi+bYAMWFU=</span>
+<span id="L214"><a href="#L214">  214</a>       &lt;/data&gt;</span>
+<span id="L215"><a href="#L215">  215</a>     &lt;/dict&gt;</span>
+<span id="L216"><a href="#L216">  216</a>     …</span>
+<span id="L217"><a href="#L217">  217</a>   &lt;/dict&gt;</span>
+<span id="L218"><a href="#L218">  218</a>   …</span>
+<span id="L219"><a href="#L219">  219</a> &lt;/dict&gt;</span>
+<span id="L220"><a href="#L220">  220</a> &lt;/plist&gt;</span>
+<span id="L221"><a href="#L221">  221</a> % base64 -D | xxd -p </span>
+<span id="L222"><a href="#L222">  222</a> 5kxOZMmHqiN+QhVFpWQ8xdn5gPGYk+Yanxi+bYAMWFU=</span>
+<span id="L223"><a href="#L223">  223</a> ^D</span>
+<span id="L224"><a href="#L224">  224</a> e64c4e64c987aa237e421545a5643cc5d9f980f19893e61a9f18be6d800c</span>
+<span id="L225"><a href="#L225">  225</a> 5855</span>
+<span id="L226"><a href="#L226">  226</a> % shasum -a 256 &quot;AppWithTool.app/Contents/Resources/Base.lproj/Main.storyboardc/MainMenu.nib&quot; </span>
+<span id="L227"><a href="#L227">  227</a> e64c4e64c987aa237e421545a5643cc5d9f980f19893e61a9f18be6d800c5855 …</span>
+<span id="L228"><a href="#L228">  228</a> For each resource file reference, the key is the path of the file, relative to the bundle contents, and the value is a dictionary with a hash2 property holding the SHA-256 checksum of the file.</span>
+<span id="L229"><a href="#L229">  229</a> The other kind of item in the files2 dictionary is a macOS nested code reference.  For example:</span>
+<span id="L230"><a href="#L230">  230</a> % plutil -convert xml1 -o - &quot;AppWithTool.app/Contents/_CodeSignature/CodeResources&quot;</span>
+<span id="L231"><a href="#L231">  231</a> …</span>
+<span id="L232"><a href="#L232">  232</a> &lt;dict&gt;</span>
+<span id="L233"><a href="#L233">  233</a>   …</span>
+<span id="L234"><a href="#L234">  234</a>   &lt;key&gt;files2&lt;/key&gt;</span>
+<span id="L235"><a href="#L235">  235</a>   &lt;dict&gt;</span>
+<span id="L236"><a href="#L236">  236</a>     …</span>
+<span id="L237"><a href="#L237">  237</a>     &lt;key&gt;MacOS/ToolX&lt;/key&gt;</span>
+<span id="L238"><a href="#L238">  238</a>     &lt;dict&gt;</span>
+<span id="L239"><a href="#L239">  239</a>       &lt;key&gt;cdhash&lt;/key&gt;</span>
+<span id="L240"><a href="#L240">  240</a>       &lt;data&gt;</span>
+<span id="L241"><a href="#L241">  241</a>       j2kgMbA32V6O/SEDnwa+SlnpJ/s=</span>
+<span id="L242"><a href="#L242">  242</a>       &lt;/data&gt;</span>
+<span id="L243"><a href="#L243">  243</a>       &lt;key&gt;requirement&lt;/key&gt;</span>
+<span id="L244"><a href="#L244">  244</a>       &lt;string&gt;anchor apple generic and identifier &quot;com.example.apple-samplecode.AppWithTool.ToolX&quot; and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = SKMME9E2Y8)&lt;/string&gt;</span>
+<span id="L245"><a href="#L245">  245</a>     &lt;/dict&gt;</span>
+<span id="L246"><a href="#L246">  246</a>     …</span>
+<span id="L247"><a href="#L247">  247</a>   &lt;/dict&gt;</span>
+<span id="L248"><a href="#L248">  248</a>   …</span>
+<span id="L249"><a href="#L249">  249</a> &lt;/dict&gt;</span>
+<span id="L250"><a href="#L250">  250</a> &lt;/plist&gt;</span>
+<span id="L251"><a href="#L251">  251</a> Again, the key is the path of the file, relative to the bundle contents, but now the value is a dictionary with two properties:</span>
+<span id="L252"><a href="#L252">  252</a> - The cdhash property holds the code directory hash of the nested code:</span>
+<span id="L253"><a href="#L253">  253</a> % base64 -D | xxd -p</span>
+<span id="L254"><a href="#L254">  254</a> j2kgMbA32V6O/SEDnwa+SlnpJ/s=</span>
+<span id="L255"><a href="#L255">  255</a> ^D</span>
+<span id="L256"><a href="#L256">  256</a> 8f692031b037d95e8efd21039f06be4a59e927fb</span>
+<span id="L257"><a href="#L257">  257</a> % codesign --display -vvv &quot;AppWithTool.app/Contents/MacOS/ToolX&quot; </span>
+<span id="L258"><a href="#L258">  258</a> …</span>
+<span id="L259"><a href="#L259">  259</a> CDHash=8f692031b037d95e8efd21039f06be4a59e927fb</span>
+<span id="L260"><a href="#L260">  260</a> …</span>
+<span id="L261"><a href="#L261">  261</a> - The requirement property holds the designated requirement (DR) of that nested code:</span>
+<span id="L262"><a href="#L262">  262</a> % codesign --display -r - &quot;AppWithTool.app/Contents/MacOS/ToolX&quot;  </span>
+<span id="L263"><a href="#L263">  263</a> …</span>
+<span id="L264"><a href="#L264">  264</a> designated =&gt; anchor apple generic and identifier &quot;com.example.apple-samplecode.AppWithTool.ToolX&quot; … SKMME9E2Y8</span>
+<span id="L265"><a href="#L265">  265</a> In theory this lets you update the nested code with a new version, as long as it has the same DR.  In practice, this facility is not used in standard deployment workflows and is now deprecated.</span>
+<span id="L266"><a href="#L266">  266</a> iOS, watchOS, and tvOS have a different model for nested code.  They put strict limits on where you can place nested code.  For details on those limits, see Placing content in a bundle.  Also, when you nest code in an app, the app references that nested code as a collection of resource files rather than using a single nested code reference.  Nested code references are only used on macOS.</span>
+<span id="L267"><a href="#L267">  267</a> For more information about code signing requirements, see TN3127: Inside Code Signing: Requirements.</span>
+<span id="L268"><a href="#L268">  268</a> </span>
+<span id="L269"><a href="#L269">  269</a> ## Revision History</span>
+<span id="L270"><a href="#L270">  270</a> - 2024-02-06 Made minor editorial changes.</span>
+<span id="L271"><a href="#L271">  271</a> - 2022-05-24 Made minor editorial changes.</span>
+<span id="L272"><a href="#L272">  272</a> - 2022-05-03 Republished as TN3126.  Reworked the examples to fix bugs and make them easier to reproduce at your desk.  Also made significant editorial changes.</span>
+<span id="L273"><a href="#L273">  273</a> - 2022-03-14 First published as “A Peek Behind the Code Signing Curtain” on Apple Developer Forums.</span></pre>

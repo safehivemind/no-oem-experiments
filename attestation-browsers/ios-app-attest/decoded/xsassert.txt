@@ -1,0 +1,12 @@
+{  / assertion object /
+  "cdHash": {
+    "hash": h'ac87e01cdf32def28f6de978d7536f2b7c640edd',
+    "type": h'02'
+  },
+  "signature": h'3046022100d55571f25efc5e0293fe18a20d8b1815b369cd0eabac756d3b4ca0c25d664baf022100986fe845ec55a0cf18db2a3fd3b293c5703be9890b71d5293e4fde20ebaf45af',
+  "authenticatorData":   / bstr, 37 bytes; split below by layout /
+    bytes: h'90a07dc69293aa64c279caed89cfebd3fde0ad92b510f752ed45ba829157fff64000000001'  / the signed byte string as encoded /
+    rpIdHash: h'90a07dc69293aa64c279caed89cfebd3fde0ad92b510f752ed45ba829157fff6'  / bytes 0–31 · Apple: RP ID /
+    flags: 0x40  / byte 32 · AT=1 /
+    signCount: 1  / bytes 33–36 · Apple: counter /
+}

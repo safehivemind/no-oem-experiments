@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>xs18-RESULTS.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="xs18-RESULTS.md">raw file</a></p><h1>xs18-RESULTS.md</h1><p>This repository; experiment record of 2026-10-05, UDID removed</p><p>No public URL. Origin: data/ios/iphone-20261005-xs18/RESULTS.md</p><pre><span id="L1"><a href="#L1">    1</a> # iPhone XS, iOS 18.5: App Attest with the CDhash opt-in — 2026-10-05</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> **Answer.** On iOS 18.5 (build 22F75, from the leaf certificate&#x27;s 1.2.840.113635.100.8.7), an app with</span>
+<span id="L4"><a href="#L4">    4</a> `com.apple.developer.devicecheck.app-attest-opt-in = [CDhash]` gets a `cdHash` map in both the</span>
+<span id="L5"><a href="#L5">    5</a> attestation object and the assertion, but **outside the signed data**:</span>
+<span id="L6"><a href="#L6">    6</a> </span>
+<span id="L7"><a href="#L7">    7</a> - Attestation object keys: `fmt, cdHash, attStmt, authData`. The certificate nonce</span>
+<span id="L8"><a href="#L8">    8</a>   (1.2.840.113635.100.8.2) equals SHA256(authData || SHA256(challenge)). cdHash is not in it, and no</span>
+<span id="L9"><a href="#L9">    9</a>   certificate extension carries it (extensions: 8.5 app/environment, 8.7 OS version, 8.2 nonce; no 8.6).</span>
+<span id="L10"><a href="#L10">   10</a> - Assertion keys: `cdHash, signature, authenticatorData`. The signature verifies over</span>
+<span id="L11"><a href="#L11">   11</a>   SHA256(authenticatorData || SHA256(clientData)); cdHash is not covered.</span>
+<span id="L12"><a href="#L12">   12</a> - authData flags 0x40 in both (no extension data). On iOS 27 the hash is inside authData extensions</span>
+<span id="L13"><a href="#L13">   13</a>   (`apple_cd_hash_hash_01`, flags 0xc0) and covered by both signatures ([iOS 27 run](../iphone-20260923/RESULTS.md)).</span>
+<span id="L14"><a href="#L14">   14</a> - Value: `hash` = 20 bytes `ac87e01cdf32def28f6de978d7536f2b7c640edd`, `type` = 0x02 (SHA-256,</span>
+<span id="L15"><a href="#L15">   15</a>   truncated to 20 bytes, the CandidateCDHash form). Same value in attestation and assertion.</span>
+<span id="L16"><a href="#L16">   16</a> </span>
+<span id="L17"><a href="#L17">   17</a> So on 18.5 the hash is reported but unauthenticated: the device or app could replace it without</span>
+<span id="L18"><a href="#L18">   18</a> breaking any signature. It cannot support a code-identity admission policy. iOS 27 moved it under</span>
+<span id="L19"><a href="#L19">   19</a> the signatures.</span>
+<span id="L20"><a href="#L20">   20</a> </span>
+<span id="L21"><a href="#L21">   21</a> ## Conditions</span>
+<span id="L22"><a href="#L22">   22</a> - iPhone XS (iPhone11,2), UDID redacted, iOS 18.5 (22F75). XS cannot run iOS 26/27.</span>
+<span id="L23"><a href="#L23">   23</a> - TestFlight build 2 of App Store Connect app &quot;AppAttest Lab dsmack&quot; (id 6819392473), bundle</span>
+<span id="L24"><a href="#L24">   24</a>   `dev.dsmack.provider`, production environment, internal group &quot;Lab&quot;. Same AppAttestLab source as the</span>
+<span id="L25"><a href="#L25">   25</a>   09-23 honest build plus an app icon and ITSAppUsesNonExemptEncryption=false. Apple re-signs TestFlight</span>
+<span id="L26"><a href="#L26">   26</a>   builds; the installed binary was not retrieved, so the 20 bytes were not matched to a computed CDHash.</span>
+<span id="L27"><a href="#L27">   27</a> - Verifier: laptop, identity-only policy; both accepted. Snapshot `captures/xs18-snapshot.sqlite` (sha256 7ea0443a2f435dc3…).</span>
+<span id="L28"><a href="#L28">   28</a> </span>
+<span id="L29"><a href="#L29">   29</a> ## Not tested</span>
+<span id="L30"><a href="#L30">   30</a> iOS 18.6–26.x; whether the 20 bytes equal the prefix of the installed binary&#x27;s CDHash; a modified build.</span></pre>

@@ -1,16 +1,16 @@
 {
-  "number": "5",
+  "number": "3c",
   "label": "fig:iphone-app-attest",
   "title": "App Attest on iPhone (the paper has no Mac figure)",
-  "caption": "App Attest on iPhone in the same notation as the Pixel panels. Apple enrolls an app-bound Secure Enclave key and publishes the root used to verify its certificate chain. The broken lower link marks the absence of a documented executable hash in iOS App Attest evidence. The optional current CDHash we observed is a separate macOS 27 result; we have not established it on iPhone.",
-  "correspondence": "This is the paper\u2019s iPhone schematic, shown only for the protocol App Attest shares on both platforms: Apple issues a certificate for an app-bound Secure Enclave key, and the verifier checks it against Apple\u2019s public root. No figure in the paper depicts the Mac path. The outline marks where the Mac differs: on the tested macOS 27 Mac, the broken link to \u201cApp code\u201d is replaced by an optional current CDHash that the Secure Enclave key authenticates in every enrollment and assertion, and the credential certificate also carries a Mac key-ACL extension. That CDHash is a macOS observation; it does not show that iOS supplies one.",
+  "caption": "Attestation and verification paths. Blue marks independently supplied software measurements; rust marks a self-report or unresolved link. The red dashed path in (b) marks an online service call. (c) iPhone App Attest.",
+  "correspondence": "This is the paper\u2019s iPhone schematic (Fig. 3c), shown for the protocol App Attest shares on both platforms: Apple issues a certificate for an app-bound Secure Enclave key, and the verifier checks it against Apple\u2019s public root. No figure in the paper depicts the Mac path. The outlined blue arrow, \u201cOpt-in reports current CDHash\u201d, holds on the tested macOS 27 Mac as well: the Secure Enclave key authenticates the current CDHash in every enrollment and assertion. The Mac credential certificate also carries a key-ACL extension. The iPhone captures are on the iPhone App Attest page.",
   "highlight": {
     "x": 13,
-    "y": 74,
-    "w": 64,
-    "h": 23
+    "y": 62,
+    "w": 66,
+    "h": 35
   },
   "src": "figure/apple-app-attest-iphone.svg",
-  "manuscript": "Manuscript source: paper/reference-scaffold-2026-09-22/exposition-app-attest.tex, label fig:iphone-app-attest; numbered from paper/reference-scaffold-2026-09-22.aux (page 14, SHA-256 4395e61da8787fa3\u2026)",
-  "sha256": "000475d48cd0b9e808b818f2b58cb86a9e758bf024371446d218a0b93d924088"
+  "manuscript": "Full version: label fig:iphone-app-attest is Fig. 3c in full.aux (paper camera-ready branch b5386e5, page 25, SHA-256 d5760e946e644656\u2026). Image: pdftocairo -svg of figures/attestation-schematics/apple-app-attest-iphone.pdf from that build (SHA-256 60514bf8703da0b6\u2026).",
+  "sha256": "66e967fdb38c842317a7cdd4ab460cfdbd8376f7e32a1136a1d0183347a034e2"
 }

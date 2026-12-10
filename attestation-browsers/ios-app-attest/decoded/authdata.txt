@@ -1,0 +1,21 @@
+authData:   / authenticator data, 306 bytes /
+  rpIdHash: h'90a07dc69293aa64c279caed89cfebd3fde0ad92b510f752ed45ba829157fff6'  / bytes 0–31 · Apple: RP ID /
+  flags: 0xc0  / byte 32 · AT=1 ED=1 /
+  signCount: 0  / bytes 33–36 · Apple: counter /
+  attestedCredentialData:   / bytes 37–163 /
+    aaguid: h'61707061747465737400000000000000'  / bytes 37–52 · "appattest" /
+    credentialIdLength: 32  / bytes 53–54 /
+    credentialId: h'9d58c65c1395f3d1fb9a05baaf72e293e63ef5c888404929a16015cb791d6f96'  / bytes 55–86 /
+    credentialPublicKey: {  / COSE_Key, bytes 87–163 /
+      1: 2,  / kty: EC2 /
+      3: -7,  / alg: ES256 /
+      -1: 1,  / crv: P-256 /
+      -2: h'73b08cf2d11166d2cb65753b86991a0831bc3cd89cad29329505f502585d7ac5',  / x /
+      -3: h'4367b0aa591fd823d5cbab3a24651194721d2548eb716636ed3492b4bbe6492d'  / y /
+    }
+  extensions: {  / CBOR map, bytes 164–305 /
+    "apple_cd_hash_hash_01": h'5395bf39ecded47ab804eb78b7f878c246baa4860ca32cad1c63ed468783b591',
+    "apple_cd_hash_type_01": h'02',
+    "apple_bundle_version_01": "1",
+    "apple_validation_category_01": h'05000000'
+  }

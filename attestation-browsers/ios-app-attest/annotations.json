@@ -1,0 +1,1207 @@
+{
+  "enroll": {
+    "": {
+      "name": "App Attest attestation object (row 10)",
+      "authority": "neutral",
+      "authority_label": "CBOR format",
+      "role": "compared",
+      "meaning": "A CBOR map with fmt, attStmt {x5c, receipt} and authData. On iOS 27.2 beta it has no top-level cdHash key; the code hash is inside authData. The decoder re-serializes it byte for byte and refuses any other encoding.",
+      "producer": "DCAppAttestService.attestKey on the iPhone, after Apple’s service answered; posted to the verifier and stored as evidence row 10 (base64 in request_json).",
+      "reference": "Apple’s statement syntax: fmt \"apple-appattest\" and attStmt {x5c, receipt}.",
+      "consumer": "verifier/core.py verify_attestation, called unchanged by data/ios/iphone-20260923/replay.py; check.py repeats the nonce and CDHash checks independently.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "The App Attest service creates an attestation object that consists of authenticator data and an attestation statement according to the Web Authentication specification."
+        }
+      ],
+      "links": [
+        {
+          "label": "iOS 18.5 object with a top-level cdHash",
+          "object": "xs",
+          "path": "/cdHash"
+        }
+      ]
+    },
+    "/fmt": {
+      "name": "fmt",
+      "authority": "neutral",
+      "authority_label": "constant",
+      "role": "compared",
+      "meaning": "\"apple-appattest\": Apple’s own attestation statement format.",
+      "producer": "App Attest on the iPhone.",
+      "reference": "Fixed string from Apple’s syntax.",
+      "consumer": "verify_attestation rejects any other value (wrong_attestation_format).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "fmt: \"apple-appattest\","
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "obj.get('fmt') == 'apple-appattest', 'wrong_attestation_format')"
+        }
+      ]
+    },
+    "/attStmt/x5c/0": {
+      "name": "x5c[0]: credCert",
+      "authority": "manufacturer",
+      "authority_label": "Apple App Attestation CA 1",
+      "role": "authenticated",
+      "meaning": "DER certificate for key E, issued by Apple App Attestation CA 1. Its extensions carry the nonce (8.2), the App ID and environment (8.5), an undecoded 8.6 value, and OS fields (8.7).",
+      "producer": "Apple’s attestation service, during attestKey. The phone holds the private key.",
+      "reference": "Apple App Attestation Root CA, pinned by SHA-256 1cb9823b…c932.",
+      "consumer": "verify_chain (openssl verify, pinned root only, at 1790209000); check.py checks the PEM equals this entry.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify the validity of the certificates using Apple’s App Attest root certificate."
+        }
+      ],
+      "links": [
+        {
+          "label": "Decoded credCert",
+          "object": "chain",
+          "path": "/0"
+        }
+      ]
+    },
+    "/attStmt/x5c/1": {
+      "name": "x5c[1]: Apple App Attestation CA 1",
+      "authority": "manufacturer",
+      "authority_label": "Apple root (pinned)",
+      "role": "authenticated",
+      "meaning": "The intermediate certificate, the same one the Mac capture carries.",
+      "producer": "Apple; delivered inside the attestation object.",
+      "reference": "Signature by the pinned root.",
+      "consumer": "Passed to openssl as untrusted.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "x5c: [ credCert: bytes, * (caCert: bytes) ],"
+        }
+      ],
+      "links": [
+        {
+          "label": "Decoded CA 1",
+          "object": "chain",
+          "path": "/1"
+        }
+      ]
+    },
+    "/attStmt/receipt": {
+      "name": "receipt",
+      "authority": "neutral",
+      "authority_label": "not validated",
+      "role": "unchecked",
+      "meaning": "PKCS#7 data that a server can send to Apple for a fraud-assessment metric.",
+      "producer": "Apple’s attestation service.",
+      "reference": "None in this path.",
+      "consumer": "verify_attestation requires a non-empty byte string and reports it as retained, not validated.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "The attestation statement also contains a receipt that you can use later in a server-to-server call to request a fraud assessment metric from Apple."
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "'receipt_status': 'retained_not_validated'"
+        }
+      ]
+    },
+    "/authData": {
+      "name": "authData",
+      "authority": "neutral",
+      "authority_label": "nonce binding",
+      "role": "authenticated",
+      "meaning": "306 bytes of authenticator data: RP ID hash, flags, counter, attested key, and the extensions map holding the CDHash. Decoded field by field in the next object.",
+      "producer": "App Attest on the iPhone.",
+      "reference": "The nonce in credCert extension 8.2, computed over these bytes and the verifier’s challenge for row 10.",
+      "consumer": "verify_attestation (attestation_nonce_mismatch); check.py recomputes it. Flipping one CDHash byte here is rejected even when the policy allows the altered value (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Create clientDataHash as the SHA256 hash of the one-time challenge your server sends to your app before performing the attestation"
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "sha(auth + sha(challenge)), 'attestation_nonce_mismatch')"
+        }
+      ],
+      "links": [
+        {
+          "label": "CDHash inside authData",
+          "object": "authdata",
+          "path": "/extensions/apple_cd_hash_hash_01"
+        },
+        {
+          "label": "Nonce extension",
+          "object": "chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.2"
+        }
+      ]
+    }
+  },
+  "authdata": {
+    "": {
+      "name": "Enrollment authenticator data",
+      "authority": "neutral",
+      "authority_label": "field layout",
+      "role": "authenticated",
+      "meaning": "authData split by position: RP ID hash, flags, counter, attested credential data, then a CBOR extensions map. Byte ranges are in the comments.",
+      "producer": "App Attest on the iPhone.",
+      "reference": "WebAuthn §6.1 layout, as listed in Apple’s validation article.",
+      "consumer": "verifier/core.py authenticator(attestation=True).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "The following authenticator fields are of particular interest for App Attest:"
+        },
+        {
+          "source": "webauthn-2-sec6.1.txt",
+          "quote": "The authenticator data has a compact but extensible encoding."
+        }
+      ],
+      "links": [
+        {
+          "label": "The authData byte string",
+          "object": "enroll",
+          "path": "/authData"
+        }
+      ]
+    },
+    "/rpIdHash": {
+      "name": "rpIdHash (Apple: RP ID)",
+      "authority": "application",
+      "authority_label": "App ID policy",
+      "role": "compared",
+      "meaning": "SHA-256 of \"DC9JH5DRMY.dev.dsmack.provider\": Team ID, a period, and on iOS the bundle identifier.",
+      "producer": "App Attest, from the signed app’s identity.",
+      "reference": "The verifier’s configured App ID.",
+      "consumer": "authenticator() (wrong_app_id); check.py recomputes it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "RP ID (32 bytes) — A hash of your app’s App ID, which is the concatenation of your app’s App ID prefix, a period, and your app’s CFBundleIdentifier value."
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "require(data[:32] == sha(policy.app_id.encode()), 'wrong_app_id')"
+        }
+      ],
+      "authority_note": "A developer can sign different code under the same App ID; this field names the team and app, not the executable."
+    },
+    "/flags": {
+      "name": "flags",
+      "authority": "neutral",
+      "authority_label": "format",
+      "role": "compared",
+      "meaning": "0xc0: bit 6 AT (attested credential data) and bit 7 ED (extension data) set. ED is what places the extensions map, and the CDHash in it, inside the bytes the nonce covers. The iOS 18.5 objects have 0x40 (no ED).",
+      "producer": "App Attest.",
+      "reference": "WebAuthn §6.1 flag bits; AT required at enrollment; bits 0x3e clear.",
+      "consumer": "authenticator() checks AT and the clear bits; check.py requires 0xc0 here and 0x40 on the XS objects.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "webauthn-2-sec6.1.txt",
+          "quote": "Bit 7: Extension data included (ED)."
+        },
+        {
+          "source": "webauthn-2-sec6.1.txt",
+          "quote": "Bit 6: Attested credential data included (AT)."
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "require(not flags & 0x3e, 'unsupported_authenticator_flags')"
+        }
+      ],
+      "links": [
+        {
+          "label": "iOS 18.5 flags",
+          "object": "xsassert",
+          "path": "/authenticatorData/flags"
+        }
+      ]
+    },
+    "/signCount": {
+      "name": "signCount (Apple: counter)",
+      "authority": "neutral",
+      "authority_label": "counter = 0",
+      "role": "compared",
+      "meaning": "0 at enrollment.",
+      "producer": "App Attest.",
+      "reference": "Must equal 0.",
+      "consumer": "authenticator() (nonzero_initial_counter).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify that the authenticator data’s counter field equals 0."
+        }
+      ]
+    },
+    "/attestedCredentialData/aaguid": {
+      "name": "aaguid",
+      "authority": "application",
+      "authority_label": "environment policy",
+      "role": "compared",
+      "meaning": "\"appattest\" and seven zero bytes: the production environment.",
+      "producer": "App Attest.",
+      "reference": "The verifier’s policy sets environment production.",
+      "consumer": "authenticator() (wrong_environment_aaguid).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify that the authenticator data’s aaguid field is either appattestdevelop if operating in the development environment, or appattest followed by seven 0x00 bytes if operating in the production environment."
+        }
+      ]
+    },
+    "/attestedCredentialData/credentialId": {
+      "name": "credentialId (key E)",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "SHA-256 of key E’s uncompressed public point; equals the key_id the app sent with row 10.",
+      "producer": "App Attest.",
+      "reference": "The key identifier from the app and credCert’s key.",
+      "consumer": "verify_attestation (credential_id_mismatch, key_id_mismatch).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify that the authenticator data’s credentialId field is the same as the key identifier."
+        },
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "They survive app updates, but if the user reinstalls the app or restores their device, including from iCloud backup, the key is invalidated."
+        }
+      ]
+    },
+    "/attestedCredentialData/credentialPublicKey": {
+      "name": "credentialPublicKey (COSE_Key)",
+      "authority": "neutral",
+      "authority_label": "key binding",
+      "role": "compared",
+      "meaning": "EC2 P-256 key for ES256; x and y equal the key in credCert.",
+      "producer": "App Attest.",
+      "reference": "credCert’s public key.",
+      "consumer": "verify_attestation (cose_key_mismatch).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cose == expected_cose, 'cose_key_mismatch')"
+        }
+      ]
+    },
+    "/extensions": {
+      "name": "extensions",
+      "authority": "neutral",
+      "authority_label": "extensions",
+      "role": "authenticated",
+      "meaning": "CBOR map with four entries, including apple_bundle_version_01 (absent in the Mac capture). Apple’s validation article and WWDC26 session describe the category and bundle-version entries; the two apple_cd_hash entries are named in Hellas’s verifier source, which the paper cites for them.",
+      "producer": "App Attest on the iPhone.",
+      "reference": "Per entry, below.",
+      "consumer": "authenticator(); unknown names are listed but not treated as policy facts.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "Two extension identifiers have been added, the launch validation category and bundle version."
+        },
+        {
+          "source": "hellas-apple.rs",
+          "quote": ".get(\"apple_cd_hash_hash_01\")"
+        }
+      ]
+    },
+    "/extensions/apple_cd_hash_hash_01": {
+      "name": "apple_cd_hash_hash_01 (CDHash)",
+      "authority": "reconstructed",
+      "authority_label": "built-app CDHash",
+      "role": "compared",
+      "meaning": "{{cdhash_honest}}: SHA-256 of the honest build’s CodeDirectory, 32 bytes. It is present because the signed entitlements request the CDhash opt-in, and it lies inside authData, so the 8.2 nonce covers it.",
+      "producer": "App Attest on the iPhone, for the running app; Apple’s certificate binds it through the nonce. The expected value does not come from Apple.",
+      "reference": "SHA-256 of the CodeDirectory cut from the honest IPA’s executable, with every code-page hash checked against the file (replay.py, check_evidence.code_directory_hash).",
+      "consumer": "verify_attestation with the approved-hash policy: accepted; the same row with the modified CDHash allowed is rejected for a nonce mismatch when this byte is flipped (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "hellas-apple.rs",
+          "quote": ".get(\"apple_cd_hash_hash_01\")"
+        },
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        },
+        {
+          "source": "tn3126.txt",
+          "quote": "Hashing a code directory results in a code directory hash, or cdhash."
+        }
+      ],
+      "links": [
+        {
+          "label": "Reference from the IPA",
+          "object": "codedir",
+          "path": "/cdhash"
+        },
+        {
+          "label": "Same key, modified build",
+          "object": "modified",
+          "path": "/authenticatorData/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    },
+    "/extensions/apple_cd_hash_type_01": {
+      "name": "apple_cd_hash_type_01",
+      "authority": "neutral",
+      "authority_label": "hash type",
+      "role": "compared",
+      "meaning": "h'02': SHA-256.",
+      "producer": "App Attest.",
+      "reference": "Only 02 is accepted with a CDHash policy.",
+      "consumer": "authenticator() (unsupported_cdhash_type).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "hellas-apple.rs",
+          "quote": "if extensions.get(\"apple_cd_hash_type_01\").map(ByteBuf::as_ref) != Some(&[2])"
+        }
+      ]
+    },
+    "/extensions/apple_bundle_version_01": {
+      "name": "apple_bundle_version_01",
+      "authority": "neutral",
+      "authority_label": "bundle version",
+      "role": "unchecked",
+      "meaning": "\"1\": the app’s bundle version.",
+      "producer": "App Attest.",
+      "reference": "None in this policy (Policy.versions is empty).",
+      "consumer": "Listed by the verifier; not a policy input here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify the bundleVersion within the extensions CBOR dictionary in the authenticator data."
+        }
+      ]
+    },
+    "/extensions/apple_validation_category_01": {
+      "name": "apple_validation_category_01",
+      "authority": "application",
+      "authority_label": "category policy",
+      "role": "compared",
+      "meaning": "h'05000000' = 5 as a little-endian UInt32: ad hoc or enterprise distribution. The Mac capture reports 3 (development).",
+      "producer": "App Attest, from how the app is signed.",
+      "reference": "The replay’s policy allows category 5 only.",
+      "consumer": "authenticator() (category_policy_failed); a category-4 policy rejects row 10 (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "ROW: 5 | An executable distributed using an Enterprise Universal Provisioning Profile, or ad-hoc distribution."
+        }
+      ]
+    }
+  },
+  "chain": {
+    "/0": {
+      "name": "credCert (key E)",
+      "authority": "manufacturer",
+      "authority_label": "Apple App Attestation CA 1",
+      "role": "authenticated",
+      "meaning": "Leaf certificate for key E, P-256, signed by CA 1. Valid 2026-09-23 00:02:55 to 2026-09-26 00:02:55 UTC.",
+      "producer": "Apple’s attestation service.",
+      "reference": "Chain to the pinned root at 1790209000 (2026-09-24 00:16:40 UTC).",
+      "consumer": "verify_chain via replay.py; it fails at the current time (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "command = ['openssl', 'verify', '-no-CAfile', '-no-CApath', '-no-CAstore',"
+        }
+      ],
+      "links": [
+        {
+          "label": "x5c[0] in the attestation object",
+          "object": "enroll",
+          "path": "/attStmt/x5c/0"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.2": {
+      "name": "1.2.840.113635.100.8.2 (nonce)",
+      "authority": "neutral",
+      "authority_label": "nonce binding",
+      "role": "compared",
+      "meaning": "SHA-256(authData ‖ SHA-256(challenge)) for row 10. Because the CDHash is inside authData, this one value binds the CDHash to Apple’s certificate.",
+      "producer": "Apple’s attestation service, from the authData and clientDataHash the phone sent.",
+      "reference": "The verifier’s stored challenge for row 10.",
+      "consumer": "verify_attestation; check.py recomputes it. Row 1’s challenge is rejected for row 10 (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Obtain the value of the credCert extension with OID 1.2.840.113635.100.8.2, which is a DER-encoded ASN.1 sequence."
+        }
+      ],
+      "links": [
+        {
+          "label": "authData that the nonce covers",
+          "object": "authdata",
+          "path": ""
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.5": {
+      "name": "1.2.840.113635.100.8.5",
+      "authority": "neutral",
+      "authority_label": "undocumented",
+      "role": "unchecked",
+      "meaning": "A DER SEQUENCE that contains the App ID string and small integers. Its meaning is not documented in the sources pinned here.",
+      "producer": "Apple’s attestation service.",
+      "reference": "None.",
+      "consumer": "Not used by the verifier.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "xs18-RESULTS.md",
+          "quote": "certificate extension carries it (extensions: 8.5 app/environment, 8.7 OS version, 8.2 nonce; no 8.6)."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.6": {
+      "name": "1.2.840.113635.100.8.6",
+      "authority": "neutral",
+      "authority_label": "undocumented on iOS",
+      "role": "unchecked",
+      "meaning": "Present on this iOS 27 leaf and absent on the iOS 18.5 leaf. Apple documents this OID only as the macOS key access policy; it is not decoded for iOS here and the Mac ACL check does not apply.",
+      "producer": "Apple’s attestation service.",
+      "reference": "None.",
+      "consumer": "Not used by the iOS replay (require_macos_acl is not set).",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "iphone-RESULTS.md",
+          "quote": "The iPhone enrollment certificate also carries OID `1.2.840.113635.100.8.6`, which"
+        },
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "On macOS, obtain the value of the aclBlob for the key associated with the attestation with OID 1.2.840.113635.100.8.6"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.7": {
+      "name": "1.2.840.113635.100.8.7 (OS version and build)",
+      "authority": "neutral",
+      "authority_label": "OS version (undocumented)",
+      "role": "unchecked",
+      "meaning": "Context-tagged values whose strings read iOS 27.2, build 24B5089g, release type Beta, family iphoneos; decoded in the OS-fields object. Apple does not document this extension; the field names come from os_version.py’s reading of the values. Hellas’s verifier calls the OID PLATFORM_OID and checks only that it ends in \"macosx\".",
+      "producer": "Apple’s attestation service.",
+      "reference": "None; the build is recorded nowhere else for this phone.",
+      "consumer": "Not used by the iOS verifier.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "os_version.py",
+          "quote": "Apple does not document them; the four names describe the observed values, other tags print by number."
+        },
+        {
+          "source": "hellas-apple.rs",
+          "quote": "const PLATFORM_OID: &str = \"1.2.840.113635.100.8.7\";"
+        }
+      ],
+      "links": [
+        {
+          "label": "Decoded OS fields",
+          "object": "osversion",
+          "path": "/iOS 27.2 beta, row 10 (key E)"
+        }
+      ]
+    },
+    "/1": {
+      "name": "Apple App Attestation CA 1",
+      "authority": "manufacturer",
+      "authority_label": "Apple root (pinned)",
+      "role": "authenticated",
+      "meaning": "Intermediate CA, P-384, valid until 2030-03-13.",
+      "producer": "Apple; carried in x5c.",
+      "reference": "Signature by the pinned root.",
+      "consumer": "openssl verify (untrusted input).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify the validity of the certificates using Apple’s App Attest root certificate."
+        }
+      ]
+    },
+    "/2": {
+      "name": "Apple App Attestation Root CA (pinned)",
+      "authority": "manufacturer",
+      "authority_label": "Apple root",
+      "role": "anchor",
+      "meaning": "Self-signed root, P-384, valid until 2045-03-15. DER SHA-256 1cb9823ba28ba6ad2d33a006941de2ae4f513ef1d4e831b9f7e0fa7b6242c932, the same file the Mac page pins.",
+      "producer": "Apple; not part of the evidence.",
+      "reference": "The SHA-256 pin.",
+      "consumer": "check_evidence.root() refuses another fingerprint; check.py pins it separately.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "check_evidence.py",
+          "quote": "raise ValueError('trust anchor fingerprint mismatch')"
+        }
+      ]
+    }
+  },
+  "osversion": {
+    "": {
+      "name": "OS fields from extension 1.2.840.113635.100.8.7",
+      "authority": "neutral",
+      "authority_label": "decoder view",
+      "role": "unchecked",
+      "meaning": "Two leaves: row 10 of the iOS 27 session and row 1 of the iPhone XS session. All five iOS 27 enrollments decode to the same os_version, os_build and release_type (os_version-output.jsonl).",
+      "producer": "os_version.py, which reads the certificate without verifying it; the replays verify the chains.",
+      "reference": "None.",
+      "consumer": "check.py --crypto compares os_version.py on every enrollment row with os_version-output.jsonl.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "os_version.py",
+          "quote": "Apple does not document them; the four names describe the observed values, other tags print by number."
+        }
+      ]
+    },
+    "/iOS 27.2 beta, row 10 (key E)/os_build": {
+      "name": "os_build",
+      "authority": "neutral",
+      "authority_label": "OS build",
+      "role": "unchecked",
+      "meaning": "\"24B5089g\", the iOS 27.2 beta build the paper names. The certificate is the only record of the build: the phone’s user reported \"like 27.2\" and no screenshot was taken.",
+      "producer": "Apple’s attestation service.",
+      "reference": "None.",
+      "consumer": "Not used by the verifier.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "iphone-RESULTS.md",
+          "quote": "Apple's security-release list shows only iOS 27 (14 Sep 2026) so far; the"
+        }
+      ]
+    },
+    "/iOS 27.2 beta, row 10 (key E)/release_type": {
+      "name": "release_type",
+      "authority": "neutral",
+      "authority_label": "OS release type",
+      "role": "unchecked",
+      "meaning": "\"Beta\". The XS leaf has no such tag.",
+      "producer": "Apple’s attestation service.",
+      "reference": "None.",
+      "consumer": "Not used by the verifier.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "os_version.py",
+          "quote": "NAMES = {1400: 'os_version', 1403: 'os_build', 1029: 'release_type', 1026: 'os_family'}"
+        }
+      ]
+    },
+    "/iOS 18.5 XS, row 1/os_build": {
+      "name": "os_build (XS)",
+      "authority": "neutral",
+      "authority_label": "OS build",
+      "role": "unchecked",
+      "meaning": "\"22F75\": iOS 18.5 on the iPhone XS.",
+      "producer": "Apple’s attestation service.",
+      "reference": "None.",
+      "consumer": "Not used by the verifier.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "xs18-RESULTS.md",
+          "quote": "**Answer.** On iOS 18.5 (build 22F75, from the leaf certificate's 1.2.840.113635.100.8.7), an app with"
+        }
+      ]
+    }
+  },
+  "codedir": {
+    "": {
+      "name": "CodeDirectory of the honest build",
+      "authority": "neutral",
+      "authority_label": "decoder view",
+      "role": "compared",
+      "meaning": "check_evidence.describe_code_directory on the main executable of honest/export/AppAttestLab.ipa, as recorded in codedirectory.json; check.py re-parses the released executable and requires the same output. Version 0x20400, 16 KiB pages.",
+      "producer": "Xcode ad hoc export with the team’s Apple Distribution certificate, 2026-09-23.",
+      "reference": "Apple’s CodeDirectory layout.",
+      "consumer": "check.py (re-parse); replay.py and check.py --crypto recompute the CDHash with every code-page hash checked.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "codedirectory.cpp",
+          "quote": "// Generate the canonical cdhash - the internal hash of the CodeDirectory itself."
+        }
+      ]
+    },
+    "/cdhash": {
+      "name": "cdhash = SHA-256(CodeDirectory)",
+      "authority": "reconstructed",
+      "authority_label": "built-app CDHash",
+      "role": "compared",
+      "meaning": "{{cdhash_honest}}. The approved-hash reference. The modified build’s CodeDirectory hashes to {{cdhash_modified}}.",
+      "producer": "Computed from the released IPA, independently of the attestation.",
+      "reference": "Equals apple_cd_hash_hash_01 in rows 1, 2, 5, 6, 7, 10 and 11.",
+      "consumer": "replay.py: Policy(cdhashes=(honest,)); row 12 fails with cdhash_policy_failed.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "tn3126.txt",
+          "quote": "Hashing a code directory results in a code directory hash, or cdhash."
+        },
+        {
+          "source": "check_evidence.py",
+          "quote": "if hashlib.sha256(data).digest() != expected:"
+        }
+      ],
+      "links": [
+        {
+          "label": "CDHash in the enrollment",
+          "object": "authdata",
+          "path": "/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    },
+    "/code_slots": {
+      "name": "Code-page hash slots",
+      "authority": "reconstructed",
+      "authority_label": "code pages",
+      "role": "compared",
+      "meaning": "11 SHA-256 hashes of 16 KiB pages covering bytes [0, 164368). The two builds differ only in these slots.",
+      "producer": "codesign during export.",
+      "reference": "SHA-256 of each page of the released executable; code_directory_hash checks all 11.",
+      "consumer": "replay.py raises on any mismatch.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "tn3126.txt",
+          "quote": "The non-negative slots are for per-page hashes: 0 is the hash for the first page of code, 1 for the second, and so on."
+        },
+        {
+          "source": "codedirectory.h",
+          "quote": "denote pages of the main executable"
+        }
+      ]
+    },
+    "/special_slots/-1 Info.plist": {
+      "name": "Slot -1: Info.plist",
+      "authority": "reconstructed",
+      "authority_label": "bundle metadata",
+      "role": "unchecked",
+      "meaning": "Hash of the bundle’s Info.plist; identical in both builds.",
+      "producer": "codesign.",
+      "reference": "SHA-256 of Info.plist.",
+      "consumer": "Not recomputed here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "tn3126.txt",
+          "quote": "Slot -1 holds a hash of the Info.plist."
+        }
+      ]
+    },
+    "/special_slots/-2 Requirements": {
+      "name": "Slot -2: Requirements",
+      "authority": "reconstructed",
+      "authority_label": "requirements (redaction breaks it)",
+      "role": "unchecked",
+      "meaning": "Hash of the designated-requirement blob as signed. The release overwrote the team’s legal name inside that blob (offset 165243), so the released blob hashes to 2e044d61…, not to this value db8bd126…. check.py --crypto asserts the mismatch. The blob lies after code_limit and outside the CodeDirectory, so the code pages and the CDHash are unchanged.",
+      "producer": "codesign.",
+      "reference": "SHA-256 of the requirements blob in the signature SuperBlob (slot type 2).",
+      "consumer": "check.py --crypto (redaction check); no verifier uses it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "codedirectory.h",
+          "quote": "cdRequirementsSlot = 2,"
+        },
+        {
+          "source": "data-ios-README.md",
+          "quote": "special slot -2 in the CodeDirectory (`db8bd126…`) is the hash of the"
+        }
+      ]
+    },
+    "/special_slots/-3 ResourceDir": {
+      "name": "Slot -3: resources",
+      "authority": "reconstructed",
+      "authority_label": "bundle resources",
+      "role": "unchecked",
+      "meaning": "Hash of _CodeSignature/CodeResources; identical in both builds.",
+      "producer": "codesign.",
+      "reference": "SHA-256 of CodeResources.",
+      "consumer": "Not recomputed here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "tn3126.txt",
+          "quote": "Slot -3 in the code directory holds the hash of that file:"
+        }
+      ]
+    },
+    "/special_slots/-5 Entitlements": {
+      "name": "Slot -5: entitlements (plist)",
+      "authority": "application",
+      "authority_label": "CDhash opt-in",
+      "role": "unchecked",
+      "meaning": "Hash of the property-list entitlements, which include com.apple.developer.devicecheck.app-attest-opt-in = [CDhash]. Identical in both builds.",
+      "producer": "codesign.",
+      "reference": "SHA-256 of the entitlements blob.",
+      "consumer": "Not recomputed here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "tn3126.txt",
+          "quote": "Slot -5 holds the hash for the legacy property list entitlements, while slot -7 holds the hash for the new-style DER-encoded entitlements."
+        }
+      ]
+    },
+    "/special_slots/-7 DER-Entitlements": {
+      "name": "Slot -7: entitlements (DER)",
+      "authority": "application",
+      "authority_label": "CDhash opt-in",
+      "role": "unchecked",
+      "meaning": "Hash of the DER-encoded copy of the same entitlements, which iOS 15 and later expect. Identical in both builds.",
+      "producer": "codesign.",
+      "reference": "SHA-256 of the DER entitlements blob (slot type 7).",
+      "consumer": "Not recomputed here.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "codedirectory.h",
+          "quote": "cdEntitlementDERSlot = 7,"
+        },
+        {
+          "source": "tn3126.txt",
+          "quote": "Slot -5 holds the hash for the legacy property list entitlements, while slot -7 holds the hash for the new-style DER-encoded entitlements."
+        }
+      ]
+    },
+    "/superblob/RequirementSet": {
+      "name": "SuperBlob entry 0xfade0b01",
+      "authority": "neutral",
+      "authority_label": "CMS blob",
+      "role": "unchecked",
+      "meaning": "The decoder labels magic 0xfade0b01 “RequirementSet”; in this binary it is the entry at slot type 0x10000, the CMS signature with the developer certificate. Since the release overwrote the legal name in that certificate, Apple WWDR’s signature on it fails; the CMS signer signature over the CodeDirectory still verifies under its key. Both are executed by check.py --crypto.",
+      "producer": "codesign.",
+      "reference": "Apple WWDR G3 for the certificate; the CodeDirectory for the signer signature.",
+      "consumer": "check.py --crypto (openssl cms -verify -noverify; openssl verify -partial_chain). No verifier relies on it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "codedirectory.h",
+          "quote": "// CMS signature"
+        },
+        {
+          "source": "data-ios-README.md",
+          "quote": "the developer certificate inside the CMS blob no longer verifies under Apple's"
+        }
+      ]
+    },
+    "/identifier": {
+      "name": "identifier",
+      "authority": "application",
+      "authority_label": "bundle identifier",
+      "role": "unchecked",
+      "meaning": "\"dev.dsmack.provider\": the bundle ID that, after the Team ID, forms the App ID.",
+      "producer": "codesign.",
+      "reference": "The App ID in the verifier policy.",
+      "consumer": "Committed to by the CDHash; the policy checks the App ID through rpIdHash.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "RP ID (32 bytes) — A hash of your app’s App ID, which is the concatenation of your app’s App ID prefix, a period, and your app’s CFBundleIdentifier value."
+        }
+      ]
+    }
+  },
+  "assertion": {
+    "": {
+      "name": "Assertion object (row 11, honest build, key E)",
+      "authority": "neutral",
+      "authority_label": "CBOR format",
+      "role": "compared",
+      "meaning": "CBOR map {signature, authenticatorData}. No certificate is attached.",
+      "producer": "DCAppAttestService.generateAssertion on the iPhone, generated locally.",
+      "reference": "Apple’s assertion format.",
+      "consumer": "verify_assertion via replay.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "Assertions are generated locally on the device and do not round-trip Apple servers."
+        }
+      ]
+    },
+    "/signature": {
+      "name": "signature",
+      "authority": "neutral",
+      "authority_label": "enrolled key",
+      "role": "compared",
+      "meaning": "ECDSA signature by key E over SHA-256(authenticatorData ‖ SHA-256(clientData)).",
+      "producer": "Secure Enclave key E.",
+      "reference": "Key E stored from row 10.",
+      "consumer": "verify_assertion; checking it with key A is rejected (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Use the public key that you store from the attestation object to verify that the assertion’s signature is valid for nonce."
+        }
+      ],
+      "links": [
+        {
+          "label": "Key E certificate",
+          "object": "chain",
+          "path": "/0"
+        }
+      ]
+    },
+    "/authenticatorData/bytes": {
+      "name": "authenticatorData (signed bytes)",
+      "authority": "neutral",
+      "authority_label": "signed bytes",
+      "role": "authenticated",
+      "meaning": "179 bytes covered by the signature, including the extensions map with the CDHash.",
+      "producer": "App Attest.",
+      "reference": "Signature above.",
+      "consumer": "verify_assertion. Flipping a CDHash byte fails the signature even when the policy allows the altered value (negative control).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Concatenate authenticatorData and clientDataHash, and apply a SHA256 hash over the result to form nonce."
+        }
+      ]
+    },
+    "/authenticatorData/flags": {
+      "name": "flags",
+      "authority": "neutral",
+      "authority_label": "format",
+      "role": "compared",
+      "meaning": "0xc0: ED set, so the extensions map follows and is signed.",
+      "producer": "App Attest.",
+      "reference": "Bits 0x3e clear.",
+      "consumer": "authenticator(attestation=False).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "# Apple's legacy assertions retain AT=1 while omitting attested-key data."
+        }
+      ]
+    },
+    "/authenticatorData/signCount": {
+      "name": "signCount",
+      "authority": "neutral",
+      "authority_label": "counter",
+      "role": "compared",
+      "meaning": "1: first assertion with key E.",
+      "producer": "App Attest.",
+      "reference": "Greater than 0.",
+      "consumer": "verify_assertion (counter_replay).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify that the authenticator data’s counter value is greater than the value from the previous assertion, or greater than 0 on the first assertion."
+        }
+      ]
+    },
+    "/authenticatorData/extensions/apple_cd_hash_hash_01": {
+      "name": "apple_cd_hash_hash_01 in the assertion",
+      "authority": "reconstructed",
+      "authority_label": "built-app CDHash",
+      "role": "compared",
+      "meaning": "{{cdhash_honest}}, the honest build. Each assertion reports the CDHash of the code running then.",
+      "producer": "App Attest; authenticated by key E’s signature.",
+      "reference": "SHA-256(CodeDirectory) of the honest IPA.",
+      "consumer": "verify_assertion with the approved-hash policy: accept.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        }
+      ],
+      "links": [
+        {
+          "label": "Modified build, same key",
+          "object": "modified",
+          "path": "/authenticatorData/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    }
+  },
+  "modified": {
+    "": {
+      "name": "Assertion object (row 12, modified build, key E)",
+      "authority": "neutral",
+      "authority_label": "CBOR format",
+      "role": "compared",
+      "meaning": "The modified build (double(2) returns 5) installed over the honest one, no uninstall; it kept key E.",
+      "producer": "generateAssertion on the iPhone.",
+      "reference": "Apple’s assertion format.",
+      "consumer": "verify_assertion via replay.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "iphone-RESULTS.md",
+          "quote": "The assertion is valid under E's enrolled key (counter 2) and carries the modified"
+        }
+      ]
+    },
+    "/signature": {
+      "name": "signature",
+      "authority": "neutral",
+      "authority_label": "enrolled key",
+      "role": "compared",
+      "meaning": "Valid under key E: the key survives the in-place install of different code.",
+      "producer": "Secure Enclave key E.",
+      "reference": "Key E stored from row 10.",
+      "consumer": "verify_assertion: identity-only policy accepts.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "wwdc26-201-transcript.txt",
+          "quote": "They survive app updates, but if the user reinstalls the app or restores their device, including from iCloud backup, the key is invalidated."
+        }
+      ]
+    },
+    "/authenticatorData/signCount": {
+      "name": "signCount",
+      "authority": "neutral",
+      "authority_label": "counter",
+      "role": "compared",
+      "meaning": "2: after row 11.",
+      "producer": "App Attest.",
+      "reference": "Greater than 1.",
+      "consumer": "verify_assertion.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "apple-validating-apps.txt",
+          "quote": "Verify that the authenticator data’s counter value is greater than the value from the previous assertion, or greater than 0 on the first assertion."
+        }
+      ]
+    },
+    "/authenticatorData/extensions/apple_cd_hash_hash_01": {
+      "name": "apple_cd_hash_hash_01 (modified)",
+      "authority": "reconstructed",
+      "authority_label": "built-app CDHash",
+      "role": "compared",
+      "meaning": "{{cdhash_modified}}: the modified build’s CDHash, not the one that enrolled key E.",
+      "producer": "App Attest; authenticated by key E’s signature.",
+      "reference": "Not in the approved set {honest}.",
+      "consumer": "verify_assertion with the approved-hash policy: cdhash_policy_failed.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "verifier-core.py",
+          "quote": "require(cdhash in policy.cdhashes, 'cdhash_policy_failed')"
+        }
+      ],
+      "links": [
+        {
+          "label": "Row 12 in the replay",
+          "object": "matrix",
+          "path": "/row/12"
+        }
+      ]
+    }
+  },
+  "matrix": {
+    "": {
+      "name": "Replay of the twelve rows",
+      "authority": "neutral",
+      "authority_label": "replay output",
+      "role": "compared",
+      "meaning": "The recorded output of iphone-20260923/replay.py at 1790209000. It equals the 2026-09-23 replay-expected.json except verification_time.",
+      "producer": "replay.py, release copy.",
+      "reference": "replay-output-at-1790209000.json.",
+      "consumer": "check.py --crypto reruns replay.py and requires the same output.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "data-ios-README.md",
+          "quote": "It equals the output recorded on 2026-09-23"
+        }
+      ]
+    },
+    "/reference_cdhashes": {
+      "name": "reference_cdhashes",
+      "authority": "reconstructed",
+      "authority_label": "built-app CDHash",
+      "role": "compared",
+      "meaning": "Both builds’ CDHashes, recomputed from the IPAs with every code page checked.",
+      "producer": "replay.py digest().",
+      "reference": "The IPAs in data/ios/iphone-20260923/.",
+      "consumer": "Policy(cdhashes=(honest,)).",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "check_evidence.py",
+          "quote": "if hashlib.sha256(data).digest() != expected:"
+        }
+      ]
+    },
+    "/row/5": {
+      "name": "Row 5: honest build, key B enrolled by modified code",
+      "authority": "reconstructed",
+      "authority_label": "built-app CDHash",
+      "role": "compared",
+      "meaning": "The reverse substitution: a key enrolled by the modified build later signs with the honest build installed, reporting the honest CDHash; the approved-hash policy accepts it.",
+      "producer": "App Attest.",
+      "reference": "Honest CDHash.",
+      "consumer": "replay.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "iphone-RESULTS.md",
+          "quote": "Row 5 is the reverse (key enrolled by modified code, asserted by honest code, honest"
+        }
+      ]
+    },
+    "/row/12": {
+      "name": "Row 12: modified build, key E enrolled by honest code",
+      "authority": "reconstructed",
+      "authority_label": "built-app CDHash",
+      "role": "compared",
+      "meaning": "The substitution: identity-only policy accepts it, approved-hash policy rejects it with cdhash_policy_failed.",
+      "producer": "App Attest.",
+      "reference": "Honest CDHash only.",
+      "consumer": "replay.py.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "iphone-RESULTS.md",
+          "quote": "The assertion is valid under E's enrolled key (counter 2) and carries the modified"
+        }
+      ],
+      "links": [
+        {
+          "label": "Row 12 object",
+          "object": "modified",
+          "path": "/authenticatorData/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    }
+  },
+  "xs": {
+    "": {
+      "name": "iOS 18.5 attestation object (XS row 1)",
+      "authority": "neutral",
+      "authority_label": "CBOR format",
+      "role": "compared",
+      "meaning": "Keys fmt, cdHash, attStmt, authData: the cdHash map sits beside authData at the top level, so neither the nonce nor any signature covers it.",
+      "producer": "attestKey on an iPhone XS, iOS 18.5 (22F75), TestFlight build.",
+      "reference": "Apple’s statement syntax plus an undocumented cdHash key.",
+      "consumer": "iphone-20261005-xs18/replay.py verifies chain, nonce and key, and checks that the object still verifies with a cdHash byte flipped.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "xs18-RESULTS.md",
+          "quote": "- Attestation object keys: `fmt, cdHash, attStmt, authData`. The certificate nonce"
+        }
+      ]
+    },
+    "/cdHash": {
+      "name": "cdHash (unsigned)",
+      "authority": "application",
+      "authority_label": "self-report, unsigned",
+      "role": "unchecked",
+      "meaning": "{hash: 20 bytes, type: 02}. Outside both signatures: flipping a byte leaves the attestation and the assertion valid (accepted_with_cdhash_byte_flipped). The 20 bytes match the length of a truncated CDHash; they were not compared with a computed hash because the TestFlight build Apple re-signed was not retrieved.",
+      "producer": "App Attest on iOS 18.5, or anything between it and the verifier.",
+      "reference": "None that a signature supports.",
+      "consumer": "Not usable for policy; replay.py asserts that the verifier finds no signed CDHash.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "tn3126.txt",
+          "quote": "The Full variant includes the full hash, while the other variant is truncated to 20 bytes to match SHA-1."
+        },
+        {
+          "source": "xs18-RESULTS.md",
+          "quote": "builds; the installed binary was not retrieved, so the 20 bytes were not matched to a computed CDHash."
+        }
+      ],
+      "links": [
+        {
+          "label": "iOS 27: the CDHash inside authData",
+          "object": "authdata",
+          "path": "/extensions/apple_cd_hash_hash_01"
+        }
+      ]
+    },
+    "/authData": {
+      "name": "authData (flags 0x40)",
+      "authority": "neutral",
+      "authority_label": "nonce binding",
+      "role": "authenticated",
+      "meaning": "Flags 0x40: no ED bit and no extensions map, so authData carries nothing about the code.",
+      "producer": "App Attest on iOS 18.5.",
+      "reference": "The 8.2 nonce.",
+      "consumer": "replay.py asserts flags 0x40 and no signed extensions.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "webauthn-2-sec6.1.txt",
+          "quote": "Bit 7: Extension data included (ED)."
+        }
+      ]
+    }
+  },
+  "xsassert": {
+    "/cdHash": {
+      "name": "cdHash in the assertion (unsigned)",
+      "authority": "application",
+      "authority_label": "self-report, unsigned",
+      "role": "unchecked",
+      "meaning": "The same 20 bytes as in the attestation, outside the signed authenticatorData.",
+      "producer": "App Attest on iOS 18.5.",
+      "reference": "None.",
+      "consumer": "replay.py: the assertion still verifies with a cdHash byte flipped.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "xs18-RESULTS.md",
+          "quote": "- Assertion keys: `cdHash, signature, authenticatorData`. The signature verifies over"
+        }
+      ]
+    },
+    "/authenticatorData/flags": {
+      "name": "flags",
+      "authority": "neutral",
+      "authority_label": "format",
+      "role": "compared",
+      "meaning": "0x40: no ED bit, no extensions.",
+      "producer": "App Attest on iOS 18.5.",
+      "reference": "WebAuthn §6.1.",
+      "consumer": "replay.py asserts the ED bit is clear.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "webauthn-2-sec6.1.txt",
+          "quote": "Bit 7: Extension data included (ED)."
+        }
+      ]
+    }
+  }
+}
