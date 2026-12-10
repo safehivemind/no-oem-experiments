@@ -36,7 +36,7 @@ its own indexed hash and provenance.
 | `dstack/live-20260923/` | Earlier V1 TDX quote, Intel collateral, independent OS boot baseline and pre-launch script; compose text omitted below |
 | `dstack/live-20260924/` | Selected V3 TDX quote; its compose fields are omitted below, while the quote and event log are retained |
 | `dstack/tdx-sample-20260923/` | One Phala Cloud attestation record (Phala KMS, official busybox image), its launch files and capture log; the CVM was deleted after capture. Sample for the Intel TDX attestation browser |
-| `sgx/gramine-rsademo-2024/` | One server SGX DCAP quote from the author's 2024 Gramine demo and Intel collateral fetched 2026-09-24; `tools/verify_sgx_quote.py` decodes and verifies it. SGX is deprecated; context only |
+| `sgx/gramine-rsademo-2024/` | One server SGX DCAP quote from the author's 2024 Gramine demo and Intel collateral fetched 2026-09-24; `python3 tools/verify_sgx_quote.py --verified-at 1790267200` (2026-09-24 16:26:40 UTC) decodes and verifies it, reporting `ConfigurationAndSWHardeningNeeded`; the collateral was issued 2026-09-24 16:15:25 and 16:25:27 UTC (next update 2026-10-24 16:15:25 UTC), and at 1790267100 (16:25:00 UTC) the check fails with "QE Identity issue date is in the future". SGX is deprecated; context only |
 
 ## Omitted from the reviewed copy: dstack compose text
 

@@ -53,7 +53,7 @@ def main():
             if lacking:
                 rec[mode] = {'status': 'missing-prerequisite', 'missing': lacking}
                 continue
-            r = subprocess.run([args.python, '-B', 'check.py'] + (['--crypto'] if mode == 'crypto' else []),
+            r = subprocess.run([args.python, '-I', '-B', 'check.py'] + (['--crypto'] if mode == 'crypto' else []),
                                cwd=HERE / p['id'], capture_output=True, text=True, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'})
             rec[mode] = {'status': 'pass' if r.returncode == 0 else 'fail', 'returncode': r.returncode,
                          'stdout': r.stdout, 'stderr': r.stderr[-3000:]}

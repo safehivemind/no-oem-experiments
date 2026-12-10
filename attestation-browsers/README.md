@@ -83,7 +83,8 @@ python3 verify_all.py pixel6a nxp-ele   # selected ids
 python3 verify_all.py --python "$VENV/bin/python" --json results.json
 ```
 
-`verify_all.py` installs nothing. Each page and mode gets `pass`, `fail`
+`verify_all.py` installs nothing and runs each `check.py` with `python -I`
+(isolated mode). Each page and mode gets `pass`, `fail`
 (non-zero exit), or `missing-prerequisite` (a pinned package, `openssl` or the
 Python version is absent, so the check was not run). Only `pass` counts, and
 the exit status is 0 only if every selected check passed. Checking the retained
