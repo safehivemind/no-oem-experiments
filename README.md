@@ -17,6 +17,8 @@ private tag `submitted-2026-09-25` (commit `ee3c03b`). Later commits add
 material, listed in their messages; `git diff` against the first commit shows
 every change.
 
+Claim by claim, with the devices behind each: [CLAIMS.md](CLAIMS.md).
+
 ## The claim
 
 The paper asks whether strangers can form a TEE network on hardware they
@@ -139,28 +141,12 @@ needs Foundry (adds one PASS). Details in [docs/VERIFY.md](docs/VERIFY.md).
 
 ## Paper claim to evidence
 
-| Paper | Claim | Bytes | Check |
-| --- | --- | --- | --- |
-| §7.1, App. H | Three devices join one registry; three Claims, six peer checks, key bootstrap and two overall-key transfers, graffiti under both keys | `data/run/live-v4-20260924.json`, `data/run/*-measured-*.json`, `data/run/live-v4-chain-archive-*.json` | `tools/verify.py`: `participants.*.admission`, `run.peer[*]_*`, `run.claim[*]`, `run.scope_action[*]`, `run.graffiti[*]_*` |
-| §7.1, App. G | Non-transferable ERC-721 receipt, displayed in an explorer | `data/run/nft-display-pixel-v4*.{png,json}` | `run.nft_metadata`, `run.nft_display` |
-| §7.1 | Vulnerability canary on the prefixed-message rule | `contracts/application/DemoV1.sol`, `tools/capture_canary_controls.py` | `tools/verify.py --canary-controls` (Forge, fixture key) |
-| Table 1, §7.1 | dstack TDX quote verified with Intel collateral against a boot baseline | `data/dstack/live-20260924/attestation.json`, `data/dstack/live-20260923/{intel-collateral,boot-baseline}.json` | `participants.dstack.quote`; standalone `tools/verify_dstack_quote.py` (args in VERIFY.md §2) |
-| §4.1, Table 1 | Pixel 6a: owner-signed relocked image; attestation reports StrongBox, locked, yellow, VBMeta digest `485bd440…`, four-cert chain to a Google root | `attestation-browsers/pixel6a/` (`evidence/vbmeta-v4.img`), `data/pixel/measured-supervisor/chain.pem` | `attestation-browsers/pixel6a/check.py --crypto` (recomputes the digest with avbtool) |
-| §4.2, §6 | App Attest reports the running build's CDHash; a replacement build reusing the key is rejected | `attestation-browsers/macos-app-attest/`, `data/macos/` | `macos-app-attest/check.py --crypto` |
-| §4.2 | iPhone, iOS 27.2 beta: the same, on an ad hoc build; on iOS 18.5 the hash is reported outside the signed data (added after submission) | `attestation-browsers/ios-app-attest/`, `data/ios/` | `ios-app-attest/check.py --crypto`; `data/ios/*/replay.py`, `data/ios/os_version.py` ([data/ios/README.md](data/ios/README.md)) |
-| §5.1, Table 1 | SiXG301: owner boot key, secure boot, ARoT equals SHA-256 of the image, chain to the published root | `attestation-browsers/silabs-simg301/` (`evidence/se_manager_attestation-signed.s37`), `data/silabs/identity/` | `silabs-simg301/check.py --crypto` |
-| Deployment scenarios (full) | SiMG301 zkTLS attester: 48 ms token issuance timed at the host; the ~50 ms row is TCP connect plus ClientHello, not a full handshake | `data/silabs/zktls-bench/` (transcript excerpt) | `tools/verify_data.py`: `silabs.zktls-bench-log` |
-| §7.1, App. G | Chip consensus verifier: 113,800 B flash, 231,828 B static, 10,740 B stack, ~27 s / ~1.4 s, matches Helios 0.11.0 | `attestation-browsers/silabs-finality/evidence/run/summary.json`, `data/silabs/finality/` | `silabs-finality/check.py --crypto`; `silabs/light-client/`, `fixtures/sepolia/`; `tools/recompute/light_client.py` (also the 0.39% duty cycle) |
-| §7.1 | Pixel light client: Helios consensus core, registry storage proofs | `pixel/light-client/`, `pixel/tests/evidence/` | Rust `replay_capture` example (VERIFY.md §3); `run.pixel_consensus` is MISSING for the run |
-| §7.1 | The locked run Pixel refused Bootstrap with a failed membership proof until finality covered its Claim | `data/pixel/helios-gate-v4-run/` (transcript excerpt, not a signed capture) | `tools/verify_data.py`: `pixel.helios-gate-log` |
-| §4.1 (full) | Pixel 9 Pro protected VM runs DICE-measured; its attestation call returns unsupported (-10003) | `data/pixel/pvm-pixel9pro/` | `tools/verify_data.py`: `pixel.pvm-log` |
-| §7.1, App. H | Mac–dstack precursor on Base Sepolia: shared key transferred and recovered after a Mac restart | `attestation-browsers/mac-dstack-transfer/` | `mac-dstack-transfer/check.py --crypto` |
-| §5.2 | NXP: signer key recovered from two captures per board; no NXP certificate | `attestation-browsers/nxp-ele/`, `data/nxp/` | `nxp-ele/check.py --crypto` (recovery is from the same signatures it verifies) |
-| §5.2 | NXP: public-key export tried on both RT1180 boards; no probed key ID returns the report signer | `data/nxp/key-export/` | `tools/verify_data.py`: `nxp.key-export-logs` |
-| §5.3, App. D | STM32U385 token and public chain; STM32H573 measured image, issuer key recovered | `attestation-browsers/stm32u385/`, `stm32h573/`, `data/stm32u3/`, `data/stm32h573/` | `stm32u385/check.py --crypto`, `stm32h573/check.py --crypto` |
-| App. E | GitHub Actions provenance: three runs, DSSE + Rekor, `github-hosted` | `attestation-browsers/github-actions/` | `github-actions/check.py --crypto` |
-| App. I | AI-use figures | `ai-usage/` | `tools/recompute/ai_usage.py` |
-| §7.1 (full version) | Software MEE cost on a Pixel 6a (added after submission; recorded 2026-12-10, not the June figures in the text) | `pixel/mee/`, `data/pixel/mee-bench2/` | `pixel/mee/bench2/summarize.py`; [pixel/mee/README.md](pixel/mee/README.md) |
+[CLAIMS.md](CLAIMS.md) maps each claim of the paper (quote, file and line in
+the paper source, short or full version) to the devices it was captured from,
+its evidence in this repository and the command that checks it, with a status
+for each. It opens with a table of the devices we held. The machine-readable
+form, with a falsification condition per claim, is [claims.json](claims.json);
+`tests/test_claims.py` checks that every path and check id it names exists.
 
 All `attestation-browsers/*` checks run at once with
 `attestation-browsers/verify_all.py` (own venv, own `requirements.txt`; its
@@ -198,9 +184,9 @@ list; that list is part of the result.
   added after submission, with device identifiers and the signing team's name
   removed, in [data/ios/](data/ios/README.md); their browser page is
   [attestation-browsers/ios-app-attest/](attestation-browsers/ios-app-attest/README.md).
-  The Pixel 9 Pro pVM log (§4.1), the MEE benchmark (§7.1), the SiMG301 TLS
-  and token timings (§7.2), and the daemon-side substitution (App. E) have no
-  files here.
+  The Pixel 9 Pro pVM log (§4.1), the MEE benchmark (§7.1) and the SiMG301 TLS
+  and token timings (§7.2) were added after submission as logs and transcript
+  excerpts; the daemon-side substitution (App. E) has no bundle here.
 
 ## Supporting material
 
