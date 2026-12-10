@@ -187,7 +187,10 @@
       "consumer": "check.py --crypto; verify_workload.py (“deviceLocked != true”), which does not verify the chain.",
       "evidence": "executed",
       "sources": [
-        {"source": "verify_workload.py", "quote": "  2. deviceLocked == true and verifiedBootState is Verified/SelfSigned,"}
+        {
+          "source": "verify_workload.py",
+          "quote": "  2. deviceLocked == true and verifiedBootState is Verified/SelfSigned,"
+        }
       ]
     },
     "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationSecurityLevel": {
@@ -249,6 +252,213 @@
           "quote": "The following two root certificates should be used as trust anchors when verifying a key"
         }
       ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationVersion": {
+      "name": "attestationVersion = 300",
+      "authority": "neutral",
+      "authority_label": "schema",
+      "role": "unchecked",
+      "meaning": "KeyMint 3.0 attestation schema: the field layout this certificate follows.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "300 KeyMint version 3.0"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": " The ASN.1 schema version."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/keyMintVersion": {
+      "name": "keyMintVersion = 300",
+      "authority": "neutral",
+      "authority_label": "HAL version",
+      "role": "unchecked",
+      "meaning": "KeyMint HAL 3.0 in StrongBox (Titan M2).",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": " The version of the KeyMint or Keymaster HAL"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/purpose": {
+      "name": "purpose",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "{2, 6} = SIGN, AGREE_KEY, as the loader requests; Run B’s supervisor key has {2, 3} = SIGN, VERIFY.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "keymint-enums.txt",
+          "quote": "SIGN = 2,"
+        },
+        {
+          "source": "keymint-enums.txt",
+          "quote": "AGREE_KEY = 6,"
+        },
+        {
+          "source": "LoaderActivity-ff0613a.java",
+          "quote": "alias, KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_AGREE_KEY)"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/algorithm": {
+      "name": "algorithm = 3 (EC)",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "An elliptic-curve key.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "keymint-enums.txt",
+          "quote": "EC = 3,"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": " value is always RSA or EC ."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/keySize": {
+      "name": "keySize = 256",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "256-bit key.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Corresponds to the Tag::KEY_SIZE authorization tag, which"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/digest": {
+      "name": "digest = {4} (SHA-256)",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "Signatures must use SHA-256.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "keymint-enums.txt",
+          "quote": "SHA_2_256 = 4,"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/ecCurve": {
+      "name": "ecCurve = 1 (P-256)",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "NIST P-256, the curve the on-chain and off-chain signature checks use.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "keymint-enums.txt",
+          "quote": "P_256 = 1,"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/noAuthRequired": {
+      "name": "noAuthRequired",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "The key signs without user authentication (no PIN or biometric per use), so the app can sign unattended.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Corresponds to the Tag::NO_AUTH_REQUIRED authorization tag,"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/osVersion": {
+      "name": "osVersion = 160000",
+      "authority": "neutral",
+      "authority_label": "OS version",
+      "role": "unchecked",
+      "meaning": "Android 16.0.0. Run B (2026-09-20) reports Android 17 (170000) and 202608: the two runs used different GrapheneOS bases.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "The version of the Android operating system associated with the"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/osPatchLevel": {
+      "name": "osPatchLevel = 202605",
+      "authority": "neutral",
+      "authority_label": "patch level",
+      "role": "unchecked",
+      "meaning": "Security patch 2026-05; vendor and boot patch levels 20260505. Run B (2026-09-20) reports Android 17 (170000) and 202608.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "The month and year associated with the security patch that is being used"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootState": {
+      "name": "verifiedBootState = SelfSigned",
+      "authority": "neutral",
+      "authority_label": "boot state",
+      "role": "unchecked",
+      "meaning": "ENUMERATED 1 (yellow): the bootloader verified the image with an owner-enrolled key, not Google’s. The image is named by verifiedBootHash and verifiedBootKey, not by this state.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "root of trust configured by the user"
+        },
+        {
+          "source": "avb-README.txt",
+          "quote": "yellow : If in LOCKED state and the key used for verification was set by the end user."
+        }
+      ]
     }
   },
   "resolve-0": {
@@ -299,7 +509,10 @@
       "consumer": "check.py --crypto: the key’s creationDateTime must precede it; the verify request in the session log follows it by 6 s.",
       "evidence": "executed",
       "sources": [
-        {"source": "SealedBidAuction-cbcb126.sol", "quote": "event Resolved(uint256 indexed id, uint256 winner, uint256 price);"}
+        {
+          "source": "SealedBidAuction-cbcb126.sol",
+          "quote": "event Resolved(uint256 indexed id, uint256 winner, uint256 price);"
+        }
       ]
     },
     "/transaction/to": {
@@ -861,6 +1074,213 @@
         {
           "source": "exposition-pixel.tex",
           "quote": "Google publishes the root certificates as a JSON array"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationVersion": {
+      "name": "attestationVersion = 300",
+      "authority": "neutral",
+      "authority_label": "schema",
+      "role": "unchecked",
+      "meaning": "KeyMint 3.0 attestation schema: the field layout this certificate follows.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "300 KeyMint version 3.0"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": " The ASN.1 schema version."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/keyMintVersion": {
+      "name": "keyMintVersion = 300",
+      "authority": "neutral",
+      "authority_label": "HAL version",
+      "role": "unchecked",
+      "meaning": "KeyMint HAL 3.0 in StrongBox (Titan M2).",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": " The version of the KeyMint or Keymaster HAL"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/purpose": {
+      "name": "purpose",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "{2, 3} = SIGN, VERIFY (the supervisor’s key); Run A’s loader key has {2, 6} = SIGN, AGREE_KEY.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "keymint-enums.txt",
+          "quote": "SIGN = 2,"
+        },
+        {
+          "source": "keymint-enums.txt",
+          "quote": "VERIFY = 3,"
+        },
+        {
+          "source": "SupervisorService.java",
+          "quote": "KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/algorithm": {
+      "name": "algorithm = 3 (EC)",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "An elliptic-curve key.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "keymint-enums.txt",
+          "quote": "EC = 3,"
+        },
+        {
+          "source": "android-attestation.txt",
+          "quote": " value is always RSA or EC ."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/keySize": {
+      "name": "keySize = 256",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "256-bit key.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Corresponds to the Tag::KEY_SIZE authorization tag, which"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/digest": {
+      "name": "digest = {4} (SHA-256)",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "Signatures must use SHA-256.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "keymint-enums.txt",
+          "quote": "SHA_2_256 = 4,"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/ecCurve": {
+      "name": "ecCurve = 1 (P-256)",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "NIST P-256, the curve the on-chain and off-chain signature checks use.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "keymint-enums.txt",
+          "quote": "P_256 = 1,"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/noAuthRequired": {
+      "name": "noAuthRequired",
+      "authority": "neutral",
+      "authority_label": "key property",
+      "role": "unchecked",
+      "meaning": "The key signs without user authentication (no PIN or biometric per use), so the app can sign unattended.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "Corresponds to the Tag::NO_AUTH_REQUIRED authorization tag,"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/osVersion": {
+      "name": "osVersion = 170000",
+      "authority": "neutral",
+      "authority_label": "OS version",
+      "role": "unchecked",
+      "meaning": "Android 17.0.0. Run A reports Android 16 (160000) and 202605: the two runs used different GrapheneOS bases.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "The version of the Android operating system associated with the"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/osPatchLevel": {
+      "name": "osPatchLevel = 202608",
+      "authority": "neutral",
+      "authority_label": "patch level",
+      "role": "unchecked",
+      "meaning": "Security patch 2026-08; vendor and boot patch levels 20260805. Run A reports Android 16 (160000) and 202605.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "The month and year associated with the security patch that is being used"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootState": {
+      "name": "verifiedBootState = SelfSigned",
+      "authority": "neutral",
+      "authority_label": "boot state",
+      "role": "unchecked",
+      "meaning": "ENUMERATED 1 (yellow): the bootloader verified the image with an owner-enrolled key, not Google’s. The image is named by verifiedBootHash and verifiedBootKey, not by this state.",
+      "producer": "StrongBox KeyMint.",
+      "reference": "None.",
+      "consumer": "Not checked by this page’s verifiers.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "root of trust configured by the user"
+        },
+        {
+          "source": "avb-README.txt",
+          "quote": "yellow : If in LOCKED state and the key used for verification was set by the end user."
         }
       ]
     }

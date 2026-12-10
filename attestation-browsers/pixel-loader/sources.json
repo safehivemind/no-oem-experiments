@@ -76,5 +76,11 @@
     "sha256": "5f9cb2d22974c825f85628406c846178f73395f5eb786fa03b4c896d0ca39543",
     "url": "https://developer.android.com/privacy-and-security/security-key-attestation",
     "revision": "developer.android.com \"Verify hardware-backed key pairs with key attestation\", local copy dated 2026-09-03; markup-stripped text"
+  },
+  "keymint-enums.txt": {
+    "origin": "paper/refs/android-docs/keymint-aidl-2026-12-10/{KeyPurpose,Algorithm,Digest,EcCurve,KeyOrigin}.aidl, concatenated with ===== headers",
+    "sha256": "fce5cd3eadee0fbff6dd55549dade62fa4d8bc6ae2c060bc047549f52825a358",
+    "url": "https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/main/security/keymint/aidl/android/hardware/security/keymint/",
+    "revision": "AOSP hardware/interfaces main at 1a56e38edc2f2f6189ef405ee1edce554e15cbc0, fetched 2026-12-10"
   }
 }

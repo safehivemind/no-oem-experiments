@@ -98,6 +98,12 @@ def check_dcap(obj, raw):
         raise ValueError('Decoded signature data differs from raw bytes')
     if raw[end:] != bytes(70):
         raise ValueError('Expected the archived 70-byte zero suffix')
+    qe = raw[770:1154]
+    if (qe[:16].hex(), qe[64:96].hex(), qe[128:160].hex(), qe[256:258], qe[258:260], raw[1218:1220]) != (
+            '05050a0a05ff00020000000000000000', 'e5a3a7b5d830c2953b98534c6c59a3a34fdc34e933f7f5898f0a85cf08846bca',
+            'dc9e2a7c6f948f17474e34a7fc43ed030f7c1563f1babddf6340c82e0e54a8c5', b'\x02\x00', b'\x06\x00', b'\x20\x00') \
+            or auth['qe_report_data']['qe_report'] != qe.hex() or qe[320:384] != hashlib.sha256(raw[700:764] + raw[1220:1252]).digest() + bytes(32):
+        raise ValueError('QE report fields or report data (SHA-256 of attestation key and QE authentication data) differ')
 
 
 def read(root, key):
@@ -123,7 +129,7 @@ def validate(root):
         if objs[key]['tree'] != json_tree(json.loads(read(root, name))):
             raise ValueError('Displayed tree differs from its decoder output: ' + key)
     summary['record'] = 'pass: quote, boot digests, compose document and RTMR3 events re-derived from ' + RECORD
-    summary['dcap_decode_vs_raw'] = 'pass: header, 15 TD report fields, signature, key and certification body'
+    summary['dcap_decode_vs_raw'] = 'pass: header, 15 TD report fields, signature, key and certification body; QE report CPUSVN, MRENCLAVE, MRSIGNER, ISV ProdID 2, ISV SVN 6, report data = SHA-256(attestation key ‖ QE authentication data)'
     summary['rtmr3_replay'] = f'pass: {len(rows)} event digests replay to the signed RTMR3; compose.json SHA-256 = compose-hash payload'
     return model, summary
 

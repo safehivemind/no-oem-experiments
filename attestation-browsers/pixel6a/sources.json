@@ -76,5 +76,11 @@
     "sha256": "5954ff0d2a93671261ca5339af6f023253c2896cea0c6afe5f7a6b2cccd27146",
     "url": null,
     "revision": "repository file, commit 841a05e: getprop and ls on the locked phone after the v4 sideload, 2026-08-31 15:09:27 local"
+  },
+  "keymint-enums.txt": {
+    "origin": "paper/refs/android-docs/keymint-aidl-2026-12-10/{KeyPurpose,Algorithm,Digest,EcCurve,KeyOrigin}.aidl, concatenated with ===== headers",
+    "sha256": "fce5cd3eadee0fbff6dd55549dade62fa4d8bc6ae2c060bc047549f52825a358",
+    "url": "https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/main/security/keymint/aidl/android/hardware/security/keymint/",
+    "revision": "AOSP hardware/interfaces main at 1a56e38edc2f2f6189ef405ee1edce554e15cbc0, fetched 2026-12-10"
   }
 }

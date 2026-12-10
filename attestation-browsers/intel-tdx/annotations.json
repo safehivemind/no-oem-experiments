@@ -32,24 +32,32 @@
         {
           "source": "qvl-verify.rs",
           "quote": "if quote.header.attestation_key_type != ATTESTATION_KEY_TYPE_ECDSA256_WITH_P256_CURVE"
+        },
+        {
+          "source": "quote-layout.txt",
+          "quote": "2 (ECDSA-256-with-P-256 curve)"
         }
       ],
       "evidence_note": "check.py parses the header and compares every decoded field with the raw quote bytes."
     },
     "/header/tee_type": {
-      "name": "Quote format",
+      "name": "TEE type",
       "authority": "neutral",
       "authority_label": "quote spec",
       "role": "compared",
-      "meaning": "The pinned quote verifier accepts supported versions and requires ECDSA P-256.",
+      "meaning": "129 = 0x00000081: TDX (0x00000000 would be SGX).",
       "producer": "Quote envelope · Quoting enclave",
-      "reference": "The verifier predicate quoted below.",
-      "consumer": "DCAP quote parser (dcap-qvl quote parser)",
+      "reference": "Intel’s quote layout, Appendix A.3.1.",
+      "consumer": "check.py requires 129; the pinned QVL’s header check (quoted) covers version and key type only.",
       "evidence": "executed",
       "sources": [
         {
-          "source": "qvl-verify.rs",
-          "quote": "if quote.header.attestation_key_type != ATTESTATION_KEY_TYPE_ECDSA256_WITH_P256_CURVE"
+          "source": "quote-layout.txt",
+          "quote": "0x00000081: TDX"
+        },
+        {
+          "source": "quote-layout.txt",
+          "quote": "TEE for this Attestation"
         }
       ],
       "evidence_note": "check.py parses the header and compares every decoded field with the raw quote bytes."
@@ -450,6 +458,122 @@
         }
       ],
       "authority_note": "Intel signs the PCK CRLs, QE identity and TCBInfo; dstack fetches it with the other collateral for each verification and keeps none of it. At the pinned dcap-qvl 0.3.0 the source is Intel PCS (api.trustedservices.intel.com) when pccs_url and PCCS_URL are unset. No collateral for this capture was retained."
+    },
+    "/header/qe_svn": {
+      "name": "qe_svn (reserved in TDX v4)",
+      "authority": "neutral",
+      "authority_label": "reserved",
+      "role": "unchecked",
+      "meaning": "0. The decoder uses the SGX quote names for header bytes 8–11; Intel’s TDX v4 header lists those four bytes as two RESERVED fields that are zero. The quoting enclave’s SVN is in the QE report (ISV SVN 6) and the PCE SVN in the PCK certificate (13).",
+      "producer": "Quoting enclave.",
+      "reference": "Zero, per Appendix A.3.1.",
+      "consumer": "check.py compares the decoded value with the raw bytes; no verifier uses it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "quote-layout.txt",
+          "quote": "RESERVED            2               Byte Array       Zero"
+        }
+      ],
+      "links": [
+        {
+          "label": "QE report",
+          "object": "quote",
+          "path": "/auth_data/V4/qe_report_data/qe_report"
+        }
+      ]
+    },
+    "/header/pce_svn": {
+      "name": "pce_svn (reserved in TDX v4)",
+      "authority": "neutral",
+      "authority_label": "reserved",
+      "role": "unchecked",
+      "meaning": "0. The decoder uses the SGX quote names for header bytes 8–11; Intel’s TDX v4 header lists those four bytes as two RESERVED fields that are zero. The quoting enclave’s SVN is in the QE report (ISV SVN 6) and the PCE SVN in the PCK certificate (13).",
+      "producer": "Quoting enclave.",
+      "reference": "Zero, per Appendix A.3.1.",
+      "consumer": "check.py compares the decoded value with the raw bytes; no verifier uses it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "quote-layout.txt",
+          "quote": "RESERVED            2               Byte Array       Zero"
+        }
+      ],
+      "links": [
+        {
+          "label": "QE report",
+          "object": "quote",
+          "path": "/auth_data/V4/qe_report_data/qe_report"
+        }
+      ]
+    },
+    "/auth_data/V4/qe_report_data/qe_report": {
+      "name": "QE report (SGX report of the quoting enclave)",
+      "authority": "manufacturer",
+      "authority_label": "Intel PCK (not checked here)",
+      "role": "unchecked",
+      "meaning": "384-byte enclave report body. Decoded by check.py at Appendix A.3.10 offsets: CPU SVN 05050a0a05ff0002 0000000000000000, MRENCLAVE e5a3a7b5…6bca, MRSIGNER dc9e2a7c…a8c5, ISV ProdID 2, ISV SVN 6. Its report data is SHA-256(attestation key ‖ QE authentication data) followed by 32 zero bytes, which check.py recomputes: this is what ties the quote’s P-256 key to the quoting enclave. Intel notes that CPUSVN and ISVSVN here may be older than the loaded QE.",
+      "producer": "The TD quoting enclave, certified by the PCE.",
+      "reference": "The PCK signature below, then Intel’s QE identity (MRSIGNER, ISV SVN) from collateral.",
+      "consumer": "The pinned QVL verifies the PCK signature and the report-data hash; this page executes only the hash.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "qe-report-layout.txt",
+          "quote": "SGX Report of the Quoting Enclave that"
+        },
+        {
+          "source": "qe-report-layout.txt",
+          "quote": "ISV SVN              2              Integer            Security Version of the enclave."
+        },
+        {
+          "source": "qe-report-layout.txt",
+          "quote": "CPUSVN and ISVSVN in this field may be"
+        },
+        {
+          "source": "qvl-verify.rs",
+          "quote": "if qe_hash.as_ref() != &qe_report.report_data[0..32] {"
+        }
+      ],
+      "evidence_note": "Executed: field offsets and the report-data hash (check.py baseline). Not executed: the PCK signature, the QE identity comparison."
+    },
+    "/auth_data/V4/qe_report_data/qe_report_signature": {
+      "name": "QE report signature (PCK)",
+      "authority": "manufacturer",
+      "authority_label": "Intel PCK (not checked here)",
+      "role": "unchecked",
+      "meaning": "ECDSA P-256 signature over the QE report by the platform’s Provisioning Certification Key, whose certificate is in the nested chain.",
+      "producer": "The PCE, with the PCK.",
+      "reference": "The PCK leaf certificate, chained to Intel’s root.",
+      "consumer": "The pinned QVL (quoted); not executed on this page.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "qe-report-layout.txt",
+          "quote": "ECDSA signature over the QE Report"
+        },
+        {
+          "source": "qvl-verify.rs",
+          "quote": "Rsa signature is invalid for qe_report in quote"
+        }
+      ]
+    },
+    "/auth_data/V4/qe_report_data/qe_auth_data": {
+      "name": "QE authentication data",
+      "authority": "neutral",
+      "authority_label": "QE-chosen",
+      "role": "authenticated",
+      "meaning": "32 bytes 00 01 02 … 1f, chosen by the quoting enclave and hashed into the QE report’s report data with the attestation key.",
+      "producer": "The quoting enclave.",
+      "reference": "Covered by the QE report data hash.",
+      "consumer": "check.py recomputes the hash; the QVL does the same.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "qe-report-layout.txt",
+          "quote": "Variable-length data chosen by the"
+        }
+      ]
     }
   },
   "events": {

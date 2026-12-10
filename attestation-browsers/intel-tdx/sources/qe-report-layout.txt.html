@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>qe-report-layout.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="qe-report-layout.txt">raw file</a></p><h1>qe-report-layout.txt</h1><p>Intel TDX DCAP Quoting Library API, Rev 0.9, May 2025; Appendix A.3.10-A.3.11 excerpt of a text extraction</p><p><a href="https://download.01.org/intel-sgx/latest/dcap-latest/linux/docs/Intel_TDX_DCAP_Quoting_Library_API.pdf">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> A.3.10. Enclave Report Body</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a>  Name                  Size (bytes)   Type               Description</span>
+<span id="L4"><a href="#L4">    4</a>  CPU SVN               16             Byte Array         Security Version of HW components in the</span>
+<span id="L5"><a href="#L5">    5</a>                                                          TDX TCB (raw value).</span>
+<span id="L6"><a href="#L6">    6</a>  MISCSELECT            4              Integer            SSA Frame extended feature set.</span>
+<span id="L7"><a href="#L7">    7</a>                                                          Reports what SECS.MISCSELECT settings are</span>
+<span id="L8"><a href="#L8">    8</a>                                                          used in the enclave. You can limit the allowed</span>
+<span id="L9"><a href="#L9">    9</a>                                                          MISCSELECT settings in the sigstruct using</span>
+<span id="L10"><a href="#L10">   10</a>                                                          MISCSELECT/MISCMASK.</span>
+<span id="L11"><a href="#L11">   11</a>  Reserved              28             Byte Array         Reserved field.</span>
+<span id="L12"><a href="#L12">   12</a>                                                          Set of flags describing attributes of the</span>
+<span id="L13"><a href="#L13">   13</a>  Attributes            16             Byte Array</span>
+<span id="L14"><a href="#L14">   14</a>                                                          enclave.</span>
+<span id="L15"><a href="#L15">   15</a>                                                          The ISV can limit what SECS.ATTRIBUTES can</span>
+<span id="L16"><a href="#L16">   16</a>                                                          be used when loading the enclave through</span>
+<span id="L17"><a href="#L17">   17</a>                                                          parameters to the SGX Signtool. The Signtool</span>
+<span id="L18"><a href="#L18">   18</a>                                                          will produce a SIGSTRUCT with ATTRIBUTES</span>
+<span id="L19"><a href="#L19">   19</a>                                                          and ATTRIBUTESMASK which determine</span>
+<span id="L20"><a href="#L20">   20</a>                                                          allowed ATTRIBUTES.</span>
+<span id="L21"><a href="#L21">   21</a>                                                          For each set bit in the SIGSTRUCT’s</span>
+<span id="L22"><a href="#L22">   22</a>                                                          ATTRIBUTESMASK, the corresponding bit in</span>
+<span id="L23"><a href="#L23">   23</a>                                                          the SECS.ATTRIBUTES must match the same</span>
+<span id="L24"><a href="#L24">   24</a>                                                          bit in SIGSTRUCT.ATTRIBUTES.</span>
+<span id="L25"><a href="#L25">   25</a>  MRENCLAVE             32             Byte Array         Hash of enclave measurement.</span>
+<span id="L26"><a href="#L26">   26</a>  Reserved              32             Byte Array         Reserved field.</span>
+<span id="L27"><a href="#L27">   27</a>  MRSIGNER              32             Byte Array         Hash of the key used to sign the enclave.</span>
+<span id="L28"><a href="#L28">   28</a>  Reserved              96             Byte Array         Reserved field.</span>
+<span id="L29"><a href="#L29">   29</a>  ISV ProdID            2              Integer            Enclave Product ID.</span>
+<span id="L30"><a href="#L30">   30</a>                                                          The ISV should configure a unique ISVProdID</span>
+<span id="L31"><a href="#L31">   31</a>                                                          for each product that the same enclave</span>
+<span id="L32"><a href="#L32">   32</a>                                                          signing key. Enclaves that use the same</span>
+<span id="L33"><a href="#L33">   33</a>                                                          enclave signing key will share the same</span>
+<span id="L34"><a href="#L34">   34</a> </span>
+<span id="L35"><a href="#L35">   35</a>               Intel® Trust Domain Extensions Data Center Attestation Primitives (Intel® TDX</span>
+<span id="L36"><a href="#L36">   36</a>                  DCAP): Quote Generation Library and Quote Verification Library</span>
+<span id="L37"><a href="#L37">   37</a>                                                 - 43 -</span>
+<span id="L38"><a href="#L38">   38</a> </span>
+<span id="L39"><a href="#L39">   39</a>                                                         MRSIGNER. If these enclaves don’t want to</span>
+<span id="L40"><a href="#L40">   40</a>                                                         share sealing keys, they should have unique</span>
+<span id="L41"><a href="#L41">   41</a>                                                         ISVProdIDs.</span>
+<span id="L42"><a href="#L42">   42</a>  ISV SVN              2              Integer            Security Version of the enclave.</span>
+<span id="L43"><a href="#L43">   43</a>  Reserved             60             Byte Array         Reserved field.</span>
+<span id="L44"><a href="#L44">   44</a>  Report Data          64             Byte Array         Additional report data.</span>
+<span id="L45"><a href="#L45">   45</a>                                                         The enclave is free to provide 64 bytes of</span>
+<span id="L46"><a href="#L46">   46</a>                                                         custom data to the report. For instance, this</span>
+<span id="L47"><a href="#L47">   47</a>                                                         space can be used to hold a nonce, a public</span>
+<span id="L48"><a href="#L48">   48</a>                                                         key, or a hash of a larger block of data.</span>
+<span id="L49"><a href="#L49">   49</a>                                                         Note that the signature of the report covers</span>
+<span id="L50"><a href="#L50">   50</a>                                                         the report data field. As a result, the integrity</span>
+<span id="L51"><a href="#L51">   51</a>                                                         is protected with a key rooted in an Intel CA.</span>
+<span id="L52"><a href="#L52">   52</a> </span>
+<span id="L53"><a href="#L53">   53</a> A.3.11. QE Report Certification Data</span>
+<span id="L54"><a href="#L54">   54</a> </span>
+<span id="L55"><a href="#L55">   55</a>  Name                 Size (bytes)   Type                    Description</span>
+<span id="L56"><a href="#L56">   56</a>  QE Report            384            Enclave Report          SGX Report of the Quoting Enclave that</span>
+<span id="L57"><a href="#L57">   57</a>                                      Body                    generated an Attestation Key.</span>
+<span id="L58"><a href="#L58">   58</a>                                                              • Report Data: SHA256(ECDSA</span>
+<span id="L59"><a href="#L59">   59</a>                                                                 Attestation Key || QE Authentication</span>
+<span id="L60"><a href="#L60">   60</a>                                                                 Data) || 32-0x00’s</span>
+<span id="L61"><a href="#L61">   61</a> </span>
+<span id="L62"><a href="#L62">   62</a>                                                              Note: The ‘QE Report’ field in the Quote</span>
+<span id="L63"><a href="#L63">   63</a>                                                              structure is the value of the QE Report</span>
+<span id="L64"><a href="#L64">   64</a>                                                              when the PCE certifies it. The Attestation</span>
+<span id="L65"><a href="#L65">   65</a>                                                              Key certification step may happen</span>
+<span id="L66"><a href="#L66">   66</a>                                                              before generating a Quote. Therefore,</span>
+<span id="L67"><a href="#L67">   67</a>                                                              CPUSVN and ISVSVN in this field may be</span>
+<span id="L68"><a href="#L68">   68</a>                                                              older than the currently loaded QE.</span>
+<span id="L69"><a href="#L69">   69</a>  QE Report            64             ECDSA P-256             ECDSA signature over the QE Report</span>
+<span id="L70"><a href="#L70">   70</a>  Signature                           Signature               calculated using the Provisioning</span>
+<span id="L71"><a href="#L71">   71</a>                                                              Certification Key (PCK).</span>
+<span id="L72"><a href="#L72">   72</a>  QE Authentication    Variable       QE Authentication       Variable-length data chosen by the</span>
+<span id="L73"><a href="#L73">   73</a>  Data                                Data                    Quoting Enclave and signed by the</span>
+<span id="L74"><a href="#L74">   74</a>                                                              Provisioning Certification Key (as a part</span>
+<span id="L75"><a href="#L75">   75</a>                                                              of the Report Data in the QE Report). It</span>
+<span id="L76"><a href="#L76">   76</a>                                                              can be used by the QE to add additional</span>
+<span id="L77"><a href="#L77">   77</a>                                                              context to the Attestation Key utilized by</span>
+<span id="L78"><a href="#L78">   78</a>                                                              the QE. For example, the authentication</span>
+<span id="L79"><a href="#L79">   79</a>                                                              data may indicate the customer,</span>
+<span id="L80"><a href="#L80">   80</a>                                                              geography, network, or anything</span>
+<span id="L81"><a href="#L81">   81</a>                                                              pertinent to the identity of the QE.</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a> </span>
+<span id="L84"><a href="#L84">   84</a>              Intel® Trust Domain Extensions Data Center Attestation Primitives (Intel® TDX</span>
+<span id="L85"><a href="#L85">   85</a>                 DCAP): Quote Generation Library and Quote Verification Library</span>
+<span id="L86"><a href="#L86">   86</a>                                                - 44 -</span>
+<span id="L87"><a href="#L87">   87</a> </span>
+<span id="L88"><a href="#L88">   88</a>                                                                 Size should be set to 0 if there is no</span>
+<span id="L89"><a href="#L89">   89</a>                                                                 additional data.</span>
+<span id="L90"><a href="#L90">   90</a>  QE Certification         Variable        QE Certification      Data required to verify the QE Report</span>
+<span id="L91"><a href="#L91">   91</a>  Data                                     Data – Version 4      Signature.</span>
+<span id="L92"><a href="#L92">   92</a> </span></pre>
