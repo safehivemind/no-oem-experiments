@@ -71,7 +71,7 @@ h1{font-size:clamp(2.1rem,4vw,3.3rem);font-weight:400;letter-spacing:-.045em;lin
 (() => {
 'use strict';
 const M=JSON.parse(document.getElementById('model').textContent), root=document.getElementById('content');
-const AUTH={manufacturer:'Manufacturer authority',reconstructed:'Reconstructed software',application:'Application / owner policy',provider:'Provider claim',neutral:'Format, binding, or no separate reference'};
+const AUTH={manufacturer:'Endorsement (manufacturer)',reconstructed:'Reference value (reconstructed software)',application:'Policy (application / owner)',provider:'Provider claim',neutral:'Format, binding, or no separate reference'};
 const ROLE={anchor:'Trust anchor',compared:'Compared with a reference',authenticated:'Authenticated; no separate acceptance comparison',unchecked:'Not checked in this path'};
 const EVID={observed:'Observed bytes','executed':'Locally executed check','source-level':'Source-level behavior',documented:'Documented property',unresolved:'Unresolved boundary'};
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=String(x);return e}
@@ -88,7 +88,7 @@ const F=M.figure;{const fig=el('figure','paper-figure'),frame=el('div','figure-f
  const cap=el('figcaption');add(cap,el('strong','','Figure '+F.number+' · '+F.title),el('span','',F.caption),el('p','figure-correspondence',F.correspondence));const links=el('div','figure-links');add(links,link('Full-size figure ↗',F.src),el('span','',F.manuscript));cap.append(links);add(fig,frame,cap);root.append(fig)}
 for(const s of M.scope||[]){const a=el('aside','scope');add(a,el('span','label',s.label),el('p','',s.text));root.append(a)}
 if(M.related?.length){const a=el('aside','related');a.append(el('span','label','Related pages'));M.related.forEach(r=>{const p=el('p');add(p,link(r.label,r.path),document.createTextNode(' — '+r.text));a.append(p)});root.append(a)}
-const legend=el('div','legend');legend.append(el('span','legend-heading','Row color: where the expected reference or authority for that field comes from. Tag: how the inspected verification path uses it. Neither is a live verdict.'));
+const legend=el('div','legend');legend.append(el('span','legend-heading','Row color: where the endorsement, reference value or policy for that field comes from (RATS terms, RFC 9334). Tag: how the inspected verification path uses it. Neither is a live verdict.'));
 Object.entries(AUTH).forEach(([k,v])=>legend.append(el('span','badge auth-'+k,v)));Object.keys(ROLE).forEach(k=>legend.append(el('span','role',k)));root.append(legend);
 if(M.routes?.length){const r=el('div','routes');M.routes.forEach(x=>{const d=el('div','route auth-'+x.authority);add(d,el('strong','',x.label),el('p','',x.text));r.append(d)});root.append(r)}
 const views={},narrow=matchMedia('(max-width:800px)'),jump=el('button','jump');jump.type='button';jump.hidden=true;let active=null;
@@ -125,10 +125,10 @@ function renderObject(o){
   add(insp,back,el('span','label',a?'Field annotation':'Decoder field'),h,el('div','path',o.id+' · '+(path||'/')));
   if(n&&!Array.isArray(n.c))insp.append(el('div','value',n.v));
   if(!a){insp.append(el('p','','Preserved from the decoder output. This page makes no field-specific claim about it.'));return}
-  insp.append(el('div','label','Expected authority / reference'));add(insp,badge(a,true),role(a,true));
+  insp.append(el('div','label','Endorsement, reference value or policy'));add(insp,badge(a,true),role(a,true));
   fact(insp,'Reported value and meaning',a.meaning);fact(insp,'Produced by',a.producer);fact(insp,'Operation: inputs → output',a.operation);
-  fact(insp,'Expected reference or predicate',a.reference);fact(insp,'Used by / enforcement',a.consumer);fact(insp,'Authority and access',a.authority_note);
-  fact(insp,'Evidence status',EVID[a.evidence]+(a.evidence_note?' — '+a.evidence_note:''));
+  fact(insp,'Reference value or predicate',a.reference);fact(insp,'Used by / enforcement',a.consumer);fact(insp,'Authority and access',a.authority_note);
+  fact(insp,'Check status',EVID[a.evidence]+(a.evidence_note?' — '+a.evidence_note:''));
   for(const s of a.sources){const q=el('blockquote','doc-quote');add(q,el('p','','“'+s.quote+'”'),el('span','locator',s.locator+' · '+s.revision),link('Pinned excerpt ↗',s.local),s.url?link('Original ↗',s.url):el('span','source-link','No public URL; origin: '+s.origin));insp.append(q)}
   for(const l of a.links||[]){const target=M.objects.find(x=>x.id===l.object);const j=link(l.label+' ↓','#obj-'+l.object);j.classList.add('relation');j.addEventListener('click',e=>{e.preventDefault();selectIn(l.object,l.path??target.select,true)});insp.append(j)}
  }

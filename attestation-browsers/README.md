@@ -19,8 +19,8 @@ name the missing input. A diagram of a path is not a captured sample of it.
 1. The paper figure at the top locates the path in the manuscript; an outlined
    panel and the text under the caption qualify the match.
 2. The decoded object is on the left. Select a field or nested event to see, on
-   the right, its meaning, producer, expected reference, enforcing consumer and
-   pinned source excerpt. On a phone, "Read annotation ↓" jumps to the note and
+   the right, its meaning, producer, reference value or predicate, enforcing
+   consumer, check status and pinned source excerpt. On a phone, "Read annotation ↓" jumps to the note and
    "↑ Back to selected field" returns. Expand folded bytes or open the raw file
    when the exact value matters.
 3. Related objects (certificates, images, event logs, assertions, receipts,
@@ -31,16 +31,22 @@ name the missing input. A diagram of a path is not a captured sample of it.
    page was first built, which are source-level only, the negative controls, and
    the remaining gaps.
 
-Row color describes **where an expected value or authority comes from**:
-purple is manufacturer endorsement, green is a software-derived expected
-reference (the note says whether it is recomputed here), amber is application
-or owner policy, blue is a provider claim, and grey is a structural rule,
-binding, or field with no separate reference. The small text badge gives the
+Row color describes **where an expected value or authority comes from**, in
+the RATS terms the paper uses (RFC 9334): purple is a manufacturer
+endorsement, green is a reference value derived from software (the note says
+whether it is recomputed here), amber is application or owner policy, blue
+is a provider claim, and grey is a structural rule, binding, or field with no
+separate reference. The small text badge gives the
 field's role in the inspected verification path (`trust anchor`, `compared`,
 `authenticated`, `unchecked`). Neither color nor badge says this archived sample
 passes a present-day policy. A manufacturer-signed report can contain a
 measurement whose expected value comes from software, and a valid signature does
 not supply a missing manufacturer-to-key binding.
+
+"Check status" says how a note's statement was established: observed bytes,
+a check that `check.py` executes, source-level behaviour, a documented
+property, or an unresolved boundary. It is unrelated to RATS evidence, which on
+these pages is the decoded object itself.
 
 ## Layout
 
