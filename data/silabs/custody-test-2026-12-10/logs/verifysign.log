@@ -1,0 +1,6 @@
+If the configuration flag SECURE_BOOT_VERIFY_CERTIFICATE is set or a device has previously seen certificate based signing, it will not accept direct signing.
+Successfully verified application signature.
+DONE
+If the configuration flag SECURE_BOOT_VERIFY_CERTIFICATE is set or a device has previously seen certificate based signing, it will not accept direct signing.
+Successfully verified application signature.
+DONE

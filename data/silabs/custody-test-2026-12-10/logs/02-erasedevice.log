@@ -1,0 +1,7 @@
+Thu Dec 10 08:42:53 PM UTC 2026
+Successfully erased device
+DONE
+Thu Dec 10 08:43:12 PM UTC 2026
+nvm3 len=40960 sha256=5acd2700bacfed75f41c8f0df2dd7e9f11b3a214677ce2ef525a369c151e60da all_ff=True nonff_bytes=0
+ERROR: DCI command failed due to: Invalid command
+DONE

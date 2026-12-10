@@ -13,7 +13,7 @@ Every value below is read from the file named in the last column; a blank cell m
 | Google Pixel phones, earlier captures (challenges name a Pixel 6 and a Pixel 6a; stock green, GrapheneOS yellow and orange) |  |  | Android 16, patch levels 2025-07 to 2026-06 per KeyDescription; units are not distinguished in the evidence | 2026-05-20, 2026-07-12 | `data/pixel/certificates/` | `data/pixel/certificates/` (KeyDescription osVersion/osPatchLevel per chain (decoded)) |
 | Google Pixel 6a, MEE benchmark | bluejay |  | stock Android 16, google/bluejay/bluejay:16/CP1A.260305.018/14887507:user/release-keys | 2026-12-10 | `data/pixel/mee-bench2/` | `data/pixel/mee-bench2/2026-12-10-pixel6a/env.txt` (lines 2-3: ro.product.device, ro.build.fingerprint) |
 | Google Pixel 9 Pro | caiman |  | Android 16, flash.locked = 1, verifiedbootstate = green; host build not recorded | 2026-06-02 | `data/pixel/pvm-pixel9pro/` | `data/pixel/pvm-pixel9pro/transcript-excerpt.json` (line 18: getprop output) |
-| Silicon Labs SiXG301 Explorer Kit (BRD2719A, README) | SiMG301M104LIL | die revision B0 | SE firmware 3.3.2 (token PRoT version 30030302), SE ROM 5.3; lifecycle 0x4001 (June, 22 Sept) and 0x3001 (run) | 2026-06-12, 2026-08-09, 2026-09-22, 2026-09-24 | `data/silabs/` `attestation-browsers/silabs-simg301/` `attestation-browsers/silabs-finality/` | `data/silabs/identity/device-info.txt` (lines 1-2); `data/silabs/identity/security-status.txt` (lines 1-2); `attestation-browsers/silabs-simg301/decoded/psa-iat.diag.txt` (line 12: lifecycle 16385; line 18: PRoT version "30030302"); `data/run/silabs-measured-pins-v4.json` (line 6: "lifecycle": 12289); `attestation-browsers/silabs-simg301/README.md` (line 20: board) |
+| Silicon Labs SiXG301 Explorer Kit (BRD2719A, README) | SiMG301M104LIL | die revision B0 | SE firmware 3.3.2 (token PRoT version 30030302), SE ROM 5.3; lifecycle 0x4001 (June, 22 Sept, 10 Dec) and 0x3001 (run) | 2026-06-12, 2026-08-09, 2026-09-22, 2026-09-24, 2026-12-10 | `data/silabs/` `attestation-browsers/silabs-simg301/` `attestation-browsers/silabs-finality/` | `data/silabs/identity/device-info.txt` (lines 1-2); `data/silabs/identity/security-status.txt` (lines 1-2); `attestation-browsers/silabs-simg301/decoded/psa-iat.diag.txt` (line 12: lifecycle 16385; line 18: PRoT version "30030302"); `data/run/silabs-measured-pins-v4.json` (line 6: "lifecycle": 12289); `attestation-browsers/silabs-simg301/README.md` (line 20: board) |
 | NXP MIMXRT1180-EVK (RT1189) | i.MX RT1189 | soc_id 0x1180, soc_rev 0xC000 | ELE FWVER 9010010 | 2026-05-17, 2026-09-24 | `data/nxp/evk/` `data/nxp/key-export/` | `attestation-browsers/nxp-ele/decoded/rt1189.txt` (lines 6-7); `data/nxp/key-export/evk-pubexp.log` (line 33); `attestation-browsers/nxp-ele/README.md` (line 33: board, date) |
 | NXP FRDM-IMXRT1186 | i.MX RT1186 | soc_id 0x1180, soc_rev 0xC000 (report bytes 4-7) | ELE FWVER 9010010 | 2026-09-13, 2026-09-24 | `data/nxp/frdm-rt1186/` `data/nxp/key-export/` | `data/nxp/frdm-rt1186/a.hex` (bytes 4-7); `data/nxp/key-export/frdm-pubexp.log` (line 33); `attestation-browsers/nxp-ele/README.md` (line 34: board, date) |
 | NXP FRDM-IMX93 | i.MX 93 | soc_id 0x9300, soc_rev 0xA100 (README: rev A1) | ELE sha_fw = firmware container record (no version number in the report) | 2026-08-26 | `data/nxp/imx93/` | `attestation-browsers/nxp-ele/decoded/imx93.txt` (lines 6-7); `attestation-browsers/nxp-ele/README.md` (line 32) |
@@ -26,12 +26,12 @@ Every value below is read from the file named in the last column; a blank cell m
 | SGX server (host not recorded), Gramine demo |  | FMSPC 00906EA10000 | quote v3, ECDSA P-256; PCK certificate notBefore 2023-11-10 | 2024-08 | `data/sgx/gramine-rsademo-2024/` | `data/sgx/gramine-rsademo-2024/quote.hex` (embedded PCK leaf certificate: notBefore 2023-11-10 17:17:04 UTC); `data/index.json` (data/sgx/gramine-rsademo-2024/* origin and scope) |
 | GitHub Actions organization larger runners (Team plan), ordinary hosted pool as baseline |  |  | GitHub ubuntu-latest / ubuntu-24.04 images, custom images shimB and the daemon variant | 2026-08-20, 2026-08-21, 2026-08-23 | `attestation-browsers/github-actions/` | `attestation-browsers/github-actions/README.md` (lines 4, 31-37: runs, plan, dates) |
 
-## 43 of 128 claims are checked by a script; 6 rest on observations with no file here
+## 43 of 129 claims are checked by a script; 6 rest on observations with no file here
 
 | Status | Claims | Meaning |
 |---|---|---|
 | checked-by-script | 43 | a committed script, run for this ledger on 2026-12-10, verifies the stated value against device-signed evidence or the SHA-256-pinned RPC tape of the run (tape consistency, not canonical inclusion) |
-| recorded-log | 26 | retained host-side logs, transcript excerpts, result tables, build notes or source code show the value; a script may parse or recompute them, but nothing device-signed or hash-pinned to the chain authenticates the observation |
+| recorded-log | 27 | retained host-side logs, transcript excerpts, result tables, build notes or source code show the value; a script may parse or recompute them, but nothing device-signed or hash-pinned to the chain authenticates the observation |
 | documentation-cited | 42 | rests on the cited vendor or third-party documents |
 | reported-without-artifact | 6 | an observation with no retained file in this repository |
 | argued-only | 11 | design, proposal or limitation; nothing was run |
@@ -40,7 +40,7 @@ Every value below is read from the file named in the last column; a blank cell m
 |---|---|---|
 | device | 43 | captured from a device or instance we held (devices[]) |
 | documentation | 38 | vendor documentation (references{}) |
-| both | 27 | a device capture read against vendor documentation |
+| both | 28 | a device capture read against vendor documentation |
 | none | 20 | neither (a design statement or a count over our own records) |
 
 Check commands run from the repository root in the venvs of README.md (`tools/requirements-verify.txt`, `tools/requirements-data.txt`, `attestation-browsers/requirements.txt`). `verify.py` exits 2 (INCOMPLETE) and `verify_data.py` exits 2 (PARTIAL) by design; read the named check lines.
@@ -300,5 +300,6 @@ Check commands run from the repository root in the venvs of README.md (`tools/re
 | SA1 | full: `sections/appendix-faucet-design.tex:158-159` | In the run the Pixel, SiMG301, and dstack members each signed with the same overall key | checked-by-script | device: pixel6a-run, simg301, tdx-phala | `python3 tools/verify.py` (`run.archive.graffiti[*]_overall_commitment`, `run.archive.graffiti[*]_signatures`) |
 | SA2 | full: `sections/appendix-faucet-design.tex:179-180`<br>full: `sections/appendix-faucet-design.tex:174` | The chip source in the artifact instead stores them as persistent keys wrapped by the Secure Engine | recorded-log | none | `silabs/rpc-client/fw/scope_custody_v1.c`, `contracts/application/DemoV1.sol` |
 | SA3 | full: `sections/appendix-faucet-design.tex:124`<br>short: `sections/no-oem-framework.tex:81-82` | one broken device exposes its family | argued-only | none | — |
+| SA4 | full: `sections/appendix-faucet-design.tex:181-185`<br>full: `sections/appendix-faucet-design.tex:185-187` | On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different … | recorded-log | both: simg301 · silabs-an1504 | `python3 tools/verify_data.py` (`silabs.custody-test`) |
 
 Falsification conditions, notes and full evidence lists are in claims.json.

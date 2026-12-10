@@ -1,0 +1,13 @@
+== writer
+01013b88 t import_seed
+01017c28 T psa_destroy_key
+01017d34 T psa_export_key
+01017eb2 T psa_generate_random
+01017d7c T psa_import_key
+01017e96 T psa_mac_compute
+01013fb8 T read_keys
+01013c04 t write_key
+== reader
+010173e2 T psa_export_key
+01017452 T psa_mac_compute
+01013bf8 T read_keys

@@ -221,9 +221,30 @@ def silabs_zktls_bench(root):
     return f'Transcript excerpt of host-timed bench rows: t_handshake (chip NET_OPEN, host TCP connect, to the chip\'s first TLS byte; not a full TLS handshake) {min(hs):.3f}-{max(hs):.3f} s; t_attest (response end to token) {min(att):.3f}-{max(att):.3f} s'
 
 
+def silabs_custody_test(root):
+    p=root/'data/silabs/custody-test-2026-12-10/logs';se=cert(root/'data/silabs/identity/se.pem').public_key()
+    arot={}
+    for n in ['04-writer-IW','07-reader-IVR']:
+        c=cose(bytes.fromhex((p/(n+'.iat.hex')).read_text()),se)
+        require(c[-75002]==0x4001,'lifecycle '+hex(c[-75002]));arot[n]=next(x[2] for x in c[-75006] if x.get(1)=='ARoT').hex()
+    require(arot['04-writer-IW']!=arot['07-reader-IVR'],'writer and reader ARoT equal')
+    kv=lambda n:re.findall(r'^(id=0x\w+ get_attributes=.*|hmac=\w+|export_sha256=\w+)$',(p/n).read_text(),re.M)
+    nvm=lambda n:re.findall(r'^nvm3 .*$',(p/n).read_text(),re.M)
+    w,r=kv('05-writer-R-after-reset.log'),kv('07-reader-IVR.log')
+    require(len(w)==6 and w==r,'writer and reader read paths differ')
+    seeds=re.findall(r'^seed_sha256=(\w+)$',(p/'04-writer-IW.log').read_text(),re.M)
+    require(seeds==[x.split('=')[1] for x in w if x.startswith('export_sha256')],'exported seed hash differs from imported')
+    require(all(' lifetime=0x00000101 ' in x and ' usage=0x00000401 ' in x for x in w if 'get_attributes' in x),'not persistent wrapped exportable')
+    require(nvm('02-erasedevice.log')[-1].split()[3]=='all_ff=True','erase did not clear NVM3')
+    after=[nvm(n)[-1].split()[2] for n in ['04-writer-IW.log','05-writer-R-after-reset.log','06-flash-reader-no-erase.log','07-reader-IVR.log']]
+    require(len(set(after))==1,'NVM3 changed across the reader flash')
+    require('psa_import_key' not in (p/'10-nm-symbols.log').read_text().split('== reader')[1],'reader links psa_import_key')
+    return f'Two SE-signed IATs (lifecycle 0x4001) with writer ARoT {arot["04-writer-IW"][:8]}… and reader ARoT {arot["07-reader-IVR"][:8]}…; reader log shows the same attributes (lifetime 0x101, usage 0x401), HMACs and exported-seed hashes for 0x7120/0x7121 as the writer, export hashes equal the import hashes, NVM3 hash unchanged across the no-erase flash, erase leaves NVM3 all 0xFF; console logs are host-recorded, not device-signed; power removal and a debug-locked board not tested'
+
+
 def verify(root):
     results=[]
-    checks=[('inventory',lambda: f'{inventory(root)} original/derived data files match the indexed bytes'),('nxp.signer-recovery',lambda:nxp(root)),('silabs.identity',lambda:silabs(root)),('stm32h573.signatures',lambda:st_h573(root)),('stm32u3.signatures',lambda:st_u3(root)),('macos.cdhash',lambda:apple(root)),('macos.custody',lambda:apple(root,True)),('pixel.capture-bindings',lambda:pixel(root)),('dstack.identity-chain',lambda:dstack(root)),('silabs.finality-receipt',lambda:finality_receipt(root)),('nxp.key-export-logs',lambda:nxp_key_export(root)),('pixel.helios-gate-log',lambda:pixel_helios_gate(root)),('pixel.pvm-log',lambda:pixel_pvm(root)),('silabs.zktls-bench-log',lambda:silabs_zktls_bench(root))]
+    checks=[('inventory',lambda: f'{inventory(root)} original/derived data files match the indexed bytes'),('nxp.signer-recovery',lambda:nxp(root)),('silabs.identity',lambda:silabs(root)),('stm32h573.signatures',lambda:st_h573(root)),('stm32u3.signatures',lambda:st_u3(root)),('macos.cdhash',lambda:apple(root)),('macos.custody',lambda:apple(root,True)),('pixel.capture-bindings',lambda:pixel(root)),('dstack.identity-chain',lambda:dstack(root)),('silabs.finality-receipt',lambda:finality_receipt(root)),('nxp.key-export-logs',lambda:nxp_key_export(root)),('pixel.helios-gate-log',lambda:pixel_helios_gate(root)),('pixel.pvm-log',lambda:pixel_pvm(root)),('silabs.zktls-bench-log',lambda:silabs_zktls_bench(root)),('silabs.custody-test',lambda:silabs_custody_test(root))]
     for name,fn in checks:
         try: results.append(dict(check=name,status='PASS',detail=fn()))
         except Exception as e:results.append(dict(check=name,status='FAIL',detail=type(e).__name__+': '+str(e)))

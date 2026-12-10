@@ -1,0 +1,27 @@
+Thu Dec 10 08:45:44 PM UTC 2026
+Resetting chip...
+DONE
+
+custody-writer boot
+SL_STATUS_OK (cycles: 8 time: 0 us)
+init_se_manager=0x0
+psa_crypto_init=0
+READY
+BEGIN READ
+id=0x7120 get_attributes=0 lifetime=0x00000101 type=0x1100 bits=256 usage=0x00000401 alg=0x03800009
+id=0x7120 mac_compute=0
+hmac=3819bbed2615d724f88bd28d80282b5576f7234d0bcc741fb88ab6db53fa5e22
+id=0x7120 export=0 len=32
+hash_compute=0
+export_sha256=1a4b4ee3cffa285174fc4fc6170c8c30ab675c18cb60a7323092c3634245a4bb
+id=0x7121 get_attributes=0 lifetime=0x00000101 type=0x1100 bits=256 usage=0x00000401 alg=0x03800009
+id=0x7121 mac_compute=0
+hmac=9b54d0604a3357fbd2554d26c66f02b3ffc2d87ec97709728992712cc20ae612
+id=0x7121 export=0 len=32
+hash_compute=0
+export_sha256=bada410650b6751e33267bf237c340f18eefd3dd7d666c9e1fcd3047cc8465a4
+END READ
+DONE R
+
+Thu Dec 10 08:45:47 PM UTC 2026
+nvm3 len=40960 sha256=4ebe8ec4c47e6f6001ea4f91e535d2ea61d82537a8975a3c4804e2d7344d68cc all_ff=False nonff_bytes=417

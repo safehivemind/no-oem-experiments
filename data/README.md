@@ -21,6 +21,7 @@ its own indexed hash and provenance.
 | --- | --- |
 | `silabs/identity/` | SiMG301 device/batch certificates, published upper chain, two post-provisioning PSA IATs (`token-iat-AROT.hex`, `token-iat-AROT-2.hex`) and lab observations |
 | `silabs/finality/` | Historical on-chip finalized-state receipt and benchmark/negative-test records; separate from contract authorization |
+| `silabs/custody-test-2026-12-10/` | Added after submission: 2026-12-10 test on the debug-unlocked identity board in which a second image signed with the same boot key opened and exported persistent SE-wrapped keys made with the run firmware's import attributes; writer/reader sources, scripts, console logs, two SE-signed IATs. Limits in its [README](silabs/custody-test-2026-12-10/README.md); the signed images are under `external_pending_archive` in `index.json` |
 | `silabs/zktls-bench/` | Transcript excerpt of the 2026-08-09 zkTLS bench rows (host-timed `t_handshake`, `t_attest`) and the revision-1 timing definitions |
 | `nxp/evk/` | Two real MIMXRT1180-EVK ELE captures and their recovered P-384 public key |
 | `nxp/frdm-rt1186/` | Two real FRDM-IMXRT1186 ELE captures and their recovered P-384 public key |

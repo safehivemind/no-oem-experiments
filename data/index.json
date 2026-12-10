@@ -2474,6 +2474,586 @@
         ]
       },
       "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/README.md",
+      "sha256": "3cedfd7b143b55513e2a6722e7afa1ced0ef8957ba6a4c8bef380e8e98fc1c32",
+      "bytes": 5705,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/build.sh",
+      "sha256": "39236e32479129c9c3706288b4a3911b640dc7689135da14dc36255278941d2a",
+      "bytes": 1155,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/console.py",
+      "sha256": "662be4aa45bbb6f1faddcfd98d6098c12750402f5ff25f79aaf7f4ff32e30d53",
+      "bytes": 757,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_init.c",
+      "sha256": "b99cb1ffe1024ebaccc75ab9c3aecaac0431941014797763a846620037b57a52",
+      "bytes": 2697,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_init.h",
+      "sha256": "dd3d0e19f7d9fad170ad6b96b01e944e8c619a424970767fecdc406b9d1b1b1b",
+      "bytes": 2091,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_process.h",
+      "sha256": "bf17a2c94e5aeb3496bb76dc7a9cc22ba1358f41de88ec4fe5d507b720f4a71c",
+      "bytes": 2315,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_se_manager_attestation.c",
+      "sha256": "61df8b65653af417ad95eaf3b00bd57cb7f81aec0aeb8ef1f60a7056f80bb7ae",
+      "bytes": 16886,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_se_manager_attestation.h",
+      "sha256": "1d22bca1fb6eca225a6139586664e73047fad97c29f0bdbd230e84b2f1326b8e",
+      "bytes": 6164,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_se_manager_macro.h",
+      "sha256": "07db22e302e10f752f5c8aca374fb9bd9e186b6acd83744da28d9533cf6fdce4",
+      "bytes": 5651,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/custody.slcp.in",
+      "sha256": "fab32859b4e36ee51eb3f78796068a2fa0f191f177b3655259cff807e61120aa",
+      "bytes": 1263,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/custody_common.c",
+      "sha256": "920415b3f39549c120c3162cfa82e01aa6b7070f2781bfbcd02ce05841969d2b",
+      "bytes": 2328,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/custody_common.h",
+      "sha256": "44c4742bae5c441e58d296bda3d0fe550dd1f200a694317ae3073d45b326000d",
+      "bytes": 281,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/reader/app_process.c",
+      "sha256": "b75a45b9f28fc761fc611a3f7d28b022b92eb6dde4b995ce5f2f63ae0b3ae3b9",
+      "bytes": 268,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/writer/app_process.c",
+      "sha256": "54c70490c654825b5e253f0c65d4c2b628800b0248999e00c6026534d0ea28b2",
+      "bytes": 1558,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/01-nvm3-before-erase.log",
+      "sha256": "742af726caa4a46740951156e19571e17eca3c93d9586284b95d68dd611ac935",
+      "bytes": 148,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/02-erasedevice.log",
+      "sha256": "b3bde0eb06a25d673e3cab18ad68a15c14142790ebf329a91fd47a2fc7d09751",
+      "bytes": 264,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/03-flash-writer.log",
+      "sha256": "268ce60024e4c569c42de88481ed7ce07c5cb6a39d87dbd9622dd928759d4265",
+      "bytes": 1859,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/04-writer-IW.iat.hex",
+      "sha256": "63fd39e3d7e453f1165b9441c40ca6624e5fa0a0e27c536d155f471bdad08608",
+      "bytes": 763,
+      "kind": "signed-token",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/04-writer-IW.log",
+      "sha256": "4337de2229b96c793abc8c7c85a543441ab5e913468e2e479730bb4d1e160f3e",
+      "bytes": 1435,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/04a-vcom-config.log",
+      "sha256": "2a5941ec4b7c5ebcf01e67ca4acef1f1ed0d157a21f636cfd1c026f3dab54b61",
+      "bytes": 215,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/05-writer-R-after-reset.log",
+      "sha256": "4c40ca30123eb7711e0c4adc86a076818dbe4410d1e158eca4aeb40a7039bb5f",
+      "bytes": 960,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/06-flash-reader-no-erase.log",
+      "sha256": "e46c2b0b93fe1b47da7491565b75d83a1dcca1ca06b2d1d437611f249ee7e764",
+      "bytes": 1237,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/07-reader-IVR.iat.hex",
+      "sha256": "fd9f9932eb50e666d23b055780a709133e3c5334f4a4e3fd8205a2c85d776229",
+      "bytes": 763,
+      "kind": "signed-token",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/07-reader-IVR.log",
+      "sha256": "ab1ec26b2538dc342e7e65dbd19d27ef98b6d4f529b749c67e771d7ea388ffe5",
+      "bytes": 1792,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/08-final-state.log",
+      "sha256": "1c575f9e624271d2f2a9bf0f8576109f5ad8bfa86b24c1b4ef6ed34eb7d79351",
+      "bytes": 665,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission",
+      "redaction": {
+        "replaced": [
+          "home-directory prefix"
+        ]
+      }
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/09-iat-verify.log",
+      "sha256": "163d47b3eea279bdf339ee90d1d170f13053a3a5cae4861f03d5518b5ada5f65",
+      "bytes": 1503,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/10-nm-symbols.log",
+      "sha256": "a8bea138ea140971356cd4e2752856e9267855e521fd6533e711b8b5426ca8ea",
+      "bytes": 296,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/11-image-sha256.log",
+      "sha256": "65454d0af0ca3ac1a63d0ef5b164d296957109c314aa2573a708173714594de1",
+      "bytes": 426,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/verifysign.log",
+      "sha256": "fe5c451d7cd612583a817447789fec3b57a3629e6a9f91e1bea6d1036e8b3ef9",
+      "bytes": 416,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/nvmhash.sh",
+      "sha256": "a9471f577e5aad3562e3eb9bcaa6bde188ccf69e20f69e25192b1a61fc591bb8",
+      "bytes": 535,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission",
+      "redaction": {
+        "replaced": [
+          "Commander install path"
+        ]
+      }
     }
   ],
   "external_pending_archive": [
@@ -2500,6 +3080,18 @@
       "bytes": 762386,
       "sha256": "53db29ce0519f67a25d1974389e3e41606052c03cc0634b3100854a3787aacdd",
       "note": "admitted SiMG301 image flashed for the 2026-09-24 run (ARoT dedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af, pinned in data/run/silabs-measured-pins-v4.json); built 2026-09-23 from silabs/rpc-client/fw by build.sh (SDK 2025.6.3, ARM GCC 12.2.rel1) and signed by commander convert --secureboot; a 2026-12-10 build.sh rebuild of this tree (SDK 2025.6.3, SLC 5.11, ARM GCC 12.2.rel1) gave a byte-identical unsigned S37 (sha256 297f4be381124110f3274ed98a7ce52b8aca85ad0bd26df23e0a597fe596026c) and the same ARoT, which excludes the signature; the image embeds the absolute SDK path in 26 assertion file names, so a rebuild matches only with the SDK at the author's path; the image carries the author's workspace path and cannot be redacted without changing the ARoT; check with tools/check_silabs_custody.py --image; over the 200 KB in-repo limit, external: pending archive"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/images/custody_writer_signed.s37",
+      "bytes": 333098,
+      "sha256": "2951cfb330d82be700a0b9f8c5a3b452f02d8716e7ff7f471e76d211e3bc555a",
+      "note": "signed SiMG301 test image flashed in the 2026-12-10 custody test; compiled images are not committed; external: pending archive"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/images/custody_reader_signed.s37",
+      "bytes": 322650,
+      "sha256": "f8246265c27320d95b9596b591fa9ab9c41a5d76a43ae6440112f01076968363",
+      "note": "signed SiMG301 test image flashed in the 2026-12-10 custody test; compiled images are not committed; external: pending archive"
     }
   ]
 }
