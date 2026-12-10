@@ -2228,6 +2228,74 @@
       "origin": "public-release-addition-2026-11-29",
       "release": "added-after-submission",
       "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/env.txt",
+      "sha256": "b23e630cdad26746859be04c70900de88b060a3dcfee94a1aafec7bddbd56e94",
+      "bytes": 1108,
+      "kind": "observation",
+      "experiment": "pixel-mee-bench2",
+      "origin": "local-device-collection",
+      "release": "added-after-submission",
+      "fresh_demo_evidence": false,
+      "provenance": "see data/pixel/mee-bench2/2026-12-10-pixel6a/summary.csv entry"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/test_mee.txt",
+      "sha256": "7100b4844d1a1cf1cd68a2dfaffd628ffc9b4c7b7e1b1cb6ca084bdadd376424",
+      "bytes": 216,
+      "kind": "observation",
+      "experiment": "pixel-mee-bench2",
+      "origin": "local-device-collection",
+      "release": "added-after-submission",
+      "fresh_demo_evidence": false,
+      "provenance": "see data/pixel/mee-bench2/2026-12-10-pixel6a/summary.csv entry"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/run.log",
+      "sha256": "5e4783c7aee5924a2629dc42e41d1d09174b173a38141d39ede47fec01d6dad3",
+      "bytes": 13846,
+      "kind": "observation",
+      "experiment": "pixel-mee-bench2",
+      "origin": "local-device-collection",
+      "release": "added-after-submission",
+      "fresh_demo_evidence": false,
+      "provenance": "see data/pixel/mee-bench2/2026-12-10-pixel6a/summary.csv entry"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/summary.csv",
+      "sha256": "1d66ead6e1fe990209d6ea04bcd5e206a78d10f086112cbae6c86c76d6fe5e88",
+      "bytes": 80582,
+      "kind": "observation",
+      "experiment": "pixel-mee-bench2",
+      "origin": "local-device-collection",
+      "release": "added-after-submission",
+      "fresh_demo_evidence": false,
+      "source": "pixel-attest/loader/mee/bench2/results-2026-12-10-pixel6a-* in the authors' edge-tee workspace (engine sources mee.c/crypto.c as committed d5a5ec4 there); copied 2026-12-10",
+      "device": "Pixel 6a (bluejay), stock Android 16 user build google/bluejay/bluejay:16/CP1A.260305.018/14887507:user/release-keys; big core cpu7 (Cortex-X1, part 0xd44), little core cpu0 (Cortex-A55, part 0xd05)",
+      "produced": "pixel/mee/bench2/run.sh OUT 7 0 with bench2 and test_mee built by `make android` (NDK; binaries not in this repository, SHA-256 in env.txt: bench2 603cacef54dc0b3e..., test_mee 146692c4496d0cc4...); summary.csv from pixel/mee/bench2/summarize.py results.csv (byte-identical on regeneration)",
+      "supports": "Userspace software MEE cost on a Pixel 6a: AES-128-CTR + AES-CMAC + arity-8 counter tree (minimum height, H<=6) against plain/memcpy/ctr_only/cmac_only, ARMv8 AES instructions (ce), 10 reps. Random-read medians on cpu7: 8 KiB/1 KiB/H=1 MEE 1,082 MB/s vs memcpy 58,995 MB/s (54.5x); 64 MiB/1 KiB/H=6 MEE 635 vs 4,572 MB/s (7.2x); software AES reference (8 KiB, 1 KiB, H=1) 57 MB/s. Recorded 2026-12-10, after the paper text; the paper's 1.1 GB/s (June 2026 userspace run on a different 6a) and 47 MB/s (June in-kernel /proc/mee_perf) figures have no saved output and are not this run.",
+      "does_not_show": "Keys, roots and plaintext are in ordinary process RAM; no hardware isolation and no physical-attack resistance; warm steady-state timings, no cache-miss or DRAM-traffic measurement; userspace only, not the in-kernel driver; one device, one run."
+    }
+  ],
+  "external_pending_archive": [
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/results.csv",
+      "bytes": 405039,
+      "sha256": "7e1015c7cd0da43ba5530da206fa0d776c9590afaf458ea95af016c86b260440",
+      "note": "raw per-rep MEE benchmark rows; input to summarize.py; over the 200 KB in-repo limit, external: pending archive"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/bench2",
+      "bytes": 23576,
+      "sha256": "603cacef54dc0b3eb7e040c0f9d523185833de773dc90d6643ff45481dddc4de",
+      "note": "Android aarch64 binary run on the device; compiled binaries are not committed; external: pending archive"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/test_mee",
+      "bytes": 18272,
+      "sha256": "146692c4496d0cc47583e804b1fe6ee7a67f8db4d92df4e6455de64231a468ae",
+      "note": "Android aarch64 binary run on the device; compiled binaries are not committed; external: pending archive"
     }
   ]
 }

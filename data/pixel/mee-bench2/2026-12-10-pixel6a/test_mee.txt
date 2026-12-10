@@ -1,0 +1,7 @@
+[A=2 H=1 BS=64  blocks=2  dram=160B]
+[A=2 H=3 BS=64  blocks=8  dram=832B]
+[A=4 H=3 BS=32  blocks=64  dram=4032B]
+[A=8 H=2 BS=128  blocks=64  dram=9856B]
+[A=2 H=5 BS=16  blocks=32  dram=1984B]
+
+10056 passed, 0 failed

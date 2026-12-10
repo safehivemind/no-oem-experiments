@@ -29,6 +29,7 @@ its own indexed hash and provenance.
 | `pixel/certificates/` | Locally captured Android attestation chains, including the same-signer changed-code pair |
 | `pixel/measured-supervisor/` | Historical signed transcript, node/image chains, image link and build observation; this recording contains blind/gap entries, not visible frame images |
 | `pixel/runtime-v4/` | Runtime bytecode of the Sepolia Pixel verifier, adapter and issuer cache, the Google status list fetched 2026-09-24 00:22:32 UTC, and `factory-root.der`, the 2016 Google root certificate (valid 2016-05-26 to 2026-05-24) that ends the phone's chains. Its key equals `roots.json[0]`, Google's reissue valid to 2042. Following Google's guidance to trust factory chains under root serialNumber `f92009e853b6b045` regardless of validity period, provided revocation is checked, the cache pins this certificate's hash and skips time checks for its chains; the leaf (1970 to 2048) and both intermediates (2020-09-11 to 2030-09-09) were within their validity periods at the 2026-09-24 claim |
+| `pixel/mee-bench2/` | Added after submission: 2026-12-10 userspace memory-encryption benchmark on a stock Android 16 Pixel 6a (environment, adversary self-test, run log, per-configuration medians). Source and limits in [../pixel/mee/README.md](../pixel/mee/README.md); the raw per-rep `results.csv` and the device binaries are listed under `external_pending_archive` in `index.json` |
 | `macos/code-substitution/` | Six real enrollment/assertion steps and challenges; the probe executables are not published, so CDHashes come from the retained CodeDirectory blobs in `attestation-browsers/macos-app-attest/evidence/codedirectory/` |
 | `macos/custody/` | Persistent-versus-memory-only custody run: public transcripts and its original inventory; probe executables, codesign output, launch configs, parcel/data ciphertexts and build/coordinator scripts are not published |
 | `macos/provider2-20260922/` | Second-bundle-ID enrollment/assertion under the same team; executables and codesign output are not published |
@@ -39,7 +40,7 @@ its own indexed hash and provenance.
 | `dstack/tdx-sample-20260923/` | One Phala Cloud attestation record (Phala KMS, official busybox image), its launch files and capture log; the CVM was deleted after capture. Sample for the Intel TDX attestation browser |
 | `sgx/gramine-rsademo-2024/` | One server SGX DCAP quote from the author's 2024 Gramine demo and Intel collateral fetched 2026-09-24; `python3 tools/verify_sgx_quote.py --verified-at 1790267200` (2026-09-24 16:26:40 UTC) decodes and verifies it, reporting `ConfigurationAndSWHardeningNeeded`; the collateral was issued 2026-09-24 16:15:25 and 16:25:27 UTC (next update 2026-10-24 16:15:25 UTC), and at 1790267100 (16:25:00 UTC) the check fails with "QE Identity issue date is in the future". SGX is deprecated; context only |
 
-## Omitted from the reviewed copy: dstack compose text
+## Omitted from the submitted artifact and not restored: dstack compose text
 
 The measured dstack app-compose text names the author's container-registry
 account in its image reference. Its SHA-256 is the `compose-hash` event in RTMR3
