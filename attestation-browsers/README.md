@@ -55,6 +55,11 @@ common/        page.html (template), lib.py (build helpers), check_page.py (page
                figure/    the paper figure image and figure.json (number, caption, manuscript source)
 ```
 
+Each `figure/figure.json` records the full version's figure numbering (`full.aux`
+of the paper's camera-ready branch, b5386e5). `build.py --paper DIR` still
+resolves against the 2026-09-22 manuscript layout
+(`reference-scaffold-2026-09-22.aux`) and would restore that draft's numbers.
+
 ## Running the checks
 
 From a page directory:

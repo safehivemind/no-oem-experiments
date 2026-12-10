@@ -18,7 +18,7 @@
       "group": "Intel SGX and TDX",
       "title": "TDX quote · annotated decode",
       "summary": "The quote, its certificates, and the RTMR3 event replay. Intel collateral authenticates the platform; the expected launch values and the KMS authorization policy come from separate places. Sample: a short-lived Phala Cloud CVM running an official busybox image, Phala KMS.",
-      "paper": "Table row 23 (TDX DCAP); Intel attestation-paths figure, TDX-DCAP panel",
+      "paper": "Section 3.3; Table 1 row “TDX DCAP”; Fig. 2, TDX–DCAP panel",
       "prerequisites": {
         "python": ">=3.10",
         "requirements": [
@@ -42,7 +42,7 @@
       "group": "Silicon Labs SiMG301",
       "title": "SiMG301 attestation token",
       "summary": "Silicon Labs endorses the device key. The owner key authorizes what may boot. The reported ARoT hash equals the hash of the signed image we kept. The board is still debug-unlocked.",
-      "paper": "Table row 30; microcontroller figure, top-left panel",
+      "paper": "Section 5.1; Table 1 row “SiMG301”; Fig. 3d, top-left panel",
       "prerequisites": {
         "python": ">=3.10",
         "requirements": [
@@ -68,7 +68,7 @@
       "group": "Silicon Labs SiMG301",
       "title": "SiMG301 finality receipt",
       "summary": "The Secure Engine signed a hash of the state that a light client accepted. This is a component result: no registry proof or onboarding step consumes it.",
-      "paper": "exposition-silabs.tex; discussion.tex",
+      "paper": "Section 7.1 and Appendix G, “Chip-side finality verification”",
       "prerequisites": {
         "python": ">=3.10",
         "requirements": [
@@ -93,7 +93,7 @@
       "group": "STMicroelectronics",
       "title": "STM32U385 DUA-signed token",
       "summary": "ST's public CA authenticates the device key. The software hash inside the token was computed by the application that asked for the signature, so it is a self-report.",
-      "paper": "Table row 31; microcontroller figure, top-right panel",
+      "paper": "Appendix D.1; Table 1 row “STM32U385 DUA”; Fig. 3d, top-right panel",
       "prerequisites": {
         "python": ">=3.10",
         "requirements": [
@@ -122,7 +122,7 @@
       "group": "STMicroelectronics",
       "title": "STM32H573 Secure Manager token",
       "summary": "Secure Manager measures the application itself, and the hash matches the installed image. The issuer key was recovered from signatures, because ST delivers its CA certificate only under license.",
-      "paper": "Table row 32; microcontroller figure, bottom-left panel",
+      "paper": "Appendix D.2; Table 1 row “STM32H573 SM”; Fig. 3d, bottom-left panel",
       "label": "native sample (recovered issuer key)",
       "prerequisites": {
         "python": ">=3.10",
@@ -148,7 +148,7 @@
       "group": "NXP EdgeLock Secure Enclave",
       "title": "NXP ELE device attestation",
       "summary": "Reports from three chips verify only under keys recovered from their own signatures. We hold nothing showing that NXP vouches for those keys. sha_fw measures ELE firmware, not the application.",
-      "paper": "Outside the scored table; microcontroller figure, bottom-right panel",
+      "paper": "Section 5.2 (not in Table 1); Fig. 3d, bottom-right panel",
       "label": "trust chain incomplete (by design)",
       "prerequisites": {
         "python": ">=3.10",
@@ -178,7 +178,7 @@
       "group": "Google Pixel 6a",
       "title": "Pixel 6a key attestation",
       "summary": "verifiedBootHash names the owner-built OS image, which can be recomputed from its vbmeta. Google endorses the StrongBox key. The application is named only by package and signer.",
-      "paper": "Table row 25; Pixel attestation-paths figure, left panel",
+      "paper": "Section 4.1; Table 1 row “Pixel 6a custom OS”; Fig. 3a",
       "prerequisites": {
         "python": ">=3.10",
         "requirements": [
@@ -205,7 +205,7 @@
       "group": "Google Pixel 6a",
       "title": "Pixel measured loader · two runs",
       "summary": "Run A (recovered from Base Sepolia calldata): the challenge carries the workload hash with a fixed nonce, and the boot digest names the kiosk image, not the loader. Run B is a separate run with no workload.",
-      "paper": "workarounds.tex (sideloaded loader)",
+      "paper": "Loader passage of the 2026-09-22 manuscript, commented out of the full version; Fig. 3a as context",
       "label": "companion (separate runs)",
       "prerequisites": {
         "python": ">=3.10",
@@ -233,7 +233,7 @@
       "group": "Apple App Attest",
       "title": "macOS App Attest: enrollment, assertions, CDHash",
       "summary": "Apple authenticates the key and the enrollment. The verifier chooses the app identity. The expected CDHash is taken from the executable we kept, and modified code under the same key fails only the approved-code predicate.",
-      "paper": "Table row 29; iPhone App Attest figure as context only",
+      "paper": "Sections 4.2 and 6; Table 1 row “macOS 27 App Attest”; Fig. 3c (iPhone) as context",
       "prerequisites": {
         "python": ">=3.10",
         "requirements": [
@@ -260,7 +260,7 @@
       "group": "Apple App Attest",
       "title": "Mac custody: a fresh code check before each release",
       "summary": "A single unattested coordinator checks Apple-rooted CDHash evidence before it encrypts a secret to the receiver key. A secret already stored in the Keychain is not covered by that check.",
-      "paper": "workarounds.tex (Mac custody)",
+      "paper": "Custody passage of the 2026-09-22 manuscript, commented out of the full version",
       "prerequisites": {
         "python": ">=3.10",
         "requirements": [
@@ -289,7 +289,7 @@
       "group": "Apple App Attest",
       "title": "Mac–dstack key transfer and recovery",
       "summary": "A 16 September 2026 run on Base Sepolia. A Mac process and a dstack workload share a group key, and after the Mac process is killed it recovers from the dstack holder. Recipient checks ran in the holders' code, not in the registry.",
-      "paper": "workarounds.tex (Mac–dstack transfer and recovery); faucet figure, not in the current draft",
+      "paper": "Section 7.1, “Experiments on macOS attestation”; Appendices G and H; faucet figure not in the full version",
       "prerequisites": {
         "python": ">=3.10",
         "requirements": [
@@ -319,7 +319,7 @@
       "group": "GitHub Actions / Sigstore",
       "title": "GitHub Actions provenance: artifact substitution",
       "summary": "Every signature and log entry verifies. GitHub vouches for the repository, workflow and commit. The runner supplied the subject digest, and a runner on our own image signed sha256(\"5\\n\") for a file that contains \"4\\n\".",
-      "paper": "workarounds.tex (GitHub Actions substitution); other-interfaces figure",
+      "paper": "Section 6, “Is GitHub a TEE?”; Appendix E; Fig. 3e",
       "prerequisites": {
         "python": ">=3.10",
         "requirements": [

@@ -45,13 +45,13 @@
     "origin": "paper/reference-scaffold-2026-09-22/exposition-app-attest.tex",
     "sha256": "7b277358c51fd7de11d0b3eaac2a894dc681ebbb06ee1fbf08c6e5e1bc311f28",
     "url": null,
-    "revision": "Active manuscript file (manuscript), read-only snapshot 2026-09-23 at build time; App Attest exposition; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+    "revision": "Active manuscript file (manuscript), read-only snapshot 2026-09-23 at build time; App Attest exposition; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text Text of the 2026-09-22 manuscript; the full version (camera-ready b5386e5) differs."
   },
   "no-oem-framework.tex": {
     "origin": "paper/reference-scaffold-2026-09-22/no-oem-framework.tex",
     "sha256": "72cdf9ed81e3ccfa2b4abb23d08be78d0cc8fe325331bc78c61035387792def5",
     "url": null,
-    "revision": "Active manuscript file (manuscript), read-only snapshot 2026-09-23 at build time; No-OEM paradigm section containing Fig. 2; one citation key renamed for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+    "revision": "Active manuscript file (manuscript), read-only snapshot 2026-09-23 at build time; No-OEM paradigm section containing Fig. 2; one citation key renamed for anonymous review; the pin is of the edited text; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text Text of the 2026-09-22 manuscript; the full version (camera-ready b5386e5) differs."
   },
   "apple-validating-apps.txt": {
     "origin": "tools/paper_review/attestation_browsers/macos_app_attest/sources/apple-validating-apps.txt",

@@ -6,8 +6,9 @@ measured loader adds: the workload hash, the challenge that carries it, and
 which key, certificate or boot digest vouches for the code that computed that
 hash. It shows two runs and keeps them apart.
 
-**Run A** is the run the paper reports (workarounds.tex, "Binding software and
-releasing secrets"). A loader app, `com.edgetee.loader`, hashed a JavaScript
+**Run A** is the run the 2026-09-22 manuscript reported (workarounds.tex,
+"Binding software and releasing secrets"); that passage is commented out of
+the full version. A loader app, `com.edgetee.loader`, hashed a JavaScript
 workload and requested a StrongBox key whose attestation challenge was
 SHA-256(workload) ‖ nonce. The loader was installed with `adb install` into
 /data/app. The phone ran the kiosk image fa7ba3c6…, whose manifest lists one
@@ -47,7 +48,7 @@ One key, two auctions, no freshness: auctions #0 and #2 carry the same
 certificate chain, minted about five minutes before the first resolve block,
 and the nonce is the constant 07. The challenge names the workload, not a
 moment or a request, so the "fresh attestation challenge" wording in
-workarounds.tex does not hold for this run.
+the 2026-09-22 workarounds.tex did not hold for this run.
 
 ## Files
 

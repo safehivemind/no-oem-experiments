@@ -69,7 +69,7 @@
     "origin": "paper/reference-scaffold-2026-09-22/exposition-pixel.tex",
     "sha256": "fd9f093cf5cf6e862570e2b58248a8fc03dea32823d08afad04351c44405becc",
     "url": null,
-    "revision": "active manuscript source, 2026-09-23 working copy (paper/ is not git-tracked); 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+    "revision": "active manuscript source, 2026-09-23 working copy (paper/ is not git-tracked); 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text Text of the 2026-09-22 manuscript; the full version (camera-ready b5386e5) differs."
   },
   "locked_after.txt": {
     "origin": "pixel-workspace/ota/evidence/locked_after.txt",

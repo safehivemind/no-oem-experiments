@@ -1,8 +1,8 @@
 {
-  "number": "7",
+  "number": "3d",
   "label": "fig:attestation-schematics-mcu",
-  "title": "Four microcontroller interfaces",
-  "caption": "Four microcontroller interfaces. The SiMG301 panel assumes application secure boot is enabled. The U385 application's own code supplies its reported hash. The H573 Secure Manager reports an independently measured application, while ST describes its initial-attestation CA certificate as license-delivered. The issuer chain for the NXP ELE signing key has not been established through our tested interface. Blue marks an independently supplied software measurement; rust marks a self-report or unresolved link. Dashed paths show delivery of authentication material.",
+  "title": "Microcontrollers",
+  "caption": "Attestation and verification paths. Blue marks independently supplied software measurements; rust marks a self-report or unresolved link. The red dashed path in (b) marks an online service call. (d) Microcontrollers.",
   "correspondence": "No paper figure shows the finality receipt; this gap is recorded. The outlined SiMG301 panel shows only the attestation path the receipt reuses: the Secure Engine signs a PSA token (\u201cEvidence\u201d) that reports the application hash, under a Silicon Labs-endorsed key. The checkpoint, the Ethereum finality proofs, and the receipt hash in the nonce do not appear in any figure.",
   "highlight": {
     "x": 1,
@@ -11,6 +11,6 @@
     "h": 45
   },
   "src": "figure/microcontrollers.svg",
-  "manuscript": "Manuscript source: paper/figures/attestation-schematics/diagrams.tex, label fig:attestation-schematics-mcu; numbered from paper/reference-scaffold-2026-09-22.aux (page 30, SHA-256 4395e61da8787fa3\u2026)",
+  "manuscript": "Full version: label fig:attestation-schematics-mcu is Fig. 3d in full.aux (paper camera-ready branch b5386e5, page 25, SHA-256 d5760e946e644656\u2026), source paper/figures/attestation-schematics/diagrams.tex; the figure PDF there is byte-identical to the one this image was drawn from. Image source: Manuscript source: paper/figures/attestation-schematics/diagrams.tex, label fig:attestation-schematics-mcu; numbered from paper/reference-scaffold-2026-09-22.aux (page 30, SHA-256 4395e61da8787fa3\u2026)",
   "sha256": "1e94d5de1c44f9bc533afe2aa96a1ed7f7025e9b011fb6f0e47ecb9863fc1f74"
 }

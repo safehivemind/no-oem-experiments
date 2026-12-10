@@ -9,8 +9,10 @@ different probe program (`Probe.swift`, not `Custody.swift`) and different
 CDHashes. Both runs share the Mac, OS build (26A428), App ID and day; no key
 or CDHash is shared (compared at the original bundle build).
 
-No paper figure shows this run. The page opens with Fig. 2 (proposed on-chain
-key delivery), cropped from the typeset paper, and says which steps the
+No paper figure shows this run, and the full version comments out the custody
+result. The page opens with Fig. 2 of the 2026-09-22 manuscript (proposed
+on-chain key delivery, absent from the full version), cropped from the typeset
+paper, and says which steps the
 prototype implements and which it collapses into one coordinator.
 
 Objects on the page: the first memory-only process's attestation; its

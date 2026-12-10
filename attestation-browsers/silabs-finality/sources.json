@@ -57,12 +57,12 @@
     "origin": "paper/reference-scaffold-2026-09-22/exposition-silabs.tex",
     "sha256": "7cf2f1cfa51f051a89032e0af533c7502cb99b590a0682d8e499d18ccc69c6b5",
     "url": null,
-    "revision": "Active manuscript source (manuscript input), working tree 2026-09-23; hash-pinned"
+    "revision": "Active manuscript source (manuscript input), working tree 2026-09-23; hash-pinned Text of the 2026-09-22 manuscript; the full version (camera-ready b5386e5) differs."
   },
   "discussion.tex": {
     "origin": "paper/reference-scaffold-2026-09-22/discussion.tex",
     "sha256": "74e9eef60dc090822e809d84ad736299bd08471a5f449328e1db40ec49e5f526",
     "url": null,
-    "revision": "Active manuscript source (manuscript input), working tree 2026-09-23; hash-pinned; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text"
+    "revision": "Active manuscript source (manuscript input), working tree 2026-09-23; hash-pinned; 2026-09-25: workspace paths, host names, device serials, external links or author comments removed or replaced for anonymous review; the pin is of the edited text Text of the 2026-09-22 manuscript; the full version (camera-ready b5386e5) differs."
   }
 }
