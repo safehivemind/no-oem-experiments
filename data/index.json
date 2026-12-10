@@ -2231,8 +2231,8 @@
     },
     {
       "path": "data/pixel/helios-gate-v4-run/transcript-excerpt.json",
-      "sha256": "28ea8784cff07149e3c98f777800cae12916ce7620b4fd355dbcfa49ebac20c3",
-      "bytes": 14161,
+      "sha256": "061d86aed9a1f25214cc7025f5eab62b126257d44431af7420c873fda460f9a9",
+      "bytes": 15250,
       "kind": "transcript-excerpt",
       "experiment": "pixel-helios-gate-v4-run",
       "origin": "local-agent-transcript",
@@ -2245,7 +2245,7 @@
         "produced_by": "script copies the tool calls and outputs verbatim from the JSONL; only the redactions listed per entry are applied",
         "paper_claim": "testnet-faucet.tex:40: \"the locked phone refused to bootstrap with a failed membership proof until finality covered its claim; no Helios output from its peer calls is retained\"",
         "check": "tools/verify_data.py pixel.helios-gate-log: phone props equal the run pin; Claim and Bootstrap tx/blocks equal data/run/live-v4-20260924.json and its chain archive; refusal text; RPC finalized < Claim block <= Beacon finalized block; timestamps ordered. run.pixel_consensus stays MISSING (no proof replay)",
-        "does_not_show": "a signed capture or logcat; the phone's own finalized block at refusal (finality as the cause is inferred from timing and the gate's source); any Helios output for the peer calls; that the 21:47 retry reached the phone's gate rather than failing elsewhere is read from the traceback (host balance check at main line 174, not relay at line 91); the host scripts under submission-prep/private are not published"
+        "does_not_show": "a signed capture or logcat; the phone's own finalized block at refusal (finality as the cause is inferred from timing and the gate's source); any Helios output for the peer calls; the phone's response to the 21:47 retry itself: that it passed the gate is read from the traceback (host balance check at main line 174, not relay at line 91) and from the journal it wrote (line 12517: status estimated, with a gas estimate); the host scripts and journals under submission-prep/private are not published"
       },
       "redaction": {
         "replaced": [
@@ -2268,7 +2268,7 @@
       "provenance": {
         "date": "2026-06-02 20:31-21:17 UTC",
         "device": "Pixel 9 Pro (caiman), Android 16, flash.locked=1, verifiedbootstate=green, per the transcript excerpt (a Pixel 6a was attached earlier the same session)",
-        "paper_claim": "exposition-pixel.tex:55-58 (full): \"DICE-measured protected VMs in the Android Virtualization Framework, exists on the hardware, but its attestation call returned unsupported on our stock Pixel~9~Pro\"; short version exposition-pixel.tex:60-62",
+        "paper_claim": "exposition-pixel.tex:56-58 (full): \"DICE-measured protected VMs in the Android Virtualization Framework, exists on the hardware, but its attestation call returned unsupported on our stock Pixel~9~Pro\"; short version exposition-pixel.tex:61-62",
         "check": "tools/verify_data.py pixel.pvm-log",
         "does_not_show": "the device identity inside run.log itself (it comes from the transcript excerpt); a non-debuggable VM (the run used --debug full); the DICE chain or any certificate; built payload binaries are not published",
         "source": "pixel-attest/pvm-dice/run.log (original sha256 cefba195dc4e620fc4895a7e046db95cefa3ac498135dd1a2c8b202b02ad546b, 34211 bytes), host-side output of `vm run-app -p --debug full --ephemeral` (command in transcript-excerpt.json line 431)",
@@ -2294,7 +2294,7 @@
       "provenance": {
         "date": "2026-06-02 20:31-21:17 UTC",
         "device": "Pixel 9 Pro (caiman), Android 16, flash.locked=1, verifiedbootstate=green, per the transcript excerpt (a Pixel 6a was attached earlier the same session)",
-        "paper_claim": "exposition-pixel.tex:55-58 (full): \"DICE-measured protected VMs in the Android Virtualization Framework, exists on the hardware, but its attestation call returned unsupported on our stock Pixel~9~Pro\"; short version exposition-pixel.tex:60-62",
+        "paper_claim": "exposition-pixel.tex:56-58 (full): \"DICE-measured protected VMs in the Android Virtualization Framework, exists on the hardware, but its attestation call returned unsupported on our stock Pixel~9~Pro\"; short version exposition-pixel.tex:61-62",
         "check": "tools/verify_data.py pixel.pvm-log",
         "does_not_show": "the device identity inside run.log itself (it comes from the transcript excerpt); a non-debuggable VM (the run used --debug full); the DICE chain or any certificate; built payload binaries are not published",
         "source": "pixel-attest/pvm-dice/payload/payload.c (git d5a5ec4)",
@@ -2313,7 +2313,7 @@
       "provenance": {
         "date": "2026-06-02 20:31-21:17 UTC",
         "device": "Pixel 9 Pro (caiman), Android 16, flash.locked=1, verifiedbootstate=green, per the transcript excerpt (a Pixel 6a was attached earlier the same session)",
-        "paper_claim": "exposition-pixel.tex:55-58 (full): \"DICE-measured protected VMs in the Android Virtualization Framework, exists on the hardware, but its attestation call returned unsupported on our stock Pixel~9~Pro\"; short version exposition-pixel.tex:60-62",
+        "paper_claim": "exposition-pixel.tex:56-58 (full): \"DICE-measured protected VMs in the Android Virtualization Framework, exists on the hardware, but its attestation call returned unsupported on our stock Pixel~9~Pro\"; short version exposition-pixel.tex:61-62",
         "check": "tools/verify_data.py pixel.pvm-log",
         "does_not_show": "the device identity inside run.log itself (it comes from the transcript excerpt); a non-debuggable VM (the run used --debug full); the DICE chain or any certificate; built payload binaries are not published",
         "source": "Claude Code session ~/.claude/projects/<edge-tee-project>/ff12fa9f-1241-4681-b10a-c453438aa661.jsonl (sha256 23e45d04bbff995da8dc9e99051219b6e03fda7b48dc05b58eb0418bb6173bad), lines 272, 431",
@@ -2340,7 +2340,7 @@
         "device": "MIMXRT1180-EVK (RT1189) and FRDM-IMXRT1186, ELE FW 0x09010010, RAM-loaded patched MCUX SDK ele_crypto_hsm example, UART console",
         "paper_claim": "exposition-nxp.tex:16: \"We examined NXP's public ELE code and tried public-key export on both RT1180 boards; neither route supplied an NXP-endorsed report signer\"; also exposition-nxp.tex:14 (distinct signers)",
         "check": "tools/verify_data.py nxp.key-export-logs",
-        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; probe serials and board-photo/RESULT notes are omitted",
+        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; omitted: 01-preflight.log (MCU-Link probe serial), 02-debugmbox-help.log (SPSDK help text) and the two RESULT.md notes (probe serial, host names)",
         "source": "notes/nxp-ele-export-2026-09-24/evk/03-stock-hsm-control.log (byte-for-byte; one NUL byte from the UART at offset 611)",
         "produced_by": "unmodified SDK ele_crypto_hsm example, GDB load + UART capture (control)"
       }
@@ -2359,7 +2359,7 @@
         "device": "MIMXRT1180-EVK (RT1189) and FRDM-IMXRT1186, ELE FW 0x09010010, RAM-loaded patched MCUX SDK ele_crypto_hsm example, UART console",
         "paper_claim": "exposition-nxp.tex:16: \"We examined NXP's public ELE code and tried public-key export on both RT1180 boards; neither route supplied an NXP-endorsed report signer\"; also exposition-nxp.tex:14 (distinct signers)",
         "check": "tools/verify_data.py nxp.key-export-logs",
-        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; probe serials and board-photo/RESULT notes are omitted",
+        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; omitted: 01-preflight.log (MCU-Link probe serial), 02-debugmbox-help.log (SPSDK help text) and the two RESULT.md notes (probe serial, host names)",
         "source": "notes/nxp-ele-export-2026-09-24/evk/04-routeB-pubexp.log (byte-for-byte)",
         "produced_by": "ele_crypto_hsm_pubexp.c: ELE_GeneratePubKey over 24 key IDs, then two DEVICE ATTESTATION reports (nonces 0x1111, 0x2222)"
       }
@@ -2378,7 +2378,7 @@
         "device": "MIMXRT1180-EVK (RT1189) and FRDM-IMXRT1186, ELE FW 0x09010010, RAM-loaded patched MCUX SDK ele_crypto_hsm example, UART console",
         "paper_claim": "exposition-nxp.tex:16: \"We examined NXP's public ELE code and tried public-key export on both RT1180 boards; neither route supplied an NXP-endorsed report signer\"; also exposition-nxp.tex:14 (distinct signers)",
         "check": "tools/verify_data.py nxp.key-export-logs",
-        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; probe serials and board-photo/RESULT notes are omitted",
+        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; omitted: 01-preflight.log (MCU-Link probe serial), 02-debugmbox-help.log (SPSDK help text) and the two RESULT.md notes (probe serial, host names)",
         "source": "notes/nxp-ele-export-2026-09-24/frdm/04-routeB-pubexp.log (byte-for-byte)",
         "produced_by": "same ELF as the EVK run"
       }
@@ -2397,28 +2397,28 @@
         "device": "MIMXRT1180-EVK (RT1189) and FRDM-IMXRT1186, ELE FW 0x09010010, RAM-loaded patched MCUX SDK ele_crypto_hsm example, UART console",
         "paper_claim": "exposition-nxp.tex:16: \"We examined NXP's public ELE code and tried public-key export on both RT1180 boards; neither route supplied an NXP-endorsed report signer\"; also exposition-nxp.tex:14 (distinct signers)",
         "check": "tools/verify_data.py nxp.key-export-logs",
-        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; probe serials and board-photo/RESULT notes are omitted",
+        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; omitted: 01-preflight.log (MCU-Link probe serial), 02-debugmbox-help.log (SPSDK help text) and the two RESULT.md notes (probe serial, host names)",
         "source": "notes/nxp-ele-export-2026-09-24/evk/ele_crypto_hsm_pubexp.c: NXP MCUX SDK example (BSD-3-Clause, header retained) plus the probe block",
         "produced_by": "firmware source of the two pubexp runs"
       }
     },
     {
       "path": "data/silabs/zktls-bench/transcript-excerpt.json",
-      "sha256": "38762c373f2841e5ad9217c2c15665bc56f6824233f8226f0d66e83836cda6a6",
-      "bytes": 12600,
+      "sha256": "38ceadab4b800e0c6a7c6ad4ee040d57257d5e89cdeb33f497d92e0e6a3752ba",
+      "bytes": 14574,
       "kind": "transcript-excerpt",
       "experiment": "silabs-zktls-bench",
       "origin": "local-agent-transcript",
       "anonymous_review": "pending",
       "fresh_demo_evidence": false,
       "provenance": {
-        "source": "Claude Code session ~/.claude/projects/<edge-tee-project>/7a0a793c-b844-488c-8e10-0353e6b5af22.jsonl (sha256 20e96efd0e9425e9334fc778b548c95f486369399ab79edf699be5ca6ecdf82e), lines 58, 65, 69, 74, 131, 256, 260",
+        "source": "Claude Code session ~/.claude/projects/<edge-tee-project>/7a0a793c-b844-488c-8e10-0353e6b5af22.jsonl (sha256 20e96efd0e9425e9334fc778b548c95f486369399ab79edf699be5ca6ecdf82e), lines 58, 65, 69, 74, 129, 131, 196, 205, 256, 260",
         "date": "2026-08-09 16:58-17:13 UTC",
         "device": "SiMG301 BRD2719A, serialno 440360992, zkTLS firmware (frame-v2 development), host relay over VCOM, httpbin.org",
         "produced_by": "script copies tool commands and results verbatim; bench host name redacted",
         "paper_claim": "application-sketches.tex:17-20: \"Our board took about 50\\,ms for a TLS handshake with \\texttt{httpbin.org} (an RSA-2048 certificate chain), and 48\\,ms for token issuance as timed from the host\"",
         "check": "tools/verify_data.py silabs.zktls-bench-log",
-        "does_not_show": "a full TLS handshake time: revision-1 t_handshake is NET_OPEN to the chip's first ciphertext byte (TCP connect plus ClientHello), 0.041-0.061 s, and was recorded on an earlier bench/firmware revision than the 0.048-0.050 s t_attest rows (revision 2, response end to token, includes the 381-byte token transfer); the RSA-2048 chain (no recorded output); any 6 ms AMM figure (application-sketches.tex:11 cites the data sheet, not a measurement)"
+        "does_not_show": "a full TLS handshake time: revision-1 t_handshake runs from the chip's NET_OPEN frame, through the host's blocking TCP connect, to the chip's first outbound TLS byte (the ClientHello), 0.041-0.061 s, and was recorded on an earlier bench/firmware revision than the 0.048-0.050 s t_attest rows (revision 2, response end to token, includes the 381-byte token transfer); the RSA-2048 chain (no recorded output); any 6 ms AMM figure (application-sketches.tex:11 cites the data sheet, not a measurement)"
       },
       "redaction": {
         "replaced": [

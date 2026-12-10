@@ -70,7 +70,7 @@
     {
       "check": "silabs.zktls-bench-log",
       "status": "PASS",
-      "detail": "Transcript excerpt of host-timed bench rows: t_handshake (NET_OPEN to first chip ciphertext byte, not a full TLS handshake) 0.041-0.061 s; t_attest (response end to token) 0.048-0.050 s"
+      "detail": "Transcript excerpt of host-timed bench rows: t_handshake (chip NET_OPEN, host TCP connect, to the chip's first TLS byte; not a full TLS handshake) 0.041-0.061 s; t_attest (response end to token) 0.048-0.050 s"
     },
     {
       "check": "pixel.full-policy",

@@ -210,7 +210,7 @@ def pixel_pvm(root):
     log=(root/'data/pixel/pvm-pixel9pro/run.log').read_text()
     e=_excerpt(root,'data/pixel/pvm-pixel9pro/transcript-excerpt.json')
     require(e[272]['result'].split('\n')[:2]==['Pixel 9 Pro','caiman'] and 'flash.locked = 1' in e[272]['result'] and 'protected_vm.supported = 1' in e[272]['result'],'device props differ')
-    require('vm run-app -p --debug full' in e[431]['command'] and 'EDGETEE_PVM: requestAttestation status=-10003' in log and 'DICE derivation for payload' in log,'pVM log differs')
+    require('vm run-app -p --debug full' in e[431]['command'] and 'EDGETEE_PVM: requestAttestation status=-10003' in log and '[INFO] pVM firmware' in log and 'DICE derivation for payload' in log,'pVM log differs')
     return 'Recorded console of a debuggable protected VM on the locked Pixel 9 Pro: payload DICE-derived, requestAttestation returns -10003; device identity from a transcript excerpt'
 
 
@@ -218,7 +218,7 @@ def silabs_zktls_bench(root):
     rows=[json.loads(l) for e in _excerpt(root,'data/silabs/zktls-bench/transcript-excerpt.json').values() if 'result' in e for l in e['result'].split('\n') if l.startswith('{"size"')]
     hs=[r['t_handshake'] for r in rows if 't_handshake' in r];att=[r['t_attest'] for r in rows if 't_upload' in r]
     require(hs and att,'no bench rows')
-    return f'Transcript excerpt of host-timed bench rows: t_handshake (NET_OPEN to first chip ciphertext byte, not a full TLS handshake) {min(hs):.3f}-{max(hs):.3f} s; t_attest (response end to token) {min(att):.3f}-{max(att):.3f} s'
+    return f'Transcript excerpt of host-timed bench rows: t_handshake (chip NET_OPEN, host TCP connect, to the chip\'s first TLS byte; not a full TLS handshake) {min(hs):.3f}-{max(hs):.3f} s; t_attest (response end to token) {min(att):.3f}-{max(att):.3f} s'
 
 
 def verify(root):

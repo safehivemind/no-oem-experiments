@@ -14,7 +14,7 @@
    "ordinal": 11950,
    "timestamp": "2026-09-24T21:28:59.684Z",
    "record_type": "custom_tool_call_output",
-   "role": "adb devices: locked V4 Pixel 6a attached",
+   "role": "adb devices: Pixel 6a attached by USB",
    "text": "List of devices attached\n<pixel-6a-serial>         device usb:1-14 product:bluejay model:Pixel_6a device:bluejay transport_id:4\n<second-phone-adb-name> device product:bluejay model:Pixel_6a device:bluejay transport_id:2\n\n",
    "redactions": [
     "<pixel-6a-serial>",
@@ -171,11 +171,29 @@
    "ordinal": 12509,
    "timestamp": "2026-09-24T21:48:14.642Z",
    "record_type": "custom_tool_call_output",
-   "role": "output: phone returned a proof; host stopped at its own balance check before signing",
+   "role": "output: host script stopped at its balance check (main line 174), not in relay (line 91)",
    "text": "Traceback (most recent call last):\n  File \"<workspace>/submission-prep/private/pixel_live_join_claim.py\", line 197, in <module>\n    main()\n  File \"<workspace>/submission-prep/private/pixel_live_join_claim.py\", line 174, in main\n    raise RuntimeError(\"claimant balance below maximum transaction cost\")\nRuntimeError: claimant balance below maximum transaction cost\n",
    "redactions": [
     "<workspace>/"
    ]
+  },
+  {
+   "line": 12514,
+   "ordinal": 12513,
+   "timestamp": "2026-09-24T21:48:21.440Z",
+   "record_type": "custom_tool_call",
+   "role": "command: print fields of the journal the retry wrote",
+   "text": "const r=await tools.exec_command({cmd:\"python3 - <<'PY'\\nimport json\\np=json.load(open('submission-prep/private/pixel-v4-category-live-20260924.json'))\\nfor k in ('status','balance_before_wei','gas_estimate','gas_limit','latest_block','latest_timestamp','valid_until','member_id'):\\n print(k,p.get(k))\\nPY\",\"max_output_tokens\":250});text(r)\n",
+   "redactions": []
+  },
+  {
+   "line": 12517,
+   "ordinal": 12516,
+   "timestamp": "2026-09-24T21:48:21.638Z",
+   "record_type": "custom_tool_call_output",
+   "role": "output: journal written by the retry: status estimated, gas_estimate",
+   "text": "status estimated\nbalance_before_wei 6104090784128735\ngas_estimate 3678878\ngas_limit 4230710\nlatest_block 11774823\nlatest_timestamp 1790286492\nvalid_until 1790286545\nmember_id 0xe6a526451138aba5aa31fbf6ad064a3d0e2a65bbed4b2a8bd5e6242216659289\n",
+   "redactions": []
   },
   {
    "line": 12601,
