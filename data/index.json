@@ -2,7 +2,7 @@
   "schema": 1,
   "status": "public-artifact",
   "collection_complete": false,
-  "scope": "Original local experiment data and required trust material for the paper's checks, released with author names. Not every local experiment is included (collection_complete: false; see data/README.md).",
+  "scope": "Public release of the original local experiment data and required trust material for the paper's checks. Redactions are recorded per file (redaction) and in data/README.md; not every local experiment is included (collection_complete: false).",
   "files": [
     {
       "path": "data/silabs/identity/se.pem",
@@ -2272,8 +2272,8 @@
       "release": "added-after-submission",
       "fresh_demo_evidence": false,
       "source": "pixel-attest/loader/mee/bench2/results-2026-12-10-pixel6a-* in the authors' edge-tee workspace (engine sources mee.c/crypto.c as committed d5a5ec4 there); copied 2026-12-10",
-      "device": "Pixel 6a (bluejay), stock Android 16 user build google/bluejay/bluejay:16/CP1A.260305.018/14887507:user/release-keys; big core cpu7 (Cortex-X1, part 0xd44), little core cpu0 (Cortex-A55, part 0xd05)",
-      "produced": "pixel/mee/bench2/run.sh OUT 7 0 with bench2 and test_mee built by `make android` (NDK; binaries not in this repository, SHA-256 in env.txt: bench2 603cacef54dc0b3e..., test_mee 146692c4496d0cc4...); summary.csv from pixel/mee/bench2/summarize.py results.csv (byte-identical on regeneration)",
+      "device": "Pixel 6a (bluejay) on a stock Android 16 user build, fingerprint google/bluejay/bluejay:16/CP1A.260305.018/14887507:user/release-keys (env.txt); bootloader lock state not recorded; big core cpu7 Cortex-X1 (part 0xd44), little core cpu0 Cortex-A55 (part 0xd05)",
+      "produced": "2026-12-10 ~17:12-17:17 UTC: bench2 and test_mee built with `make android NDK=.../ndk/27.2.12479018` (aarch64-linux-android31-clang -O2 -march=armv8.2-a+crypto) from these sources, pushed with run.sh (SHA-256 19c87d9e6383bb39...) over adb, and run as `sh run.sh OUT 7 0` in /data/local/tmp; binary SHA-256 in env.txt (bench2 603cacef54dc0b3e..., test_mee 146692c4496d0cc4...). summary.csv from pixel/mee/bench2/summarize.py results.csv (byte-identical on regeneration). Source: the coordinating Claude Code session transcript of 2026-12-10.",
       "supports": "Userspace software MEE cost on a Pixel 6a: AES-128-CTR + AES-CMAC + arity-8 counter tree (minimum height, H<=6) against plain/memcpy/ctr_only/cmac_only, ARMv8 AES instructions (ce), 10 reps. Random-read medians on cpu7: 8 KiB/1 KiB/H=1 MEE 1,082 MB/s vs memcpy 58,995 MB/s (54.5x); 64 MiB/1 KiB/H=6 MEE 635 vs 4,572 MB/s (7.2x); software AES reference (8 KiB, 1 KiB, H=1) 57 MB/s. Recorded 2026-12-10, after the paper text; the paper's 1.1 GB/s (June 2026 userspace run on a different 6a) and 47 MB/s (June in-kernel /proc/mee_perf) figures have no saved output and are not this run.",
       "does_not_show": "Keys, roots and plaintext are in ordinary process RAM; no hardware isolation and no physical-attack resistance; warm steady-state timings, no cache-miss or DRAM-traffic measurement; userspace only, not the in-kernel driver; one device, one run."
     }
