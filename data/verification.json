@@ -5,17 +5,17 @@
     {
       "check": "inventory",
       "status": "PASS",
-      "detail": "185 original/derived data files match the indexed bytes"
+      "detail": "223 original/derived data files match the indexed bytes"
     },
     {
       "check": "nxp.signer-recovery",
       "status": "PASS",
-      "detail": "Two captures per board verify under distinct recovered P-384 keys; no manufacturer endorsement or global per-die uniqueness is established"
+      "detail": "Two captures per board (RT1189 EVK, FRDM-RT1186, i.MX 93) verify under three distinct recovered P-384 keys; tautological, since each key is recovered from the signatures it verifies; no manufacturer endorsement or global per-die uniqueness is established"
     },
     {
       "check": "silabs.identity",
       "status": "PASS",
-      "detail": "Pinned-root certificate signature links and archived ARoT token signature pass; historical, without current revocation/freshness or image reconstruction"
+      "detail": "Pinned-root certificate signature links and two archived ARoT token signatures pass; historical, without current revocation/freshness or image reconstruction"
     },
     {
       "check": "stm32h573.signatures",
@@ -25,7 +25,7 @@
     {
       "check": "stm32u3.signatures",
       "status": "PASS",
-      "detail": "Three reconstructed leaves verify under their packaged ST roots; U385 token signature and archived nonce binding pass. Application self-measurement is not independent measurement"
+      "detail": "Three reconstructed leaves verify under their packaged ST roots; board1 leaf rebuilt from PACK2 with ST's stm32_cert.c template; U385 token signature and nonce against the retained challenge pass. Application self-measurement is not independent measurement"
     },
     {
       "check": "macos.cdhash",
@@ -51,6 +51,26 @@
       "check": "silabs.finality-receipt",
       "status": "PASS",
       "detail": "Hardware token commits the archived finality receipt under the selected historical ARoT; development/debug lifecycle explicitly accepted; no current freshness or complete consensus replay"
+    },
+    {
+      "check": "nxp.key-export-logs",
+      "status": "PASS",
+      "detail": "Recorded UART logs: on both RT1180 boards 25 of 26 probed key IDs refuse export; 0x70000000 exports one 64-byte P-256 key identical on both boards; same-boot reports recover each board's known, different P-384 signer. Does not show that no key ID holds the report signer"
+    },
+    {
+      "check": "pixel.helios-gate-log",
+      "status": "PASS",
+      "detail": "Transcript excerpt, not a signed capture: the locked phone on the run image refused Bootstrap (\"peer membership proof failed\") while RPC finality was below the run Claim block, and the Bootstrap in the run archive followed once the Beacon finality update covered it; the phone's own finalized view and any Helios output are not recorded"
+    },
+    {
+      "check": "pixel.pvm-log",
+      "status": "PASS",
+      "detail": "Recorded console of a debuggable protected VM on the locked Pixel 9 Pro: payload DICE-derived, requestAttestation returns -10003; device identity from a transcript excerpt"
+    },
+    {
+      "check": "silabs.zktls-bench-log",
+      "status": "PASS",
+      "detail": "Transcript excerpt of host-timed bench rows: t_handshake (chip NET_OPEN, host TCP connect, to the chip's first TLS byte; not a full TLS handshake) 0.041-0.061 s; t_attest (response end to token) 0.048-0.050 s"
     },
     {
       "check": "pixel.full-policy",

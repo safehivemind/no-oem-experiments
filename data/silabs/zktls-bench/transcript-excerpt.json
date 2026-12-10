@@ -1,0 +1,118 @@
+{
+ "schema": 1,
+ "kind": "transcript-excerpt",
+ "note": "Claude Code session of 2026-08-09 (SiMG301 zkTLS frame-v2). Tool command and result copied verbatim except the listed redactions.",
+ "source": {
+  "path": "~/.claude/projects/<edge-tee-project>/7a0a793c-b844-488c-8e10-0353e6b5af22.jsonl",
+  "sha256": "20e96efd0e9425e9334fc778b548c95f486369399ab79edf699be5ca6ecdf82e",
+  "bytes": 19289326,
+  "line_numbering": "1-based JSONL lines"
+ },
+ "entries": [
+  {
+   "line": 65,
+   "timestamp": "2026-08-09T16:58:14.237Z",
+   "uuid": "d8e5fc3d-04a4-4fb2-afa9-2a0340f3098e",
+   "role": "bench.py revision 1 (has t_handshake), GET sizes, before the 921600-baud change at line 129",
+   "command": "rsync -a host/bench.py <bench-host>:zktls-collector/host/ && timeout 300 ssh <bench-host> 'cd ~/zktls-collector/host && python3 bench.py sizes 256 2048 2>&1 | tail -20'",
+   "result": "{\"size\": 256, \"req_len\": 65, \"resp_len\": 489, \"wire_h2m\": 4879, \"wire_m2h\": 381, \"wire_total\": 5260, \"t_total\": 0.878, \"t_handshake\": 0.055, \"t_session\": 0.74, \"t_attest\": 0.118, \"token_len\": 381, \"wire_Bps\": 7108.1}\n{\"size\": 2048, \"req_len\": 66, \"resp_len\": 2282, \"wire_h2m\": 6672, \"wire_m2h\": 382, \"wire_total\": 7054, \"t_total\": 1.178, \"t_handshake\": 0.046, \"t_session\": 0.884, \"t_attest\": 0.274, \"token_len\": 381, \"wire_Bps\": 7979.6}\n\nmarginal: 1794 wire bytes cost 0.144s -> 12458 B/s\nfixed (handshake+attest, from smallest run): 0.06s handshake + 0.12s attest",
+   "redactions": [
+    "<bench-host>:",
+    "ssh <bench-host> "
+   ]
+  },
+  {
+   "line": 69,
+   "timestamp": "2026-08-09T16:58:49.256Z",
+   "uuid": "364896c5-db7d-4cc0-bd6d-deb784453189",
+   "role": "bench.py revision 1, GET sizes, before line 129",
+   "command": "timeout 600 ssh <bench-host> 'cd ~/zktls-collector/host && python3 bench.py sizes 256 2048 4096 7168 --out /tmp/bench_get.json 2>&1 | tail -20'",
+   "result": "{\"size\": 256, \"req_len\": 65, \"resp_len\": 489, \"wire_h2m\": 4879, \"wire_m2h\": 381, \"wire_total\": 5260, \"t_total\": 1.068, \"t_handshake\": 0.052, \"t_session\": 0.932, \"t_attest\": 0.118, \"token_len\": 381, \"wire_Bps\": 5643.8}\n{\"size\": 2048, \"req_len\": 66, \"resp_len\": 2282, \"wire_h2m\": 6643, \"wire_m2h\": 382, \"wire_total\": 7025, \"t_total\": 1.18, \"t_handshake\": 0.05, \"t_session\": 0.886, \"t_attest\": 0.274, \"token_len\": 381, \"wire_Bps\": 7928.9}\n{\"size\": 4096, \"req_len\": 66, \"resp_len\": 4330, \"wire_h2m\": 8691, \"wire_m2h\": 382, \"wire_total\": 9073, \"t_total\": 1.594, \"t_handshake\": 0.047, \"t_session\": 1.124, \"t_attest\": 0.45, \"token_len\": 381, \"wire_Bps\": 8072.1}\n{\"size\": 7168, \"req_len\": 66, \"resp_len\": 7402, \"wire_h2m\": 11792, \"wire_m2h\": 382, \"wire_total\": 12174, \"t_total\": 2.084, \"t_handshake\": 0.053, \"t_session\": 1.346, \"t_attest\": 0.718, \"token_len\": 381, \"wire_Bps\": 9044.6}\n\nmarginal: 6914 wire bytes cost 0.414s -> 16700 B/s\nfixed (handshake+attest, from smallest run): 0.05s handshake + 0.12s attest",
+   "redactions": [
+    "ssh <bench-host> "
+   ]
+  },
+  {
+   "line": 74,
+   "timestamp": "2026-08-09T16:59:27.672Z",
+   "uuid": "f79ac354-a56c-4637-b27b-9d80dd0ec965",
+   "role": "bench.py revision 1, POST sizes, before line 129",
+   "command": "timeout 600 ssh <bench-host> 'cd ~/zktls-collector/host && python3 bench.py post 512 2048 3584 2>&1 | tail -10'",
+   "result": "{\"size\": 512, \"req_len\": 620, \"resp_len\": 1064, \"wire_h2m\": 5423, \"wire_m2h\": 936, \"wire_total\": 6359, \"t_total\": 1.06, \"t_handshake\": 0.049, \"t_session\": 0.824, \"t_attest\": 0.168, \"token_len\": 381, \"wire_Bps\": 7717.2}\n{\"size\": 2048, \"req_len\": 2157, \"resp_len\": 2602, \"wire_h2m\": 6932, \"wire_m2h\": 2473, \"wire_total\": 9405, \"t_total\": 1.582, \"t_handshake\": 0.041, \"t_session\": 1.078, \"t_attest\": 0.302, \"token_len\": 381, \"wire_Bps\": 8724.5}\n{\"size\": 3584, \"req_len\": 3693, \"resp_len\": 4138, \"wire_h2m\": 8468, \"wire_m2h\": 4009, \"wire_total\": 12477, \"t_total\": 2.166, \"t_handshake\": 0.049, \"t_session\": 1.399, \"t_attest\": 0.433, \"token_len\": 381, \"wire_Bps\": 8918.5}\n\nmarginal: 6118 wire bytes cost 0.575s -> 10640 B/s\nfixed (handshake+attest, from smallest run): 0.05s handshake + 0.17s attest",
+   "redactions": [
+    "ssh <bench-host> "
+   ]
+  },
+  {
+   "line": 129,
+   "timestamp": "2026-08-09T17:02:06.987Z",
+   "uuid": "9be05b47-94fd-43c9-a0da-35391ca97b2a",
+   "role": "adapter VCOM bridge set to 921600 baud (target firmware rebuilt for 921600 at lines 92-107)",
+   "command": "timeout 120 ssh <bench-host> '~/zktls-collector/commander/commander vcom config --baudrate 921600 --store --serialno 440360992 2>&1 | tail -10'",
+   "result": "Adapter board VCOM baud rate configuration stored.\nAdapter board baud rate successfully set to 921600 baud.\nDONE",
+   "redactions": [
+    "ssh <bench-host> "
+   ]
+  },
+  {
+   "line": 131,
+   "timestamp": "2026-08-09T17:02:15.824Z",
+   "uuid": "a9b7155f-0399-4054-993c-2fec0700a89b",
+   "role": "bench.py revision 1, GET sizes, after line 129",
+   "command": "timeout 300 ssh <bench-host> 'cd ~/zktls-collector/host && python3 bench.py sizes 256 2048 4096 7168 2>&1 | tail -10'",
+   "result": "{\"size\": 256, \"req_len\": 65, \"resp_len\": 489, \"wire_h2m\": 4850, \"wire_m2h\": 381, \"wire_total\": 5231, \"t_total\": 0.44, \"t_handshake\": 0.05, \"t_session\": 0.374, \"t_attest\": 0.054, \"token_len\": 381, \"wire_Bps\": 13986.6}\n{\"size\": 2048, \"req_len\": 66, \"resp_len\": 2282, \"wire_h2m\": 6643, \"wire_m2h\": 382, \"wire_total\": 7025, \"t_total\": 0.48, \"t_handshake\": 0.061, \"t_session\": 0.394, \"t_attest\": 0.074, \"token_len\": 381, \"wire_Bps\": 17829.9}\n{\"size\": 4096, \"req_len\": 66, \"resp_len\": 4330, \"wire_h2m\": 8720, \"wire_m2h\": 382, \"wire_total\": 9102, \"t_total\": 0.536, \"t_handshake\": 0.053, \"t_session\": 0.43, \"t_attest\": 0.094, \"token_len\": 381, \"wire_Bps\": 21167.4}\n{\"size\": 7168, \"req_len\": 66, \"resp_len\": 7402, \"wire_h2m\": 11792, \"wire_m2h\": 382, \"wire_total\": 12174, \"t_total\": 0.612, \"t_handshake\": 0.05, \"t_session\": 0.47, \"t_attest\": 0.13, \"token_len\": 381, \"wire_Bps\": 25902.1}\n\nmarginal: 6943 wire bytes cost 0.096s -> 72323 B/s\nfixed (handshake+attest, from smallest run): 0.05s handshake + 0.05s attest",
+   "redactions": [
+    "ssh <bench-host> "
+   ]
+  },
+  {
+   "line": 256,
+   "timestamp": "2026-08-09T17:12:59.917Z",
+   "uuid": "eda2fb17-37c6-4343-8d42-bc450e2f85f7",
+   "role": "bench.py revision 2 (no t_handshake; t_attest from response end to token), adapter set to rtscts, GET sizes",
+   "command": "timeout 300 ssh <bench-host> '~/zktls-collector/commander/commander vcom config --handshake rtscts --store --serialno 440360992 2>&1 | tail -3; cd ~/zktls-collector/host && python3 bench.py sizes 2048 16384 65536 2>&1 | tail -12'",
+   "result": "VCOM handshake type configuration stored.\nAdapter board VCOM handshake type successfully set to 'rtscts'.\nDONE\n{\"size\": 2048, \"req_len\": 66, \"resp_len\": 2282, \"wire_h2m\": 6672, \"wire_m2h\": 382, \"wire_total\": 7054, \"t_total\": 0.474, \"t_upload\": 0.012, \"t_session\": 0.414, \"t_attest\": 0.05, \"token_len\": 381, \"link_Bps\": 19835.4}\n{\"size\": 16384, \"req_len\": 67, \"resp_len\": 16619, \"wire_h2m\": 21038, \"wire_m2h\": 383, \"wire_total\": 21421, \"t_total\": 0.774, \"t_upload\": 0.012, \"t_session\": 0.714, \"t_attest\": 0.048, \"token_len\": 381, \"link_Bps\": 49233.9}\n{\"size\": 65536, \"req_len\": 67, \"resp_len\": 65771, \"wire_h2m\": 70277, \"wire_m2h\": 383, \"wire_total\": 70660, \"t_total\": 1.934, \"t_upload\": 0.012, \"t_session\": 1.876, \"t_attest\": 0.048, \"token_len\": 381, \"link_Bps\": 70578.1}\n\nmarginal: 127096 link bytes cost 1.460s -> 87052 B/s\nfixed (smallest run): 0.47s total, 0.050s attest",
+   "redactions": [
+    "ssh <bench-host> "
+   ]
+  },
+  {
+   "line": 260,
+   "timestamp": "2026-08-09T17:13:17.680Z",
+   "uuid": "5fc3778f-6bf3-45d9-9089-b3a6111bbc3c",
+   "role": "bench.py revision 2, POST sizes and a 4-call session",
+   "command": "timeout 400 ssh <bench-host> 'cd ~/zktls-collector/host && python3 bench.py post 4096 32768 65536 2>&1 | tail -10; echo \"=== SESSION ===\"; python3 bench.py session 4 2>&1 | tail -12'",
+   "result": "{\"size\": 4096, \"req_len\": 4205, \"resp_len\": 4650, \"wire_h2m\": 9009, \"wire_m2h\": 4550, \"wire_total\": 13559, \"t_total\": 0.614, \"t_upload\": 0.058, \"t_session\": 0.508, \"t_attest\": 0.048, \"token_len\": 381, \"link_Bps\": 36504.9}\n{\"size\": 32768, \"req_len\": 32878, \"resp_len\": 33324, \"wire_h2m\": 37712, \"wire_m2h\": 33426, \"wire_total\": 71138, \"t_total\": 1.882, \"t_upload\": 0.374, \"t_session\": 1.46, \"t_attest\": 0.05, \"token_len\": 381, \"link_Bps\": 72975.6}\n{\"size\": 65536, \"req_len\": 65646, \"resp_len\": 66092, \"wire_h2m\": 70567, \"wire_m2h\": 66426, \"wire_total\": 136993, \"t_total\": 3.249, \"t_upload\": 0.737, \"t_session\": 2.464, \"t_attest\": 0.048, \"token_len\": 381, \"link_Bps\": 82711.9}\n\nmarginal: 246317 link bytes cost 2.635s -> 93479 B/s\nfixed (smallest run): 0.61s total, 0.048s attest\n=== SESSION ===\n  call 1: 4330B resp, commitment 8e9abd6fd29d6e43…, 0.50s\n  call 2: 4330B resp, commitment 364ce3842e46e7bf…, 0.50s\n  call 3: 4330B resp, commitment 30ce8648d598915f…, 0.51s\n  call 4: 4330B resp, commitment 574fd92bb41a2ca5…, 0.49s\n\n4 calls in 2.09s\nexpected session root: 950de3112ca3242e8afecd94356d51160d784f8002ea68b3c87555b04fc9bb46\nsession TOKEN: 381B  (nonce must equal the root above)",
+   "redactions": [
+    "ssh <bench-host> "
+   ]
+  },
+  {
+   "line": 58,
+   "timestamp": "2026-08-09T16:58:03.459Z",
+   "uuid": "68a9505d-a34e-423a-8f71-39c03bdb9aec",
+   "tool": "Write",
+   "file_path": "<workspace>/silabs-secure-vault/zktls/host/bench.py",
+   "role": "bench.py revision 1 timing fields (t_handshake, t_attest), written at this line",
+   "text": "def timed_fetch(host, port, template):\n    ser = serial.Serial(relay.PORT, relay.BAUD, timeout=0.1)\n    link = relay.Link(ser)\n    relay.reset_and_ready(link)\n    t = {\"start\": time.time()}\n    n = {\"h2m\": 0, \"m2h\": 0}\n    hb = host.encode()\n    link.send(T_REQUEST, bytes([len(hb)]) + hb + port.to_bytes(2, \"big\")\n              + len(template).to_bytes(2, \"big\") + template)\n    sock = response = token = None\n    while token is None:\n        r, _, _ = select.select([ser] + ([sock] if sock else []), [], [], 60.0)\n        if not r:\n            raise TimeoutError(\"stalled waiting on board/socket\")\n        if sock in r:\n            data = sock.recv(2048)\n            n[\"h2m\"] += len(data)\n            link.send(T_NET_DATA_H2M, data) if data else link.send(T_NET_CLOSE)\n            if not data:\n                sock.close(); sock = None\n        if ser in r:\n            for ftype, payload in relay._drained(link):\n                if ftype == T_NET_OPEN:\n                    t[\"open\"] = time.time()\n                    sock = socket.create_connection(\n                        (payload[2:].decode(), int.from_bytes(payload[:2], \"big\")), timeout=15)\n                elif ftype == T_NET_DATA_M2H:\n                    n[\"m2h\"] += len(payload)\n                    t.setdefault(\"first_m2h\", time.time())\n                    if sock:\n                        sock.sendall(payload)\n                elif ftype == T_NET_CLOSE:\n                    t[\"tls_close\"] = time.time()\n                    if sock:\n                        sock.close(); sock = None\n                elif ftype == T_LOG:\n                    print(\"[fw]\", payload.decode(\"ascii\", \"replace\").rstrip())\n                elif ftype == T_RESPONSE:\n                    response, t[\"response\"] = payload, time.time()\n                elif ftype == T_TOKEN:\n                    token, t[\"token\"] = payload, time.time()\n                elif ftype == T_ERR:\n                    raise SystemExit(\"board ERR: \" + payload.decode(\"ascii\", \"replace\"))\n    ser.close()\n    return response, token, t, n\n\n\ndef get_template(n):\n    return (f\"GET /bytes/{n} HTTP/1.1\\r\\nHost: httpbin.org\\r\\n\"\n            \"Connection: close\\r\\n\\r\\n\").encode()\n\n\ndef post_template(n):\n    body = \"x\" * n\n    return (f\"POST /post HTTP/1.1\\r\\nHost: httpbin.org\\r\\n\"\n            f\"content-type: text/plain\\r\\ncontent-length: {n}\\r\\n\"\n            f\"Connection: close\\r\\n\\r\\n{body}\").encode()\n\n\ndef run(kind, sizes):\n    rows = []\n    for n in sizes:\n        tmpl = get_template(n) if kind == \"sizes\" else post_template(n)\n        resp, token, t, cnt = timed_fetch(\"httpbin.org\", 443, tmpl)\n        wire = cnt[\"h2m\"] + cnt[\"m2h\"]\n        row = {\n            \"size\": n, \"req_len\": len(tmpl), \"resp_len\": len(resp),\n            \"wire_h2m\": cnt[\"h2m\"], \"wire_m2h\": cnt[\"m2h\"], \"wire_total\": wire,\n            \"t_total\": round(t[\"token\"] - t[\"start\"], 3),\n            \"t_handshake\": round(t[\"first_m2h\"] - t[\"open\"], 3),\n            \"t_session\": round(t[\"tls_close\"] - t[\"open\"], 3),\n            \"t_attest\": round(t[\"token\"] - t[\"tls_close\"], 3),\n            \"token_len\": len(token),\n        }\n        "
+  },
+  {
+   "line": 196,
+   "timestamp": "2026-08-09T17:07:33.325Z",
+   "uuid": "e6f5bb90-56eb-4296-bc58-8082e9d82ddd",
+   "tool": "Edit",
+   "file_path": "<workspace>/silabs-secure-vault/zktls/host/relay.py",
+   "role": "relay.py edit adding t_resp_end, used by revision 2",
+   "text": "elif ftype == T_RESP_END:\n                        response, s[\"t_resp_end\"] = b\"\".join(chunks), time.time()\n                    "
+  },
+  {
+   "line": 205,
+   "timestamp": "2026-08-09T17:07:56.190Z",
+   "uuid": "707d41b1-6f8e-4808-a926-816e7ea27396",
+   "tool": "Write",
+   "file_path": "<workspace>/silabs-secure-vault/zktls/host/bench.py",
+   "role": "bench.py revision 2 timing fields (t_attest = t_token - t_resp_end), written at this line",
+   "text": "def row_for(board, n, tmpl, resp, token):\n    s = board.stats\n    row = {\n        \"size\": n, \"req_len\": len(tmpl), \"resp_len\": len(resp),\n        \"wire_h2m\": s[\"h2m\"], \"wire_m2h\": s[\"m2h\"], \"wire_total\": s[\"h2m\"] + s[\"m2h\"],\n        \"t_total\": round(s[\"t_token\"] - s[\"t_start\"], 3),\n        \"t_upload\": round(s[\"t_open\"] - s[\"t_start\"], 3),\n        \"t_session\": round(s[\"t_tls_close\"] - s[\"t_open\"], 3),\n        \"t_attest\": round(s[\"t_token\"] - s[\"t_resp_end\"], 3),\n        \"token_len\": len(token),\n    }\n    "
+  }
+ ]
+}

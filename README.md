@@ -149,10 +149,14 @@ needs Foundry (adds one PASS). Details in [docs/VERIFY.md](docs/VERIFY.md).
 | §4.2, §6 | App Attest reports the running build's CDHash; a replacement build reusing the key is rejected | `attestation-browsers/macos-app-attest/`, `data/macos/` | `macos-app-attest/check.py --crypto` |
 | §4.2 | iPhone, iOS 27.2 beta: the same, on an ad hoc build; on iOS 18.5 the hash is reported outside the signed data (added after submission) | `attestation-browsers/ios-app-attest/`, `data/ios/` | `ios-app-attest/check.py --crypto`; `data/ios/*/replay.py`, `data/ios/os_version.py` ([data/ios/README.md](data/ios/README.md)) |
 | §5.1, Table 1 | SiXG301: owner boot key, secure boot, ARoT equals SHA-256 of the image, chain to the published root | `attestation-browsers/silabs-simg301/` (`evidence/se_manager_attestation-signed.s37`), `data/silabs/identity/` | `silabs-simg301/check.py --crypto` |
+| Deployment scenarios (full) | SiMG301 zkTLS attester: 48 ms token issuance timed at the host; the ~50 ms row is TCP connect plus ClientHello, not a full handshake | `data/silabs/zktls-bench/` (transcript excerpt) | `tools/verify_data.py`: `silabs.zktls-bench-log` |
 | §7.1, App. G | Chip consensus verifier: 113,800 B flash, 231,828 B static, 10,740 B stack, ~27 s / ~1.4 s, matches Helios 0.11.0 | `attestation-browsers/silabs-finality/evidence/run/summary.json`, `data/silabs/finality/` | `silabs-finality/check.py --crypto`; `silabs/light-client/`, `fixtures/sepolia/`; `tools/recompute/light_client.py` (also the 0.39% duty cycle) |
 | §7.1 | Pixel light client: Helios consensus core, registry storage proofs | `pixel/light-client/`, `pixel/tests/evidence/` | Rust `replay_capture` example (VERIFY.md §3); `run.pixel_consensus` is MISSING for the run |
+| §7.1 | The locked run Pixel refused Bootstrap with a failed membership proof until finality covered its Claim | `data/pixel/helios-gate-v4-run/` (transcript excerpt, not a signed capture) | `tools/verify_data.py`: `pixel.helios-gate-log` |
+| §4.1 (full) | Pixel 9 Pro protected VM runs DICE-measured; its attestation call returns unsupported (-10003) | `data/pixel/pvm-pixel9pro/` | `tools/verify_data.py`: `pixel.pvm-log` |
 | §7.1, App. H | Mac–dstack precursor on Base Sepolia: shared key transferred and recovered after a Mac restart | `attestation-browsers/mac-dstack-transfer/` | `mac-dstack-transfer/check.py --crypto` |
 | §5.2 | NXP: signer key recovered from two captures per board; no NXP certificate | `attestation-browsers/nxp-ele/`, `data/nxp/` | `nxp-ele/check.py --crypto` (recovery is from the same signatures it verifies) |
+| §5.2 | NXP: public-key export tried on both RT1180 boards; no probed key ID returns the report signer | `data/nxp/key-export/` | `tools/verify_data.py`: `nxp.key-export-logs` |
 | §5.3, App. D | STM32U385 token and public chain; STM32H573 measured image, issuer key recovered | `attestation-browsers/stm32u385/`, `stm32h573/`, `data/stm32u3/`, `data/stm32h573/` | `stm32u385/check.py --crypto`, `stm32h573/check.py --crypto` |
 | App. E | GitHub Actions provenance: three runs, DSSE + Rekor, `github-hosted` | `attestation-browsers/github-actions/` | `github-actions/check.py --crypto` |
 | App. I | AI-use figures | `ai-usage/` | `tools/recompute/ai_usage.py` |
@@ -203,7 +207,7 @@ list; that list is part of the result.
 - [attestation-browsers/](attestation-browsers/README.md): one page per
   platform, the retained attestation object decoded field by field, with the
   source of each expected value. Open `index.html` in a browser.
-- [data/README.md](data/README.md): 218 hash-indexed historical captures
+- [data/README.md](data/README.md): 227 hash-indexed historical captures
   (Silicon Labs, NXP, ST, Pixel, Mac, iPhone, dstack, SGX; 189 as submitted). `python3
   tools/verify_data.py` (with `tools/requirements-data.txt`) checks them.
 - Source: [dstack/](dstack/), [pixel/](pixel/), [silabs/](silabs/),
