@@ -23,7 +23,7 @@ def render(doc):
     out += ['# Paper claims and their evidence', '',
             f'Generated from [claims.json](claims.json) by `tools/claims_md.py`; edit the JSON, not this file. '
             f'Claims of *{p["title"]}* ({p["venue"]}); source: {p["source"]}. Section numbers: {p["section_numbers"]}.', '',
-            '## Devices we held and captured', '',
+            f'## The {len(doc["devices"])} devices and instances our captures come from, with their recorded versions', '',
             'Every value below is read from the file named in the last column; a blank cell means the repository records no value. '
             'Serial numbers are omitted.', '',
             '| Device | Model | Silicon | Firmware / OS | Captured | Data | Recorded in |', '|---|---|---|---|---|---|---|']
@@ -32,7 +32,8 @@ def render(doc):
         out.append('| ' + ' | '.join(cell(x) for x in (d['device'], d['model'] or '', d['silicon'] or '', d['firmware'],
                    ', '.join(d['dates']), ' '.join(f'`{x}`' for x in d['data']), ev)) + ' |')
     st, bk = Counter(c['status'] for c in doc['claims']), Counter(c['basis']['kind'] for c in doc['claims'])
-    out += ['', '## Status and basis', '', f'{len(doc["claims"])} claims.', '',
+    n = len(doc['claims'])
+    out += ['', f'## {st["checked-by-script"]} of {n} claims are checked by a script; {st["reported-without-artifact"]} rest on observations with no file here', '',
             '| Status | Claims | Meaning |', '|---|---|---|']
     out += [f'| {k} | {st[k]} | {cell(v)} |' for k, v in doc['vocabulary']['status'].items()]
     out += ['', '| Basis | Claims | Meaning |', '|---|---|---|']
@@ -40,8 +41,8 @@ def render(doc):
     out += ['', 'Check commands run from the repository root in the venvs of README.md (`tools/requirements-verify.txt`, '
             '`tools/requirements-data.txt`, `attestation-browsers/requirements.txt`). `verify.py` exits 2 (INCOMPLETE) and '
             '`verify_data.py` exits 2 (PARTIAL) by design; read the named check lines.']
-    out += ['', '## What would falsify the headline claims', '']
-    out += [f'- **{c["id"]}** ({c["status"]}): {cell(c["falsify"])}' for c in doc['claims'] if c['group'] == 'headline']
+    out += ['', '## Observations that would refute the headline claims', '']
+    out += [f'- **{c["id"]}** ({c["status"]}): {cell(c["falsify"])}' for c in doc['claims'] if c['group'].startswith('Headline')]
     for group in dict.fromkeys(c['group'] for c in doc['claims']):
         out += ['', f'## {group}', '', '| Id | Where | Claim (verbatim, first location) | Status | Basis | Check |', '|---|---|---|---|---|---|']
         for c in (c for c in doc['claims'] if c['group'] == group):
