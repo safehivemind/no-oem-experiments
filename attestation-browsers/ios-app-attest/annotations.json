@@ -463,11 +463,11 @@
       ]
     },
     "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.5": {
-      "name": "1.2.840.113635.100.8.5",
+      "name": "1.2.840.113635.100.8.5 (App ID and environment)",
       "authority": "neutral",
-      "authority_label": "undocumented",
+      "authority_label": "app and environment (undocumented)",
       "role": "unchecked",
-      "meaning": "A DER SEQUENCE that contains the App ID string and small integers. Its meaning is not documented in the sources pinned here.",
+      "meaning": "A DER SEQUENCE holding the App ID string and small integers; the iOS 18.5 run notes read it as app and environment. Apple does not document it in the sources pinned here.",
       "producer": "Apple’s attestation service.",
       "reference": "None.",
       "consumer": "Not used by the verifier.",
@@ -594,7 +594,7 @@
       "sources": [
         {
           "source": "iphone-RESULTS.md",
-          "quote": "Apple's security-release list shows only iOS 27 (14 Sep 2026) so far; the"
+          "quote": "iOS 27.x as reported by its user (\"like 27.2\"; not screenshotted)."
         }
       ]
     },

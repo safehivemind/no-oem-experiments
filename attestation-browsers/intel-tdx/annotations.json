@@ -48,7 +48,7 @@
       "meaning": "129 = 0x00000081: TDX (0x00000000 would be SGX).",
       "producer": "Quote envelope · Quoting enclave",
       "reference": "Intel’s quote layout, Appendix A.3.1.",
-      "consumer": "check.py requires 129; the pinned QVL’s header check (quoted) covers version and key type only.",
+      "consumer": "check.py requires 129. The pinned QVL’s header check covers version and key type only.",
       "evidence": "executed",
       "sources": [
         {
