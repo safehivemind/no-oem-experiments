@@ -40,6 +40,7 @@ from common.dstack_base_history import (  # noqa: E402
 )
 from tools.verify_dstack_quote import QuoteCheckError, verify_capture  # noqa: E402
 from tools.capture_canary_controls import capture as capture_canary_controls  # noqa: E402
+from tools import check_silabs_custody  # noqa: E402
 
 ROLES = ('dstack', 'pixel', 'silabs')
 CONTRACTS = ('registry', 'app_policy', 'application')
@@ -845,7 +846,8 @@ def check_live(w, record, creation, runtime, block):
 
 
 def verify(root, manifest, rpc=None, web3=None, base_rpc=None, base_web3=None,
-           run_web3=None, canary_controls=False):
+           run_web3=None, canary_controls=False, silabs_image=None, silabs_unsigned=False,
+           silabs_elf=None):
     checks = []
     def add(name, status, detail):
         checks.append(dict(check=name, status=status, detail=detail))
@@ -930,6 +932,31 @@ def verify(root, manifest, rpc=None, web3=None, base_rpc=None, base_web3=None,
             'FAIL' if 'FAIL' in profile_checks else 'MISSING',
             'Measured source/build profile replay incomplete for: ' +
             ', '.join(role for role, status in zip(ROLES, profile_checks) if status != 'PASS'))
+    custody_src = root / 'silabs/rpc-client/fw/scope_custody_v1.c'
+    if not custody_src.is_file():
+        add('builds.silabs.custody_source', 'MISSING', 'missing file: silabs/rpc-client/fw/scope_custody_v1.c')
+    else:
+        try:
+            add('builds.silabs.custody_source', 'PASS',
+                'scope_custody_v1.c: ' + check_silabs_custody.check_source(custody_src))
+        except Exception as e:
+            add('builds.silabs.custody_source', 'FAIL', str(e))
+    if silabs_image is None:
+        add('builds.silabs.admitted_image', 'MISSING',
+            'Admitted SiMG301 S37 (762,386 bytes, SHA-256 53db29ce…) is external (data/index.json external_pending_archive); '
+            'supply it or a silabs/rpc-client/build.sh rebuild with --silabs-image [--silabs-unsigned] [--silabs-elf]')
+    else:
+        try:
+            lo, img, props, arot = check_silabs_custody.check_image(silabs_image, silabs_unsigned)
+            if silabs_elf:
+                check_silabs_custody.check_elf(silabs_elf, lo, img, props)
+            add('builds.silabs.admitted_image', 'PASS',
+                f'Supplied {"unsigned build.sh output" if silabs_unsigned else "signed image"} has ARoT {arot} = admitted pin '
+                'and holds slot tables 0x7120/0x7130/0x7140, 0x7121/0x7131/0x7141' +
+                ('; ELF flash bytes match and define the scope_custody_v1 entry points' if silabs_elf else '; no ELF checked') +
+                '; Pixel and dstack measured binaries are not reconciled by this check')
+        except Exception as e:
+            add('builds.silabs.admitted_image', 'FAIL', str(e))
     if canary_controls:
         try:
             require(root.resolve() == ROOT.resolve(),
@@ -1024,8 +1051,13 @@ def main():
                    help='capture only historical run RPC calls to a new raw tape file; requires HTTPS RPC')
     p.add_argument('--canary-controls', action='store_true',
                    help='execute the selected local Forge canary detector fixture now')
+    p.add_argument('--silabs-image', type=Path,
+                   help='admitted SiMG301 S37 (signed, or unsigned build.sh output with --silabs-unsigned)')
+    p.add_argument('--silabs-unsigned', action='store_true', help='--silabs-image is the unsigned build.sh output')
+    p.add_argument('--silabs-elf', type=Path, help='rpc_client.out from the same build (needs arm-none-eabi binutils)')
     p.add_argument('--json', type=Path, help='save the machine-readable report')
     a = p.parse_args()
+    silabs = dict(silabs_image=a.silabs_image, silabs_unsigned=a.silabs_unsigned, silabs_elf=a.silabs_elf)
     manifest = json.loads(a.manifest.read_text())
     selected_rpc = a.rpc or (manifest['rpc'] if a.live else None)
     if a.record_run_archive:
@@ -1035,7 +1067,7 @@ def main():
             p.error('--record-run-archive requires a selected run_evidence')
         recording = RecordingProvider(Web3.HTTPProvider(selected_rpc, request_kwargs={'timeout': 20}))
         result = verify(ROOT, manifest, selected_rpc, base_rpc=a.base_rpc,
-                        run_web3=Web3(recording), canary_controls=a.canary_controls)
+                        run_web3=Web3(recording), canary_controls=a.canary_controls, **silabs)
         try:
             tape = recording.to_bytes()
         except ValueError as e:
@@ -1047,7 +1079,7 @@ def main():
               'SHA-256:', hashlib.sha256(tape).hexdigest())
     else:
         result = verify(ROOT, manifest, selected_rpc, base_rpc=a.base_rpc,
-                        canary_controls=a.canary_controls)
+                        canary_controls=a.canary_controls, **silabs)
     for check in result['checks']:
         print(f"[{check['status']}] {check['check']}: {check['detail']}")
     print('RESULT:', result['result'])

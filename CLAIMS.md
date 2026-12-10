@@ -26,12 +26,12 @@ Every value below is read from the file named in the last column; a blank cell m
 | SGX server (host not recorded), Gramine demo |  | FMSPC 00906EA10000 | quote v3, ECDSA P-256; PCK certificate notBefore 2023-11-10 | 2024-08 | `data/sgx/gramine-rsademo-2024/` | `data/sgx/gramine-rsademo-2024/quote.hex` (embedded PCK leaf certificate: notBefore 2023-11-10 17:17:04 UTC); `data/index.json` (data/sgx/gramine-rsademo-2024/* origin and scope) |
 | GitHub Actions organization larger runners (Team plan), ordinary hosted pool as baseline |  |  | GitHub ubuntu-latest / ubuntu-24.04 images, custom images shimB and the daemon variant | 2026-08-20, 2026-08-21, 2026-08-23 | `attestation-browsers/github-actions/` | `attestation-browsers/github-actions/README.md` (lines 4, 31-37: runs, plan, dates) |
 
-## 43 of 127 claims are checked by a script; 6 rest on observations with no file here
+## 43 of 128 claims are checked by a script; 6 rest on observations with no file here
 
 | Status | Claims | Meaning |
 |---|---|---|
 | checked-by-script | 43 | a committed script, run for this ledger on 2026-12-10, verifies the stated value against device-signed evidence or the SHA-256-pinned RPC tape of the run (tape consistency, not canonical inclusion) |
-| recorded-log | 25 | retained host-side logs, transcript excerpts, result tables, build notes or source code show the value; a script may parse or recompute them, but nothing device-signed or hash-pinned to the chain authenticates the observation |
+| recorded-log | 26 | retained host-side logs, transcript excerpts, result tables, build notes or source code show the value; a script may parse or recompute them, but nothing device-signed or hash-pinned to the chain authenticates the observation |
 | documentation-cited | 42 | rests on the cited vendor or third-party documents |
 | reported-without-artifact | 6 | an observation with no retained file in this repository |
 | argued-only | 11 | design, proposal or limitation; nothing was run |
@@ -40,7 +40,7 @@ Every value below is read from the file named in the last column; a blank cell m
 |---|---|---|
 | device | 43 | captured from a device or instance we held (devices[]) |
 | documentation | 38 | vendor documentation (references{}) |
-| both | 26 | a device capture read against vendor documentation |
+| both | 27 | a device capture read against vendor documentation |
 | none | 20 | neither (a design statement or a count over our own records) |
 
 Check commands run from the repository root in the venvs of README.md (`tools/requirements-verify.txt`, `tools/requirements-data.txt`, `attestation-browsers/requirements.txt`). `verify.py` exits 2 (INCOMPLETE) and `verify_data.py` exits 2 (PARTIAL) by design; read the named check lines.
@@ -153,6 +153,7 @@ Check commands run from the repository root in the venvs of README.md (`tools/re
 | S5 | full: `sections/exposition-silabs.tex:22`<br>short: `sections/exposition-silabs.tex:51` | The wrapping is bound to the device rather than to the application hash | documentation-cited | documentation · silabs-an1504 | — |
 | S6 | full: `sections/exposition-silabs.tex:26`<br>full: `sections/exposition-silabs.tex:26`<br>short: `sections/exposition-silabs.tex:57-58` | whose tokens report lifecycle 0x4001, a debug state | checked-by-script | device: simg301 | `python3 attestation-browsers/silabs-simg301/check.py --crypto`<br>`python3 tools/verify_data.py` (`silabs.identity`) |
 | S7 | full: `sections/exposition-silabs.tex:25` | The application notes, certificates, and revocation list are public downloads | documentation-cited | documentation · silabs-ca, silabs-an1268 | — |
+| S8 | both: `sections/no-oem-framework.tex:100-101`<br>full: `sections/exposition-silabs.tex:22`<br>short: `sections/exposition-silabs.tex:50-53` | Artifact finding, not paper text: The admitted SiMG301 image stores its category and overall scope seeds as persistent, SE-wrapped, exportable PSA keys (IDs 0x7120/0x7121); they persisted across debugger resets in the run. | recorded-log | both: simg301 · silabs-an1504 | `python3 tools/check_silabs_custody.py [--image <admitted or rebuilt s37> [--unsigned] [--elf <out>]]`<br>`python3 tools/verify.py` (`builds.silabs.custody_source`, `run.graffiti[2]_signatures`, `run.graffiti[2]_category_commitment`, `run.graffiti[2]_overall_commitment`)<br>`python3 tools/verify.py --silabs-image <s37> (PASS with the admitted or a matching rebuilt image; MISSING without one)` (`builds.silabs.admitted_image`) |
 
 ## §5.2 NXP EdgeLock: signer-only reports with no published endorsement
 

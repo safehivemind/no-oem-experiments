@@ -2494,6 +2494,12 @@
       "bytes": 18272,
       "sha256": "146692c4496d0cc47583e804b1fe6ee7a67f8db4d92df4e6455de64231a468ae",
       "note": "Android aarch64 binary run on the device; compiled binaries are not committed; external: pending archive"
+    },
+    {
+      "path": "silabs/rpc-client/build/rpc_client_v2_parcel_renew_signed.s37",
+      "bytes": 762386,
+      "sha256": "53db29ce0519f67a25d1974389e3e41606052c03cc0634b3100854a3787aacdd",
+      "note": "admitted SiMG301 image flashed for the 2026-09-24 run (ARoT dedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af, pinned in data/run/silabs-measured-pins-v4.json); built 2026-09-23 from silabs/rpc-client/fw by build.sh (SDK 2025.6.3, ARM GCC 12.2.rel1) and signed by commander convert --secureboot; a 2026-12-10 build.sh rebuild of this tree (SDK 2025.6.3, SLC 5.11, ARM GCC 12.2.rel1) gave a byte-identical unsigned S37 (sha256 297f4be381124110f3274ed98a7ce52b8aca85ad0bd26df23e0a597fe596026c) and the same ARoT, which excludes the signature; the image embeds the absolute SDK path in 26 assertion file names, so a rebuild matches only with the SDK at the author's path; the image carries the author's workspace path and cannot be redacted without changing the ARoT; check with tools/check_silabs_custody.py --image; over the 200 KB in-repo limit, external: pending archive"
     }
   ]
 }

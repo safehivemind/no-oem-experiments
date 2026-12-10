@@ -164,11 +164,20 @@ list; that list is part of the result.
   SHA-256-pinned tape of the RPC answers the run depended on. It does not
   recompute headers, tries or transaction senders. Canonical inclusion comes
   from your own `--rpc`, and then only within that provider's view.
-- **Measured binaries are pins, not builds.** The Pixel boot hash
-  `d22a2cf7…`, the SiMG301 ARoT `dedb3511…` and the dstack image digest are
-  the values the evidence is compared against; no file here hashes to them.
-  `builds.measured_binary_reconciliation` is MISSING. [docs/BUILDS.md](docs/BUILDS.md)
-  separates input integrity, the author's build logs and an independent rebuild.
+- **Pixel and dstack measured binaries are pins, not builds; the SiMG301 image
+  has a recorded rebuild.** The Pixel boot hash `d22a2cf7…` and the dstack image
+  digest are the values the evidence is compared against; no file here hashes
+  to them, and `builds.measured_binary_reconciliation` is MISSING. The SiMG301
+  ARoT `dedb3511…` was reproduced on 2026-12-10 by `silabs/rpc-client/build.sh`
+  (SDK 2025.6.3, SLC 5.11, ARM GCC 12.2.rel1) on the author's machine; the image
+  embeds the absolute SDK path, so a rebuild matches only with the SDK at that
+  path. `tools/verify.py --silabs-image <s37> [--silabs-unsigned]
+  [--silabs-elf <out>]` reports `builds.silabs.admitted_image` PASS for a
+  matching image, such as the author's signed S37 (762,386 bytes, `53db29ce…`,
+  external, listed under `external_pending_archive` in `data/index.json`), and
+  MISSING when no image is given.
+  [docs/BUILDS.md](docs/BUILDS.md) separates input integrity, the author's build
+  logs and an independent rebuild.
 - **Withheld inputs.** The Pixel OTA (1,578,175,609 bytes, SHA-256
   `9099ae5d…`) sits in a private GitHub Release, not in this tree. The dstack
   compose text names the author's registry account; it was omitted from the

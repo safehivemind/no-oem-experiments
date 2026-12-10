@@ -11,6 +11,50 @@ all three participants; `tools/verify.py` reports
 `builds.measured_binary_reconciliation` as MISSING. Do not treat the older
 build checks below as that result.
 
+## The SiMG301 image rebuilds to the admitted ARoT when the SDK sits at the author's path
+
+The Silicon Labs pin is the only one of the three with a recorded rebuild.
+On 2026-12-10, `silabs/rpc-client/build.sh` from a fresh copy of this tree, with
+SDK 2025.6.3, SLC 5.11 and ARM GCC 12.2.rel1, produced an unsigned S37
+(762,192 bytes, SHA-256
+`297f4be381124110f3274ed98a7ce52b8aca85ad0bd26df23e0a597fe596026c`,
+byte-identical to the unsigned output of the author's 2026-09-23 build). With
+the two ApplicationProperties fields that `commander convert --secureboot`
+writes filled in, its ARoT is the admitted
+`dedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af`. The ARoT is
+SHA-256 from the flash base to `signatureLocation`, so it excludes the 64-byte
+signature, and a signature by any key leaves it unchanged.
+
+That rebuild ran on the author's machine with the SDK at the same absolute path
+as the 2026-09-23 build. The image embeds that path: 26 SDK source file names
+used by assertions appear in flash as absolute paths (a 76-byte SDK prefix), so
+an SDK installed elsewhere changes the bytes and the ARoT. The path is not
+published here; a reviewer rebuild elsewhere is expected to fail the ARoT
+comparison and has not been tried. `build.sh` also writes slc's user
+configuration (`slc configuration`, `slc signature trust`) outside the tree.
+
+```sh
+SILABS_SDK=… ARM_GCC_DIR=… silabs/rpc-client/build.sh
+python3 tools/verify.py --silabs-unsigned \
+  --silabs-image silabs/rpc-client/build/generated/build/debug/rpc_client.s37 \
+  --silabs-elf   silabs/rpc-client/build/generated/build/debug/rpc_client.out
+```
+
+`tools/check_silabs_custody.py` takes the same inputs as `--image`, `--unsigned`
+and `--elf`. `tools/verify.py` reports `builds.silabs.custody_source` (the PSA
+attributes of the scope keys in `scope_custody_v1.c`, always run) and
+`builds.silabs.admitted_image` (PASS when a supplied image has the admitted ARoT
+and the scope-key slot tables, MISSING when none is supplied; `--silabs-elf`
+adds a byte comparison of the ELF and its `scope_custody_v1_*` symbols, which
+needs arm-none-eabi binutils). The author's signed image from 2026-09-23
+(762,386 bytes, SHA-256
+`53db29ce0519f67a25d1974389e3e41606052c03cc0634b3100854a3787aacdd`) is listed
+under `external_pending_archive` in `data/index.json`; it passes, with and
+without the ELF of the same build (that ELF is not archived; its debug
+information carries further build-host paths). The check covers image bytes. The link from these bytes to the board in the run
+is the ARoT in the board's attestation token. `builds.measured_binary_reconciliation`
+stays MISSING because the Pixel and dstack measurements are not rebuilt.
+
 ## Earlier author build checks
 
 This section indexes authored build and test records from earlier stages, not a claim that a reviewer

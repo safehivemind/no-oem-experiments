@@ -50,7 +50,7 @@ def render(doc):
             basis = c['basis']['kind'] + (': ' + ', '.join(c['basis']['devices']) if c['basis']['devices'] else '') + \
                 (' · ' + ', '.join(c['basis']['docs']) if c['basis']['docs'] else '')
             chk = '<br>'.join(check(x) for x in c['checks']) or ', '.join(f'`{e}`' for e in c['evidence']) or '—'
-            out.append('| ' + ' | '.join(cell(x) for x in (c['id'], loc, short(c['locations'][0]['quote']), c['status'], basis, chk)) + ' |')
+            out.append('| ' + ' | '.join(cell(x) for x in (c['id'], loc, ('Artifact finding, not paper text: ' + c['claim']) if 'claim' in c else short(c['locations'][0]['quote']), c['status'], basis, chk)) + ' |')
     out += ['', 'Falsification conditions, notes and full evidence lists are in claims.json.', '']
     return '\n'.join(out)
 
