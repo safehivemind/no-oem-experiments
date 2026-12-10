@@ -28,6 +28,7 @@ its own indexed hash and provenance.
 | `stm32u3/` | U385/U3C5 reconstructed leaves, published roots, factory packs and U385 token/identity bundles |
 | `pixel/certificates/` | Locally captured Android attestation chains, including the same-signer changed-code pair |
 | `pixel/measured-supervisor/` | Historical signed transcript, node/image chains, image link and build observation; this recording contains blind/gap entries, not visible frame images |
+| `pixel/runtime-v4/` | Runtime bytecode of the Sepolia Pixel verifier, adapter and issuer cache, the Google status list fetched 2026-09-24 00:22:32 UTC, and `factory-root.der`, the 2016 Google root certificate (valid 2016-05-26 to 2026-05-24) that ends the phone's chains. Its key equals `roots.json[0]`, Google's reissue valid to 2042. Following Google's guidance to trust factory chains under root serialNumber `f92009e853b6b045` regardless of validity period, provided revocation is checked, the cache pins this certificate's hash and skips time checks for its chains; the leaf (1970 to 2048) and both intermediates (2020-09-11 to 2030-09-09) were within their validity periods at the 2026-09-24 claim |
 | `macos/code-substitution/` | Six real enrollment/assertion steps and challenges; the probe executables are not published, so CDHashes come from the retained CodeDirectory blobs in `attestation-browsers/macos-app-attest/evidence/codedirectory/` |
 | `macos/custody/` | Persistent-versus-memory-only custody run: public transcripts and its original inventory; probe executables, codesign output, launch configs, parcel/data ciphertexts and build/coordinator scripts are not published |
 | `macos/provider2-20260922/` | Second-bundle-ID enrollment/assertion under the same team; executables and codesign output are not published |
@@ -104,7 +105,7 @@ claim-by-claim intake against the final manuscript. Do not import entire working
 folders: some also contain provisioning secrets, unrelated logs or SDK fixtures.
 Documentary-only cases do not acquire a fabricated device capture.
 
-Files in `index.json` carry `anonymous_review: pending`, except the `ios/` files added after submission (`post-submission-addition`). Device serials,
+Each file in `index.json` carries `release`: `submitted-2026-09-25` if it was in the artifact as submitted, `added-after-submission` otherwise. Device serials,
 certificate subjects, developer identities, transaction links and photo labels
 can identify the experiments. Signed bytes are preserved unchanged, so
 identifiers inside them remain. Packaging a subset must preserve the selected

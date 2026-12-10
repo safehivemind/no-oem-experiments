@@ -22,6 +22,6 @@
     "acpi_helper_image": "dstacktee/dstack-kms@sha256:11ac59f524a22462ccd2152219b0bec48a28ceb734e32500152d4abefab7a62a",
     "acpi_helper_sha256": "b32e114c4ee78bec98b6242732d907bbefa4b498f233c92308186475f0118030",
     "limits": "The ACPI helper is a pinned published binary, not an independent source rebuild. This capture does not prove the production KMS image.verify setting.",
-    "anonymous_review": "The compose text (data/dstack/live-20260923/compose.yaml and the app_compose fields) is omitted because its image reference names the author; the image repository is withheld and shown as <image-repo>. The offline check binds the quote to compose_hash only; compose text -> compose_hash and image digest -> compose text are not re-runnable here. Pulling the image needs the withheld repository name; the digest still pins its content."
+    "withheld": "The compose text (data/dstack/live-20260923/compose.yaml and the app_compose fields) was omitted from the submitted artifact because its image reference names the author, and is not restored in this release; the image repository is withheld and shown as <image-repo>. The offline check binds the quote to compose_hash only; compose text -> compose_hash and image digest -> compose text are not re-runnable here. Pulling the image needs the withheld repository name; the digest still pins its content."
   }
 }

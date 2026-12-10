@@ -16,7 +16,7 @@
   "provenance": {
     "acpi_helper_image": "dstacktee/dstack-kms@sha256:11ac59f524a22462ccd2152219b0bec48a28ceb734e32500152d4abefab7a62a",
     "acpi_helper_sha256": "b32e114c4ee78bec98b6242732d907bbefa4b498f233c92308186475f0118030",
-    "anonymous_review": "V3 attestation, pinned collateral and boot baseline are selected. Author-identifying compose text and image repository are withheld; the quote-bound compose hash and image digest remain selected. See data/README.md for the omission record.",
+    "withheld": "V3 attestation, pinned collateral and boot baseline are selected. The author-identifying compose text and image repository, omitted from the submitted artifact, are not restored in this release; the quote-bound compose hash and image digest remain selected. See data/README.md for the omission record.",
     "limits": "The ACPI helper is a pinned published binary, not an independent source rebuild. This capture does not prove the production KMS image.verify setting.",
     "measurement_source_commit": "368c62e7de5d4016bd75332824aa7f2ef1d7d19e",
     "os_archive_sha256": "685ed1799623269109f72a40d5554e1724185598445eafe0ab5428994009b688",

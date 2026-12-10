@@ -180,7 +180,8 @@ list; that list is part of the result.
   separates input integrity, the author's build logs and an independent rebuild.
 - **Withheld inputs.** The Pixel OTA (1,578,175,609 bytes, SHA-256
   `9099ae5d…`) sits in a private GitHub Release, not in this tree. The dstack
-  compose text names the author's registry account and is omitted; its hash is
+  compose text names the author's registry account; it was omitted from the
+  submitted artifact and is not restored here. Its hash is
   what the quote carries ([data/README.md](data/README.md)).
 - **No negative-control run.** The eight baseline-linked rejection cases the
   checker names were not submitted from the devices; `run.negative_controls` is MISSING. The Forge fixture

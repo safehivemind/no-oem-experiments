@@ -470,7 +470,7 @@ def crypto(root):
 
     def launch_ok(plat):
         t = plat['tcb_info']
-        require('app_compose' not in t and 'compose_file' not in plat, 'compose text present (omitted for anonymous review)')
+        require('app_compose' not in t and 'compose_file' not in plat, 'compose text present (omitted from the artifact)')
         h = dp['composeHash']
         acc = bytes(48)
         for e in (x for x in t['event_log'] if x['imr'] == 3):

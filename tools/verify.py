@@ -736,7 +736,7 @@ def check_dstack_measurement(root, manifest, add):
                        boot_baseline_path=baseline_path,
                        device_id=expected.get('device_id'))
         add('participants.dstack.quote', 'PASS',
-            'Historical Intel TDX quote, TCB collateral, boot baseline, event log and quote-bound compose hash match selected pins and supplied adapter constructor; compose text -> compose hash is not re-runnable (text withheld for anonymous review); on-chain adapter, live application and member acceptance are separate checks')
+            'Historical Intel TDX quote, TCB collateral, boot baseline, event log and quote-bound compose hash match selected pins and supplied adapter constructor; compose text -> compose hash is not re-runnable (text withheld from the artifact); on-chain adapter, live application and member acceptance are separate checks')
     except (OSError, KeyError, TypeError, ValueError, QuoteCheckError) as e:
         if str(e).startswith('missing file:'):
             add('participants.dstack.quote', 'MISSING', 'Selected dstack measurement file is absent')
