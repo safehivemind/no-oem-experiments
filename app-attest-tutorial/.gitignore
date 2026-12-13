@@ -1,0 +1,6 @@
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/deployments/anvil.json
+build/
+__pycache__/
