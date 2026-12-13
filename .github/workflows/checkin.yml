@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
-      - run: pip install cbor2 eth-abi eth-utils cryptography
+      - run: pip install cbor2 eth-abi eth-utils "eth-hash[pycryptodome]" cryptography
       - name: Check and submit
         env:
           BODY: ${{ github.event.issue.body }}
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
-      - run: pip install cbor2 eth-abi eth-utils cryptography
+      - run: pip install cbor2 eth-abi eth-utils "eth-hash[pycryptodome]" cryptography
       - run: mkdir site && python3 app-attest-tutorial/tools/issueops.py render "$DEPLOYMENT" "$RPC" "$EXPLORER" > site/index.html && cp "$DEPLOYMENT" site/deployment.json
       - uses: actions/upload-pages-artifact@v3
         with:
