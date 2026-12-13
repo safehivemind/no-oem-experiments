@@ -1,0 +1,52 @@
+project_name: custody_VARIANT
+package: platform
+quality: production
+label: SiMG301 persistent-key custody test (VARIANT)
+description: Same-signer persistent wrapped PSA key test.
+category: Example|Platform
+source:
+  - path: app_init.c
+  - path: app_process.c
+  - path: custody_common.c
+  - path: app_se_manager_attestation.c
+include:
+  - path: .
+    file_list:
+    - path: app_init.h
+    - path: app_process.h
+    - path: custody_common.h
+    - path: app_se_manager_macro.h
+    - path: app_se_manager_attestation.h
+component:
+  - id: bootloader_app_properties
+  - id: sl_string
+  - id: status_string
+  - id: se_manager
+  - id: sl_main
+  - id: device_init
+  - id: clock_manager
+  - id: printf
+  - id: iostream_retarget_stdio
+  - id: iostream_recommended_stream
+  - id: psa_crypto_hmac
+  - id: psa_crypto_sha256
+  - id: mbedtls_random
+  - id: mbedtls_entropy_hardware
+  - id: psa_its
+requires:
+  - name: device_security_vault
+configuration:
+  - name: SL_STATUS_STRING_ENABLE_BLUETOOTH
+    value: 0
+  - name: SL_STATUS_STRING_ENABLE_WIFI
+    value: 0
+  - name: SL_CLOCK_MANAGER_HFRCO_BAND
+    value: 38000000
+  - name: SL_BOARD_ENABLE_VCOM
+    value: 1
+define:
+  - name: DEBUG_EFM
+  - name: SE_MANAGER_PRINT
+toolchain_settings:
+  - option: optimize
+    value: debug

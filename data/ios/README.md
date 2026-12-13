@@ -124,8 +124,11 @@ unchanged, and so is the CDHash `replay.py` recomputes (`5395bf39…` honest,
 `85678f24…` modified). Two things no longer hold for the released bytes:
 special slot -2 in the CodeDirectory (`db8bd126…`) is the hash of the
 original requirements blob, and the released blob hashes to `2e044d61…`; and
-the CMS signature and the developer certificate no longer verify. `codesign
---verify` will reject the released bundles. Team ID `DC9JH5DRMY` is unchanged;
+the developer certificate inside the CMS blob no longer verifies under Apple's
+WWDR intermediate, whose signature covered the original subject. The CMS
+signer signature over the CodeDirectory still verifies under that
+certificate's key (`openssl cms -verify -noverify` with the CodeDirectory as
+content). `codesign --verify` will reject the released bundles. Team ID `DC9JH5DRMY` is unchanged;
 it is part of the App ID the evidence carries. The executables as captured
 hash to `7fcc0b96…` (honest) and `e72c8afe…` (modified); after redaction,
 `8d5900a8…` and `94064709…`.

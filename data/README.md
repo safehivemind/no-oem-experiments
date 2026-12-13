@@ -21,13 +21,20 @@ its own indexed hash and provenance.
 | --- | --- |
 | `silabs/identity/` | SiMG301 device/batch certificates, published upper chain, two post-provisioning PSA IATs (`token-iat-AROT.hex`, `token-iat-AROT-2.hex`) and lab observations |
 | `silabs/finality/` | Historical on-chip finalized-state receipt and benchmark/negative-test records; separate from contract authorization |
+| `silabs/custody-test-2026-12-10/` | Added after submission: 2026-12-10 test on the debug-unlocked identity board in which a second image signed with the same boot key opened and exported persistent SE-wrapped keys made with the run firmware's import attributes; writer/reader sources, scripts, console logs, two SE-signed IATs. Limits in its [README](silabs/custody-test-2026-12-10/README.md); the signed images are under `external_pending_archive` in `index.json` |
+| `silabs/zktls-bench/` | Transcript excerpt of the 2026-08-09 zkTLS bench rows (host-timed `t_handshake`, `t_attest`) and the revision-1 timing definitions |
 | `nxp/evk/` | Two real MIMXRT1180-EVK ELE captures and their recovered P-384 public key |
 | `nxp/frdm-rt1186/` | Two real FRDM-IMXRT1186 ELE captures and their recovered P-384 public key |
 | `nxp/imx93/` | Two real FRDM-IMX93 (i.MX 93) ELE captures (U-Boot `ele_attest`, arguments deadbeef and cafe1234) and their recovered P-384 public key |
+| `nxp/key-export/` | RT1180 EVK and FRDM-RT1186 UART logs of `ELE_GeneratePubKey` over 26 key IDs plus two same-boot reports each, the stock-example control and the patched SDK source |
 | `stm32h573/` | Reconstructed device leaves, factory packs, three Secure Manager tokens, recovered issuer key, reference leaf and author-supplied board photo |
 | `stm32u3/` | U385/U3C5 reconstructed leaves, published roots, factory packs and U385 token/identity bundles |
 | `pixel/certificates/` | Locally captured Android attestation chains, including the same-signer changed-code pair |
 | `pixel/measured-supervisor/` | Historical signed transcript, node/image chains, image link and build observation; this recording contains blind/gap entries, not visible frame images |
+| `pixel/runtime-v4/` | Runtime bytecode of the Sepolia Pixel verifier, adapter and issuer cache, the Google status list fetched 2026-09-24 00:22:32 UTC, and `factory-root.der`, the 2016 Google root certificate (valid 2016-05-26 to 2026-05-24) that ends the phone's chains. Its key equals `roots.json[0]`, Google's reissue valid to 2042. Following Google's guidance to trust factory chains under root serialNumber `f92009e853b6b045` regardless of validity period, provided revocation is checked, the cache pins this certificate's hash and skips time checks for its chains; the leaf (1970 to 2048) and both intermediates (2020-09-11 to 2030-09-09) were within their validity periods at the 2026-09-24 claim |
+| `pixel/mee-bench2/` | Added after submission: 2026-12-10 userspace memory-encryption benchmark on a stock Android 16 Pixel 6a (environment, adversary self-test, run log, per-configuration medians). Source and limits in [../pixel/mee/README.md](../pixel/mee/README.md); the raw per-rep `results.csv` and the device binaries are listed under `external_pending_archive` in `index.json` |
+| `pixel/helios-gate-v4-run/` | Transcript excerpt (not a signed capture) of the V4 run: the locked run Pixel refused Bootstrap with `peer membership proof failed` until Beacon finality covered its Claim |
+| `pixel/pvm-pixel9pro/` | Pixel 9 Pro protected-VM console (`requestAttestation` returns -10003), payload source and a transcript excerpt naming the device; instance-secret prefix redacted |
 | `macos/code-substitution/` | Six real enrollment/assertion steps and challenges; the probe executables are not published, so CDHashes come from the retained CodeDirectory blobs in `attestation-browsers/macos-app-attest/evidence/codedirectory/` |
 | `macos/custody/` | Persistent-versus-memory-only custody run: public transcripts and its original inventory; probe executables, codesign output, launch configs, parcel/data ciphertexts and build/coordinator scripts are not published |
 | `macos/provider2-20260922/` | Second-bundle-ID enrollment/assertion under the same team; executables and codesign output are not published |
@@ -36,9 +43,9 @@ its own indexed hash and provenance.
 | `dstack/live-20260923/` | Earlier V1 TDX quote, Intel collateral, independent OS boot baseline and pre-launch script; compose text omitted below |
 | `dstack/live-20260924/` | Selected V3 TDX quote; its compose fields are omitted below, while the quote and event log are retained |
 | `dstack/tdx-sample-20260923/` | One Phala Cloud attestation record (Phala KMS, official busybox image), its launch files and capture log; the CVM was deleted after capture. Sample for the Intel TDX attestation browser |
-| `sgx/gramine-rsademo-2024/` | One server SGX DCAP quote from the author's 2024 Gramine demo and Intel collateral fetched 2026-09-24; `tools/verify_sgx_quote.py` decodes and verifies it. SGX is deprecated; context only |
+| `sgx/gramine-rsademo-2024/` | One server SGX DCAP quote from the author's 2024 Gramine demo and Intel collateral fetched 2026-09-24; `python3 tools/verify_sgx_quote.py --verified-at 1790267200` (2026-09-24 16:26:40 UTC) decodes and verifies it, reporting `ConfigurationAndSWHardeningNeeded`; the collateral was issued 2026-09-24 16:15:25 and 16:25:27 UTC (next update 2026-10-24 16:15:25 UTC), and at 1790267100 (16:25:00 UTC) the check fails with "QE Identity issue date is in the future". SGX is deprecated; context only |
 
-## Omitted from the reviewed copy: dstack compose text
+## Omitted from the submitted artifact and not restored: dstack compose text
 
 The measured dstack app-compose text names the author's container-registry
 account in its image reference. Its SHA-256 is the `compose-hash` event in RTMR3
@@ -104,7 +111,7 @@ claim-by-claim intake against the final manuscript. Do not import entire working
 folders: some also contain provisioning secrets, unrelated logs or SDK fixtures.
 Documentary-only cases do not acquire a fabricated device capture.
 
-Files in `index.json` carry `anonymous_review: pending`, except the `ios/` files added after submission (`post-submission-addition`). Device serials,
+Each file in `index.json` carries `release`: `submitted-2026-09-25` if it was in the artifact as submitted, `added-after-submission` otherwise. Device serials,
 certificate subjects, developer identities, transaction links and photo labels
 can identify the experiments. Signed bytes are preserved unchanged, so
 identifiers inside them remain. Packaging a subset must preserve the selected

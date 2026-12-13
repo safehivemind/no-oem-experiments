@@ -2,8 +2,9 @@
 
 `index.html` shows App Attest evidence captured on an M4 Pro Mac mini running
 macOS 27.0 on 2026-09-16. The paper has no Mac figure, so the page opens with
-the iPhone App Attest figure, labelled as such, and marks where the Mac path
-differs. Then come seven objects: the enrollment attestation object (honest
+the iPhone App Attest figure (Fig. 3c of the full version), labelled as such,
+and marks where the Mac path differs. The iPhone captures have their own page,
+[`../ios-app-attest/`](../ios-app-attest/index.html). Then come seven objects: the enrollment attestation object (honest
 code, key A); its authenticator data with the opt-in CDHash; the certificate
 chain (credCert, Apple App Attestation CA 1, pinned root); the CodeDirectory
 of the honest executable, which supplies the expected CDHash; a fresh
@@ -29,7 +30,7 @@ carried a different CDHash, and failed only the approved-code predicate.
 | Steps | a-enroll, a-assert, b-old-key, b-enroll, b-assert, a-restored (`run_step.sh`); key A enrolled by honest code, key B by modified code |
 | Historical check time | 2026-09-16T14:00Z (credCert expired 2026-09-18) |
 
-What the capture does not show: that iOS supplies a CDHash; that a rejected
+What the capture does not show: iPhone behaviour (on the iPhone page); that a rejected
 CDHash revokes a secret already released to an earlier approved process or
 stored under the same app identity (the custody page,
 [`../macos-custody/`](../macos-custody/index.html), shows modified
@@ -140,7 +141,7 @@ Not checked: receipt validity, revocation, freshness today, the CMS signature
 and developer certificate inside the probe, the resource-directory slot -3
 (CodeResources not retained), a rebuild of `Probe.swift` to the same
 CodeDirectory, strict bundle codesign verification (performed on the Mac only),
-iOS behaviour, and a second, independent developer team.
+iOS behaviour (on the iPhone page), and a second, independent developer team.
 
 `decode.py` (with `../common/tree.py`) is a repository decoder, not an Apple
 tool.

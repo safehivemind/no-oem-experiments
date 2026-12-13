@@ -350,7 +350,7 @@
       "operation": "Expected value: SHA-256 of the CodeDirectory blob evidence/codedirectory/a-enroll.bin, cut from the retained probe's LC_CODE_SIGNATURE. At the original bundle build all 6 code-page hashes were verified against the executable, which is withheld here. Compare for equality.",
       "reference": "SHA-256(CodeDirectory) extracted from captures/a-enroll/probe, the file run_step.sh copied out of the installed app before launching it. It also equals CandidateCDHashFull in the Mac's codesign -d output (compared at the original build; the executable and codesign output name the author and are withheld here). The binary is hashed as retained, not rebuilt from Probe.swift.",
       "consumer": "authenticator() with check_evidence.policy(cdhash): cdhash_policy_failed unless it is in the allowlist; type must be 02 and length 32.",
-      "authority_note": "Observed on macOS 27 with the opt-in; this does not establish that iOS supplies a CDHash. The field name is not in the Apple documentation snapshots pinned here.",
+      "authority_note": "Observed on macOS 27 with the opt-in; the iPhone page shows the same signed field on iOS 27.2 beta. The field name is not in the Apple documentation snapshots pinned here.",
       "evidence": "executed",
       "evidence_note": "check.py --crypto hashes the extracted CodeDirectory and runs the check_evidence.py and replay_matrix.py functions with it; an altered expected hash is rejected. The code-page check against the executable ran at the original build only.",
       "sources": [
@@ -583,16 +583,20 @@
       ]
     },
     "/0/Certificate/Data/X509v3 extensions/1.2.840.113635.100.8.7": {
-      "name": "1.2.840.113635.100.8.7",
+      "name": "1.2.840.113635.100.8.7 (OS version and build)",
       "authority": "neutral",
-      "authority_label": "undocumented",
+      "authority_label": "OS version (undocumented)",
       "role": "unchecked",
-      "meaning": "A DER SEQUENCE of context-tagged values including the octet strings \"27.0\", \"1.0.233\", \"26A428\", \"26.1.428.0.0,0\" and \"macosx\". Its meaning is not documented in the sources pinned here; the strings match the macOS 27.0 (26A428) version that the capture's runtime.json reported.",
+      "meaning": "Context-tagged values that data/ios/os_version.py reads as OS version \"27.0\", build \"26A428\" and family \"macosx\" (tags 1400, 1403, 1026); other tags hold \"1.0.233\" and \"26.1.428.0.0,0\". Apple does not document this extension; the field names come from that decoder, and the values match the macOS 27.0 (26A428) the capture’s runtime.json reported.",
       "producer": "Apple's attestation service.",
       "reference": "None.",
       "consumer": "Not used by any verifier here.",
       "evidence": "observed",
       "sources": [
+        {
+          "source": "os_version.py",
+          "quote": "Apple does not document them; the four names describe the observed values, other tags print by number."
+        },
         {
           "source": "macos-RESULTS.md",
           "quote": "- Existing M4 Pro Mac mini; macOS 27.0 (26A428), Xcode 27 SDK."
@@ -707,6 +711,14 @@
         {
           "source": "check_evidence.py",
           "quote": "if hashlib.sha256(data).digest() != expected:"
+        },
+        {
+          "source": "tn3126.txt",
+          "quote": "The non-negative slots are for per-page hashes: 0 is the hash for the first page of code, 1 for the second, and so on."
+        },
+        {
+          "source": "codedirectory.h",
+          "quote": "denote pages of the main executable"
         }
       ],
       "links": [
@@ -829,6 +841,46 @@
           "quote": "- Both variants use Hardened Runtime, omit `get-task-allow`, and pass strict"
         }
       ]
+    },
+    "/special_slots/-2 Requirements": {
+      "name": "Slot -2: Requirements",
+      "authority": "reconstructed",
+      "authority_label": "requirements",
+      "role": "unchecked",
+      "meaning": "Hash of the internal requirements blob (the designated requirement) in the executable’s signature. Identical in the honest and modified probes; the blob names the signer and is in the withheld executable, so it is not recomputed here.",
+      "producer": "codesign.",
+      "reference": "SHA-256 of the requirements blob (signature slot type 2).",
+      "consumer": "No verifier uses it; the CDHash commits to it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "codedirectory.h",
+          "quote": "cdRequirementsSlot = 2,"
+        }
+      ],
+      "evidence_note": "Build-time at the original bundle build (README)."
+    },
+    "/special_slots/-7 DER-Entitlements": {
+      "name": "Slot -7: entitlements (DER)",
+      "authority": "application",
+      "authority_label": "CDhash opt-in",
+      "role": "unchecked",
+      "meaning": "Hash of the DER-encoded copy of the entitlements, which include the CDhash opt-in. Identical in both probes.",
+      "producer": "codesign.",
+      "reference": "SHA-256 of the DER entitlements blob (signature slot type 7).",
+      "consumer": "No verifier uses it; the CDHash commits to it.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "codedirectory.h",
+          "quote": "cdEntitlementDERSlot = 7,"
+        },
+        {
+          "source": "tn3126.txt",
+          "quote": "Slot -5 holds the hash for the legacy property list entitlements, while slot -7 holds the hash for the new-style DER-encoded entitlements."
+        }
+      ],
+      "evidence_note": "Build-time at the original bundle build (README)."
     }
   },
   "assertion": {

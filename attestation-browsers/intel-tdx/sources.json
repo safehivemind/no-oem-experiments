@@ -101,5 +101,11 @@
     "sha256": "6523886e6f1382f2a7017963bc945b684642a717551a3c48c53e41006532625b",
     "url": null,
     "revision": "no-oem-experiments 56241ec"
+  },
+  "qe-report-layout.txt": {
+    "origin": "paper/supplement/inputs/Intel-TDX-DCAP-Quote-Spec.txt, characters 137756-145099 (Appendix A.3.10-A.3.11); extraction SHA-256 5109313cfb99ec6204a1b89b1099f1e37f80a1c6315b5155412629b40aae8263 of PDF SHA-256 5f96d40eaf2bfc82031749e9ccb5f88187b051da667a8f36c6942a650b1ed004",
+    "sha256": "a01e692e8f2d699451e535d022c4b4c985096759c914bbd10586a064616b0a74",
+    "url": "https://download.01.org/intel-sgx/latest/dcap-latest/linux/docs/Intel_TDX_DCAP_Quoting_Library_API.pdf",
+    "revision": "Intel TDX DCAP Quoting Library API, Rev 0.9, May 2025; Appendix A.3.10-A.3.11 excerpt of a text extraction"
   }
 }

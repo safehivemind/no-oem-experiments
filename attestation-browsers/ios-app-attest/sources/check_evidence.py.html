@@ -1,0 +1,167 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>check_evidence.py</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="check_evidence.py">raw file</a></p><h1>check_evidence.py</h1><p>Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; copied unchanged to evidence/macos/check_evidence.py</p><p>No public URL. Origin: apple-workspace/macos/check_evidence.py</p><pre><span id="L1"><a href="#L1">    1</a> &quot;&quot;&quot;Replay captured macOS evidence; never accepts a root from the evidence bundle.&quot;&quot;&quot;</span>
+<span id="L2"><a href="#L2">    2</a> import argparse</span>
+<span id="L3"><a href="#L3">    3</a> import hashlib</span>
+<span id="L4"><a href="#L4">    4</a> import json</span>
+<span id="L5"><a href="#L5">    5</a> from pathlib import Path</span>
+<span id="L6"><a href="#L6">    6</a> import struct</span>
+<span id="L7"><a href="#L7">    7</a> import sys</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> sys.path.insert(0, str(Path(__file__).resolve().parents[1]))</span>
+<span id="L10"><a href="#L10">   10</a> from verifier.core import Policy, Reject, verify_attestation, verify_assertion</span>
+<span id="L11"><a href="#L11">   11</a> from cryptography import x509</span>
+<span id="L12"><a href="#L12">   12</a> from cryptography.hazmat.primitives import serialization</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a> ROOT = Path(__file__).resolve().parents[1] / &#x27;trust/apple-app-attestation-root.pem&#x27;</span>
+<span id="L15"><a href="#L15">   15</a> ROOT_SHA256 = &#x27;1cb9823ba28ba6ad2d33a006941de2ae4f513ef1d4e831b9f7e0fa7b6242c932&#x27;</span>
+<span id="L16"><a href="#L16">   16</a> APP_ID = &#x27;DC9JH5DRMY.dev.dsmack.provider&#x27;</span>
+<span id="L17"><a href="#L17">   17</a> # macOS App Attest attestations carry apple_validation_category_01; every real Mac</span>
+<span id="L18"><a href="#L18">   18</a> # capture in evidence-20260916 reports 3, and iOS attestations omit the extension</span>
+<span id="L19"><a href="#L19">   19</a> # entirely. Mac admission requires it so an iOS attestation (category absent) or an</span>
+<span id="L20"><a href="#L20">   20</a> # unexpected category cannot be admitted under this Mac policy.</span>
+<span id="L21"><a href="#L21">   21</a> MACOS_VALIDATION_CATEGORY = 3</span>
+<span id="L22"><a href="#L22">   22</a> </span>
+<span id="L23"><a href="#L23">   23</a> </span>
+<span id="L24"><a href="#L24">   24</a> def code_directory_hash(binary):</span>
+<span id="L25"><a href="#L25">   25</a>     &quot;&quot;&quot;Extract SHA256 CodeDirectory from the captured thin arm64 Mach-O.</span>
+<span id="L26"><a href="#L26">   26</a> </span>
+<span id="L27"><a href="#L27">   27</a>     This identifies the CodeDirectory, not a source build. Its individual code</span>
+<span id="L28"><a href="#L28">   28</a>     page hashes are checked against the file rather than trusted as metadata.</span>
+<span id="L29"><a href="#L29">   29</a>     &quot;&quot;&quot;</span>
+<span id="L30"><a href="#L30">   30</a>     def u32(offset, endian=&#x27;&lt;&#x27;):</span>
+<span id="L31"><a href="#L31">   31</a>         return struct.unpack_from(endian + &#x27;I&#x27;, binary, offset)[0]</span>
+<span id="L32"><a href="#L32">   32</a>     if u32(0) != 0xfeedfacf:</span>
+<span id="L33"><a href="#L33">   33</a>         raise ValueError(&#x27;expected thin 64-bit Mach-O&#x27;)</span>
+<span id="L34"><a href="#L34">   34</a>     offset = 32</span>
+<span id="L35"><a href="#L35">   35</a>     for _ in range(u32(16)):</span>
+<span id="L36"><a href="#L36">   36</a>         command, size = u32(offset), u32(offset + 4)</span>
+<span id="L37"><a href="#L37">   37</a>         if size &lt; 8 or offset + size &gt; len(binary):</span>
+<span id="L38"><a href="#L38">   38</a>             raise ValueError(&#x27;invalid load command&#x27;)</span>
+<span id="L39"><a href="#L39">   39</a>         if command == 0x1d:</span>
+<span id="L40"><a href="#L40">   40</a>             start, length = u32(offset + 8), u32(offset + 12)</span>
+<span id="L41"><a href="#L41">   41</a>             break</span>
+<span id="L42"><a href="#L42">   42</a>         offset += size</span>
+<span id="L43"><a href="#L43">   43</a>     else:</span>
+<span id="L44"><a href="#L44">   44</a>         raise ValueError(&#x27;missing code signature&#x27;)</span>
+<span id="L45"><a href="#L45">   45</a>     sig = binary[start:start + length]</span>
+<span id="L46"><a href="#L46">   46</a>     def be(offset):</span>
+<span id="L47"><a href="#L47">   47</a>         return struct.unpack_from(&#x27;&gt;I&#x27;, sig, offset)[0]</span>
+<span id="L48"><a href="#L48">   48</a>     if len(sig) != length or be(0) != 0xfade0cc0:</span>
+<span id="L49"><a href="#L49">   49</a>         raise ValueError(&#x27;invalid signature superblob&#x27;)</span>
+<span id="L50"><a href="#L50">   50</a>     for index in range(be(8)):</span>
+<span id="L51"><a href="#L51">   51</a>         kind, offset = be(12 + 8 * index), be(16 + 8 * index)</span>
+<span id="L52"><a href="#L52">   52</a>         if kind == 0:</span>
+<span id="L53"><a href="#L53">   53</a>             cd = sig[offset:offset + be(offset + 4)]</span>
+<span id="L54"><a href="#L54">   54</a>             break</span>
+<span id="L55"><a href="#L55">   55</a>     else:</span>
+<span id="L56"><a href="#L56">   56</a>         raise ValueError(&#x27;missing primary CodeDirectory&#x27;)</span>
+<span id="L57"><a href="#L57">   57</a>     fields = struct.unpack_from(&#x27;&gt;9I4B&#x27;, cd)</span>
+<span id="L58"><a href="#L58">   58</a>     magic, length, version, flags, hash_offset, ident_offset, special, count, limit, hash_size, hash_type, platform, page = fields</span>
+<span id="L59"><a href="#L59">   59</a>     if magic != 0xfade0c02 or length != len(cd) or hash_size != 32 or hash_type != 2 or not 12 &lt;= page &lt;= 16:</span>
+<span id="L60"><a href="#L60">   60</a>         raise ValueError(&#x27;unsupported CodeDirectory&#x27;)</span>
+<span id="L61"><a href="#L61">   61</a>     if limit &gt; start or count != (limit + (1 &lt;&lt; page) - 1) &gt;&gt; page:</span>
+<span id="L62"><a href="#L62">   62</a>         raise ValueError(&#x27;invalid code page extent&#x27;)</span>
+<span id="L63"><a href="#L63">   63</a>     for index in range(count):</span>
+<span id="L64"><a href="#L64">   64</a>         data = binary[index * (1 &lt;&lt; page):min((index + 1) * (1 &lt;&lt; page), limit)]</span>
+<span id="L65"><a href="#L65">   65</a>         expected = cd[hash_offset + index * 32:hash_offset + (index + 1) * 32]</span>
+<span id="L66"><a href="#L66">   66</a>         if hashlib.sha256(data).digest() != expected:</span>
+<span id="L67"><a href="#L67">   67</a>             raise ValueError(&#x27;code page hash mismatch&#x27;)</span>
+<span id="L68"><a href="#L68">   68</a>     return hashlib.sha256(cd).digest()</span>
+<span id="L69"><a href="#L69">   69</a> </span>
+<span id="L70"><a href="#L70">   70</a> </span>
+<span id="L71"><a href="#L71">   71</a> SPECIAL_SLOTS = {1: &#x27;Info.plist&#x27;, 2: &#x27;Requirements&#x27;, 3: &#x27;ResourceDir&#x27;, 4: &#x27;Application&#x27;,</span>
+<span id="L72"><a href="#L72">   72</a>                  5: &#x27;Entitlements&#x27;, 6: &#x27;RepSpecific&#x27;, 7: &#x27;DER-Entitlements&#x27;}</span>
+<span id="L73"><a href="#L73">   73</a> SUPERBLOB_MAGIC = {0xfade0c02: &#x27;CodeDirectory&#x27;, 0xfade0c01: &#x27;Requirements&#x27;,</span>
+<span id="L74"><a href="#L74">   74</a>                    0xfade0b01: &#x27;RequirementSet&#x27;, 0xfade7171: &#x27;Entitlements&#x27;,</span>
+<span id="L75"><a href="#L75">   75</a>                    0xfade7172: &#x27;DER-Entitlements&#x27;, 0xfade0cc0: &#x27;EmbeddedSignature&#x27;,</span>
+<span id="L76"><a href="#L76">   76</a>                    0xfade0c05: &#x27;CMS-Signature&#x27;}</span>
+<span id="L77"><a href="#L77">   77</a> </span>
+<span id="L78"><a href="#L78">   78</a> </span>
+<span id="L79"><a href="#L79">   79</a> def describe_code_directory(binary):</span>
+<span id="L80"><a href="#L80">   80</a>     &quot;&quot;&quot;Expand the CodeDirectory whose SHA-256 is the attested CDHash.</span>
+<span id="L81"><a href="#L81">   81</a> </span>
+<span id="L82"><a href="#L82">   82</a>     Shows the identity, entitlement and code-page slots that the single CDHash</span>
+<span id="L83"><a href="#L83">   83</a>     transitively commits to; parsing only, no code-page verification here.</span>
+<span id="L84"><a href="#L84">   84</a>     &quot;&quot;&quot;</span>
+<span id="L85"><a href="#L85">   85</a>     def u32(offset, endian=&#x27;&lt;&#x27;):</span>
+<span id="L86"><a href="#L86">   86</a>         return struct.unpack_from(endian + &#x27;I&#x27;, binary, offset)[0]</span>
+<span id="L87"><a href="#L87">   87</a>     if u32(0) != 0xfeedfacf:</span>
+<span id="L88"><a href="#L88">   88</a>         raise ValueError(&#x27;expected thin 64-bit Mach-O&#x27;)</span>
+<span id="L89"><a href="#L89">   89</a>     offset, sig = 32, None</span>
+<span id="L90"><a href="#L90">   90</a>     for _ in range(u32(16)):</span>
+<span id="L91"><a href="#L91">   91</a>         command, size = u32(offset), u32(offset + 4)</span>
+<span id="L92"><a href="#L92">   92</a>         if command == 0x1d:</span>
+<span id="L93"><a href="#L93">   93</a>             sig = binary[u32(offset + 8):u32(offset + 8) + u32(offset + 12)]</span>
+<span id="L94"><a href="#L94">   94</a>             break</span>
+<span id="L95"><a href="#L95">   95</a>         offset += size</span>
+<span id="L96"><a href="#L96">   96</a>     if sig is None or int.from_bytes(sig[:4], &#x27;big&#x27;) != 0xfade0cc0:</span>
+<span id="L97"><a href="#L97">   97</a>         raise ValueError(&#x27;missing embedded signature&#x27;)</span>
+<span id="L98"><a href="#L98">   98</a>     blobs, cd = {}, None</span>
+<span id="L99"><a href="#L99">   99</a>     for i in range(int.from_bytes(sig[8:12], &#x27;big&#x27;)):</span>
+<span id="L100"><a href="#L100">  100</a>         start = int.from_bytes(sig[16 + 8 * i:20 + 8 * i], &#x27;big&#x27;)</span>
+<span id="L101"><a href="#L101">  101</a>         magic = int.from_bytes(sig[start:start + 4], &#x27;big&#x27;)</span>
+<span id="L102"><a href="#L102">  102</a>         blobs[SUPERBLOB_MAGIC.get(magic, hex(magic))] = hex(magic)</span>
+<span id="L103"><a href="#L103">  103</a>         if magic == 0xfade0c02:</span>
+<span id="L104"><a href="#L104">  104</a>             cd = sig[start:start + int.from_bytes(sig[start + 4:start + 8], &#x27;big&#x27;)]</span>
+<span id="L105"><a href="#L105">  105</a>     length, version, flags, hash_offset, ident_offset, n_special, n_code, code_limit = struct.unpack_from(&#x27;&gt;8I&#x27;, cd, 4)</span>
+<span id="L106"><a href="#L106">  106</a>     hash_size, hash_type, _, page_log = cd[36], cd[37], cd[38], cd[39]</span>
+<span id="L107"><a href="#L107">  107</a>     special = {}</span>
+<span id="L108"><a href="#L108">  108</a>     for i in range(1, n_special + 1):</span>
+<span id="L109"><a href="#L109">  109</a>         h = cd[hash_offset - i * hash_size:hash_offset - (i - 1) * hash_size]</span>
+<span id="L110"><a href="#L110">  110</a>         special[f&#x27;-{i} {SPECIAL_SLOTS.get(i, &quot;?&quot;)}&#x27;] = None if h == b&#x27;\0&#x27; * hash_size else h.hex()</span>
+<span id="L111"><a href="#L111">  111</a>     return {</span>
+<span id="L112"><a href="#L112">  112</a>         &#x27;identifier&#x27;: cd[ident_offset:cd.index(b&#x27;\0&#x27;, ident_offset)].decode(),</span>
+<span id="L113"><a href="#L113">  113</a>         &#x27;version&#x27;: hex(version), &#x27;flags&#x27;: hex(flags), &#x27;hash_type&#x27;: hash_type,</span>
+<span id="L114"><a href="#L114">  114</a>         &#x27;hash_size&#x27;: hash_size, &#x27;page_size&#x27;: 1 &lt;&lt; page_log, &#x27;code_limit&#x27;: code_limit,</span>
+<span id="L115"><a href="#L115">  115</a>         &#x27;n_code_slots&#x27;: n_code, &#x27;n_special_slots&#x27;: n_special,</span>
+<span id="L116"><a href="#L116">  116</a>         &#x27;superblob&#x27;: blobs, &#x27;special_slots&#x27;: special,</span>
+<span id="L117"><a href="#L117">  117</a>         &#x27;code_slots&#x27;: {&#x27;count&#x27;: n_code,</span>
+<span id="L118"><a href="#L118">  118</a>                        &#x27;first&#x27;: cd[hash_offset:hash_offset + hash_size].hex(),</span>
+<span id="L119"><a href="#L119">  119</a>                        &#x27;last&#x27;: cd[hash_offset + (n_code - 1) * hash_size:hash_offset + n_code * hash_size].hex()},</span>
+<span id="L120"><a href="#L120">  120</a>         &#x27;cdhash&#x27;: hashlib.sha256(cd).hexdigest(),</span>
+<span id="L121"><a href="#L121">  121</a>     }</span>
+<span id="L122"><a href="#L122">  122</a> </span>
+<span id="L123"><a href="#L123">  123</a> </span>
+<span id="L124"><a href="#L124">  124</a> def root():</span>
+<span id="L125"><a href="#L125">  125</a>     pem = ROOT.read_bytes()</span>
+<span id="L126"><a href="#L126">  126</a>     der = x509.load_pem_x509_certificate(pem).public_bytes(serialization.Encoding.DER)</span>
+<span id="L127"><a href="#L127">  127</a>     if hashlib.sha256(der).hexdigest() != ROOT_SHA256:</span>
+<span id="L128"><a href="#L128">  128</a>         raise ValueError(&#x27;trust anchor fingerprint mismatch&#x27;)</span>
+<span id="L129"><a href="#L129">  129</a>     return pem</span>
+<span id="L130"><a href="#L130">  130</a> </span>
+<span id="L131"><a href="#L131">  131</a> </span>
+<span id="L132"><a href="#L132">  132</a> def policy(digest, app_id=APP_ID):</span>
+<span id="L133"><a href="#L133">  133</a>     return Policy(app_id, environment=&#x27;production&#x27;, cdhashes=(digest,),</span>
+<span id="L134"><a href="#L134">  134</a>                   categories=(MACOS_VALIDATION_CATEGORY,), require_macos_acl=True)</span>
+<span id="L135"><a href="#L135">  135</a> </span>
+<span id="L136"><a href="#L136">  136</a> </span>
+<span id="L137"><a href="#L137">  137</a> def main():</span>
+<span id="L138"><a href="#L138">  138</a>     parser = argparse.ArgumentParser(description=__doc__)</span>
+<span id="L139"><a href="#L139">  139</a>     parser.add_argument(&#x27;capture&#x27;, type=Path, nargs=&#x27;?&#x27;)</span>
+<span id="L140"><a href="#L140">  140</a>     parser.add_argument(&#x27;--binary&#x27;, type=Path, required=True)</span>
+<span id="L141"><a href="#L141">  141</a>     parser.add_argument(&#x27;--app-id&#x27;, default=APP_ID, help=&#x27;TeamID.signingIdentifier (macOS RP ID)&#x27;)</span>
+<span id="L142"><a href="#L142">  142</a>     parser.add_argument(&#x27;--at-time&#x27;, type=int, help=&#x27;Explicit historical replay time; not fresh admission&#x27;)</span>
+<span id="L143"><a href="#L143">  143</a>     parser.add_argument(&#x27;--dump-codedirectory&#x27;, action=&#x27;store_true&#x27;,</span>
+<span id="L144"><a href="#L144">  144</a>                         help=&#x27;Expand the CodeDirectory slots behind the CDHash and exit&#x27;)</span>
+<span id="L145"><a href="#L145">  145</a>     args = parser.parse_args()</span>
+<span id="L146"><a href="#L146">  146</a>     if args.dump_codedirectory:</span>
+<span id="L147"><a href="#L147">  147</a>         print(json.dumps(describe_code_directory(args.binary.read_bytes()), indent=2, sort_keys=True))</span>
+<span id="L148"><a href="#L148">  148</a>         return</span>
+<span id="L149"><a href="#L149">  149</a>     if args.capture is None:</span>
+<span id="L150"><a href="#L150">  150</a>         parser.error(&#x27;capture directory required unless --dump-codedirectory&#x27;)</span>
+<span id="L151"><a href="#L151">  151</a>     folder = args.capture</span>
+<span id="L152"><a href="#L152">  152</a>     digest = code_directory_hash(args.binary.read_bytes())</span>
+<span id="L153"><a href="#L153">  153</a>     challenge = folder / &#x27;clientData.bin&#x27;</span>
+<span id="L154"><a href="#L154">  154</a>     if not challenge.exists():</span>
+<span id="L155"><a href="#L155">  155</a>         challenge = folder / &#x27;challenge.bin&#x27;</span>
+<span id="L156"><a href="#L156">  156</a>     result = verify_attestation((folder / &#x27;attestation.cbor&#x27;).read_bytes(),</span>
+<span id="L157"><a href="#L157">  157</a>         (folder / &#x27;keyId.txt&#x27;).read_text().strip(), challenge.read_bytes(),</span>
+<span id="L158"><a href="#L158">  158</a>         policy(digest, args.app_id), root(), args.at_time)</span>
+<span id="L159"><a href="#L159">  159</a>     result.pop(&#x27;receipt&#x27;)</span>
+<span id="L160"><a href="#L160">  160</a>     result.update(app_id=args.app_id, expected_cdhash=digest.hex(), root_sha256=ROOT_SHA256,</span>
+<span id="L161"><a href="#L161">  161</a>         required_validation_category=MACOS_VALIDATION_CATEGORY,</span>
+<span id="L162"><a href="#L162">  162</a>         verification_time=args.at_time or &#x27;current&#x27;, status=&#x27;verified_capture_not_membership_admission&#x27;)</span>
+<span id="L163"><a href="#L163">  163</a>     print(json.dumps(result, indent=2, sort_keys=True))</span>
+<span id="L164"><a href="#L164">  164</a> </span>
+<span id="L165"><a href="#L165">  165</a> </span>
+<span id="L166"><a href="#L166">  166</a> if __name__ == &#x27;__main__&#x27;:</span>
+<span id="L167"><a href="#L167">  167</a>     main()</span></pre>

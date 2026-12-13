@@ -19,8 +19,8 @@ name the missing input. A diagram of a path is not a captured sample of it.
 1. The paper figure at the top locates the path in the manuscript; an outlined
    panel and the text under the caption qualify the match.
 2. The decoded object is on the left. Select a field or nested event to see, on
-   the right, its meaning, producer, expected reference, enforcing consumer and
-   pinned source excerpt. On a phone, "Read annotation ↓" jumps to the note and
+   the right, its meaning, producer, reference value or predicate, enforcing
+   consumer, check status and pinned source excerpt. On a phone, "Read annotation ↓" jumps to the note and
    "↑ Back to selected field" returns. Expand folded bytes or open the raw file
    when the exact value matters.
 3. Related objects (certificates, images, event logs, assertions, receipts,
@@ -31,16 +31,22 @@ name the missing input. A diagram of a path is not a captured sample of it.
    page was first built, which are source-level only, the negative controls, and
    the remaining gaps.
 
-Row color describes **where an expected value or authority comes from**:
-purple is manufacturer endorsement, green is a software-derived expected
-reference (the note says whether it is recomputed here), amber is application
-or owner policy, blue is a provider claim, and grey is a structural rule,
-binding, or field with no separate reference. The small text badge gives the
+Row color describes **where an expected value or authority comes from**, in
+the RATS terms the paper uses (RFC 9334): purple is a manufacturer
+endorsement, green is a reference value derived from software (the note says
+whether it is recomputed here), amber is application or owner policy, blue
+is a provider claim, and grey is a structural rule, binding, or field with no
+separate reference. The small text badge gives the
 field's role in the inspected verification path (`trust anchor`, `compared`,
 `authenticated`, `unchecked`). Neither color nor badge says this archived sample
 passes a present-day policy. A manufacturer-signed report can contain a
 measurement whose expected value comes from software, and a valid signature does
 not supply a missing manufacturer-to-key binding.
+
+"Check status" says how a note's statement was established: observed bytes,
+a check that `check.py` executes, source-level behaviour, a documented
+property, or an unresolved boundary. It is unrelated to RATS evidence, which on
+these pages is the decoded object itself.
 
 ## Layout
 
@@ -54,6 +60,11 @@ common/        page.html (template), lib.py (build helpers), check_page.py (page
                sources/   hash-pinned documentation and code excerpts the notes quote
                figure/    the paper figure image and figure.json (number, caption, manuscript source)
 ```
+
+Each `figure/figure.json` records the full version's figure numbering (`full.aux`
+of the paper's camera-ready branch, b5386e5). `build.py --paper DIR` still
+resolves against the 2026-09-22 manuscript layout
+(`reference-scaffold-2026-09-22.aux`) and would restore that draft's numbers.
 
 ## Running the checks
 
@@ -72,7 +83,8 @@ python3 verify_all.py pixel6a nxp-ele   # selected ids
 python3 verify_all.py --python "$VENV/bin/python" --json results.json
 ```
 
-`verify_all.py` installs nothing. Each page and mode gets `pass`, `fail`
+`verify_all.py` installs nothing and runs each `check.py` with `python -I`
+(isolated mode). Each page and mode gets `pass`, `fail`
 (non-zero exit), or `missing-prerequisite` (a pinned package, `openssl` or the
 Python version is absent, so the check was not run). Only `pass` counts, and
 the exit status is 0 only if every selected check passed. Checking the retained
@@ -101,6 +113,7 @@ page directories.
 | [`pixel6a`](pixel6a/) | `cryptography==43.0.3`, `pyasn1==0.6.3` | stdlib | crypto |
 | [`pixel-loader`](pixel-loader/) | `cryptography==43.0.3`, `pycryptodome==3.23.0` | stdlib | crypto |
 | [`macos-app-attest`](macos-app-attest/) | `cryptography==43.0.3`, `cbor2==5.6.5` | no | crypto |
+| [`ios-app-attest`](ios-app-attest/) | `cryptography==43.0.3`, `cbor2==5.6.5` | no | baseline + crypto |
 | [`macos-custody`](macos-custody/) | `cryptography==43.0.3`, `cbor2==5.6.5` | no | baseline + crypto |
 | [`mac-dstack-transfer`](mac-dstack-transfer/) | `cryptography==43.0.3`, `cbor2==5.6.5`, `eth-abi==6.0.0b1`, `eth-utils==5.3.1`, `eth-keys==0.7.0` | no | crypto |
 | [`github-actions`](github-actions/) | `cryptography==43.0.3`, `sigstore==4.2.0` | no | baseline + crypto |

@@ -1,0 +1,91 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>apple-validating-apps.txt</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="apple-validating-apps.txt">raw file</a></p><h1>apple-validating-apps.txt</h1><p>Apple DocC JSON fetched 2026-09-03 (paper/refs/apple-signing/appattest27-validating-apps.json, SHA-256 ce905f2ec554e841e4b542a7653af370747b528c86bf805c6672503d0a620b6b); text extracted with sources/docc_text.py, one paragraph, list item, aside or table row per line</p><p><a href="https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> # Validating apps that connect to your server</span>
+<span id="L2"><a href="#L2">    2</a> ## Overview</span>
+<span id="L3"><a href="#L3">    3</a> Adopt App Attest to check whether clients connecting to your server are valid instances of your app. Your app uses the shared instance of the DCAppAttestService to create a cryptographic key on a device, and then attest to the key’s validity. This produces an attestation object that your app passes to your server, along with the corresponding key identifier. Your server verifies the attestation object, and then extracts the embedded public key and other information. Later, your server uses the key to verify assertion objects that your app sends at critical points in the app’s life cycle, like when users try to download premium content.</span>
+<span id="L4"><a href="#L4">    4</a> </span>
+<span id="L5"><a href="#L5">    5</a> This article describes how to integrate App Attest into your server logic. For more information about the activites you perform in your app to support App Attest, see Establishing your app’s integrity.</span>
+<span id="L6"><a href="#L6">    6</a> ## Provide a challenge</span>
+<span id="L7"><a href="#L7">    7</a> Every time your app needs to communicate attestation data to your server, the app first asks the server for a unique, one-time challenge. App Attest integrates this challenge into the objects that it provides, and that your app sends back to your server for validation. This makes it harder for an attacker to implement a replay attack.</span>
+<span id="L8"><a href="#L8">    8</a> When the app asks for a challenge, provide a randomized data value, and remember the value for use when verifying the corresponding attestation or assertion objects the client sends. How you use the challenge data depends on the kind of object that you need to validate.</span>
+<span id="L9"><a href="#L9">    9</a> ## Verify the attestation</span>
+<span id="L10"><a href="#L10">   10</a> The App Attest service creates an attestation object that consists of authenticator data and an attestation statement according to the Web Authentication specification. The following authenticator fields are of particular interest for App Attest:</span>
+<span id="L11"><a href="#L11">   11</a> RP ID (32 bytes) — A hash of your app’s App ID, which is the concatenation of your app’s App ID prefix, a period, and your app’s CFBundleIdentifier value. The App ID prefix is usually automatically set to be your 10-digit team identifier, and can be found by inspecting the Identifier entry for your app in the Certificates, Identifiers &amp; Profiles section of your Apple Developer Account.</span>
+<span id="L12"><a href="#L12">   12</a> NOTE: On macOS, the RP ID utilizes the signing identifier in place of the bundle identifier.</span>
+<span id="L13"><a href="#L13">   13</a> counter (4 bytes) — A value that reports the number of times your app has used the attested key to sign an assertion.</span>
+<span id="L14"><a href="#L14">   14</a> aaguid (16 bytes) — An App Attest–specific constant that indicates whether the attested key belongs to the development or production environment. Apps generate keys using the former during development, and the latter after distribution, as App Attest Environment describes.</span>
+<span id="L15"><a href="#L15">   15</a> credentialId length (2 bytes) — The length of the hash of the public key part of the attested cryptographic key pair, following this field.</span>
+<span id="L16"><a href="#L16">   16</a> credentialId (32 bytes) — A hash of the public key part of the attested cryptographic key pair.</span>
+<span id="L17"><a href="#L17">   17</a> Encoded key (77 bytes) — The CBOR object signing and encryption (COSE) formatted public key part of the attested cryptographic key pair.</span>
+<span id="L18"><a href="#L18">   18</a> extensions (variable bytes) — CBOR dictionary object that includes optional client properties.</span>
+<span id="L19"><a href="#L19">   19</a> NOTE: An attestation RP ID that an App Clip generates uses the full app’s identifier, not the App Clip’s identifier. For information about the difference between the two, see Creating an App Clip with Xcode.</span>
+<span id="L20"><a href="#L20">   20</a> The attestation statement uses a custom Apple attestation statement format with the following syntax:</span>
+<span id="L21"><a href="#L21">   21</a> $$attStmtType //= (</span>
+<span id="L22"><a href="#L22">   22</a>                       fmt: &quot;apple-appattest&quot;,</span>
+<span id="L23"><a href="#L23">   23</a>                       attStmt: StmtFormat</span>
+<span id="L24"><a href="#L24">   24</a>                   )</span>
+<span id="L25"><a href="#L25">   25</a> </span>
+<span id="L26"><a href="#L26">   26</a> StmtFormat =      {</span>
+<span id="L27"><a href="#L27">   27</a>                       x5c: [ credCert: bytes, * (caCert: bytes) ],</span>
+<span id="L28"><a href="#L28">   28</a>                       receipt: bytes,</span>
+<span id="L29"><a href="#L29">   29</a>                   }</span>
+<span id="L30"><a href="#L30">   30</a> To verify and decode the attestation object, check that it has the Concise Binary Object Representation (CBOR) data format with the expected syntax. The decoded object looks like this:</span>
+<span id="L31"><a href="#L31">   31</a> {</span>
+<span id="L32"><a href="#L32">   32</a>   fmt: &#x27;apple-appattest&#x27;,</span>
+<span id="L33"><a href="#L33">   33</a>   attStmt: {</span>
+<span id="L34"><a href="#L34">   34</a>     x5c: [</span>
+<span id="L35"><a href="#L35">   35</a>       &lt;Buffer 30 82 02 cc ... &gt;,</span>
+<span id="L36"><a href="#L36">   36</a>       &lt;Buffer 30 82 02 36 ... &gt;</span>
+<span id="L37"><a href="#L37">   37</a>     ],</span>
+<span id="L38"><a href="#L38">   38</a>     receipt: &lt;Buffer 30 80 06 09 ... &gt;</span>
+<span id="L39"><a href="#L39">   39</a>   },</span>
+<span id="L40"><a href="#L40">   40</a>   authData: &lt;Buffer 21 c9 9e 00 ... &gt;</span>
+<span id="L41"><a href="#L41">   41</a> }</span>
+<span id="L42"><a href="#L42">   42</a> Use the decoded object, along with the key identifier that your app sends, to perform the following steps:</span>
+<span id="L43"><a href="#L43">   43</a> Verify that the x5c array contains the intermediate and leaf certificates for App Attest, starting from the credential certificate in the first data buffer in the array (credcert). Verify the validity of the certificates using Apple’s App Attest root certificate.</span>
+<span id="L44"><a href="#L44">   44</a> Create clientDataHash as the SHA256 hash of the one-time challenge your server sends to your app before performing the attestation, and append that hash to the end of the authenticator data (authData from the decoded object).</span>
+<span id="L45"><a href="#L45">   45</a> Generate a new SHA256 hash of the composite item to create nonce.</span>
+<span id="L46"><a href="#L46">   46</a> Obtain the value of the credCert extension with OID 1.2.840.113635.100.8.2, which is a DER-encoded ASN.1 sequence. Decode the sequence and extract the single octet string that it contains. Verify that the string equals nonce.</span>
+<span id="L47"><a href="#L47">   47</a> IMPORTANT:  On macOS, obtain the value of the aclBlob for the key associated with the attestation with OID 1.2.840.113635.100.8.6, which is a DER-encoded ASN.1 sequence. Decode the sequence and extract the single octet string that it contains. Verify that the string equals MEAMAjExMDowCQwCb2uhAwEB/zAJDAJvYaEDAQH/MAsMBG9kZWyhAwEB/zAVDARvc2duoAYMBHJzZWMwBaYDAgEB. This String value represents the encoded hash of the access policy for the attested key on macOS corresponding with both SIP and full security mode enabled. Attested keys on macOS should only be trusted for this exact hash value. This value should never change across macOS versions.</span>
+<span id="L48"><a href="#L48">   48</a> Create the SHA256 hash of the public key in credCert with X9.62 uncompressed point format, and verify that it matches the key identifier from your app.</span>
+<span id="L49"><a href="#L49">   49</a> Compute the SHA256 hash of your app’s App ID, and verify that it’s the same as the authenticator data’s RP ID hash.</span>
+<span id="L50"><a href="#L50">   50</a> Verify that the authenticator data’s counter field equals 0.</span>
+<span id="L51"><a href="#L51">   51</a> Verify that the authenticator data’s aaguid field is either appattestdevelop if operating in the development environment, or appattest followed by seven 0x00 bytes if operating in the production environment.</span>
+<span id="L52"><a href="#L52">   52</a> Verify that the authenticator data’s credentialId field is the same as the key identifier.</span>
+<span id="L53"><a href="#L53">   53</a> Verify the apple_validation_category_01 value within the extensions CBOR dictionary in the authenticator data.</span>
+<span id="L54"><a href="#L54">   54</a> NOTE: This UInt32 value represents the launch ValidationCategory of your app.</span>
+<span id="L55"><a href="#L55">   55</a> ROW: Validation Category | Description</span>
+<span id="L56"><a href="#L56">   56</a> ROW: 0 | Invalid.</span>
+<span id="L57"><a href="#L57">   57</a> ROW: 1 | An operating system executable.</span>
+<span id="L58"><a href="#L58">   58</a> ROW: 2 | An executable distributed through TestFlight.</span>
+<span id="L59"><a href="#L59">   59</a> ROW: 3 | An executable signed by a development code signing identity.</span>
+<span id="L60"><a href="#L60">   60</a> ROW: 4 | An executable distributed through the App Store.</span>
+<span id="L61"><a href="#L61">   61</a> ROW: 5 | An executable distributed using an Enterprise Universal Provisioning Profile, or ad-hoc distribution.</span>
+<span id="L62"><a href="#L62">   62</a> ROW: 6 | An executable signed using Developer ID.</span>
+<span id="L63"><a href="#L63">   63</a> ROW: 7, 8, or 9 | These values aren’t appropriate as they represent categories of binaries that the system generates in certain restricted situations.</span>
+<span id="L64"><a href="#L64">   64</a> ROW: 10 | An executable signed with a code signing identity that doesn’t match any other category.</span>
+<span id="L65"><a href="#L65">   65</a> Verify the apple_bundle_version_01 value within the extensions CBOR dictionary in the authenticator data.</span>
+<span id="L66"><a href="#L66">   66</a> NOTE: This String value representing the version of the distributed App.</span>
+<span id="L67"><a href="#L67">   67</a> After successfully completing these steps, you can trust the attestation object.</span>
+<span id="L68"><a href="#L68">   68</a> NOTE: Follow the Attestation Object Validation Guide to ensure your implementation for the steps above is correct.</span>
+<span id="L69"><a href="#L69">   69</a> ## Store the public key and receipt</span>
+<span id="L70"><a href="#L70">   70</a> Store the verified public key from credCert on your server and associate it with the user for the specific device. You use this key to check assertions later. As an added protection against replay attacks, make sure that the public key doesn’t already have an association with another user.</span>
+<span id="L71"><a href="#L71">   71</a> The attestation statement also contains a receipt that you can use later in a server-to-server call to request a fraud assessment metric from Apple. You use the metric to examine the number of attested keys for a specific device. This helps you to assess the risk that an attacker is using a compromised device to serve assertions to many compromised versions of your app.</span>
+<span id="L72"><a href="#L72">   72</a> When attestation succeeds, independently verify and store the receipt immediately. For more information about how to interpret the receipt, and how to use a receipt to obtain or refresh the metric, see Assessing fraud risk.</span>
+<span id="L73"><a href="#L73">   73</a> IMPORTANT: Be prepared to store multiple (key, receipt) pairs for each user. Store one pair for each device the user uses to access your services. Also, keep development pairs separate from production pairs because you can’t use one set in the other’s environment.</span>
+<span id="L74"><a href="#L74">   74</a> ## Verify the assertion</span>
+<span id="L75"><a href="#L75">   75</a> After successful attestation, your server can require the associated client to accompany server requests with an assertion object. Each verified assertion reestablishes the legitimacy of the client. You typically require this for requests that access sensitive or premium content.</span>
+<span id="L76"><a href="#L76">   76</a> The client creates the assertion by packaging the request as clientData, and asking the App Attest service to sign the data with the attested private key. Along with the signature, App Attest includes a simplified authenticator data instance in the assertion object, similar to the one in the attestation object, but containing only the first few fields, including RP ID and counter.</span>
+<span id="L77"><a href="#L77">   77</a> After receiving the client data and the assertion, you need to verify and decode the assertion to ensure it uses the CBOR data format and has the expected contents. The decoded object looks like this:</span>
+<span id="L78"><a href="#L78">   78</a> {</span>
+<span id="L79"><a href="#L79">   79</a>   signature: &lt;Buffer 30 45 02 20 ... &gt;,</span>
+<span id="L80"><a href="#L80">   80</a>   authenticatorData: &lt;Buffer 21 c9 9e 00 ... &gt;</span>
+<span id="L81"><a href="#L81">   81</a> }</span>
+<span id="L82"><a href="#L82">   82</a> To verify the assertion, use the decoded assertion, the client data, and the previously stored public key, and follow these steps:</span>
+<span id="L83"><a href="#L83">   83</a> Compute clientDataHash as the SHA256 hash of clientData.</span>
+<span id="L84"><a href="#L84">   84</a> Concatenate authenticatorData and clientDataHash, and apply a SHA256 hash over the result to form nonce.</span>
+<span id="L85"><a href="#L85">   85</a> Use the public key that you store from the attestation object to verify that the assertion’s signature is valid for nonce.</span>
+<span id="L86"><a href="#L86">   86</a> Compute the SHA256 hash of the client’s App ID, and verify that it matches the RP ID in the authenticator data.</span>
+<span id="L87"><a href="#L87">   87</a> Verify that the authenticator data’s counter value is greater than the value from the previous assertion, or greater than 0 on the first assertion.</span>
+<span id="L88"><a href="#L88">   88</a> Verify that the embedded challenge in the client data matches the earlier challenge to the client.</span>
+<span id="L89"><a href="#L89">   89</a> Verify the validationCategory within the extensions CBOR dictionary in the authenticator data.</span>
+<span id="L90"><a href="#L90">   90</a> Verify the bundleVersion within the extensions CBOR dictionary in the authenticator data.</span>
+<span id="L91"><a href="#L91">   91</a> When the assertion meets all of these conditions, you can trust it. Store counter to use in step 5 when verifying the next assertion.</span></pre>

@@ -61,3 +61,8 @@ counted but did no work for the paper.
 **Not counted.** Direct API calls from drafting-experiment tooling (about 160
 requests) and local-model dictation cleanup. The last week in the chart covers
 four days.
+
+Note on label counts: `human_prompts` is 3,037, but the tone table sums to
+3,039 rows and the ask table to 3,038 (the labeller emitted two and one extra
+rows). Every percentage reported in the paper's Appendix I rounds to the same
+whole percent with either denominator (`tools/recompute/ai_usage.py`).

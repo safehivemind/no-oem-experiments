@@ -28,6 +28,7 @@ artifact, and no manufacturer appears in it.
 | 32422072114 | baseline, GitHub's own runner pool |
 | 32424532552 | control, unmodified custom image |
 | 32432324709 | substituted (arm B, image `shimB`), the primary object |
+| 32432218550 | substituted (arm A, a systemd daemon in the image rewrote answer.txt; subject sha256("5\n")), not displayed; see the naming notes |
 | 32667660392 | compile variant, control |
 | 32670271551 | compile variant, substituted |
 | 32670426653 | consumer verification (`gh attestation verify` on GitHub's pool; log only) |

@@ -1,0 +1,137 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>iphone-RESULTS.md</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="iphone-RESULTS.md">raw file</a></p><h1>iphone-RESULTS.md</h1><p>This repository; experiment record of 2026-09-23, redacted as data/ios/README.md lists</p><p>No public URL. Origin: data/ios/iphone-20260923/RESULTS.md</p><pre><span id="L1"><a href="#L1">    1</a> # iPhone App Attest code identity — 2026-09-23</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> **Answer.** On the tested iPhone, an ad hoc build that opts in with</span>
+<span id="L4"><a href="#L4">    4</a> `com.apple.developer.devicecheck.app-attest-opt-in = [CDhash]` gets the full</span>
+<span id="L5"><a href="#L5">    5</a> SHA-256 of its CodeDirectory inside Apple-signed App Attest evidence, in both</span>
+<span id="L6"><a href="#L6">    6</a> enrollment and every assertion. The key survives an in-place install of different</span>
+<span id="L7"><a href="#L7">    7</a> code, and the next assertion reports the hash of the code running at that moment,</span>
+<span id="L8"><a href="#L8">    8</a> not the code that enrolled the key. A verifier that checks the hash on every</span>
+<span id="L9"><a href="#L9">    9</a> assertion therefore admits only approved executables, whichever developer team</span>
+<span id="L10"><a href="#L10">   10</a> signed them, as long as it has the exact signed build to compute the reference</span>
+<span id="L11"><a href="#L11">   11</a> value from.</span>
+<span id="L12"><a href="#L12">   12</a> </span>
+<span id="L13"><a href="#L13">   13</a> The substitution was tested in both directions with a retained key. Row 12: key E,</span>
+<span id="L14"><a href="#L14">   14</a> enrolled by the honest build, asserted by the modified build installed over it.</span>
+<span id="L15"><a href="#L15">   15</a> The assertion is valid under E&#x27;s enrolled key (counter 2) and carries the modified</span>
+<span id="L16"><a href="#L16">   16</a> hash, so identity-only policy accepts it and the approved-hash policy rejects it.</span>
+<span id="L17"><a href="#L17">   17</a> Row 5 is the reverse (key enrolled by modified code, asserted by honest code, honest</span>
+<span id="L18"><a href="#L18">   18</a> hash reported). This matches the Mac result ([macos-RESULTS.md](../../../attestation-browsers/macos-app-attest/sources/macos-RESULTS.md)).</span>
+<span id="L19"><a href="#L19">   19</a> </span>
+<span id="L20"><a href="#L20">   20</a> ## Conditions</span>
+<span id="L21"><a href="#L21">   21</a> </span>
+<span id="L22"><a href="#L22">   22</a> - Phone: one iPhone, registered in the ad hoc profile by its UDID (redacted in this release).</span>
+<span id="L23"><a href="#L23">   23</a>   iOS 27.x as reported by its user (&quot;like 27.2&quot;; not screenshotted). Correction, 2026-10-05: the</span>
+<span id="L24"><a href="#L24">   24</a>   build is in the evidence. Each enrollment leaf certificate&#x27;s extension 1.2.840.113635.100.8.7 reads iOS 27.2,</span>
+<span id="L25"><a href="#L25">   25</a>   build 24B5089g, marked Beta (`python3 ../os_version.py captures/iphone-20260923-snapshot.sqlite`).</span>
+<span id="L26"><a href="#L26">   26</a>   Apple&#x27;s security-release list shows only iOS 27 (14 Sep 2026) so far; the</span>
+<span id="L27"><a href="#L27">   27</a>   certificate field above is the only record of the build. iOS 26 is untested; no Apple source says which release added the fields.</span>
+<span id="L28"><a href="#L28">   28</a> - App ID `DC9JH5DRMY.dev.dsmack.provider`, bundle version 1, production environment.</span>
+<span id="L29"><a href="#L29">   29</a>   App ID capabilities: App Attest + App Attest Opt-In. The portal lists the opt-in for</span>
+<span id="L30"><a href="#L30">   30</a>   iOS, tvOS, watchOS, macOS and visionOS, with Development, Ad hoc, App Store Connect</span>
+<span id="L31"><a href="#L31">   31</a>   and Developer ID provisioning (read 2026-09-23). Apple&#x27;s public documentation does not</span>
+<span id="L32"><a href="#L32">   32</a>   mention the opt-in or the `apple_cd_hash_*` fields as of the same date.</span>
+<span id="L33"><a href="#L33">   33</a> - Ad hoc export, Xcode-managed profile `7a691543-fd07-4680-a15a-235a2afb2dc7`, cloud-managed</span>
+<span id="L34"><a href="#L34">   34</a>   Apple Distribution certificate. `get-task-allow = false`. Installed over the air</span>
+<span id="L35"><a href="#L35">   35</a>   (`itms-services`) from the verifier host; updates were in place, no uninstall.</span>
+<span id="L36"><a href="#L36">   36</a> - Two builds differing only in code pages (honest `double(2) = 4`, modified `= 5`).</span>
+<span id="L37"><a href="#L37">   37</a>   Info.plist, requirements, resources and entitlements slot hashes are identical</span>
+<span id="L38"><a href="#L38">   38</a>   ([digests.json](digests.json), [BUILD.md](BUILD.md)).</span>
+<span id="L39"><a href="#L39">   39</a> </span>
+<span id="L40"><a href="#L40">   40</a> ```</span>
+<span id="L41"><a href="#L41">   41</a> honest   5395bf39ecded47ab804eb78b7f878c246baa4860ca32cad1c63ed468783b591</span>
+<span id="L42"><a href="#L42">   42</a> modified 85678f245cf838860723c1374e78a9321fa4c87c91900e4921e5877ed0f31b2c</span>
+<span id="L43"><a href="#L43">   43</a> ```</span>
+<span id="L44"><a href="#L44">   44</a> </span>
+<span id="L45"><a href="#L45">   45</a> These are recomputed by `replay.py` from the main executable inside each IPA, with</span>
+<span id="L46"><a href="#L46">   46</a> every code-page hash checked, and agree with `codesign` CandidateCDHashFull on the Mac.</span>
+<span id="L47"><a href="#L47">   47</a> </span>
+<span id="L48"><a href="#L48">   48</a> ## Authenticated schema</span>
+<span id="L49"><a href="#L49">   49</a> </span>
+<span id="L50"><a href="#L50">   50</a> Same layout as macOS 27. The authenticator data&#x27;s extension flag is set (`0xc0`) and</span>
+<span id="L51"><a href="#L51">   51</a> its CBOR extensions map is covered by the enrollment nonce and by each assertion signature:</span>
+<span id="L52"><a href="#L52">   52</a> </span>
+<span id="L53"><a href="#L53">   53</a> | Field | Type | Observed |</span>
+<span id="L54"><a href="#L54">   54</a> |---|---|---|</span>
+<span id="L55"><a href="#L55">   55</a> | `apple_cd_hash_hash_01` | 32-byte string | full CodeDirectory SHA-256 of the running main executable |</span>
+<span id="L56"><a href="#L56">   56</a> | `apple_cd_hash_type_01` | 1-byte string | `0x02` (SHA-256) |</span>
+<span id="L57"><a href="#L57">   57</a> | `apple_validation_category_01` | UInt32 LE | 5 (ad hoc / enterprise) |</span>
+<span id="L58"><a href="#L58">   58</a> | `apple_bundle_version_01` | string | `&quot;1&quot;` |</span>
+<span id="L59"><a href="#L59">   59</a> </span>
+<span id="L60"><a href="#L60">   60</a> The iPhone enrollment certificate also carries OID `1.2.840.113635.100.8.6`, which</span>
+<span id="L61"><a href="#L61">   61</a> Apple documents only as the macOS key access policy. Not yet decoded for iOS.</span>
+<span id="L62"><a href="#L62">   62</a> </span>
+<span id="L63"><a href="#L63">   63</a> ## Session matrix</span>
+<span id="L64"><a href="#L64">   64</a> </span>
+<span id="L65"><a href="#L65">   65</a> Twelve rows, all accepted by the live verifier under an identity-only policy and</span>
+<span id="L66"><a href="#L66">   66</a> re-verified offline. Key labels are per generated key.</span>
+<span id="L67"><a href="#L67">   67</a> </span>
+<span id="L68"><a href="#L68">   68</a> | Row | Evidence | Key | Running build | Counter | Attested CDHash | Approved-hash policy |</span>
+<span id="L69"><a href="#L69">   69</a> |---|---|---|---|---|---|---|</span>
+<span id="L70"><a href="#L70">   70</a> | 1 | enrollment | A | honest | — | honest | accept |</span>
+<span id="L71"><a href="#L71">   71</a> | 2 | assertion | A | honest | 1 | honest | accept |</span>
+<span id="L72"><a href="#L72">   72</a> | 3 | enrollment | B | modified | — | modified | reject |</span>
+<span id="L73"><a href="#L73">   73</a> | 4 | assertion | B | modified | 1 | modified | reject |</span>
+<span id="L74"><a href="#L74">   74</a> | **5** | **assertion** | **B** | **honest, installed over modified** | **2** | **honest** | accept |</span>
+<span id="L75"><a href="#L75">   75</a> | 6–7 | enrollment, assertion | C | honest | —, 1 | honest | accept |</span>
+<span id="L76"><a href="#L76">   76</a> | 8–9 | enrollment, assertion | D | modified | —, 1 | modified | reject |</span>
+<span id="L77"><a href="#L77">   77</a> | 10–11 | enrollment, assertion | E | honest | —, 1 | honest | accept |</span>
+<span id="L78"><a href="#L78">   78</a> | **12** | **assertion** | **E** | **modified, installed over honest** | **2** | **modified** | **reject** |</span>
+<span id="L79"><a href="#L79">   79</a> </span>
+<span id="L80"><a href="#L80">   80</a> Every rejection is a policy rejection of valid, Apple-rooted evidence, not a</span>
+<span id="L81"><a href="#L81">   81</a> signature or chain failure. The identity-only policy accepts every row.</span>
+<span id="L82"><a href="#L82">   82</a> </span>
+<span id="L83"><a href="#L83">   83</a> ## Replay</span>
+<span id="L84"><a href="#L84">   84</a> </span>
+<span id="L85"><a href="#L85">   85</a> ```sh</span>
+<span id="L86"><a href="#L86">   86</a> python3 data/ios/iphone-20260923/replay.py --at-time 1790209000</span>
+<span id="L87"><a href="#L87">   87</a> ```</span>
+<span id="L88"><a href="#L88">   88</a> </span>
+<span id="L89"><a href="#L89">   89</a> Expected output: [replay-expected.json](replay-expected.json) (recorded 2026-09-23 at the current time; the run with `--at-time` differs only in `verification_time`, see [replay-output-at-1790209000.json](replay-output-at-1790209000.json)). Evidence snapshot</span>
+<span id="L90"><a href="#L90">   90</a> `captures/iphone-20260923-snapshot.sqlite` (SHA-256 `bd2f6186…da51f4c7`) holds the raw</span>
+<span id="L91"><a href="#L91">   91</a> attestation and assertion bytes, challenges and client data. The live</span>
+<span id="L92"><a href="#L92">   92</a> database kept receiving rows and is not in this release. Certificates expire; after that, pass</span>
+<span id="L93"><a href="#L93">   93</a> `--at-time 1790209000` (2026-09-24 00:16 UTC, just after the session) for explicitly historical replay,</span>
+<span id="L94"><a href="#L94">   94</a> never for admission.</span>
+<span id="L95"><a href="#L95">   95</a> </span>
+<span id="L96"><a href="#L96">   96</a> ## What this does and does not establish</span>
+<span id="L97"><a href="#L97">   97</a> </span>
+<span id="L98"><a href="#L98">   98</a> - The hash covers the bundle ID, team ID, the designated requirement (which names</span>
+<span id="L99"><a href="#L99">   99</a>   `Apple Distribution: &lt;team name, redacted&gt; (DC9JH5DRMY)` in these builds), entitlements,</span>
+<span id="L100"><a href="#L100">  100</a>   Info.plist and resources as well as the code pages. Changing only the provisioning</span>
+<span id="L101"><a href="#L101">  101</a>   profile changed both hashes (re-export `a904c14d…` / `e50ac09d…`, not installed).</span>
+<span id="L102"><a href="#L102">  102</a>   Reference values must be computed from the final signed IPA, not the compiled binary.</span>
+<span id="L103"><a href="#L103">  103</a> - The check has to run on every assertion. Enrollment-only checking misses substitution,</span>
+<span id="L104"><a href="#L104">  104</a>   since keys survive code changes.</span>
+<span id="L105"><a href="#L105">  105</a> - Secrets delivered to an approved execution are not protected from a later</span>
+<span id="L106"><a href="#L106">  106</a>   substituted build. On the Mac, modified same-identity code read the tested Keychain</span>
+<span id="L107"><a href="#L107">  107</a>   item ([custody](../../../attestation-browsers/macos-app-attest/sources/custody-RESULTS.md)); iPhone custody is untested.</span>
+<span id="L108"><a href="#L108">  108</a> - One phone, iOS 27.2 beta (24B5089g, from the leaf certificate). iOS 26 untested; the ipsw diff in</span>
+<span id="L109"><a href="#L109">  109</a>   [DOCS.md](DOCS.md) suggests the fields first shipped in iOS 27. iPadOS: same App ID</span>
+<span id="L110"><a href="#L110">  110</a>   capability listing, no device tested.</span>
+<span id="L111"><a href="#L111">  111</a> - One developer team. That a second team&#x27;s build gets its own hash, computable from</span>
+<span id="L112"><a href="#L112">  112</a>   its signed IPA, follows from what the CodeDirectory covers; it was not tested.</span>
+<span id="L113"><a href="#L113">  113</a> - Reference values come from the published signed IPA. Linking that IPA to audited</span>
+<span id="L114"><a href="#L114">  114</a>   source needs a reproducible build and a re-signing check; not attempted.</span>
+<span id="L115"><a href="#L115">  115</a> - Ad hoc distribution requires each phone&#x27;s UDID in the team&#x27;s profile: 100 iPhones</span>
+<span id="L116"><a href="#L116">  116</a>   per team per membership year, 24–72 h processing per new device. App Store and</span>
+<span id="L117"><a href="#L117">  117</a>   TestFlight builds are re-signed by Apple; untested.</span>
+<span id="L118"><a href="#L118">  118</a> - The developer can still revoke the certificate or profile, which stops the app</span>
+<span id="L119"><a href="#L119">  119</a>   from launching. That denies service; it does not forge admission.</span>
+<span id="L120"><a href="#L120">  120</a> - Darkbloom reports Apple sometimes returning a 20-byte truncated hash on macOS. The</span>
+<span id="L121"><a href="#L121">  121</a>   verifier rejects it; not observed here.</span>
+<span id="L122"><a href="#L122">  122</a> </span>
+<span id="L123"><a href="#L123">  123</a> ## Proposed manuscript edits</span>
+<span id="L124"><a href="#L124">  124</a> </span>
+<span id="L125"><a href="#L125">  125</a> Apple subsection, replacing the macOS-only CDHash result:</span>
+<span id="L126"><a href="#L126">  126</a> </span>
+<span id="L127"><a href="#L127">  127</a> &gt; With the App Attest Opt-In capability, Apple includes the SHA-256 of the app&#x27;s</span>
+<span id="L128"><a href="#L128">  128</a> &gt; CodeDirectory in the authenticator data of both the enrollment and every assertion.</span>
+<span id="L129"><a href="#L129">  129</a> &gt; We observed this on macOS 27 and on an iPhone with an ad hoc build. The key survives</span>
+<span id="L130"><a href="#L130">  130</a> &gt; an in-place update, and later assertions report the hash of the currently running</span>
+<span id="L131"><a href="#L131">  131</a> &gt; executable, so a verifier that checks the hash on every assertion admits only</span>
+<span id="L132"><a href="#L132">  132</a> &gt; approved builds. The hash covers the signing team and certificate name, so each</span>
+<span id="L133"><a href="#L133">  133</a> &gt; developer&#x27;s signed build has its own reference value, computable from the published</span>
+<span id="L134"><a href="#L134">  134</a> &gt; IPA.</span>
+<span id="L135"><a href="#L135">  135</a> </span>
+<span id="L136"><a href="#L136">  136</a> Compact table qualification: Apple row, code identity column: &quot;CDHash per assertion</span>
+<span id="L137"><a href="#L137">  137</a> (opt-in; macOS 27, iPhone ad hoc)&quot; instead of &quot;signer only&quot;.</span></pre>

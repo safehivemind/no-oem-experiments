@@ -35,10 +35,10 @@ What this receipt is not:
   HTTPS endpoint. The ARoT covers it because it is compiled into the image,
   but nothing here shows it is on the canonical chain.
 
-Paper location (manuscript of 2026-09-23): Section 5.1 (Silicon Labs, p. 16),
-"Our instantiation and onboarding rule", and Section 9 (Discussion, p. 27).
-Section 6 (Working around limitations) does not discuss the light client. No
-figure depicts it; the page shows the microcontroller figure for the
+Paper location (full version, camera-ready b5386e5): Section 7.1 and Appendix
+G, "Chip-side finality verification". The pinned manuscript excerpts are from
+the 2026-09-23 working tree (Section 5.1 and Section 9 then), which the full
+version does not match. No figure depicts it; the page shows the microcontroller figure for the
 attestation path the receipt reuses.
 
 ## Sample

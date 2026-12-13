@@ -1,0 +1,27 @@
+Thu Dec 10 08:45:51 PM UTC 2026
+Parsing file custody_reader_signed.s37...
+Writing 107520 bytes starting at address 0x01000000
+Erasing range 0x01000000 - 0x0101FFFF (4 sectors, 128 KB)
+Programming range 0x01000000 - 0x01001FFF (8 KB)
+Programming range 0x01002000 - 0x01003FFF (8 KB)
+Programming range 0x01004000 - 0x01005FFF (8 KB)
+Programming range 0x01006000 - 0x01007FFF (8 KB)
+Programming range 0x01008000 - 0x01009FFF (8 KB)
+Programming range 0x0100A000 - 0x0100BFFF (8 KB)
+Programming range 0x0100C000 - 0x0100DFFF (8 KB)
+Programming range 0x0100E000 - 0x0100FFFF (8 KB)
+Programming range 0x01010000 - 0x01011FFF (8 KB)
+Programming range 0x01012000 - 0x01013FFF (8 KB)
+Programming range 0x01014000 - 0x01015FFF (8 KB)
+Programming range 0x01016000 - 0x01017FFF (8 KB)
+Programming range 0x01018000 - 0x01019FFF (8 KB)
+Programming range 0x0101A000 - 0x0101BFFF (8 KB)
+Programming range 0x0101C000 - 0x0101DFFF (8 KB)
+Programming range 0x0101E000 - 0x0101FFFF (8 KB)
+Verifying range 0x01000000 - 0x0101FFFF (128 KB)
+Closing region 0
+Closing region 1
+Flashing completed successfully!
+DONE
+Thu Dec 10 08:45:55 PM UTC 2026
+nvm3 len=40960 sha256=4ebe8ec4c47e6f6001ea4f91e535d2ea61d82537a8975a3c4804e2d7344d68cc all_ff=False nonff_bytes=417

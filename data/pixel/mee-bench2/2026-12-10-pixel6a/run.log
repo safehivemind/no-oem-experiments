@@ -1,0 +1,178 @@
+region=8192 block=64 arity=8 height=auto mode=ce op=read cpu=7 iters=20000
+region=8192 block=64 arity=8 height=3 active_blocks=128 tree_blocks=512 tree_payload_bytes=32768
+tree_dram_bytes=46720 baseline_buffer_bytes=16384
+region=8192 block=64 arity=8 height=auto mode=ce op=read cpu=0 iters=20000
+region=8192 block=64 arity=8 height=3 active_blocks=128 tree_blocks=512 tree_payload_bytes=32768
+tree_dram_bytes=46720 baseline_buffer_bytes=16384
+region=8192 block=64 arity=8 height=auto mode=ce op=write cpu=7 iters=20000
+region=8192 block=64 arity=8 height=3 active_blocks=128 tree_blocks=512 tree_payload_bytes=32768
+tree_dram_bytes=46720 baseline_buffer_bytes=16384
+region=8192 block=64 arity=8 height=auto mode=ce op=write cpu=0 iters=20000
+region=8192 block=64 arity=8 height=3 active_blocks=128 tree_blocks=512 tree_payload_bytes=32768
+tree_dram_bytes=46720 baseline_buffer_bytes=16384
+region=8192 block=1024 arity=8 height=auto mode=ce op=read cpu=7 iters=20000
+region=8192 block=1024 arity=8 height=1 active_blocks=8 tree_blocks=8 tree_payload_bytes=8192
+tree_dram_bytes=8320 baseline_buffer_bytes=16384
+region=8192 block=1024 arity=8 height=auto mode=ce op=read cpu=0 iters=20000
+region=8192 block=1024 arity=8 height=1 active_blocks=8 tree_blocks=8 tree_payload_bytes=8192
+tree_dram_bytes=8320 baseline_buffer_bytes=16384
+region=8192 block=1024 arity=8 height=auto mode=ce op=write cpu=7 iters=20000
+region=8192 block=1024 arity=8 height=1 active_blocks=8 tree_blocks=8 tree_payload_bytes=8192
+tree_dram_bytes=8320 baseline_buffer_bytes=16384
+region=8192 block=1024 arity=8 height=auto mode=ce op=write cpu=0 iters=20000
+region=8192 block=1024 arity=8 height=1 active_blocks=8 tree_blocks=8 tree_payload_bytes=8192
+tree_dram_bytes=8320 baseline_buffer_bytes=16384
+region=8192 block=4096 arity=8 height=auto mode=ce op=read cpu=7 iters=20000
+region=8192 block=4096 arity=8 height=1 active_blocks=2 tree_blocks=8 tree_payload_bytes=32768
+tree_dram_bytes=32896 baseline_buffer_bytes=16384
+region=8192 block=4096 arity=8 height=auto mode=ce op=read cpu=0 iters=20000
+region=8192 block=4096 arity=8 height=1 active_blocks=2 tree_blocks=8 tree_payload_bytes=32768
+tree_dram_bytes=32896 baseline_buffer_bytes=16384
+region=8192 block=4096 arity=8 height=auto mode=ce op=write cpu=7 iters=20000
+region=8192 block=4096 arity=8 height=1 active_blocks=2 tree_blocks=8 tree_payload_bytes=32768
+tree_dram_bytes=32896 baseline_buffer_bytes=16384
+region=8192 block=4096 arity=8 height=auto mode=ce op=write cpu=0 iters=20000
+region=8192 block=4096 arity=8 height=1 active_blocks=2 tree_blocks=8 tree_payload_bytes=32768
+tree_dram_bytes=32896 baseline_buffer_bytes=16384
+region=262144 block=64 arity=8 height=auto mode=ce op=read cpu=7 iters=20000
+region=262144 block=64 arity=8 height=4 active_blocks=4096 tree_blocks=4096 tree_payload_bytes=262144
+tree_dram_bytes=374400 baseline_buffer_bytes=524288
+region=262144 block=64 arity=8 height=auto mode=ce op=read cpu=0 iters=20000
+region=262144 block=64 arity=8 height=4 active_blocks=4096 tree_blocks=4096 tree_payload_bytes=262144
+tree_dram_bytes=374400 baseline_buffer_bytes=524288
+region=262144 block=64 arity=8 height=auto mode=ce op=write cpu=7 iters=20000
+region=262144 block=64 arity=8 height=4 active_blocks=4096 tree_blocks=4096 tree_payload_bytes=262144
+tree_dram_bytes=374400 baseline_buffer_bytes=524288
+region=262144 block=64 arity=8 height=auto mode=ce op=write cpu=0 iters=20000
+region=262144 block=64 arity=8 height=4 active_blocks=4096 tree_blocks=4096 tree_payload_bytes=262144
+tree_dram_bytes=374400 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=auto mode=ce op=read cpu=7 iters=20000
+region=262144 block=1024 arity=8 height=3 active_blocks=256 tree_blocks=512 tree_payload_bytes=524288
+tree_dram_bytes=538240 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=auto mode=ce op=read cpu=0 iters=20000
+region=262144 block=1024 arity=8 height=3 active_blocks=256 tree_blocks=512 tree_payload_bytes=524288
+tree_dram_bytes=538240 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=auto mode=ce op=write cpu=7 iters=20000
+region=262144 block=1024 arity=8 height=3 active_blocks=256 tree_blocks=512 tree_payload_bytes=524288
+tree_dram_bytes=538240 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=auto mode=ce op=write cpu=0 iters=20000
+region=262144 block=1024 arity=8 height=3 active_blocks=256 tree_blocks=512 tree_payload_bytes=524288
+tree_dram_bytes=538240 baseline_buffer_bytes=524288
+region=262144 block=4096 arity=8 height=auto mode=ce op=read cpu=7 iters=20000
+region=262144 block=4096 arity=8 height=2 active_blocks=64 tree_blocks=64 tree_payload_bytes=262144
+tree_dram_bytes=263808 baseline_buffer_bytes=524288
+region=262144 block=4096 arity=8 height=auto mode=ce op=read cpu=0 iters=20000
+region=262144 block=4096 arity=8 height=2 active_blocks=64 tree_blocks=64 tree_payload_bytes=262144
+tree_dram_bytes=263808 baseline_buffer_bytes=524288
+region=262144 block=4096 arity=8 height=auto mode=ce op=write cpu=7 iters=20000
+region=262144 block=4096 arity=8 height=2 active_blocks=64 tree_blocks=64 tree_payload_bytes=262144
+tree_dram_bytes=263808 baseline_buffer_bytes=524288
+region=262144 block=4096 arity=8 height=auto mode=ce op=write cpu=0 iters=20000
+region=262144 block=4096 arity=8 height=2 active_blocks=64 tree_blocks=64 tree_payload_bytes=262144
+tree_dram_bytes=263808 baseline_buffer_bytes=524288
+region=4194304 block=64 arity=8 height=auto mode=ce op=read cpu=7 iters=65536
+region=4194304 block=64 arity=8 height=6 active_blocks=65536 tree_blocks=262144 tree_payload_bytes=16777216
+tree_dram_bytes=23967360 baseline_buffer_bytes=8388608
+region=4194304 block=64 arity=8 height=auto mode=ce op=read cpu=0 iters=65536
+region=4194304 block=64 arity=8 height=6 active_blocks=65536 tree_blocks=262144 tree_payload_bytes=16777216
+tree_dram_bytes=23967360 baseline_buffer_bytes=8388608
+region=4194304 block=64 arity=8 height=auto mode=ce op=write cpu=7 iters=65536
+region=4194304 block=64 arity=8 height=6 active_blocks=65536 tree_blocks=262144 tree_payload_bytes=16777216
+tree_dram_bytes=23967360 baseline_buffer_bytes=8388608
+region=4194304 block=64 arity=8 height=auto mode=ce op=write cpu=0 iters=65536
+region=4194304 block=64 arity=8 height=6 active_blocks=65536 tree_blocks=262144 tree_payload_bytes=16777216
+tree_dram_bytes=23967360 baseline_buffer_bytes=8388608
+region=4194304 block=1024 arity=8 height=auto mode=ce op=read cpu=7 iters=20000
+region=4194304 block=1024 arity=8 height=4 active_blocks=4096 tree_blocks=4096 tree_payload_bytes=4194304
+tree_dram_bytes=4306560 baseline_buffer_bytes=8388608
+region=4194304 block=1024 arity=8 height=auto mode=ce op=read cpu=0 iters=20000
+region=4194304 block=1024 arity=8 height=4 active_blocks=4096 tree_blocks=4096 tree_payload_bytes=4194304
+tree_dram_bytes=4306560 baseline_buffer_bytes=8388608
+region=4194304 block=1024 arity=8 height=auto mode=ce op=write cpu=7 iters=20000
+region=4194304 block=1024 arity=8 height=4 active_blocks=4096 tree_blocks=4096 tree_payload_bytes=4194304
+tree_dram_bytes=4306560 baseline_buffer_bytes=8388608
+region=4194304 block=1024 arity=8 height=auto mode=ce op=write cpu=0 iters=20000
+region=4194304 block=1024 arity=8 height=4 active_blocks=4096 tree_blocks=4096 tree_payload_bytes=4194304
+tree_dram_bytes=4306560 baseline_buffer_bytes=8388608
+region=4194304 block=4096 arity=8 height=auto mode=ce op=read cpu=7 iters=20000
+region=4194304 block=4096 arity=8 height=4 active_blocks=1024 tree_blocks=4096 tree_payload_bytes=16777216
+tree_dram_bytes=16889472 baseline_buffer_bytes=8388608
+region=4194304 block=4096 arity=8 height=auto mode=ce op=read cpu=0 iters=20000
+region=4194304 block=4096 arity=8 height=4 active_blocks=1024 tree_blocks=4096 tree_payload_bytes=16777216
+tree_dram_bytes=16889472 baseline_buffer_bytes=8388608
+region=4194304 block=4096 arity=8 height=auto mode=ce op=write cpu=7 iters=20000
+region=4194304 block=4096 arity=8 height=4 active_blocks=1024 tree_blocks=4096 tree_payload_bytes=16777216
+tree_dram_bytes=16889472 baseline_buffer_bytes=8388608
+region=4194304 block=4096 arity=8 height=auto mode=ce op=write cpu=0 iters=20000
+region=4194304 block=4096 arity=8 height=4 active_blocks=1024 tree_blocks=4096 tree_payload_bytes=16777216
+tree_dram_bytes=16889472 baseline_buffer_bytes=8388608
+region=67108864 block=64 arity=8 height=auto mode=ce op=read cpu=7 iters=1048576
+bench2: rejected region=67108864 block=64 arity=8 height=auto (requires more capacity or height than supported at maximum height 6)
+skipped rejected geometry
+region=67108864 block=1024 arity=8 height=auto mode=ce op=read cpu=7 iters=65536
+region=67108864 block=1024 arity=8 height=6 active_blocks=65536 tree_blocks=262144 tree_payload_bytes=268435456
+tree_dram_bytes=275625600 baseline_buffer_bytes=134217728
+region=67108864 block=1024 arity=8 height=auto mode=ce op=read cpu=0 iters=65536
+region=67108864 block=1024 arity=8 height=6 active_blocks=65536 tree_blocks=262144 tree_payload_bytes=268435456
+tree_dram_bytes=275625600 baseline_buffer_bytes=134217728
+region=67108864 block=1024 arity=8 height=auto mode=ce op=write cpu=7 iters=65536
+region=67108864 block=1024 arity=8 height=6 active_blocks=65536 tree_blocks=262144 tree_payload_bytes=268435456
+tree_dram_bytes=275625600 baseline_buffer_bytes=134217728
+region=67108864 block=1024 arity=8 height=auto mode=ce op=write cpu=0 iters=65536
+region=67108864 block=1024 arity=8 height=6 active_blocks=65536 tree_blocks=262144 tree_payload_bytes=268435456
+tree_dram_bytes=275625600 baseline_buffer_bytes=134217728
+region=67108864 block=4096 arity=8 height=auto mode=ce op=read cpu=7 iters=20000
+region=67108864 block=4096 arity=8 height=5 active_blocks=16384 tree_blocks=32768 tree_payload_bytes=134217728
+tree_dram_bytes=135116416 baseline_buffer_bytes=134217728
+region=67108864 block=4096 arity=8 height=auto mode=ce op=read cpu=0 iters=20000
+region=67108864 block=4096 arity=8 height=5 active_blocks=16384 tree_blocks=32768 tree_payload_bytes=134217728
+tree_dram_bytes=135116416 baseline_buffer_bytes=134217728
+region=67108864 block=4096 arity=8 height=auto mode=ce op=write cpu=7 iters=20000
+region=67108864 block=4096 arity=8 height=5 active_blocks=16384 tree_blocks=32768 tree_payload_bytes=134217728
+tree_dram_bytes=135116416 baseline_buffer_bytes=134217728
+region=67108864 block=4096 arity=8 height=auto mode=ce op=write cpu=0 iters=20000
+region=67108864 block=4096 arity=8 height=5 active_blocks=16384 tree_blocks=32768 tree_payload_bytes=134217728
+tree_dram_bytes=135116416 baseline_buffer_bytes=134217728
+region=262144 block=1024 arity=8 height=2 mode=ce op=read cpu=7 iters=20000
+bench2: rejected region=262144 block=1024 arity=8 height=2 (minimum height 3)
+skipped rejected geometry
+region=262144 block=1024 arity=8 height=4 mode=ce op=read cpu=7 iters=20000
+region=262144 block=1024 arity=8 height=4 active_blocks=256 tree_blocks=4096 tree_payload_bytes=4194304
+tree_dram_bytes=4306560 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=4 mode=ce op=read cpu=0 iters=20000
+region=262144 block=1024 arity=8 height=4 active_blocks=256 tree_blocks=4096 tree_payload_bytes=4194304
+tree_dram_bytes=4306560 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=4 mode=ce op=write cpu=7 iters=20000
+region=262144 block=1024 arity=8 height=4 active_blocks=256 tree_blocks=4096 tree_payload_bytes=4194304
+tree_dram_bytes=4306560 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=4 mode=ce op=write cpu=0 iters=20000
+region=262144 block=1024 arity=8 height=4 active_blocks=256 tree_blocks=4096 tree_payload_bytes=4194304
+tree_dram_bytes=4306560 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=5 mode=ce op=read cpu=7 iters=20000
+region=262144 block=1024 arity=8 height=5 active_blocks=256 tree_blocks=32768 tree_payload_bytes=33554432
+tree_dram_bytes=34453120 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=5 mode=ce op=read cpu=0 iters=20000
+region=262144 block=1024 arity=8 height=5 active_blocks=256 tree_blocks=32768 tree_payload_bytes=33554432
+tree_dram_bytes=34453120 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=5 mode=ce op=write cpu=7 iters=20000
+region=262144 block=1024 arity=8 height=5 active_blocks=256 tree_blocks=32768 tree_payload_bytes=33554432
+tree_dram_bytes=34453120 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=5 mode=ce op=write cpu=0 iters=20000
+region=262144 block=1024 arity=8 height=5 active_blocks=256 tree_blocks=32768 tree_payload_bytes=33554432
+tree_dram_bytes=34453120 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=6 mode=ce op=read cpu=7 iters=20000
+region=262144 block=1024 arity=8 height=6 active_blocks=256 tree_blocks=262144 tree_payload_bytes=268435456
+tree_dram_bytes=275625600 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=6 mode=ce op=read cpu=0 iters=20000
+region=262144 block=1024 arity=8 height=6 active_blocks=256 tree_blocks=262144 tree_payload_bytes=268435456
+tree_dram_bytes=275625600 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=6 mode=ce op=write cpu=7 iters=20000
+region=262144 block=1024 arity=8 height=6 active_blocks=256 tree_blocks=262144 tree_payload_bytes=268435456
+tree_dram_bytes=275625600 baseline_buffer_bytes=524288
+region=262144 block=1024 arity=8 height=6 mode=ce op=write cpu=0 iters=20000
+region=262144 block=1024 arity=8 height=6 active_blocks=256 tree_blocks=262144 tree_payload_bytes=268435456
+tree_dram_bytes=275625600 baseline_buffer_bytes=524288
+region=8192 block=1024 arity=8 height=auto mode=sw op=read cpu=7 iters=20000
+region=8192 block=1024 arity=8 height=1 active_blocks=8 tree_blocks=8 tree_payload_bytes=8192
+tree_dram_bytes=8320 baseline_buffer_bytes=16384
+sweep complete

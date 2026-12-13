@@ -1,0 +1,43 @@
+Thu Dec 10 08:43:20 PM UTC 2026
+ERROR: DCI command failed due to: Invalid command
+WARNING: DCI communication failed, trying again after reset...
+WARNING: Failed secure boot detected. Issuing a mass erase before flashing to recover the device...
+Parsing file custody_writer_signed.s37...
+Writing 111000 bytes starting at address 0x01000000
+Erasing range 0x01000000 - 0x0101FFFF (4 sectors, 128 KB)
+Programming range 0x01000000 - 0x01001FFF (8 KB)
+Programming range 0x01002000 - 0x01003FFF (8 KB)
+Programming range 0x01004000 - 0x01005FFF (8 KB)
+Programming range 0x01006000 - 0x01007FFF (8 KB)
+Programming range 0x01008000 - 0x01009FFF (8 KB)
+Programming range 0x0100A000 - 0x0100BFFF (8 KB)
+Programming range 0x0100C000 - 0x0100DFFF (8 KB)
+Programming range 0x0100E000 - 0x0100FFFF (8 KB)
+Programming range 0x01010000 - 0x01011FFF (8 KB)
+Programming range 0x01012000 - 0x01013FFF (8 KB)
+Programming range 0x01014000 - 0x01015FFF (8 KB)
+Programming range 0x01016000 - 0x01017FFF (8 KB)
+Programming range 0x01018000 - 0x01019FFF (8 KB)
+Programming range 0x0101A000 - 0x0101BFFF (8 KB)
+Programming range 0x0101C000 - 0x0101DFFF (8 KB)
+Programming range 0x0101E000 - 0x0101FFFF (8 KB)
+Verifying range 0x01000000 - 0x0101FFFF (128 KB)
+Closing region 1
+Closing region 0
+Flashing completed successfully!
+DONE
+Thu Dec 10 08:43:43 PM UTC 2026
+nvm3 len=40960 sha256=fae2579a7708444c7d29b2920a76a5b0b109697f609088bb0f9cc6ef87e2ac5b all_ff=False nonff_bytes=130
+SE ROM version        : 5.3
+SE Firmware version   : 3.3.2
+Serial number         : 000000000000000020a716fffeb31dae
+Debug lock            : Disabled
+Device erase          : Enabled
+Secure debug unlock   : Disabled
+Tamper status         : Not OK
+Secure boot           : Enabled
+Boot status           : 0x20 - OK
+Command key installed : False
+Sign key installed    : True
+Security state        : Production
+DONE

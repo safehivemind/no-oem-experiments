@@ -140,7 +140,10 @@ def main():
         'scope': [{'label': 'What this capture shows',
                    'text': ('Runs of 2026-08-20/21 (answer.txt) and 2026-08-23 (compile) in the public test repository '
                             'gh-zktls-tester/capture-test, on organization larger runners booted from custom images. GitHub’s '
-                            'own pool and an unmodified custom image both attested the honest digest. The compiled hello binaries '
+                            'own pool and an unmodified custom image both attested the honest digest. The shown substitution (arm B) '
+                            'changed a shell function in the image; a second image, arm A (run 32432218550, four24.yml), '
+                            'changed the file through a systemd daemon and also attested sha256(“5\\n”). Arm A is not displayed '
+                            'because its retained workflow file is four.yml, not the workflow that ran. The compiled hello binaries '
                             'were not retained.')}],
         'routes': [
             {'authority': 'provider', 'label': 'GitHub · OIDC issuer (platform claim)',

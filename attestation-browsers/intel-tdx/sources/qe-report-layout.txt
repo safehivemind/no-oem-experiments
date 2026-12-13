@@ -1,0 +1,90 @@
+A.3.10. Enclave Report Body
+
+ Name                  Size (bytes)   Type               Description
+ CPU SVN               16             Byte Array         Security Version of HW components in the
+                                                         TDX TCB (raw value).
+ MISCSELECT            4              Integer            SSA Frame extended feature set.
+                                                         Reports what SECS.MISCSELECT settings are
+                                                         used in the enclave. You can limit the allowed
+                                                         MISCSELECT settings in the sigstruct using
+                                                         MISCSELECT/MISCMASK.
+ Reserved              28             Byte Array         Reserved field.
+                                                         Set of flags describing attributes of the
+ Attributes            16             Byte Array
+                                                         enclave.
+                                                         The ISV can limit what SECS.ATTRIBUTES can
+                                                         be used when loading the enclave through
+                                                         parameters to the SGX Signtool. The Signtool
+                                                         will produce a SIGSTRUCT with ATTRIBUTES
+                                                         and ATTRIBUTESMASK which determine
+                                                         allowed ATTRIBUTES.
+                                                         For each set bit in the SIGSTRUCT’s
+                                                         ATTRIBUTESMASK, the corresponding bit in
+                                                         the SECS.ATTRIBUTES must match the same
+                                                         bit in SIGSTRUCT.ATTRIBUTES.
+ MRENCLAVE             32             Byte Array         Hash of enclave measurement.
+ Reserved              32             Byte Array         Reserved field.
+ MRSIGNER              32             Byte Array         Hash of the key used to sign the enclave.
+ Reserved              96             Byte Array         Reserved field.
+ ISV ProdID            2              Integer            Enclave Product ID.
+                                                         The ISV should configure a unique ISVProdID
+                                                         for each product that the same enclave
+                                                         signing key. Enclaves that use the same
+                                                         enclave signing key will share the same
+
+              Intel® Trust Domain Extensions Data Center Attestation Primitives (Intel® TDX
+                 DCAP): Quote Generation Library and Quote Verification Library
+                                                - 43 -
+                                                        MRSIGNER. If these enclaves don’t want to
+                                                        share sealing keys, they should have unique
+                                                        ISVProdIDs.
+ ISV SVN              2              Integer            Security Version of the enclave.
+ Reserved             60             Byte Array         Reserved field.
+ Report Data          64             Byte Array         Additional report data.
+                                                        The enclave is free to provide 64 bytes of
+                                                        custom data to the report. For instance, this
+                                                        space can be used to hold a nonce, a public
+                                                        key, or a hash of a larger block of data.
+                                                        Note that the signature of the report covers
+                                                        the report data field. As a result, the integrity
+                                                        is protected with a key rooted in an Intel CA.
+
+A.3.11. QE Report Certification Data
+
+ Name                 Size (bytes)   Type                    Description
+ QE Report            384            Enclave Report          SGX Report of the Quoting Enclave that
+                                     Body                    generated an Attestation Key.
+                                                             • Report Data: SHA256(ECDSA
+                                                                Attestation Key || QE Authentication
+                                                                Data) || 32-0x00’s
+
+                                                             Note: The ‘QE Report’ field in the Quote
+                                                             structure is the value of the QE Report
+                                                             when the PCE certifies it. The Attestation
+                                                             Key certification step may happen
+                                                             before generating a Quote. Therefore,
+                                                             CPUSVN and ISVSVN in this field may be
+                                                             older than the currently loaded QE.
+ QE Report            64             ECDSA P-256             ECDSA signature over the QE Report
+ Signature                           Signature               calculated using the Provisioning
+                                                             Certification Key (PCK).
+ QE Authentication    Variable       QE Authentication       Variable-length data chosen by the
+ Data                                Data                    Quoting Enclave and signed by the
+                                                             Provisioning Certification Key (as a part
+                                                             of the Report Data in the QE Report). It
+                                                             can be used by the QE to add additional
+                                                             context to the Attestation Key utilized by
+                                                             the QE. For example, the authentication
+                                                             data may indicate the customer,
+                                                             geography, network, or anything
+                                                             pertinent to the identity of the QE.
+
+
+             Intel® Trust Domain Extensions Data Center Attestation Primitives (Intel® TDX
+                DCAP): Quote Generation Library and Quote Verification Library
+                                               - 44 -
+                                                                Size should be set to 0 if there is no
+                                                                additional data.
+ QE Certification         Variable        QE Certification      Data required to verify the QE Report
+ Data                                     Data – Version 4      Signature.
+

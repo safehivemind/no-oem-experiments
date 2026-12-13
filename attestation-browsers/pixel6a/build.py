@@ -178,7 +178,7 @@ def main():
             {'title': '4. Is a manufacturer verdict needed per operation?',
              'text': 'No Google service is called. Contrast Play Integrity (right panel), where the backend must ask Google Play to decode the token.'},
             {'title': '5. Does the application delegate computation?',
-             'text': 'The on-chain AndroidKeyAttestationVerifier stubs chain and challenge verification and reads verifiedBootHash from caller-supplied parsed fields; it records which digests are authorized. Its allowlist was read, not executed, for this page.'},
+             'text': 'The Base Sepolia AndroidKeyAttestationVerifier (0x78c8c36E, source 2b176f2) stubs chain and challenge verification and reads verifiedBootHash from caller-supplied parsed fields; it records which digests are authorized. Its allowlist was read, not executed, for this page. The paper’s Sepolia testnet run used a different adapter, not this one: its deployed bytecode and pinned Google root are in data/pixel/runtime-v4/, and its Solidity sources are in contracts/pixel/. This page does not execute either.'},
             {'title': '6. What expires or needs renewal?',
              'text': 'This factory-shaped chain runs to 2030 and has no RKP renewal. The embedded root certificate expired 2026-05-24; Google republished the same root key with validity to 2042. Revocation needs Google’s status list, not fetched.'}],
         'commands': ('cd attestation-browsers/pixel6a\n'

@@ -1,0 +1,16 @@
+{
+  "number": "3c",
+  "label": "fig:iphone-app-attest",
+  "title": "iPhone App Attest",
+  "caption": "Attestation and verification paths. Blue marks independently supplied software measurements; rust marks a self-report or unresolved link. The red dashed path in (b) marks an online service call. (c) iPhone App Attest.",
+  "correspondence": "The whole panel is this page. \u201cApple\u201d and the dashed \u201cpublic root\u201d path are the certificate chain; \u201cEvidence\u201d is the enrollment and assertions; the blue Secure Enclave \u2192 \u201cSigned app\u201d arrow, \u201cOpt-in reports current CDHash\u201d, is apple_cd_hash_hash_01 inside the signed authenticator data. The drawing matches the iOS 27.2 beta capture; the iOS 18.5 objects at the end of the page lack that arrow.",
+  "highlight": {
+    "x": 13,
+    "y": 62,
+    "w": 66,
+    "h": 35
+  },
+  "src": "figure/apple-app-attest-iphone.svg",
+  "manuscript": "Full version: label fig:iphone-app-attest is Fig. 3c in full.aux (paper camera-ready branch b5386e5, page 25, SHA-256 d5760e946e644656\u2026). Image: pdftocairo -svg of figures/attestation-schematics/apple-app-attest-iphone.pdf from that build (SHA-256 60514bf8703da0b6\u2026).",
+  "sha256": "66e967fdb38c842317a7cdd4ab460cfdbd8376f7e32a1136a1d0183347a034e2"
+}

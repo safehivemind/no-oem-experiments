@@ -6,10 +6,11 @@ App Attest process and a dstack TDX workload joined the Base Sepolia registry
 overall P-256 signing key. After the Mac holder was killed, a fresh Mac process
 recovered the key from the dstack holder.
 
-The paper cites this run in "Binding software and releasing secrets" (Working
-around limitations). The page's figure, `fig:faucet-overview`, shows the
-intended faucet; the current draft no longer includes it, so the page shows it
-from `paper/figures/faucet-overview.tex`, labelled "not in the current draft".
+The full version describes this run as the Base Sepolia precursor in Section
+7.1 ("Experiments on macOS attestation") and Appendix H; Appendix G gives the
+faucet design. The page's figure, `fig:faucet-overview`, shows the intended
+faucet; the full version does not include it, so the page shows it from
+`paper/figures/faucet-overview.tex`, labelled "not in the full version".
 `build.py --paper` fails if the label returns to the manuscript. Only the Mac
 and TDX columns apply to this run.
 

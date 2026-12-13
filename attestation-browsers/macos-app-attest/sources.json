@@ -78,5 +78,17 @@
     "sha256": "51972e08de217271c25565d3d50f56ac3f695221c438b1bd9e803e6017c7f324",
     "url": null,
     "revision": "Untracked working-tree file in edge-tee (apple-workspace/ is not committed), snapshot 2026-09-23; provenance of the pinned Apple root"
+  },
+  "tn3126.txt": {
+    "origin": "paper/refs/apple-signing/browsers-2026-12-10/tn3126.txt",
+    "url": "https://developer.apple.com/documentation/technotes/tn3126-inside-code-signing-hashes",
+    "revision": "Apple TN3126 “Inside Code Signing: Hashes”, DocC JSON fetched 2026-12-10, primary content reduced to text (paper bib apple-codesigning-hashes)",
+    "sha256": "e311f6c9c92479c852683e950d411cc79eff5f6e374964d320ce8641971160ce"
+  },
+  "os_version.py": {
+    "origin": "data/ios/os_version.py",
+    "url": null,
+    "revision": "This repository; decoder for extension 1.2.840.113635.100.8.7 written for the release",
+    "sha256": "14770081cf5013a33c39cf19b35002a9b66a40a74086b5fda484fa77c9c6b809"
   }
 }

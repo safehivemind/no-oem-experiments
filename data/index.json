@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "status": "private-collected-data",
+  "status": "public-artifact",
   "collection_complete": false,
-  "scope": "Selected original local experiment data and required trust material; wider paper data intake remains tracked in README. Not a complete fresh network run or an anonymous release.",
+  "scope": "Public release of the original local experiment data and required trust material for the paper's checks. Redactions are recorded per file (redaction) and in data/README.md; not every local experiment is included (collection_complete: false).",
   "files": [
     {
       "path": "data/silabs/identity/se.pem",
@@ -11,7 +11,7 @@
       "kind": "certificate",
       "experiment": "silabs-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -21,7 +21,7 @@
       "kind": "certificate",
       "experiment": "silabs-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -31,7 +31,7 @@
       "kind": "certificate",
       "experiment": "silabs-identity",
       "origin": "published-trust-material",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -41,7 +41,7 @@
       "kind": "certificate",
       "experiment": "silabs-identity",
       "origin": "published-trust-material",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -51,7 +51,7 @@
       "kind": "signed-token",
       "experiment": "silabs-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -61,7 +61,7 @@
       "kind": "signed-token",
       "experiment": "silabs-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -71,7 +71,7 @@
       "kind": "observation",
       "experiment": "silabs-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -81,7 +81,7 @@
       "kind": "observation",
       "experiment": "silabs-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -91,7 +91,7 @@
       "kind": "observation",
       "experiment": "silabs-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -101,7 +101,7 @@
       "kind": "observation",
       "experiment": "silabs-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -111,7 +111,7 @@
       "kind": "signed-token",
       "experiment": "silabs-finality",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -121,7 +121,7 @@
       "kind": "observation",
       "experiment": "silabs-finality",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -131,7 +131,7 @@
       "kind": "observation",
       "experiment": "silabs-finality",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -141,7 +141,7 @@
       "kind": "observation",
       "experiment": "silabs-finality",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -151,7 +151,7 @@
       "kind": "observation",
       "experiment": "silabs-finality",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -161,7 +161,7 @@
       "kind": "observation",
       "experiment": "silabs-finality",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -171,7 +171,7 @@
       "kind": "observation",
       "experiment": "silabs-finality",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -181,7 +181,7 @@
       "kind": "signed-token",
       "experiment": "nxp-ele",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -191,7 +191,7 @@
       "kind": "signed-token",
       "experiment": "nxp-ele",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -201,7 +201,7 @@
       "kind": "signed-token",
       "experiment": "nxp-ele",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -211,7 +211,7 @@
       "kind": "signed-token",
       "experiment": "nxp-ele",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -221,7 +221,7 @@
       "kind": "signed-token",
       "experiment": "nxp-ele",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -231,7 +231,7 @@
       "kind": "signed-token",
       "experiment": "nxp-ele",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -241,7 +241,7 @@
       "kind": "certificate",
       "experiment": "stm32h573-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -251,7 +251,7 @@
       "kind": "certificate",
       "experiment": "stm32h573-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -261,7 +261,7 @@
       "kind": "public-key",
       "experiment": "stm32h573-identity",
       "origin": "derived-from-signed-leaves",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -271,7 +271,7 @@
       "kind": "certificate",
       "experiment": "stm32h573-identity",
       "origin": "published-reference-sample",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -281,7 +281,7 @@
       "kind": "signed-token",
       "experiment": "stm32h573-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -291,7 +291,7 @@
       "kind": "signed-token",
       "experiment": "stm32h573-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -301,7 +301,7 @@
       "kind": "signed-token",
       "experiment": "stm32h573-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -311,7 +311,7 @@
       "kind": "certificate-pack",
       "experiment": "stm32h573-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -321,7 +321,7 @@
       "kind": "certificate-pack",
       "experiment": "stm32h573-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -331,7 +331,7 @@
       "kind": "photograph",
       "experiment": "stm32h573-identity",
       "origin": "author-supplied-photo-2026-09-22",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -341,7 +341,7 @@
       "kind": "certificate",
       "experiment": "stm32u3-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -351,7 +351,7 @@
       "kind": "certificate",
       "experiment": "stm32u3-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -361,7 +361,7 @@
       "kind": "certificate",
       "experiment": "stm32u3-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -371,7 +371,7 @@
       "kind": "certificate",
       "experiment": "stm32u3-identity",
       "origin": "published-trust-material",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -381,7 +381,7 @@
       "kind": "certificate",
       "experiment": "stm32u3-identity",
       "origin": "published-trust-material",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -391,7 +391,7 @@
       "kind": "signed-token",
       "experiment": "stm32u3-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -401,7 +401,7 @@
       "kind": "signed-token",
       "experiment": "stm32u3-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -411,7 +411,7 @@
       "kind": "signed-token",
       "experiment": "stm32u3-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -421,7 +421,7 @@
       "kind": "observation",
       "experiment": "stm32u3-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -431,7 +431,7 @@
       "kind": "certificate-pack",
       "experiment": "stm32u3-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -441,7 +441,7 @@
       "kind": "certificate-pack",
       "experiment": "stm32u3-identity",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -451,7 +451,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -461,7 +461,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -471,7 +471,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -481,7 +481,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -491,7 +491,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -501,7 +501,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -511,7 +511,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -521,7 +521,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -531,7 +531,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -541,7 +541,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -551,7 +551,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -561,7 +561,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -571,7 +571,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -581,7 +581,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -591,7 +591,7 @@
       "kind": "certificate",
       "experiment": "pixel-key-attestation",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -601,7 +601,7 @@
       "kind": "capture-component",
       "experiment": "pixel-supervisor",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -611,7 +611,7 @@
       "kind": "certificate",
       "experiment": "pixel-supervisor",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -621,7 +621,7 @@
       "kind": "capture-component",
       "experiment": "pixel-supervisor",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -631,7 +631,7 @@
       "kind": "capture-component",
       "experiment": "pixel-supervisor",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -641,7 +641,7 @@
       "kind": "capture-component",
       "experiment": "pixel-supervisor",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -651,7 +651,7 @@
       "kind": "certificate",
       "experiment": "pixel-supervisor",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -661,7 +661,7 @@
       "kind": "capture-component",
       "experiment": "pixel-supervisor",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -671,7 +671,7 @@
       "kind": "capture-component",
       "experiment": "pixel-supervisor",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -681,7 +681,7 @@
       "kind": "capture-component",
       "experiment": "pixel-supervisor",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -691,7 +691,7 @@
       "kind": "challenge",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -701,7 +701,7 @@
       "kind": "signed-token",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -711,7 +711,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -721,7 +721,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -731,7 +731,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -741,7 +741,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -751,7 +751,7 @@
       "kind": "challenge",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -761,7 +761,7 @@
       "kind": "signed-token",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -771,7 +771,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -781,7 +781,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -791,7 +791,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -801,7 +801,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -811,7 +811,7 @@
       "kind": "challenge",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -821,7 +821,7 @@
       "kind": "signed-token",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -831,7 +831,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -841,7 +841,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -851,7 +851,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -861,7 +861,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -871,7 +871,7 @@
       "kind": "challenge",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -881,7 +881,7 @@
       "kind": "signed-token",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -891,7 +891,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -901,7 +901,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -911,7 +911,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -921,7 +921,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -931,7 +931,7 @@
       "kind": "challenge",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -941,7 +941,7 @@
       "kind": "signed-token",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -951,7 +951,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -961,7 +961,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -971,7 +971,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -981,7 +981,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -991,7 +991,7 @@
       "kind": "challenge",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1001,7 +1001,7 @@
       "kind": "signed-token",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1011,7 +1011,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1021,7 +1021,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1031,7 +1031,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1041,7 +1041,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1051,7 +1051,7 @@
       "kind": "certificate",
       "experiment": "macos-cdhash",
       "origin": "published-trust-material",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1061,7 +1061,7 @@
       "kind": "historical-network-record",
       "experiment": "dstack-historical",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false,
       "redaction": {
         "original_sha256": "8af44a9319d2ff2acec0fc79a92c9bd85545e7dffd6ba519b013f7d4a80b6e69",
@@ -1081,7 +1081,7 @@
       "kind": "historical-network-record",
       "experiment": "dstack-historical",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1091,7 +1091,7 @@
       "kind": "historical-network-record",
       "experiment": "dstack-historical",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1101,7 +1101,7 @@
       "kind": "historical-network-record",
       "experiment": "dstack-historical",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1111,7 +1111,7 @@
       "kind": "historical-network-record",
       "experiment": "dstack-historical",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1126,7 +1126,7 @@
         "data/nxp/evk/b.hex"
       ],
       "hash_algorithm": "sha384",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1141,7 +1141,7 @@
         "data/nxp/frdm-rt1186/b.hex"
       ],
       "hash_algorithm": "sha384",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1156,7 +1156,7 @@
         "data/nxp/imx93/imx93_cafe1234.hex"
       ],
       "hash_algorithm": "sha384",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1166,7 +1166,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1176,7 +1176,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1186,7 +1186,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1196,7 +1196,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1206,7 +1206,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1216,7 +1216,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1226,7 +1226,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1236,7 +1236,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1246,7 +1246,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1256,7 +1256,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1266,7 +1266,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1276,7 +1276,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1286,7 +1286,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1296,7 +1296,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1306,7 +1306,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1316,7 +1316,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1326,7 +1326,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1336,7 +1336,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1346,7 +1346,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1356,7 +1356,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1366,7 +1366,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1376,7 +1376,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1386,7 +1386,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1396,7 +1396,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1406,7 +1406,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1416,7 +1416,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1426,7 +1426,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1436,7 +1436,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1446,7 +1446,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1456,7 +1456,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1466,7 +1466,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1476,7 +1476,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1486,7 +1486,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1496,7 +1496,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1506,7 +1506,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1516,7 +1516,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1526,7 +1526,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1536,7 +1536,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1546,7 +1546,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1556,7 +1556,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1566,7 +1566,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1576,7 +1576,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1586,7 +1586,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1596,7 +1596,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1606,7 +1606,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1616,7 +1616,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1626,7 +1626,7 @@
       "kind": "capture-component",
       "experiment": "macos-custody",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1636,7 +1636,7 @@
       "kind": "trust-bundle",
       "experiment": "pixel-key-attestation",
       "origin": "published-trust-material",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1646,7 +1646,7 @@
       "kind": "observation",
       "experiment": "pixel-supervisor",
       "origin": "local-build-observation",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1656,7 +1656,7 @@
       "kind": "historical-network-record",
       "experiment": "dstack-historical",
       "origin": "recorded-policy",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1666,7 +1666,7 @@
       "kind": "signed-token",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1676,7 +1676,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1686,7 +1686,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1696,7 +1696,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1706,7 +1706,7 @@
       "kind": "signed-token",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1716,7 +1716,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1726,7 +1726,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1736,7 +1736,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1746,7 +1746,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1756,7 +1756,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1766,7 +1766,7 @@
       "kind": "challenge",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1776,7 +1776,7 @@
       "kind": "challenge",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1786,7 +1786,7 @@
       "kind": "capture-component",
       "experiment": "macos-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false
     },
     {
@@ -1796,7 +1796,7 @@
       "kind": "signed-attestation",
       "experiment": "dstack-fresh-sepolia",
       "origin": "local-cvm-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": true,
       "redaction": {
         "original_sha256": "14ff0eb0f3b923af019eba3fcbb8ba2f99c2265b7999e1ca082574980b79d424",
@@ -1816,7 +1816,7 @@
       "kind": "trust-material",
       "experiment": "dstack-fresh-sepolia",
       "origin": "published-intel-collateral",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": true
     },
     {
@@ -1826,7 +1826,7 @@
       "kind": "derived-measurement",
       "experiment": "dstack-fresh-sepolia",
       "origin": "independent-os-reconstruction",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": true
     },
     {
@@ -1836,7 +1836,7 @@
       "kind": "measured-launch-input",
       "experiment": "dstack-fresh-sepolia",
       "origin": "local-cvm-deployment",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": true,
       "scope": "The pre_launch_script field of the omitted app-compose text; with that text withheld it is not bound to the quote offline."
     },
@@ -1847,7 +1847,7 @@
       "kind": "chain-history-capture",
       "experiment": "dstack-fresh-sepolia",
       "origin": "operator-collected-base-rpc-responses",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": true,
       "scope": "Historical policy for the superseded first Sepolia-run CVM; not the exact-parcel replacement or member admission."
     },
@@ -1858,7 +1858,7 @@
       "kind": "verification-policy",
       "experiment": "dstack-fresh-sepolia",
       "origin": "operator-selected-base-policy-pins",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": true,
       "scope": "Historical policy for the superseded first Sepolia-run CVM; not the exact-parcel replacement or member admission."
     },
@@ -1869,7 +1869,7 @@
       "kind": "signed-attestation",
       "experiment": "dstack-tdx-sample",
       "origin": "local-cvm-collection",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false,
       "scope": "Short-lived anonymous Phala Cloud CVM (Phala KMS) captured for the Intel TDX attestation browser; not part of the historical or L1 demonstration runs."
     },
@@ -1880,7 +1880,7 @@
       "kind": "measured-launch-input",
       "experiment": "dstack-tdx-sample",
       "origin": "local-cvm-deployment",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false,
       "scope": "Short-lived anonymous Phala Cloud CVM (Phala KMS) captured for the Intel TDX attestation browser; not part of the historical or L1 demonstration runs."
     },
@@ -1891,7 +1891,7 @@
       "kind": "measured-launch-input",
       "experiment": "dstack-tdx-sample",
       "origin": "local-cvm-deployment",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false,
       "scope": "Short-lived anonymous Phala Cloud CVM (Phala KMS) captured for the Intel TDX attestation browser; not part of the historical or L1 demonstration runs."
     },
@@ -1902,7 +1902,7 @@
       "kind": "observation",
       "experiment": "dstack-tdx-sample",
       "origin": "local-cvm-deployment",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false,
       "scope": "Short-lived anonymous Phala Cloud CVM (Phala KMS) captured for the Intel TDX attestation browser; not part of the historical or L1 demonstration runs."
     },
@@ -1913,7 +1913,7 @@
       "kind": "chain-rpc-capture",
       "experiment": "silabs-v2-policy-migration",
       "origin": "first-hand-sepolia-https-rpc-responses",
-      "anonymous_review": "public-chain-only",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false,
       "scope": "Finalized V1 category retirement with raw transaction, receipt, block, historical state and runtime responses; HTTPS provider trust, no member admission."
     },
@@ -1924,7 +1924,7 @@
       "kind": "signed-attestation",
       "experiment": "sgx-gramine-rsademo",
       "origin": "author-sgx-capture-2024-08",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false,
       "scope": "SGX DCAP v3 quote (ECDSA P-256) from a 2024 Gramine RSA trusted-setup demo; original hex copied byte-for-byte."
     },
@@ -1935,18 +1935,18 @@
       "kind": "trust-material",
       "experiment": "sgx-gramine-rsademo",
       "origin": "published-intel-collateral",
-      "anonymous_review": "pending",
+      "release": "submitted-2026-09-25",
       "fresh_demo_evidence": false,
       "scope": "Intel PCS collateral for FMSPC 00906EA10000 fetched 2026-09-24 by dcap-qvl 0.3.13; verification with it is historical at the chosen time."
     },
     {
       "path": "data/ios/README.md",
-      "sha256": "51955fb3d189680c05f3caa6b470e2236369deea1ea2deb2e6aa85a7f917d42f",
-      "bytes": 9155,
+      "sha256": "671cf8f345a915cf21ec4da86e3b3dadf66a798276e984244c5dd17d1bfeb67c",
+      "bytes": 9394,
       "kind": "capture-component",
       "experiment": "ios-cdhash-tools",
       "origin": "public-release-addition-2026-11-29",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -1956,7 +1956,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false,
       "redaction": {
         "original_sha256": "6c67ac3ce6a2a3de787c9b0db609653124f511f9cc94301c6ac6f1b3202e2222",
@@ -1971,7 +1971,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false,
       "redaction": {
         "original_sha256": "4cde1de0b11d7405b24b11760c206292fe1254aa108fe8e1031fda9881188cf1",
@@ -1986,7 +1986,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false,
       "redaction": {
         "original_sha256": "bc1f5a9d48c8b839b3b012effcc920f8d05b9b1dbfbc1e6811d92ba58d78fd69",
@@ -2001,7 +2001,7 @@
       "kind": "signed-token",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2011,7 +2011,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false,
       "redaction": {
         "original_sha256": "e558ab28f1fdccaa04a7295db380a85cea5092f5b779f99d3d35437e309b70f5",
@@ -2026,7 +2026,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2036,7 +2036,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2046,7 +2046,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false,
       "redaction": {
         "original_sha256": "d5b92f8cf11f0d3b280ada2de106487400a81ad833c564838f01552a1a2eb55b",
@@ -2061,7 +2061,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2071,7 +2071,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2081,7 +2081,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2091,7 +2091,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2101,7 +2101,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false,
       "redaction": {
         "original_sha256": "a123059fb8b624657c8a4830ec5799c824e3d4f1d3b1bf37b43695dc732d0262",
@@ -2116,7 +2116,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2126,7 +2126,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2136,7 +2136,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2146,7 +2146,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "public-release-addition-2026-11-29",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2156,7 +2156,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false,
       "redaction": {
         "original_sha256": "550374f261fd3b838847997d371e8967980dbf2b271000bd56ef34268d609824",
@@ -2171,7 +2171,7 @@
       "kind": "capture-component",
       "experiment": "ios18-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false,
       "redaction": {
         "original_sha256": "e68f4a156e6e19f772407081c829196585bcce0c6b11024c8526fde2b571c847",
@@ -2186,7 +2186,7 @@
       "kind": "signed-token",
       "experiment": "ios18-cdhash",
       "origin": "local-device-collection",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2196,7 +2196,7 @@
       "kind": "capture-component",
       "experiment": "ios18-cdhash",
       "origin": "public-release-addition-2026-11-29",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2206,7 +2206,7 @@
       "kind": "capture-component",
       "experiment": "ios18-cdhash",
       "origin": "public-release-addition-2026-11-29",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2216,7 +2216,7 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash-tools",
       "origin": "public-release-addition-2026-11-29",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
     },
     {
@@ -2226,8 +2226,872 @@
       "kind": "capture-component",
       "experiment": "ios-cdhash-tools",
       "origin": "public-release-addition-2026-11-29",
-      "anonymous_review": "post-submission-addition",
+      "release": "added-after-submission",
       "fresh_demo_evidence": false
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/env.txt",
+      "sha256": "b23e630cdad26746859be04c70900de88b060a3dcfee94a1aafec7bddbd56e94",
+      "bytes": 1108,
+      "kind": "observation",
+      "experiment": "pixel-mee-bench2",
+      "origin": "local-device-collection",
+      "release": "added-after-submission",
+      "fresh_demo_evidence": false,
+      "provenance": "see data/pixel/mee-bench2/2026-12-10-pixel6a/summary.csv entry"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/test_mee.txt",
+      "sha256": "7100b4844d1a1cf1cd68a2dfaffd628ffc9b4c7b7e1b1cb6ca084bdadd376424",
+      "bytes": 216,
+      "kind": "observation",
+      "experiment": "pixel-mee-bench2",
+      "origin": "local-device-collection",
+      "release": "added-after-submission",
+      "fresh_demo_evidence": false,
+      "provenance": "see data/pixel/mee-bench2/2026-12-10-pixel6a/summary.csv entry"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/run.log",
+      "sha256": "5e4783c7aee5924a2629dc42e41d1d09174b173a38141d39ede47fec01d6dad3",
+      "bytes": 13846,
+      "kind": "observation",
+      "experiment": "pixel-mee-bench2",
+      "origin": "local-device-collection",
+      "release": "added-after-submission",
+      "fresh_demo_evidence": false,
+      "provenance": "see data/pixel/mee-bench2/2026-12-10-pixel6a/summary.csv entry"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/summary.csv",
+      "sha256": "1d66ead6e1fe990209d6ea04bcd5e206a78d10f086112cbae6c86c76d6fe5e88",
+      "bytes": 80582,
+      "kind": "observation",
+      "experiment": "pixel-mee-bench2",
+      "origin": "local-device-collection",
+      "release": "added-after-submission",
+      "fresh_demo_evidence": false,
+      "source": "pixel-attest/loader/mee/bench2/results-2026-12-10-pixel6a-* in the authors' edge-tee workspace (engine sources mee.c/crypto.c as committed d5a5ec4 there); copied 2026-12-10",
+      "device": "Pixel 6a (bluejay) on a stock Android 16 user build, fingerprint google/bluejay/bluejay:16/CP1A.260305.018/14887507:user/release-keys (env.txt); bootloader lock state not recorded; big core cpu7 Cortex-X1 (part 0xd44), little core cpu0 Cortex-A55 (part 0xd05)",
+      "produced": "2026-12-10 ~17:12-17:17 UTC: bench2 and test_mee built with `make android NDK=.../ndk/27.2.12479018` (aarch64-linux-android31-clang -O2 -march=armv8.2-a+crypto) from these sources, pushed with run.sh (SHA-256 19c87d9e6383bb39...) over adb, and run as `sh run.sh OUT 7 0` in /data/local/tmp; binary SHA-256 in env.txt (bench2 603cacef54dc0b3e..., test_mee 146692c4496d0cc4...). summary.csv from pixel/mee/bench2/summarize.py results.csv (byte-identical on regeneration). Source: the coordinating Claude Code session transcript of 2026-12-10.",
+      "supports": "Userspace software MEE cost on a Pixel 6a: AES-128-CTR + AES-CMAC + arity-8 counter tree (minimum height, H<=6) against plain/memcpy/ctr_only/cmac_only, ARMv8 AES instructions (ce), 10 reps. Random-read medians on cpu7: 8 KiB/1 KiB/H=1 MEE 1,082 MB/s vs memcpy 58,995 MB/s (54.5x); 64 MiB/1 KiB/H=6 MEE 635 vs 4,572 MB/s (7.2x); software AES reference (8 KiB, 1 KiB, H=1) 57 MB/s. Recorded 2026-12-10, after the paper text; the paper's 1.1 GB/s (June 2026 userspace run on a different 6a) and 47 MB/s (June in-kernel /proc/mee_perf) figures have no saved output and are not this run.",
+      "does_not_show": "Keys, roots and plaintext are in ordinary process RAM; no hardware isolation and no physical-attack resistance; warm steady-state timings, no cache-miss or DRAM-traffic measurement; userspace only, not the in-kernel driver; one device, one run."
+    },
+    {
+      "path": "data/pixel/helios-gate-v4-run/transcript-excerpt.json",
+      "sha256": "061d86aed9a1f25214cc7025f5eab62b126257d44431af7420c873fda460f9a9",
+      "bytes": 15250,
+      "kind": "transcript-excerpt",
+      "experiment": "pixel-helios-gate-v4-run",
+      "origin": "local-agent-transcript",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "Codex coordinator session of the V4 Sepolia run, ~/.codex/sessions/2026/09/23/rollout-2026-09-23T21-43-53-01a0d115-5be7-7141-a590-5ee75a0b07d0.jsonl (sha256 8b5fd547455fa17c77057a19d109c9c96785e7b178c4cb40affd8ee84def2ce0), 1-based lines 11951-12618",
+        "date": "2026-09-24 21:28-21:51 UTC",
+        "device": "Pixel 6a (bluejay), locked, boot digest d22a2cf7... (equal to data/run/pixel-measured-pins-v4.json boot_hash), app 0x6aA1136a...81a4 on Sepolia",
+        "produced_by": "script copies the tool calls and outputs verbatim from the JSONL; only the redactions listed per entry are applied",
+        "paper_claim": "testnet-faucet.tex:40: \"the locked phone refused to bootstrap with a failed membership proof until finality covered its claim; no Helios output from its peer calls is retained\"",
+        "check": "tools/verify_data.py pixel.helios-gate-log: phone props equal the run pin; Claim and Bootstrap tx/blocks equal data/run/live-v4-20260924.json and its chain archive; refusal text; RPC finalized < Claim block <= Beacon finalized block; timestamps ordered. run.pixel_consensus stays MISSING (no proof replay)",
+        "does_not_show": "a signed capture or logcat; the phone's own finalized block at refusal (finality as the cause is inferred from timing and the gate's source); any Helios output for the peer calls; the phone's response to the 21:47 retry itself: that it passed the gate is read from the traceback (host balance check at main line 174, not relay at line 91) and from the journal it wrote (line 12517: status estimated, with a gas estimate); the host scripts and journals under submission-prep/private are not published"
+      },
+      "redaction": {
+        "replaced": [
+          "home and workspace path prefixes",
+          "Pixel 6a adb serial -> <pixel-6a-serial>",
+          "second phone adb-tls name",
+          "USB host name"
+        ]
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/pixel/pvm-pixel9pro/run.log",
+      "sha256": "0177cef639d5e7965f5ac8d6664efee982338b41c1623a5278299f90b7677c71",
+      "bytes": 34205,
+      "kind": "capture-component",
+      "experiment": "pixel9pro-pvm",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "date": "2026-06-02 20:31-21:17 UTC",
+        "device": "Pixel 9 Pro (caiman), Android 16, flash.locked=1, verifiedbootstate=green, per the transcript excerpt (a Pixel 6a was attached earlier the same session)",
+        "paper_claim": "exposition-pixel.tex:56-58 (full): \"DICE-measured protected VMs in the Android Virtualization Framework, exists on the hardware, but its attestation call returned unsupported on our stock Pixel~9~Pro\"; short version exposition-pixel.tex:61-62",
+        "check": "tools/verify_data.py pixel.pvm-log",
+        "does_not_show": "the device identity inside run.log itself (it comes from the transcript excerpt); a non-debuggable VM (the run used --debug full); the DICE chain or any certificate; built payload binaries are not published",
+        "source": "pixel-attest/pvm-dice/run.log (original sha256 cefba195dc4e620fc4895a7e046db95cefa3ac498135dd1a2c8b202b02ad546b, 34211 bytes), host-side output of `vm run-app -p --debug full --ephemeral` (command in transcript-excerpt.json line 431)",
+        "produced_by": "adb shell vm run-app redirected to run.log; copied with one redaction"
+      },
+      "redaction": {
+        "original_sha256": "cefba195dc4e620fc4895a7e046db95cefa3ac498135dd1a2c8b202b02ad546b",
+        "original_bytes": 34211,
+        "replaced": [
+          "8-byte prefix of the VM instance secret -> <redacted>"
+        ]
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/pixel/pvm-pixel9pro/payload.c",
+      "sha256": "96bdd8edcae43c0ca710acd75d129ae2fd1bfc9f94650e04bd5103811f28b931",
+      "bytes": 1916,
+      "kind": "source-code",
+      "experiment": "pixel9pro-pvm",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "date": "2026-06-02 20:31-21:17 UTC",
+        "device": "Pixel 9 Pro (caiman), Android 16, flash.locked=1, verifiedbootstate=green, per the transcript excerpt (a Pixel 6a was attached earlier the same session)",
+        "paper_claim": "exposition-pixel.tex:56-58 (full): \"DICE-measured protected VMs in the Android Virtualization Framework, exists on the hardware, but its attestation call returned unsupported on our stock Pixel~9~Pro\"; short version exposition-pixel.tex:61-62",
+        "check": "tools/verify_data.py pixel.pvm-log",
+        "does_not_show": "the device identity inside run.log itself (it comes from the transcript excerpt); a non-debuggable VM (the run used --debug full); the DICE chain or any certificate; built payload binaries are not published",
+        "source": "pixel-attest/pvm-dice/payload/payload.c (git d5a5ec4)",
+        "produced_by": "author-written payload that printed the EDGETEE_PVM lines"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/pixel/pvm-pixel9pro/transcript-excerpt.json",
+      "sha256": "09d1fcc4118c61620e5f8f490bcd7dfd0ee1fbc86d5c796a353e6024e2428705",
+      "bytes": 4862,
+      "kind": "transcript-excerpt",
+      "experiment": "pixel9pro-pvm",
+      "origin": "local-agent-transcript",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "date": "2026-06-02 20:31-21:17 UTC",
+        "device": "Pixel 9 Pro (caiman), Android 16, flash.locked=1, verifiedbootstate=green, per the transcript excerpt (a Pixel 6a was attached earlier the same session)",
+        "paper_claim": "exposition-pixel.tex:56-58 (full): \"DICE-measured protected VMs in the Android Virtualization Framework, exists on the hardware, but its attestation call returned unsupported on our stock Pixel~9~Pro\"; short version exposition-pixel.tex:61-62",
+        "check": "tools/verify_data.py pixel.pvm-log",
+        "does_not_show": "the device identity inside run.log itself (it comes from the transcript excerpt); a non-debuggable VM (the run used --debug full); the DICE chain or any certificate; built payload binaries are not published",
+        "source": "Claude Code session ~/.claude/projects/<edge-tee-project>/ff12fa9f-1241-4681-b10a-c453438aa661.jsonl (sha256 23e45d04bbff995da8dc9e99051219b6e03fda7b48dc05b58eb0418bb6173bad), lines 272, 431",
+        "produced_by": "script copies tool commands and results verbatim"
+      },
+      "redaction": {
+        "replaced": [
+          "workspace path prefix",
+          "8-byte prefix of the VM instance secret"
+        ]
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/nxp/key-export/evk-stock-control.log",
+      "sha256": "6a20d88aa423e775f676c9a902b0c629179ca0d4b476548c13461683dcc2403d",
+      "bytes": 5126,
+      "kind": "capture-component",
+      "experiment": "nxp-ele-key-export",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "date": "2026-09-24",
+        "device": "MIMXRT1180-EVK (RT1189) and FRDM-IMXRT1186, ELE FW 0x09010010, RAM-loaded patched MCUX SDK ele_crypto_hsm example, UART console",
+        "paper_claim": "exposition-nxp.tex:16: \"We examined NXP's public ELE code and tried public-key export on both RT1180 boards; neither route supplied an NXP-endorsed report signer\"; also exposition-nxp.tex:14 (distinct signers)",
+        "check": "tools/verify_data.py nxp.key-export-logs",
+        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; omitted: 01-preflight.log (MCU-Link probe serial), 02-debugmbox-help.log (SPSDK help text) and the two RESULT.md notes (probe serial, host names)",
+        "source": "notes/nxp-ele-export-2026-09-24/evk/03-stock-hsm-control.log (byte-for-byte; one NUL byte from the UART at offset 611)",
+        "produced_by": "unmodified SDK ele_crypto_hsm example, GDB load + UART capture (control)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/nxp/key-export/evk-pubexp.log",
+      "sha256": "8fee552da76f2677331ec0c4851d863b1f01147f48d1953d2d73ae5d09ebf62f",
+      "bytes": 6232,
+      "kind": "capture-component",
+      "experiment": "nxp-ele-key-export",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "date": "2026-09-24",
+        "device": "MIMXRT1180-EVK (RT1189) and FRDM-IMXRT1186, ELE FW 0x09010010, RAM-loaded patched MCUX SDK ele_crypto_hsm example, UART console",
+        "paper_claim": "exposition-nxp.tex:16: \"We examined NXP's public ELE code and tried public-key export on both RT1180 boards; neither route supplied an NXP-endorsed report signer\"; also exposition-nxp.tex:14 (distinct signers)",
+        "check": "tools/verify_data.py nxp.key-export-logs",
+        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; omitted: 01-preflight.log (MCU-Link probe serial), 02-debugmbox-help.log (SPSDK help text) and the two RESULT.md notes (probe serial, host names)",
+        "source": "notes/nxp-ele-export-2026-09-24/evk/04-routeB-pubexp.log (byte-for-byte)",
+        "produced_by": "ele_crypto_hsm_pubexp.c: ELE_GeneratePubKey over 24 key IDs, then two DEVICE ATTESTATION reports (nonces 0x1111, 0x2222)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/nxp/key-export/frdm-pubexp.log",
+      "sha256": "213875dc45a15dced1592bd7738e118a64f81b204fc50cc593ea4f257837e0b8",
+      "bytes": 6232,
+      "kind": "capture-component",
+      "experiment": "nxp-ele-key-export",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "date": "2026-09-24",
+        "device": "MIMXRT1180-EVK (RT1189) and FRDM-IMXRT1186, ELE FW 0x09010010, RAM-loaded patched MCUX SDK ele_crypto_hsm example, UART console",
+        "paper_claim": "exposition-nxp.tex:16: \"We examined NXP's public ELE code and tried public-key export on both RT1180 boards; neither route supplied an NXP-endorsed report signer\"; also exposition-nxp.tex:14 (distinct signers)",
+        "check": "tools/verify_data.py nxp.key-export-logs",
+        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; omitted: 01-preflight.log (MCU-Link probe serial), 02-debugmbox-help.log (SPSDK help text) and the two RESULT.md notes (probe serial, host names)",
+        "source": "notes/nxp-ele-export-2026-09-24/frdm/04-routeB-pubexp.log (byte-for-byte)",
+        "produced_by": "same ELF as the EVK run"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/nxp/key-export/ele_crypto_hsm_pubexp.c",
+      "sha256": "25e5484152afc4cc56f2b1196e429f7bb49da6bdb20376b3ffd7676258895c2f",
+      "bytes": 42054,
+      "kind": "source-code",
+      "experiment": "nxp-ele-key-export",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "date": "2026-09-24",
+        "device": "MIMXRT1180-EVK (RT1189) and FRDM-IMXRT1186, ELE FW 0x09010010, RAM-loaded patched MCUX SDK ele_crypto_hsm example, UART console",
+        "paper_claim": "exposition-nxp.tex:16: \"We examined NXP's public ELE code and tried public-key export on both RT1180 boards; neither route supplied an NXP-endorsed report signer\"; also exposition-nxp.tex:14 (distinct signers)",
+        "check": "tools/verify_data.py nxp.key-export-logs",
+        "does_not_show": "that no key ID holds the report signer (IDs 0x70000001-0x7FFFFFFF return KEY_NOT_SUPPORTED, which may mean reserved, not absent); the host-tool (nxpele over mboot) route, whose May 2026 attempt survives only in a transcript and is not included; omitted: 01-preflight.log (MCU-Link probe serial), 02-debugmbox-help.log (SPSDK help text) and the two RESULT.md notes (probe serial, host names)",
+        "source": "notes/nxp-ele-export-2026-09-24/evk/ele_crypto_hsm_pubexp.c: NXP MCUX SDK example (BSD-3-Clause, header retained) plus the probe block",
+        "produced_by": "firmware source of the two pubexp runs"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/zktls-bench/transcript-excerpt.json",
+      "sha256": "38ceadab4b800e0c6a7c6ad4ee040d57257d5e89cdeb33f497d92e0e6a3752ba",
+      "bytes": 14574,
+      "kind": "transcript-excerpt",
+      "experiment": "silabs-zktls-bench",
+      "origin": "local-agent-transcript",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "Claude Code session ~/.claude/projects/<edge-tee-project>/7a0a793c-b844-488c-8e10-0353e6b5af22.jsonl (sha256 20e96efd0e9425e9334fc778b548c95f486369399ab79edf699be5ca6ecdf82e), lines 58, 65, 69, 74, 129, 131, 196, 205, 256, 260",
+        "date": "2026-08-09 16:58-17:13 UTC",
+        "device": "SiMG301 BRD2719A, serialno 440360992, zkTLS firmware (frame-v2 development), host relay over VCOM, httpbin.org",
+        "produced_by": "script copies tool commands and results verbatim; bench host name redacted",
+        "paper_claim": "application-sketches.tex:17-20: \"Our board took about 50\\,ms for a TLS handshake with \\texttt{httpbin.org} (an RSA-2048 certificate chain), and 48\\,ms for token issuance as timed from the host\"",
+        "check": "tools/verify_data.py silabs.zktls-bench-log",
+        "does_not_show": "a full TLS handshake time: revision-1 t_handshake runs from the chip's NET_OPEN frame, through the host's blocking TCP connect, to the chip's first outbound TLS byte (the ClientHello), 0.041-0.061 s, and was recorded on an earlier bench/firmware revision than the 0.048-0.050 s t_attest rows (revision 2, response end to token, includes the 381-byte token transfer); the RSA-2048 chain (no recorded output); any 6 ms AMM figure (application-sketches.tex:11 cites the data sheet, not a measurement)"
+      },
+      "redaction": {
+        "replaced": [
+          "bench host name",
+          "workspace path prefix"
+        ]
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/README.md",
+      "sha256": "3cedfd7b143b55513e2a6722e7afa1ced0ef8957ba6a4c8bef380e8e98fc1c32",
+      "bytes": 5705,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/build.sh",
+      "sha256": "39236e32479129c9c3706288b4a3911b640dc7689135da14dc36255278941d2a",
+      "bytes": 1155,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/console.py",
+      "sha256": "662be4aa45bbb6f1faddcfd98d6098c12750402f5ff25f79aaf7f4ff32e30d53",
+      "bytes": 757,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_init.c",
+      "sha256": "b99cb1ffe1024ebaccc75ab9c3aecaac0431941014797763a846620037b57a52",
+      "bytes": 2697,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_init.h",
+      "sha256": "dd3d0e19f7d9fad170ad6b96b01e944e8c619a424970767fecdc406b9d1b1b1b",
+      "bytes": 2091,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_process.h",
+      "sha256": "bf17a2c94e5aeb3496bb76dc7a9cc22ba1358f41de88ec4fe5d507b720f4a71c",
+      "bytes": 2315,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_se_manager_attestation.c",
+      "sha256": "61df8b65653af417ad95eaf3b00bd57cb7f81aec0aeb8ef1f60a7056f80bb7ae",
+      "bytes": 16886,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_se_manager_attestation.h",
+      "sha256": "1d22bca1fb6eca225a6139586664e73047fad97c29f0bdbd230e84b2f1326b8e",
+      "bytes": 6164,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/app_se_manager_macro.h",
+      "sha256": "07db22e302e10f752f5c8aca374fb9bd9e186b6acd83744da28d9533cf6fdce4",
+      "bytes": 5651,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/custody.slcp.in",
+      "sha256": "fab32859b4e36ee51eb3f78796068a2fa0f191f177b3655259cff807e61120aa",
+      "bytes": 1263,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/custody_common.c",
+      "sha256": "920415b3f39549c120c3162cfa82e01aa6b7070f2781bfbcd02ce05841969d2b",
+      "bytes": 2328,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/common/custody_common.h",
+      "sha256": "44c4742bae5c441e58d296bda3d0fe550dd1f200a694317ae3073d45b326000d",
+      "bytes": 281,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/reader/app_process.c",
+      "sha256": "b75a45b9f28fc761fc611a3f7d28b022b92eb6dde4b995ce5f2f63ae0b3ae3b9",
+      "bytes": 268,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/fw/writer/app_process.c",
+      "sha256": "54c70490c654825b5e253f0c65d4c2b628800b0248999e00c6026534d0ea28b2",
+      "bytes": 1558,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/01-nvm3-before-erase.log",
+      "sha256": "742af726caa4a46740951156e19571e17eca3c93d9586284b95d68dd611ac935",
+      "bytes": 148,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/02-erasedevice.log",
+      "sha256": "b3bde0eb06a25d673e3cab18ad68a15c14142790ebf329a91fd47a2fc7d09751",
+      "bytes": 264,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/03-flash-writer.log",
+      "sha256": "268ce60024e4c569c42de88481ed7ce07c5cb6a39d87dbd9622dd928759d4265",
+      "bytes": 1859,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/04-writer-IW.iat.hex",
+      "sha256": "63fd39e3d7e453f1165b9441c40ca6624e5fa0a0e27c536d155f471bdad08608",
+      "bytes": 763,
+      "kind": "signed-token",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/04-writer-IW.log",
+      "sha256": "4337de2229b96c793abc8c7c85a543441ab5e913468e2e479730bb4d1e160f3e",
+      "bytes": 1435,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/04a-vcom-config.log",
+      "sha256": "2a5941ec4b7c5ebcf01e67ca4acef1f1ed0d157a21f636cfd1c026f3dab54b61",
+      "bytes": 215,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/05-writer-R-after-reset.log",
+      "sha256": "4c40ca30123eb7711e0c4adc86a076818dbe4410d1e158eca4aeb40a7039bb5f",
+      "bytes": 960,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/06-flash-reader-no-erase.log",
+      "sha256": "e46c2b0b93fe1b47da7491565b75d83a1dcca1ca06b2d1d437611f249ee7e764",
+      "bytes": 1237,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/07-reader-IVR.iat.hex",
+      "sha256": "fd9f9932eb50e666d23b055780a709133e3c5334f4a4e3fd8205a2c85d776229",
+      "bytes": 763,
+      "kind": "signed-token",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/07-reader-IVR.log",
+      "sha256": "ab1ec26b2538dc342e7e65dbd19d27ef98b6d4f529b749c67e771d7ea388ffe5",
+      "bytes": 1792,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/08-final-state.log",
+      "sha256": "1c575f9e624271d2f2a9bf0f8576109f5ad8bfa86b24c1b4ef6ed34eb7d79351",
+      "bytes": 665,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission",
+      "redaction": {
+        "replaced": [
+          "home-directory prefix"
+        ]
+      }
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/09-iat-verify.log",
+      "sha256": "163d47b3eea279bdf339ee90d1d170f13053a3a5cae4861f03d5518b5ada5f65",
+      "bytes": 1503,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/10-nm-symbols.log",
+      "sha256": "a8bea138ea140971356cd4e2752856e9267855e521fd6533e711b8b5426ca8ea",
+      "bytes": 296,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/11-image-sha256.log",
+      "sha256": "65454d0af0ca3ac1a63d0ef5b164d296957109c314aa2573a708173714594de1",
+      "bytes": 426,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/logs/verifysign.log",
+      "sha256": "fe5c451d7cd612583a817447789fec3b57a3629e6a9f91e1bea6d1036e8b3ef9",
+      "bytes": 416,
+      "kind": "observation",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/nvmhash.sh",
+      "sha256": "a9471f577e5aad3562e3eb9bcaa6bde188ccf69e20f69e25192b1a61fc591bb8",
+      "bytes": 535,
+      "kind": "source-code",
+      "experiment": "silabs-custody-test",
+      "origin": "local-device-collection",
+      "fresh_demo_evidence": false,
+      "provenance": {
+        "source": "author test directory silabs-secure-vault/custody-test-2026-12-10 (workspace path prefix omitted)",
+        "date": "2026-12-10 20:42-20:46 UTC",
+        "device": "SiMG301M104LIL on BRD2719A, serialno 440360992, lifecycle 0x4001 (debug unlocked), SE firmware 3.3.2",
+        "produced_by": "console transcripts from console.py and nvmhash.sh, Commander 1v24p1b1980 output, IATs printed by the test firmware; sources and scripts as run",
+        "paper_claim": "appendix-faucet-design.tex:181-186 (camera-ready 27d36b7): \"On a debug-unlocked board of the same part, an image stored two keys with the run firmware's import attributes; we then flashed a different image, signed with the same boot key, without erasing the device, and it computed the same HMACs under both keys and exported them\"",
+        "check": "tools/verify_data.py silabs.custody-test",
+        "does_not_show": "a no-erase reflash under standard debug lock (run board 0x3001; Erase Device clears NVM3, log 02); persistence across power removal; the run board's own keys; device authentication of console lines (only the zero-nonce IATs are SE-signed)"
+      },
+      "release": "added-after-submission",
+      "redaction": {
+        "replaced": [
+          "Commander install path"
+        ]
+      }
+    }
+  ],
+  "external_pending_archive": [
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/results.csv",
+      "bytes": 405039,
+      "sha256": "7e1015c7cd0da43ba5530da206fa0d776c9590afaf458ea95af016c86b260440",
+      "note": "raw per-rep MEE benchmark rows; input to summarize.py; over the 200 KB in-repo limit, external: pending archive"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/bench2",
+      "bytes": 23576,
+      "sha256": "603cacef54dc0b3eb7e040c0f9d523185833de773dc90d6643ff45481dddc4de",
+      "note": "Android aarch64 binary run on the device; compiled binaries are not committed; external: pending archive"
+    },
+    {
+      "path": "data/pixel/mee-bench2/2026-12-10-pixel6a/test_mee",
+      "bytes": 18272,
+      "sha256": "146692c4496d0cc47583e804b1fe6ee7a67f8db4d92df4e6455de64231a468ae",
+      "note": "Android aarch64 binary run on the device; compiled binaries are not committed; external: pending archive"
+    },
+    {
+      "path": "silabs/rpc-client/build/rpc_client_v2_parcel_renew_signed.s37",
+      "bytes": 762386,
+      "sha256": "53db29ce0519f67a25d1974389e3e41606052c03cc0634b3100854a3787aacdd",
+      "note": "admitted SiMG301 image flashed for the 2026-09-24 run (ARoT dedb3511e0736a81277cec03530735d6eb07fd119a465b4da1762cd0da1ea2af, pinned in data/run/silabs-measured-pins-v4.json); built 2026-09-23 from silabs/rpc-client/fw by build.sh (SDK 2025.6.3, ARM GCC 12.2.rel1) and signed by commander convert --secureboot; a 2026-12-10 build.sh rebuild of this tree (SDK 2025.6.3, SLC 5.11, ARM GCC 12.2.rel1) gave a byte-identical unsigned S37 (sha256 297f4be381124110f3274ed98a7ce52b8aca85ad0bd26df23e0a597fe596026c) and the same ARoT, which excludes the signature; the image embeds the absolute SDK path in 26 assertion file names, so a rebuild matches only with the SDK at the author's path; the image carries the author's workspace path and cannot be redacted without changing the ARoT; check with tools/check_silabs_custody.py --image; over the 200 KB in-repo limit, external: pending archive"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/images/custody_writer_signed.s37",
+      "bytes": 333098,
+      "sha256": "2951cfb330d82be700a0b9f8c5a3b452f02d8716e7ff7f471e76d211e3bc555a",
+      "note": "signed SiMG301 test image flashed in the 2026-12-10 custody test; compiled images are not committed; external: pending archive"
+    },
+    {
+      "path": "data/silabs/custody-test-2026-12-10/images/custody_reader_signed.s37",
+      "bytes": 322650,
+      "sha256": "f8246265c27320d95b9596b591fa9ab9c41a5d76a43ae6440112f01076968363",
+      "note": "signed SiMG301 test image flashed in the 2026-12-10 custody test; compiled images are not committed; external: pending archive"
     }
   ]
 }

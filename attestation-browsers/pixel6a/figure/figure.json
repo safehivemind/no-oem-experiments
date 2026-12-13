@@ -1,9 +1,9 @@
 {
-  "number": "4",
+  "number": "3a, 3b",
   "label": "fig:pixel-attestation-paths",
-  "title": "Two Pixel-accessible interfaces",
-  "caption": "Two Pixel-accessible interfaces with Google as the authority in both. Android Key Attestation supplies a certificate chain and boot-state claims for independent appraisal; its application field identifies the signer, not the APK bytes. The standard Play Integrity path requires a Google Play decode call; its PLAY_RECOGNIZED app verdict compares against a Play-distributed version. Basic API access needs a Cloud project, not necessarily a Play listing. The red dashed path marks the online round trip. The right panel shows the documented service flow, not a verdict observed on our custom image.",
-  "correspondence": "Left panel, \u201cPixel 6a \u00b7 Android Key Attestation\u201d (outlined), is the path shown on this page: the certificate chain below is its \u201cEvidence\u201d, Google\u2019s root its endorsement, and verifiedBootHash the OS-image measurement. The right panel, Play Integrity, is documentary only; no verdict was captured. The two unchanged panel SVGs are placed side by side as the paper does.",
+  "title": "Android Key Attestation and Play Integrity",
+  "caption": "Attestation and verification paths. Blue marks independently supplied software measurements; rust marks a self-report or unresolved link. The red dashed path in (b) marks an online service call. (a) Android Key Attestation. (b) Play Integrity.",
+  "correspondence": "Left panel, \u201cPixel 6a \u00b7 Android Key Attestation\u201d (outlined), is the path shown on this page: the certificate chain below is its \u201cEvidence\u201d, Google\u2019s root its endorsement, and verifiedBootHash the OS-image measurement. The right panel, Play Integrity, is documentary only; no verdict was captured. The full version prints the two panels as Fig. 3a and Fig. 3b; their unchanged SVGs are placed side by side here.",
   "highlight": {
     "x": 0.5,
     "y": 1,
@@ -11,6 +11,6 @@
     "h": 98
   },
   "src": "figure/pixel-attestation-paths.svg",
-  "manuscript": "Manuscript source: paper/reference-scaffold-2026-09-22/exposition-pixel.tex and paper/figures/attestation-schematics/{pixel-key-attestation,pixel-play-integrity}.svg, label fig:pixel-attestation-paths; numbered from paper/reference-scaffold-2026-09-22.aux (page 13, SHA-256 4395e61da8787fa3\u2026)",
+  "manuscript": "Full version: label fig:pixel-attestation-paths is Fig. 3a in full.aux (paper camera-ready branch b5386e5, page 25, SHA-256 d5760e946e644656\u2026), source paper/figures/attestation-schematics/diagrams.tex; the figure PDF there is byte-identical to the one this image was drawn from. Image source: Manuscript source: paper/reference-scaffold-2026-09-22/exposition-pixel.tex and paper/figures/attestation-schematics/{pixel-key-attestation,pixel-play-integrity}.svg, label fig:pixel-attestation-paths; numbered from paper/reference-scaffold-2026-09-22.aux (page 13, SHA-256 4395e61da8787fa3\u2026)",
   "sha256": "e27642f21959f34abf58d352e0ac09533c60f8eaa86393304231faa0cc22170d"
 }

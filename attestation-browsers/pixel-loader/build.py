@@ -153,7 +153,7 @@ def main():
         'kicker': 'Attestation browser / Google Pixel 6a · measured loader companion',
         'title': 'Pixel measured loader · two runs, kept apart',
         'lead': ('A loader app can hash later code and put that hash in a Key Attestation challenge. The hash then means '
-                 'something only if the loader itself is named by hardware-rooted evidence. In the run the paper reports (Run A), '
+                 'something only if the loader itself is named by hardware-rooted evidence. In the run the 2026-09-22 manuscript reported (Run A; the passage is commented out of the full version), '
                  'the loader was sideloaded. Its certificate chain, recovered here from the auction contract’s calldata on Base '
                  'Sepolia, chains to Google and carries the workload hash, but its boot digest names the kiosk image, not the '
                  'loader. A later, separate run (Run B) shows the other half: an app inside the owner-signed image, named by the '

@@ -1,0 +1,343 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>codedirectory.h</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="codedirectory.h">raw file</a></p><h1>codedirectory.h</h1><p>Apple Security framework source, main branch as fetched 2026-09-03; not pinned to a release tag</p><p><a href="https://github.com/apple-oss-distributions/Security/blob/main/OSX/libsecurity_codesigning/lib/codedirectory.h">Original location</a></p><pre><span id="L1"><a href="#L1">    1</a> /*</span>
+<span id="L2"><a href="#L2">    2</a>  * Copyright (c) 2006-2012,2014 Apple Inc. All Rights Reserved.</span>
+<span id="L3"><a href="#L3">    3</a>  * </span>
+<span id="L4"><a href="#L4">    4</a>  * @APPLE_LICENSE_HEADER_START@</span>
+<span id="L5"><a href="#L5">    5</a>  * </span>
+<span id="L6"><a href="#L6">    6</a>  * This file contains Original Code and/or Modifications of Original Code</span>
+<span id="L7"><a href="#L7">    7</a>  * as defined in and that are subject to the Apple Public Source License</span>
+<span id="L8"><a href="#L8">    8</a>  * Version 2.0 (the &#x27;License&#x27;). You may not use this file except in</span>
+<span id="L9"><a href="#L9">    9</a>  * compliance with the License. Please obtain a copy of the License at</span>
+<span id="L10"><a href="#L10">   10</a>  * http://www.opensource.apple.com/apsl/ and read it before using this</span>
+<span id="L11"><a href="#L11">   11</a>  * file.</span>
+<span id="L12"><a href="#L12">   12</a>  * </span>
+<span id="L13"><a href="#L13">   13</a>  * The Original Code and all software distributed under the License are</span>
+<span id="L14"><a href="#L14">   14</a>  * distributed on an &#x27;AS IS&#x27; basis, WITHOUT WARRANTY OF ANY KIND, EITHER</span>
+<span id="L15"><a href="#L15">   15</a>  * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,</span>
+<span id="L16"><a href="#L16">   16</a>  * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,</span>
+<span id="L17"><a href="#L17">   17</a>  * FITNESS FOR A PARTICULAR PURPOSE, QUIET ENJOYMENT OR NON-INFRINGEMENT.</span>
+<span id="L18"><a href="#L18">   18</a>  * Please see the License for the specific language governing rights and</span>
+<span id="L19"><a href="#L19">   19</a>  * limitations under the License.</span>
+<span id="L20"><a href="#L20">   20</a>  * </span>
+<span id="L21"><a href="#L21">   21</a>  * @APPLE_LICENSE_HEADER_END@</span>
+<span id="L22"><a href="#L22">   22</a>  */</span>
+<span id="L23"><a href="#L23">   23</a> </span>
+<span id="L24"><a href="#L24">   24</a> //</span>
+<span id="L25"><a href="#L25">   25</a> // codedirectory - format and operations for code signing &quot;code directory&quot; structures</span>
+<span id="L26"><a href="#L26">   26</a> //</span>
+<span id="L27"><a href="#L27">   27</a> // A CodeDirectory is the top level object describing a particular instance</span>
+<span id="L28"><a href="#L28">   28</a> // of (static) code. It contains hashes of other objects that further describe</span>
+<span id="L29"><a href="#L29">   29</a> // parts of that code; these hashes hold the various pieces together.</span>
+<span id="L30"><a href="#L30">   30</a> //</span>
+<span id="L31"><a href="#L31">   31</a> // This means that if you reliably ascertain the contents of a CodeDirectory,</span>
+<span id="L32"><a href="#L32">   32</a> // you can verify the integrity of the entire code object it represents - the</span>
+<span id="L33"><a href="#L33">   33</a> // CodeDirectory can stand as a proxy for that code.</span>
+<span id="L34"><a href="#L34">   34</a> //</span>
+<span id="L35"><a href="#L35">   35</a> // Code signatures usually use CMS to sign the CodeDirectory to form full</span>
+<span id="L36"><a href="#L36">   36</a> // signature blobs; ad-hoc signatures simply record the interior hash of the</span>
+<span id="L37"><a href="#L37">   37</a> // CodeDirectory directly. The interior hash of the CodeDirectory is also widely</span>
+<span id="L38"><a href="#L38">   38</a> // used as concordance for a particular code instance - in essence, for</span>
+<span id="L39"><a href="#L39">   39</a> // different processes (or a process and the kernel) to &quot;compare notes&quot;</span>
+<span id="L40"><a href="#L40">   40</a> // to make sure they refer to the same code.</span>
+<span id="L41"><a href="#L41">   41</a> //</span>
+<span id="L42"><a href="#L42">   42</a> #ifndef _H_CODEDIRECTORY</span>
+<span id="L43"><a href="#L43">   43</a> #define _H_CODEDIRECTORY</span>
+<span id="L44"><a href="#L44">   44</a> </span>
+<span id="L45"><a href="#L45">   45</a> #include &lt;security_utilities/unix++.h&gt;</span>
+<span id="L46"><a href="#L46">   46</a> #include &lt;security_utilities/blob.h&gt;</span>
+<span id="L47"><a href="#L47">   47</a> #include &lt;security_utilities/cfutilities.h&gt;</span>
+<span id="L48"><a href="#L48">   48</a> #include &lt;security_utilities/hashing.h&gt;</span>
+<span id="L49"><a href="#L49">   49</a> #include &lt;Security/CSCommonPriv.h&gt;</span>
+<span id="L50"><a href="#L50">   50</a> #include &lt;set&gt;</span>
+<span id="L51"><a href="#L51">   51</a> </span>
+<span id="L52"><a href="#L52">   52</a> </span>
+<span id="L53"><a href="#L53">   53</a> namespace Security {</span>
+<span id="L54"><a href="#L54">   54</a> namespace CodeSigning {</span>
+<span id="L55"><a href="#L55">   55</a> </span>
+<span id="L56"><a href="#L56">   56</a> </span>
+<span id="L57"><a href="#L57">   57</a> //</span>
+<span id="L58"><a href="#L58">   58</a> // Conventional string names for various code signature components.</span>
+<span id="L59"><a href="#L59">   59</a> // Depending on storage, these may end up as filenames, extended attribute names, etc.</span>
+<span id="L60"><a href="#L60">   60</a> //</span>
+<span id="L61"><a href="#L61">   61</a> #define kSecCS_CODEDIRECTORYFILE	&quot;CodeDirectory&quot;		// CodeDirectory</span>
+<span id="L62"><a href="#L62">   62</a> #define kSecCS_SIGNATUREFILE		&quot;CodeSignature&quot;		// CMS Signature</span>
+<span id="L63"><a href="#L63">   63</a> #define kSecCS_REQUIREMENTSFILE		&quot;CodeRequirements&quot;	// internal requirements</span>
+<span id="L64"><a href="#L64">   64</a> #define kSecCS_RESOURCEDIRFILE		&quot;CodeResources&quot;		// resource directory</span>
+<span id="L65"><a href="#L65">   65</a> #define kSecCS_ENTITLEMENTFILE		&quot;CodeEntitlements&quot;	// entitlement configuration</span>
+<span id="L66"><a href="#L66">   66</a> #define kSecCS_REPSPECIFICFILE		&quot;CodeRepSpecific&quot;	// DiskRep-specific use slot</span>
+<span id="L67"><a href="#L67">   67</a> #define kSecCS_TOPDIRECTORYFILE		&quot;CodeTopDirectory&quot;	// Top-level directory list</span>
+<span id="L68"><a href="#L68">   68</a> #define kSecCS_ENTITLEMENTDERFILE	&quot;CodeEntitlementDER&quot; // DER entitlement representation</span>
+<span id="L69"><a href="#L69">   69</a> #define kSecCS_LAUNCHCONSTRAINTSELFFILE	&quot;LaunchConstraintSelf&quot; //  DER reprsentation of LWCR on self</span>
+<span id="L70"><a href="#L70">   70</a> #define kSecCS_LAUNCHCONSTRAINTPARENTFILE &quot;LaunchConstraintParent&quot;			// DER reprsentation of LWCR on the parent</span>
+<span id="L71"><a href="#L71">   71</a> #define kSecCS_LAUNCHCONSTRAINTRESPONSIBLEFILE &quot;LaunchConstraintResponsible&quot;// DER reprsentation of LWCR on the responsible process</span>
+<span id="L72"><a href="#L72">   72</a> #define kSecCS_LIBRARYCONSTRAINTFILE &quot;LibraryConstraint&quot;</span>
+<span id="L73"><a href="#L73">   73</a> </span>
+<span id="L74"><a href="#L74">   74</a> //</span>
+<span id="L75"><a href="#L75">   75</a> // Special hash slot values. In a CodeDirectory, these show up at negative slot</span>
+<span id="L76"><a href="#L76">   76</a> // indices. This enumeration is also used widely in various internal APIs, and as</span>
+<span id="L77"><a href="#L77">   77</a> // type values in embedded SuperBlobs.</span>
+<span id="L78"><a href="#L78">   78</a> //</span>
+<span id="L79"><a href="#L79">   79</a> // How to add a new special slot type:</span>
+<span id="L80"><a href="#L80">   80</a> //	1. Add the new name at the end of the primary or virtual slot array (below).</span>
+<span id="L81"><a href="#L81">   81</a> //	2a. For slots representing existing code pieces, follow the ball for cdInfoSlot.</span>
+<span id="L82"><a href="#L82">   82</a> //	2b. For slots representing global signature components, follow the ball for cdResourceDirSlot.</span>
+<span id="L83"><a href="#L83">   83</a> //	2c. For slots representing per-architecture signature components, follow the ball for cdEntitlementSlot.</span>
+<span id="L84"><a href="#L84">   84</a> // (&quot;Follow the ball&quot; -&gt; Global search for that name and do likewise.)</span>
+<span id="L85"><a href="#L85">   85</a> //</span>
+<span id="L86"><a href="#L86">   86</a> enum {</span>
+<span id="L87"><a href="#L87">   87</a> 	//</span>
+<span id="L88"><a href="#L88">   88</a> 	// Primary slot numbers.</span>
+<span id="L89"><a href="#L89">   89</a> 	// These values are potentially present in the CodeDirectory hash array</span>
+<span id="L90"><a href="#L90">   90</a> 	// under their negative values. They are also used in APIs and SuperBlobs.</span>
+<span id="L91"><a href="#L91">   91</a> 	// Note that zero must not be used for these (it&#x27;s page 0 of the main code array),</span>
+<span id="L92"><a href="#L92">   92</a> 	// and it is important to assign contiguous (very) small values for them.</span>
+<span id="L93"><a href="#L93">   93</a> 	//</span>
+<span id="L94"><a href="#L94">   94</a> 	cdInfoSlot = 1,						// Info.plist</span>
+<span id="L95"><a href="#L95">   95</a> 	cdRequirementsSlot = 2,				// internal requirements</span>
+<span id="L96"><a href="#L96">   96</a> 	cdResourceDirSlot = 3,				// resource directory</span>
+<span id="L97"><a href="#L97">   97</a> 	cdTopDirectorySlot = 4,				// Application specific slot</span>
+<span id="L98"><a href="#L98">   98</a> 	cdEntitlementSlot = 5,				// embedded entitlement configuration</span>
+<span id="L99"><a href="#L99">   99</a> 	cdRepSpecificSlot = 6,				// for use by disk rep</span>
+<span id="L100"><a href="#L100">  100</a> 	cdEntitlementDERSlot = 7,			// DER repreesentation of entitlements</span>
+<span id="L101"><a href="#L101">  101</a> 	cdLaunchConstraintSelf = 8,			// DER representation of LWCR on self</span>
+<span id="L102"><a href="#L102">  102</a> 	cdLaunchConstraintParent = 9,		// DER representation of LWCR on the parent</span>
+<span id="L103"><a href="#L103">  103</a> 	cdLaunchConstraintResponsible = 10,	// DER representation of LWCR on the responsible process</span>
+<span id="L104"><a href="#L104">  104</a> 	cdLibraryConstraint = 11,           // DER representation of LWCR on libraries loaded in the process</span>
+<span id="L105"><a href="#L105">  105</a> 	// (add further primary slot numbers here)</span>
+<span id="L106"><a href="#L106">  106</a> </span>
+<span id="L107"><a href="#L107">  107</a> 	cdSlotCount,						// total number of special slots (+1 for slot 0)</span>
+<span id="L108"><a href="#L108">  108</a> 	cdSlotMax = cdSlotCount - 1,		// highest special slot number (as a positive number)</span>
+<span id="L109"><a href="#L109">  109</a> 	</span>
+<span id="L110"><a href="#L110">  110</a> 	//</span>
+<span id="L111"><a href="#L111">  111</a> 	// Virtual slot numbers.</span>
+<span id="L112"><a href="#L112">  112</a> 	// These values are NOT used in the CodeDirectory hash array. They are used as</span>
+<span id="L113"><a href="#L113">  113</a> 	// internal API identifiers and as types in SuperBlobs.</span>
+<span id="L114"><a href="#L114">  114</a> 	// Zero is okay to use here; and we assign that to the CodeDirectory itself so</span>
+<span id="L115"><a href="#L115">  115</a> 	// it shows up first in (properly sorted) SuperBlob indices. The rest of the</span>
+<span id="L116"><a href="#L116">  116</a> 	// numbers is set Far Away so the primary slot set can expand safely.</span>
+<span id="L117"><a href="#L117">  117</a> 	// It&#x27;s okay to have large gaps in these assignments.</span>
+<span id="L118"><a href="#L118">  118</a> 	//</span>
+<span id="L119"><a href="#L119">  119</a> 	cdCodeDirectorySlot = 0,			// CodeDirectory</span>
+<span id="L120"><a href="#L120">  120</a> 	cdAlternateCodeDirectorySlots = 0x1000, // alternate CodeDirectory array</span>
+<span id="L121"><a href="#L121">  121</a> 	cdAlternateCodeDirectoryLimit = 0x1005,	// 5+1 hashes should be enough for everyone...</span>
+<span id="L122"><a href="#L122">  122</a> 	cdSignatureSlot = 0x10000,			// CMS signature</span>
+<span id="L123"><a href="#L123">  123</a> 	cdIdentificationSlot,				// identification blob (detached signatures only)</span>
+<span id="L124"><a href="#L124">  124</a> 	cdTicketSlot,						// ticket embedded in signature (DMG only)</span>
+<span id="L125"><a href="#L125">  125</a> 	// (add further virtual slot numbers here)</span>
+<span id="L126"><a href="#L126">  126</a> };</span>
+<span id="L127"><a href="#L127">  127</a> </span>
+<span id="L128"><a href="#L128">  128</a> </span>
+<span id="L129"><a href="#L129">  129</a> //</span>
+<span id="L130"><a href="#L130">  130</a> // Special hash slot attributes.</span>
+<span id="L131"><a href="#L131">  131</a> // This is a central description of attributes of each slot.</span>
+<span id="L132"><a href="#L132">  132</a> // Various places in Code Signing pick up those attributes and act accordingly.</span>
+<span id="L133"><a href="#L133">  133</a> //</span>
+<span id="L134"><a href="#L134">  134</a> enum {</span>
+<span id="L135"><a href="#L135">  135</a> 	cdComponentPerArchitecture = 1,			// slot value differs for each Mach-O architecture</span>
+<span id="L136"><a href="#L136">  136</a> 	cdComponentIsBlob = 2,					// slot value is a Blob (need not be BlobWrapped)</span>
+<span id="L137"><a href="#L137">  137</a> };</span>
+<span id="L138"><a href="#L138">  138</a> 	</span>
+<span id="L139"><a href="#L139">  139</a> 	</span>
+<span id="L140"><a href="#L140">  140</a> //</span>
+<span id="L141"><a href="#L141">  141</a> // A signature with a nonzero platform identifier value, when endorsed as originated by Apple,</span>
+<span id="L142"><a href="#L142">  142</a> // identifies code as belonging to a particular operating system deliverable set. Some system</span>
+<span id="L143"><a href="#L143">  143</a> // components restrict functionality to platform binaries. The actual values are arbitrary.</span>
+<span id="L144"><a href="#L144">  144</a> //</span>
+<span id="L145"><a href="#L145">  145</a> typedef uint8_t PlatformIdentifier;</span>
+<span id="L146"><a href="#L146">  146</a> static const PlatformIdentifier noPlatform = 0;</span>
+<span id="L147"><a href="#L147">  147</a> static const unsigned int maxPlatform = 255;	// stored in a uint8_t</span>
+<span id="L148"><a href="#L148">  148</a> </span>
+<span id="L149"><a href="#L149">  149</a> </span>
+<span id="L150"><a href="#L150">  150</a> //</span>
+<span id="L151"><a href="#L151">  151</a> // A CodeDirectory is a typed Blob describing the secured pieces of a program.</span>
+<span id="L152"><a href="#L152">  152</a> // This structure describes the common header and provides access to the variable-size</span>
+<span id="L153"><a href="#L153">  153</a> // elements packed after it. For help in constructing a CodeDirectory, use the nested</span>
+<span id="L154"><a href="#L154">  154</a> // Builder class.</span>
+<span id="L155"><a href="#L155">  155</a> //</span>
+<span id="L156"><a href="#L156">  156</a> // At the heart of a CodeDirectory lies a packed array of hash digests.</span>
+<span id="L157"><a href="#L157">  157</a> // The array&#x27;s zero-index element is at offset hashOffset, and the array covers</span>
+<span id="L158"><a href="#L158">  158</a> // elements in the range [-nSpecialSlots .. nCodeSlots-1]. Non-negative indices</span>
+<span id="L159"><a href="#L159">  159</a> // denote pages of the main executable. Negative indices indicate &quot;special&quot; hashes,</span>
+<span id="L160"><a href="#L160">  160</a> // each of a different thing (see cd*Slot constants above).</span>
+<span id="L161"><a href="#L161">  161</a> // Special slots that are in range but not present are zeroed out. Unallocated special</span>
+<span id="L162"><a href="#L162">  162</a> // slots are also presumed absent; this is not an error. (Thus the range of special</span>
+<span id="L163"><a href="#L163">  163</a> // slots can be extended at will.)</span>
+<span id="L164"><a href="#L164">  164</a> //</span>
+<span id="L165"><a href="#L165">  165</a> // HOW TO MANAGE COMPATIBILITY:</span>
+<span id="L166"><a href="#L166">  166</a> // Each CodeDirectory has a format (compatibility) version. Two constants control</span>
+<span id="L167"><a href="#L167">  167</a> // versioning:</span>
+<span id="L168"><a href="#L168">  168</a> //	* currentVersion is the version used for newly created CodeDirectories.</span>
+<span id="L169"><a href="#L169">  169</a> //  * compatibilityLimit is the highest version the code will accept as compatible.</span>
+<span id="L170"><a href="#L170">  170</a> // Test for version &lt; currentVersion to detect old formats that may need special</span>
+<span id="L171"><a href="#L171">  171</a> // handling; this is done in checkIntegrity(). The current code rejects versions</span>
+<span id="L172"><a href="#L172">  172</a> // below earliestVersion.</span>
+<span id="L173"><a href="#L173">  173</a> // Break backward compatibility by rejecting versions that are unsuitable.</span>
+<span id="L174"><a href="#L174">  174</a> // Accept currentVersion &lt; version &lt;= compatibilityLimit as versions newer than</span>
+<span id="L175"><a href="#L175">  175</a> // those understood by this code but engineered (by newer code) to be backward</span>
+<span id="L176"><a href="#L176">  176</a> // compatible. Reject version &gt; compatibilityLimit as incomprehensible gibberish.</span>
+<span id="L177"><a href="#L177">  177</a> //</span>
+<span id="L178"><a href="#L178">  178</a> // When creating a new version, increment currentVersion. When adding new fixed fields,</span>
+<span id="L179"><a href="#L179">  179</a> // just append them; the flex fields will shift to make room. To add new flex fields,</span>
+<span id="L180"><a href="#L180">  180</a> // add a fixed field containing the new field&#x27;s offset and add suitable computations</span>
+<span id="L181"><a href="#L181">  181</a> // to the Builder to place the new data (right) before the hash array. Remember to check</span>
+<span id="L182"><a href="#L182">  182</a> // for offset in-range in checkIntegrity(). Older code will then simply ignore your</span>
+<span id="L183"><a href="#L183">  183</a> // new fields on load/read.</span>
+<span id="L184"><a href="#L184">  184</a> // Add flag bits to the existing flags field to add features that step outside</span>
+<span id="L185"><a href="#L185">  185</a> // of the linear versioning stream. Leave the &#x27;spare&#x27; fields alone unless you need</span>
+<span id="L186"><a href="#L186">  186</a> // something extraordinarily weird - they&#x27;re meant to be the final escape when everything</span>
+<span id="L187"><a href="#L187">  187</a> // else fails.</span>
+<span id="L188"><a href="#L188">  188</a> // As you create new versions, consider moving the compatibilityLimit out to open up</span>
+<span id="L189"><a href="#L189">  189</a> // new room for backward compatibility.</span>
+<span id="L190"><a href="#L190">  190</a> // To break backward compatibility intentionally, move currentVersion beyond the</span>
+<span id="L191"><a href="#L191">  191</a> // old compatibilityLimit (and move compatibilityLimit further out).</span>
+<span id="L192"><a href="#L192">  192</a> //</span>
+<span id="L193"><a href="#L193">  193</a> class CodeDirectory: public Blob&lt;CodeDirectory, kSecCodeMagicCodeDirectory&gt; {</span>
+<span id="L194"><a href="#L194">  194</a> public:</span>
+<span id="L195"><a href="#L195">  195</a> 	Endian&lt;uint32_t&gt; version;		// compatibility version</span>
+<span id="L196"><a href="#L196">  196</a> 	Endian&lt;uint32_t&gt; flags;			// setup and mode flags</span>
+<span id="L197"><a href="#L197">  197</a> 	Endian&lt;uint32_t&gt; hashOffset;	// offset of hash slot element at index zero</span>
+<span id="L198"><a href="#L198">  198</a> 	Endian&lt;uint32_t&gt; identOffset;	// offset of identifier string</span>
+<span id="L199"><a href="#L199">  199</a> 	Endian&lt;uint32_t&gt; nSpecialSlots;	// number of special hash slots</span>
+<span id="L200"><a href="#L200">  200</a> 	Endian&lt;uint32_t&gt; nCodeSlots;	// number of ordinary (code) hash slots</span>
+<span id="L201"><a href="#L201">  201</a> 	Endian&lt;uint32_t&gt; codeLimit;		// limit to main image signature range</span>
+<span id="L202"><a href="#L202">  202</a> 	uint8_t hashSize;				// size of each hash digest (bytes)</span>
+<span id="L203"><a href="#L203">  203</a> 	uint8_t hashType;				// type of hash (kSecCodeSignatureHash* constants)</span>
+<span id="L204"><a href="#L204">  204</a> 	uint8_t platform;				// platform identifier; zero if not platform binary</span>
+<span id="L205"><a href="#L205">  205</a> 	uint8_t	pageSize;				// log2(page size in bytes); 0 =&gt; infinite</span>
+<span id="L206"><a href="#L206">  206</a> 	Endian&lt;uint32_t&gt; spare2;		// unused (must be zero)</span>
+<span id="L207"><a href="#L207">  207</a> 	Endian&lt;uint32_t&gt; scatterOffset;	// offset of optional scatter vector (zero if absent)</span>
+<span id="L208"><a href="#L208">  208</a> 	Endian&lt;uint32_t&gt; teamIDOffset;	// offset of optional teamID string</span>
+<span id="L209"><a href="#L209">  209</a> 	Endian&lt;uint32_t&gt; spare3;		// unused (most be zero)</span>
+<span id="L210"><a href="#L210">  210</a> 	Endian&lt;uint64_t&gt; codeLimit64;	// limit to main image signature range, 64 bits</span>
+<span id="L211"><a href="#L211">  211</a> 	Endian&lt;uint64_t&gt; execSegBase;	// offset of executable segment</span>
+<span id="L212"><a href="#L212">  212</a> 	Endian&lt;uint64_t&gt; execSegLimit;	// limit of executable segment</span>
+<span id="L213"><a href="#L213">  213</a> 	Endian&lt;uint64_t&gt; execSegFlags;	// exec segment flags</span>
+<span id="L214"><a href="#L214">  214</a> </span>
+<span id="L215"><a href="#L215">  215</a> 	Endian&lt;uint32_t&gt; runtime;			// Runtime version encoded as an unsigned int</span>
+<span id="L216"><a href="#L216">  216</a> 	Endian&lt;uint32_t&gt; preEncryptOffset;	// offset of pre-encrypt hash slots</span>
+<span id="L217"><a href="#L217">  217</a> </span>
+<span id="L218"><a href="#L218">  218</a> 	// works with the version field; see comments above</span>
+<span id="L219"><a href="#L219">  219</a> 	static const uint32_t currentVersion = 0x20500;		// &quot;version 2.5&quot;</span>
+<span id="L220"><a href="#L220">  220</a> 	static const uint32_t compatibilityLimit = 0x2F000;	// &quot;version 3 with wiggle room&quot;</span>
+<span id="L221"><a href="#L221">  221</a> 	</span>
+<span id="L222"><a href="#L222">  222</a> 	static const uint32_t earliestVersion = 0x20001;	// earliest supported version</span>
+<span id="L223"><a href="#L223">  223</a> 	static const uint32_t supportsScatter = 0x20100;	// first version to support scatter option</span>
+<span id="L224"><a href="#L224">  224</a> 	static const uint32_t supportsTeamID = 0x20200;		// first version to support team ID option</span>
+<span id="L225"><a href="#L225">  225</a> 	static const uint32_t supportsCodeLimit64 = 0x20300; // first version to support codeLimit64</span>
+<span id="L226"><a href="#L226">  226</a> 	static const uint32_t supportsExecSegment = 0x20400; // first version to support exec base and limit</span>
+<span id="L227"><a href="#L227">  227</a> 	static const uint32_t supportsPreEncrypt = 0x20500; // first version to support pre-encrypt hashes and runtime version</span>
+<span id="L228"><a href="#L228">  228</a> </span>
+<span id="L229"><a href="#L229">  229</a> 	void checkIntegrity() const;	// throws if inconsistent or unsupported version</span>
+<span id="L230"><a href="#L230">  230</a> </span>
+<span id="L231"><a href="#L231">  231</a> 	typedef uint32_t HashAlgorithm;	// types of internal glue hashes</span>
+<span id="L232"><a href="#L232">  232</a> 	typedef std::set&lt;HashAlgorithm&gt; HashAlgorithms;</span>
+<span id="L233"><a href="#L233">  233</a> 	typedef int Slot;				// slot index (negative for special slots)</span>
+<span id="L234"><a href="#L234">  234</a> 	typedef unsigned int SpecialSlot; // positive special slot index (not for code slots)</span>
+<span id="L235"><a href="#L235">  235</a> 	</span>
+<span id="L236"><a href="#L236">  236</a> 	const char *identifier() const { return at&lt;const char&gt;(identOffset); }</span>
+<span id="L237"><a href="#L237">  237</a> 	char *identifier() { return at&lt;char&gt;(identOffset); }</span>
+<span id="L238"><a href="#L238">  238</a> 	</span>
+<span id="L239"><a href="#L239">  239</a> 	size_t signingLimit() const</span>
+<span id="L240"><a href="#L240">  240</a>  		{ return (version &gt;= supportsCodeLimit64 &amp;&amp; codeLimit64) ? size_t(codeLimit64) : size_t(codeLimit); }</span>
+<span id="L241"><a href="#L241">  241</a>     </span>
+<span id="L242"><a href="#L242">  242</a> 	// main hash array access</span>
+<span id="L243"><a href="#L243">  243</a> 	SpecialSlot maxSpecialSlot() const;</span>
+<span id="L244"><a href="#L244">  244</a> 		</span>
+<span id="L245"><a href="#L245">  245</a> 	unsigned char *getSlotMutable (Slot slot, bool preEncrypt)</span>
+<span id="L246"><a href="#L246">  246</a> 	{</span>
+<span id="L247"><a href="#L247">  247</a> 		assert(slot &gt;= int(-nSpecialSlots) &amp;&amp; slot &lt; int(nCodeSlots));</span>
+<span id="L248"><a href="#L248">  248</a> </span>
+<span id="L249"><a href="#L249">  249</a> 		if (preEncrypt) {</span>
+<span id="L250"><a href="#L250">  250</a> 			if (version &gt;= supportsPreEncrypt &amp;&amp; preEncryptOffset != 0) {</span>
+<span id="L251"><a href="#L251">  251</a> 				assert(slot &gt;= 0);</span>
+<span id="L252"><a href="#L252">  252</a> 				return at&lt;unsigned char&gt;(preEncryptOffset) + hashSize * slot;</span>
+<span id="L253"><a href="#L253">  253</a> 			} else {</span>
+<span id="L254"><a href="#L254">  254</a> 				return NULL;</span>
+<span id="L255"><a href="#L255">  255</a> 			}</span>
+<span id="L256"><a href="#L256">  256</a> 		} else {</span>
+<span id="L257"><a href="#L257">  257</a> 			return at&lt;unsigned char&gt;(hashOffset) + hashSize * slot;</span>
+<span id="L258"><a href="#L258">  258</a> 		}</span>
+<span id="L259"><a href="#L259">  259</a> 	}</span>
+<span id="L260"><a href="#L260">  260</a> </span>
+<span id="L261"><a href="#L261">  261</a> 	const unsigned char *getSlot (Slot slot, bool preEncrypt) const</span>
+<span id="L262"><a href="#L262">  262</a> 	{</span>
+<span id="L263"><a href="#L263">  263</a> 		CodeDirectory *cd = const_cast&lt;CodeDirectory *&gt;(this);</span>
+<span id="L264"><a href="#L264">  264</a> 		return const_cast&lt;const unsigned char *&gt;(cd-&gt;getSlotMutable(slot, preEncrypt));</span>
+<span id="L265"><a href="#L265">  265</a> 	}</span>
+<span id="L266"><a href="#L266">  266</a> </span>
+<span id="L267"><a href="#L267">  267</a> 	//</span>
+<span id="L268"><a href="#L268">  268</a> 	// The main page hash array can be &quot;scattered&quot; across the code file</span>
+<span id="L269"><a href="#L269">  269</a> 	// by specifying an array of Scatter elements, terminated with an</span>
+<span id="L270"><a href="#L270">  270</a> 	// element whose count field is zero.</span>
+<span id="L271"><a href="#L271">  271</a> 	// The scatter vector is optional; if absent, the hash array covers</span>
+<span id="L272"><a href="#L272">  272</a> 	// a single contiguous range of pages. CodeDirectory versions below</span>
+<span id="L273"><a href="#L273">  273</a> 	// supportsScatter never have scatter vectors (they lack the scatterOffset field).</span>
+<span id="L274"><a href="#L274">  274</a> 	// </span>
+<span id="L275"><a href="#L275">  275</a> 	struct Scatter {</span>
+<span id="L276"><a href="#L276">  276</a> 		Endian&lt;uint32_t&gt; count;			// number of pages; zero for sentinel (only)</span>
+<span id="L277"><a href="#L277">  277</a> 		Endian&lt;uint32_t&gt; base;			// first page number</span>
+<span id="L278"><a href="#L278">  278</a> 		Endian&lt;uint64_t&gt; targetOffset;	// byte offset in target</span>
+<span id="L279"><a href="#L279">  279</a> 		Endian&lt;uint64_t&gt; spare;			// reserved (must be zero)</span>
+<span id="L280"><a href="#L280">  280</a> 	};</span>
+<span id="L281"><a href="#L281">  281</a> 	Scatter *scatterVector()	// first scatter vector element (NULL if none)</span>
+<span id="L282"><a href="#L282">  282</a> 		{ return (version &gt;= supportsScatter &amp;&amp; scatterOffset) ? at&lt;Scatter&gt;(scatterOffset) : NULL; }</span>
+<span id="L283"><a href="#L283">  283</a> 	const Scatter *scatterVector() const</span>
+<span id="L284"><a href="#L284">  284</a> 		{ return (version &gt;= supportsScatter &amp;&amp; scatterOffset) ? at&lt;const Scatter&gt;(scatterOffset) : NULL; }</span>
+<span id="L285"><a href="#L285">  285</a> </span>
+<span id="L286"><a href="#L286">  286</a> 	const char *teamID() const { return version &gt;= supportsTeamID &amp;&amp; teamIDOffset ? at&lt;const char&gt;(teamIDOffset) : NULL; }</span>
+<span id="L287"><a href="#L287">  287</a> 	char *teamID() { return version &gt;= supportsTeamID &amp;&amp; teamIDOffset ? at&lt;char&gt;(teamIDOffset) : NULL; }</span>
+<span id="L288"><a href="#L288">  288</a> </span>
+<span id="L289"><a href="#L289">  289</a> 	uint64_t execSegmentBase() const { return (version &gt;= supportsExecSegment) ? execSegBase.get() : 0; }</span>
+<span id="L290"><a href="#L290">  290</a> 	uint64_t execSegmentLimit() const { return (version &gt;= supportsExecSegment) ? execSegLimit.get() : 0; }</span>
+<span id="L291"><a href="#L291">  291</a> 	uint64_t execSegmentFlags() const { return (version &gt;= supportsExecSegment) ? execSegFlags.get() : 0; }</span>
+<span id="L292"><a href="#L292">  292</a> </span>
+<span id="L293"><a href="#L293">  293</a> 	const unsigned char *preEncryptHashes() const { return getSlot(0, true); }</span>
+<span id="L294"><a href="#L294">  294</a> </span>
+<span id="L295"><a href="#L295">  295</a> 	uint32_t runtimeVersion() const {return (version &gt;= supportsPreEncrypt) ? runtime.get() : 0; }</span>
+<span id="L296"><a href="#L296">  296</a> </span>
+<span id="L297"><a href="#L297">  297</a> public:</span>
+<span id="L298"><a href="#L298">  298</a> 	bool validateSlot(const void *data, size_t size, Slot slot, bool preEncrypted) const;			// validate memory buffer against page slot</span>
+<span id="L299"><a href="#L299">  299</a> 	bool validateSlot(UnixPlusPlus::FileDesc fd, size_t size, Slot slot, bool preEncrypted) const;	// read and validate file</span>
+<span id="L300"><a href="#L300">  300</a> 	bool slotIsPresent(Slot slot) const;</span>
+<span id="L301"><a href="#L301">  301</a> 	</span>
+<span id="L302"><a href="#L302">  302</a> 	class Builder;</span>
+<span id="L303"><a href="#L303">  303</a> </span>
+<span id="L304"><a href="#L304">  304</a> public:</span>
+<span id="L305"><a href="#L305">  305</a> 	static DynamicHash *hashFor(HashAlgorithm hashType);		// create a DynamicHash subclass for (hashType) digests</span>
+<span id="L306"><a href="#L306">  306</a> 	DynamicHash *getHash() const { return hashFor(this-&gt;hashType); } // make one for me</span>
+<span id="L307"><a href="#L307">  307</a> 	CFDataRef cdhash(bool truncate = true) const;</span>
+<span id="L308"><a href="#L308">  308</a> 	</span>
+<span id="L309"><a href="#L309">  309</a> 	static void multipleHashFileData(UnixPlusPlus::FileDesc fd, size_t limit, HashAlgorithms types, void (^action)(HashAlgorithm type, DynamicHash* hasher));</span>
+<span id="L310"><a href="#L310">  310</a>     bool verifyMemoryContent(CFDataRef data, const Byte* digest) const;</span>
+<span id="L311"><a href="#L311">  311</a> </span>
+<span id="L312"><a href="#L312">  312</a> 	static bool viableHash(HashAlgorithm type);</span>
+<span id="L313"><a href="#L313">  313</a> 	static HashAlgorithm bestHashOf(const HashAlgorithms&amp; types);</span>
+<span id="L314"><a href="#L314">  314</a> </span>
+<span id="L315"><a href="#L315">  315</a> 	std::string hexHash(const unsigned char *hash) const;		// encode any canonical-type hash as a hex string</span>
+<span id="L316"><a href="#L316">  316</a> 	</span>
+<span id="L317"><a href="#L317">  317</a> protected:</span>
+<span id="L318"><a href="#L318">  318</a> 	static size_t generateHash(DynamicHash *hash, UnixPlusPlus::FileDesc fd, Hashing::Byte *digest, size_t limit = 0); // hash to count or end of file</span>
+<span id="L319"><a href="#L319">  319</a> 	static size_t generateHash(DynamicHash *hash, const void *data, size_t length, Hashing::Byte *digest); // hash data buffer</span>
+<span id="L320"><a href="#L320">  320</a> 	</span>
+<span id="L321"><a href="#L321">  321</a> public:</span>
+<span id="L322"><a href="#L322">  322</a> 	//</span>
+<span id="L323"><a href="#L323">  323</a> 	// Information about SpecialSlots.</span>
+<span id="L324"><a href="#L324">  324</a> 	// This specifies meta-data about slots themselves;</span>
+<span id="L325"><a href="#L325">  325</a> 	// it does not work with the contents of hash slots.</span>
+<span id="L326"><a href="#L326">  326</a> 	//</span>
+<span id="L327"><a href="#L327">  327</a> 	static const char *canonicalSlotName(SpecialSlot slot);</span>
+<span id="L328"><a href="#L328">  328</a> 	static unsigned slotAttributes(SpecialSlot slot);</span>
+<span id="L329"><a href="#L329">  329</a> 	IFDEBUG(static const char * const debugSlotName[]);</span>
+<span id="L330"><a href="#L330">  330</a> 	</span>
+<span id="L331"><a href="#L331">  331</a> public:</span>
+<span id="L332"><a href="#L332">  332</a> 	//</span>
+<span id="L333"><a href="#L333">  333</a> 	// Canonical screening code. Requires a fully formed CodeDirectory.</span>
+<span id="L334"><a href="#L334">  334</a> 	//</span>
+<span id="L335"><a href="#L335">  335</a> 	std::string screeningCode() const;</span>
+<span id="L336"><a href="#L336">  336</a> };</span>
+<span id="L337"><a href="#L337">  337</a> </span>
+<span id="L338"><a href="#L338">  338</a> </span>
+<span id="L339"><a href="#L339">  339</a> }	// CodeSigning</span>
+<span id="L340"><a href="#L340">  340</a> }	// Security</span>
+<span id="L341"><a href="#L341">  341</a> </span>
+<span id="L342"><a href="#L342">  342</a> </span>
+<span id="L343"><a href="#L343">  343</a> #endif //_H_CODEDIRECTORY</span></pre>

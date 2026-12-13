@@ -1,0 +1,22 @@
+Thu Dec 10 08:46:10 PM UTC 2026
+SE ROM version        : 5.3
+SE Firmware version   : 3.3.2
+Serial number         : 000000000000000020a716fffeb31dae
+Debug lock            : Disabled
+Device erase          : Enabled
+Secure debug unlock   : Disabled
+Tamper status         : OK
+Secure boot           : Enabled
+Boot status           : 0x20 - OK
+Command key installed : False
+Sign key installed    : True
+Security state        : Production
+DONE
+Part Number    : SiMG301M104LIL
+Die Revision   : B0
+Production Ver : 0
+Flash Size     : 4096 kB
+SRAM Size      : 512 kB
+Unique ID      : 20a716fffeb31dae
+DONE
+ls: cannot access '~/silabs-custody-test': No such file or directory
