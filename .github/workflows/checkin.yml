@@ -1,5 +1,5 @@
 # A check-in issue: simulate then send enroll (new keys only), checkIn and the optional claim from the relayer key,
-# comment the transactions, close the issue, and rebuild guestbook.html from chain events.
+# comment the transactions, close the issue, and rebuild the check-in page from chain events.
 name: check-in
 on:
   issues:
@@ -15,7 +15,7 @@ concurrency:
 env:
   RPC: https://sepolia.base.org
   EXPLORER: https://sepolia.basescan.org
-  DEPLOYMENT: app-attest-tutorial/contracts/deployments/base-sepolia.json
+  DEPLOYMENT: app-attest-onchain/contracts/deployments/base-sepolia.json
 jobs:
   checkin:
     if: contains(github.event.issue.labels.*.name, 'checkin')
@@ -32,7 +32,7 @@ jobs:
           BODY: ${{ github.event.issue.body }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
           RELAYER_KEY: ${{ secrets.RELAYER_KEY }}
-        run: printf '%s' "$BODY" | python3 app-attest-tutorial/tools/issueops.py process "$DEPLOYMENT" "$RPC" > txs.json 2> err.txt
+        run: printf '%s' "$BODY" | python3 app-attest-onchain/tools/issueops.py process "$DEPLOYMENT" "$RPC" > txs.json 2> err.txt
       - name: Comment and close
         run: |
           jq -r --arg e "$EXPLORER" '"Checked on chain:\n" + ([to_entries[] | "- \(.key): \($e)/tx/\(.value)"] | join("\n"))' txs.json > comment.md
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
       - run: pip install cbor2 eth-abi eth-utils "eth-hash[pycryptodome]" cryptography
-      - run: mkdir site && python3 app-attest-tutorial/tools/issueops.py render "$DEPLOYMENT" "$RPC" "$EXPLORER" > site/index.html && cp "$DEPLOYMENT" site/deployment.json
+      - run: mkdir site && python3 app-attest-onchain/tools/issueops.py render "$DEPLOYMENT" "$RPC" "$EXPLORER" > site/index.html && cp "$DEPLOYMENT" site/deployment.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

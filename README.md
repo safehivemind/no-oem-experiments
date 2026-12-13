@@ -211,6 +211,6 @@ list; that list is part of the result.
   discover -s DIR -p 'test_*.py'` for `tests`, `tests/dstack`, `tests/pixel`,
   `tests/silabs`, `pixel/tests`, `pixel/light-client`; `forge test` for the
   contracts.
-- [app-attest-tutorial/](app-attest-tutorial/README.md): added after the paper, a Mac guestbook on Base Sepolia that admits App Attest keys from any re-signed copy of one approved build.
+- [app-attest-onchain/](app-attest-onchain/README.md): added after the paper, an App Attest verifier and open build registry on Base Sepolia that admit keys from any re-signed copy of one approved build, with an example Mac check-in app.
 - [ai-usage/](ai-usage/README.md): App. I disclosure.
 - [NOTICE.md](NOTICE.md): upstream licenses and provenance.
