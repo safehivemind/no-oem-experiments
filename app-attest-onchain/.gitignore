@@ -1,8 +1,0 @@
-contracts/out/
-contracts/cache/
-contracts/broadcast/
-build/
-key/
-__pycache__/
-local-data/
-contracts/deployments/anvil.json
