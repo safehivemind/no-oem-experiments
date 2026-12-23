@@ -232,7 +232,7 @@
       "kind": "native",
       "group": "Google Pixel 6a",
       "title": "Play Integrity standard verdict · annotated decode",
-      "summary": "A sideloaded app on a stock, locked Pixel 6a got a standard token bound to a StrongBox-signed receipt. Only Google, called with the linked Cloud project's credentials, could decode it: UNRECOGNIZED_VERSION, MEETS_DEVICE_INTEGRITY. The verdict's signer digest equals the key attestation's, and a TDX quote seals the backend's copy of the unsigned verdict.",
+      "summary": "A sideloaded app on a stock, locked Pixel 6a got a standard token bound to a StrongBox-signed receipt. Only Google, called with the linked Cloud project's credentials, could decode it: UNRECOGNIZED_VERSION, MEETS_DEVICE_INTEGRITY. The verdict's certificateSha256Digest equals the key attestation's signer digest. The verdict JSON is unsigned, so a third party must trust whoever relays it.",
       "paper": "Section 4.1, Pixel paragraph on Play Integrity; Table 1 row “Play Integrity”; Fig. 3b",
       "prerequisites": {
         "python": ">=3.10",
@@ -246,9 +246,33 @@
         }
       },
       "check_scope": {
-        "executed": "requestHash = base64url(SHA-256(receipt)) at the phone and in two verdicts, receipt signature, Key Attestation chain to the published Google root, signer digest = certificateSha256Digest = release certificate hash, TDX report_data = SHA-256(sealed result) and quote signature under its embedded key, negative controls",
+        "executed": "requestHash = base64url(SHA-256(receipt)) at the phone and in two verdicts, receipt signature, Key Attestation chain to the published Google root, signer digest = certificateSha256Digest = release certificate hash, negative controls",
+        "build_time": "none recorded",
+        "source_level": "backend playVerdict policy; not checkable: token decryption (Google only, linked Cloud project only), Google authorship of the unsigned verdict"
+      }
+    },
+    {
+      "id": "play-integrity-tdx-relay",
+      "kind": "companion",
+      "group": "Google Pixel 6a",
+      "title": "Play Integrity decode inside a TDX backend: a partly finished repair",
+      "summary": "The backend that decoded the Play Integrity token ran in a dstack TDX VM and sealed its result in a TDX quote. Done: report_data = SHA-256 of the result, quote signature, DCAP collateral recorded once. Not done: the backend code (RTMR3) is not pinned to published source, and the Cloud credential and APK signing key sit in the workload.",
+      "paper": "None in the short paper; a companion experiment to the Play Integrity page",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3"
+        ],
+        "baseline_stdlib_only": true,
+        "tools": {
+          "baseline": [],
+          "crypto": []
+        }
+      },
+      "check_scope": {
+        "executed": "report_data = SHA-256(sealed result) and quote signature under its embedded key, same for the release quote, MRTD and RTMR0-2 vs the recorded appraisal, negative controls",
         "build_time": "DCAP appraisal of the quote with Intel collateral (TCB UpToDate) recorded 2026-09-27 in independent-verification.json",
-        "source_level": "backend playVerdict policy; not checkable: token decryption (Google only, linked Cloud project only), Google authorship of the unsigned verdict, RTMR3 and the backend code"
+        "source_level": "not checked: RTMR3 and the backend code, custody of the Cloud credential and the APK signing key"
       }
     },
     {

@@ -98,7 +98,7 @@
       "role": "compared",
       "meaning": "The package Google saw installed.",
       "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
-      "reference": "package_name in the TDX-sealed release statement.",
+      "reference": "package_name in the release statement in the capture.",
       "consumer": "The backend compares it with its release record.",
       "evidence": "executed",
       "sources": [
@@ -119,7 +119,7 @@
       "role": "compared",
       "meaning": "SHA-256 of the APK signing certificate, written as unpadded base64url text. Decoded, it is 32 bytes: 6fe5ce3d…2e6b, the same bytes the StrongBox certificate carries as a hex OCTET STRING. Compare bytes, not strings.",
       "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
-      "reference": "SHA-256 of the signing certificate DER in the sealed release statement (6fe5ce3d…2e6b).",
+      "reference": "SHA-256 of the signing certificate DER in the release statement in the capture (6fe5ce3d…2e6b).",
       "consumer": "The backend decodes base64url to hex and compares with the release; check.py --crypto checks the three encodings are one value.",
       "evidence": "executed",
       "sources": [
@@ -147,7 +147,7 @@
       "role": "compared",
       "meaning": "The installed version code.",
       "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
-      "reference": "version_code 1 in the sealed release statement.",
+      "reference": "version_code 1 in the release statement in the capture.",
       "consumer": "The backend compares it with its release record.",
       "evidence": "executed",
       "sources": [
@@ -356,7 +356,7 @@
       "role": "compared",
       "meaning": "SHA-256 of the app’s signing certificate, 6fe5ce3d…2e6b, as raw bytes. The same 32 bytes as the verdict’s certificateSha256Digest. Android fills this field in, so it is as good as the OS that verifiedBootHash names.",
       "producer": "Android keystore on the phone, signed into the leaf by StrongBox.",
-      "reference": "SHA-256 of the signing certificate in the sealed release statement.",
+      "reference": "SHA-256 of the signing certificate in the release statement in the capture.",
       "consumer": "check.py --crypto compares bytes with the verdict and the release.",
       "evidence": "executed",
       "sources": [
@@ -404,83 +404,6 @@
         {
           "source": "android-attestation.txt",
           "quote": "A full chain of trust extends from a hardware-protected root of trust to"
-        }
-      ]
-    }
-  },
-  "seal": {
-    "/td_report/report_data": {
-      "name": "report_data",
-      "authority": "neutral",
-      "authority_label": "binding",
-      "role": "compared",
-      "meaning": "SHA-256 of the backend’s result bytes (result_b64), then 32 zero bytes. The result contains the decoded verdict and release_sha256.",
-      "producer": "The backend, through the dstack guest agent GetQuote call.",
-      "reference": "SHA-256(result bytes) recomputed from the archived result.",
-      "consumer": "check.py --crypto recomputes it and verifies the quote signature over it.",
-      "evidence": "executed",
-      "sources": [
-        {
-          "source": "server-excerpt.ts",
-          "quote": "quote: await broker(\"GetQuote\", { report_data: hex(await sha(data)) })"
-        }
-      ],
-      "links": [
-        {
-          "label": "the verdict inside the sealed result",
-          "object": "verdict",
-          "path": "/appIntegrity/appRecognitionVerdict"
-        }
-      ]
-    },
-    "/td_report/mr_td": {
-      "name": "MRTD",
-      "authority": "reconstructed",
-      "authority_label": "measured launch",
-      "role": "unchecked",
-      "meaning": "Measurement of the initial TD memory (dstack 0.5.8 image, os_image_hash 6427f4f5…). Equal to the value in the recorded DCAP appraisal; not recomputed from an image here.",
-      "producer": "Intel TDX module at TD build.",
-      "reference": "A rebuilt dstack OS image (not done here).",
-      "consumer": "Recorded appraisal; check.py compares with it only.",
-      "evidence": "executed",
-      "sources": [
-        {
-          "source": "server-excerpt.ts",
-          "quote": "return { status: \"quote-obtained-not-independently-appraised\""
-        }
-      ]
-    },
-    "/td_report/mr_config_id": {
-      "name": "MRCONFIGID",
-      "authority": "application",
-      "authority_label": "compose hash",
-      "role": "unchecked",
-      "meaning": "dstack writes 01 followed by the app compose hash 1faebd57…7923 here. The backend code is part of what the dstack daemon deploys, so this field does not by itself measure the code that called Google.",
-      "producer": "The dstack host at TD launch.",
-      "reference": "None packaged (the event log and compose document were excluded).",
-      "consumer": "Not checked.",
-      "evidence": "observed",
-      "sources": [
-        {
-          "source": "server-excerpt.ts",
-          "quote": "return { status: \"quote-obtained-not-independently-appraised\""
-        }
-      ]
-    },
-    "/signature/ecdsa_p256_r_s": {
-      "name": "quote signature",
-      "authority": "manufacturer",
-      "authority_label": "Intel QE key",
-      "role": "authenticated",
-      "meaning": "ECDSA P-256 over quote bytes [0, 632) by the attestation key embedded after it. Intel’s endorsement of that key needs the PCK chain and collateral, which were checked once on 2026-09-27 (TCB UpToDate) and are not rerun here.",
-      "producer": "Intel TDX quoting enclave on the host.",
-      "reference": "Intel root via the PCK chain in certification_data.",
-      "consumer": "check.py --crypto verifies the signature under the embedded key only.",
-      "evidence": "executed",
-      "sources": [
-        {
-          "source": "server-excerpt.ts",
-          "quote": "quote: await broker(\"GetQuote\", { report_data: hex(await sha(data)) })"
         }
       ]
     }

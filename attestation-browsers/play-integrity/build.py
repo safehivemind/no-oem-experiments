@@ -58,20 +58,16 @@ def main():
     trees['verdict'] = pi_decode.tree(json.loads(ev['result'])['play_integrity']['payload'])
     dec['verdict'] = text_object(trees['verdict'], 'decoded/verdict.txt', 'JSON as returned by decodeIntegrityToken (tokenPayloadExternal) · tree view by pi_decode.py',
                                  'json.loads(base64.b64decode(server_result.result_b64))["play_integrity"]["payload"]',
-                                 note='Taken from the result bytes the TDX quote seals, not from a Google-signed file: the decode response is unsigned JSON.')
+                                 note='Taken from the backend’s archived result, not from a Google-signed file: the decode response is unsigned JSON.')
     trees['phone'] = pi_decode.tree(ev['cap']['capture'])
     dec['phone'] = text_object(trees['phone'], 'decoded/phone-submission.txt', 'JSON as posted by the app · tree view by pi_decode.py',
                                'pi_decode.tree(json.load(open("evidence/capture-e93114ac.json"))["capture"])',
                                note='Long base64 values are folded and labelled with their decoded byte length.')
     trees['chain'], dec['chain'] = chain_object(ev)
-    trees['seal'] = pi_decode.quote_tree(ev['quote'])
-    dec['seal'] = text_object(trees['seal'], 'decoded/tdx-quote.txt', 'TDX quote v4 at fixed offsets · repository decoder pi_decode.py',
-                              'pi_decode.quote_tree(bytes.fromhex(server_result.seal.quote.quote))')
     raws = {'verdict': [raw('capture-e93114ac.json (server response)', 'capture'), raw('Recorded appraisal', 'recorded'),
                         raw('Earlier verdict (first-play-decode.json)', 'first_decode'), raw('Earlier submission (capture-809337b5.json)', 'first_capture')],
             'phone': [raw('capture-e93114ac.json', 'capture'), src('ReceiptEncoding.java')],
-            'chain': [raw('key-attestation-chain.pem', 'chain')],
-            'seal': [raw('capture-e93114ac.json', 'capture'), raw('Recorded DCAP appraisal', 'recorded')]}
+            'chain': [raw('key-attestation-chain.pem', 'chain')]}
     notes = lib.annotations(HERE, records)
 
     X = decode.ext_node_path(0)
@@ -79,8 +75,8 @@ def main():
         dict(id='verdict', title='Google’s decoded verdict',
              subtitle='tokenPayloadExternal from decodeIntegrityToken · capture e93114ac, 2026-09-27 17:39:12 UTC',
              intro=('What Google’s server returned when the app’s backend, holding credentials for the linked Cloud project, '
-                    'sent it the token below. Every field is Google’s claim. The JSON carries no Google signature; these bytes are '
-                    'authenticated only as part of the result the TDX quote seals. Select a field to see its annotation.')),
+                    'sent it the token below. Every field is Google’s claim. The JSON carries no Google signature, so anyone other '
+                    'than the project owner has to trust whoever relays it. Select a field to see its annotation.')),
         dict(id='phone', title='What the phone sent',
              subtitle='The app’s submission to the backend: opaque token, request hash, StrongBox-signed receipt and its key’s chain',
              intro=('integrity_token is the standard Play Integrity token: encrypted for Google, so no one outside Google can read '
@@ -91,14 +87,9 @@ def main():
              intro=('The same app on the same phone in the same capture, through the path that needs no Google service. Its '
                     'attestationApplicationId names the app’s signing certificate by SHA-256, as hex bytes; the verdict names the '
                     'same certificate as base64url text.')),
-        dict(id='seal', title='TDX quote sealing the backend’s result',
-             subtitle='Related object · dstack CVM running the app backend; report_data = SHA-256(result bytes)',
-             intro=('The backend put SHA-256 of its result (which contains the verdict above) in the quote’s report_data. '
-                    'This shows the bytes came out of that CVM. It does not show that Google wrote them, and the CVM’s backend '
-                    'code is vouched for by the dstack daemon, not measured into RTMR3 here.')),
     ]
     select = {'verdict': '/appIntegrity/appRecognitionVerdict', 'phone': '/integrity_token',
-              'chain': X + '/softwareEnforced/attestationApplicationId/signature_digests/0', 'seal': '/td_report/report_data'}
+              'chain': X + '/softwareEnforced/attestationApplicationId/signature_digests/0'}
     for o in objects:
         o.update(decoder=dec[o['id']], raw=raws[o['id']], tree=trees[o['id']], annotations=notes[o['id']], select=select[o['id']])
 
@@ -109,28 +100,33 @@ def main():
                  'just signed. The phone returns ciphertext. Only the owner of the Google Cloud project linked to the app can turn it '
                  'into a verdict, by sending it to Google’s decodeIntegrityToken endpoint, and a third party cannot decode it at all. '
                  'This page shows the token, the verdict Google returned to our backend, the request hash that binds the two, and '
-                 'two things the verdict can be compared with: the StrongBox key attestation from the same capture and the TDX '
-                 'quote that sealed the backend’s copy of the verdict.'),
+                 'the StrongBox key attestation from the same capture, whose signer digest equals the verdict’s. The verdict JSON is '
+                 'unsigned, so a third party must trust whoever relays it. A companion page shows an attempt to make the relay '
+                 'checkable by running the decoding backend in an Intel TDX virtual machine.'),
         'figure': fig,
-        'scope': [{'label': 'Signer, not code',
+        'scope': [{'label': 'Where the code signer appears',
+                   'text': ('appIntegrity.certificateSha256Digest in Google’s verdict (unpadded base64url) is the SHA-256 of the app '
+                            'developer’s signing certificate, hex 6fe5ce3d…2e6b. Whoever holds that private key (the developer, or Google '
+                            'under Play App Signing) can sign any other build that gets the same verdict and the same key-attestation signer. The same 32 bytes appear as attestationApplicationId '
+                            'signature_digests[0] in the StrongBox key attestation and as the hash of our release certificate. '
+                            'The Cloud project number identifies which Google Cloud project may decode the token, not who signed the app.')},
+                  {'label': 'Signer, not code',
                    'text': ('certificateSha256Digest names the APK signing certificate. UNRECOGNIZED_VERSION says Google Play has no '
                             'record of this package and certificate; nothing in the verdict names APK bytes.')},
                   {'label': 'Unsigned verdict',
-                   'text': ('A relying party other than the project owner sees only what the owner’s backend passes on. Here that '
-                            'is a TDX-sealed copy, which shows where the bytes came from but not that Google wrote them.')}],
+                   'text': ('A relying party other than the project owner sees only what the owner’s backend passes on. The JSON '
+                            'carries no Google signature, so the relying party must trust that backend.')}],
         'related': [{'label': 'Pixel 6a key attestation', 'path': '../pixel6a/index.html',
                      'text': 'The Google-free path on an owner-signed image: chain, vbmeta and owner key all checked offline.'},
-                    {'label': 'Intel TDX quote', 'path': '../intel-tdx/index.html',
-                     'text': 'A TDX quote decoded with its event log replay, from a different CVM.'}],
+                    {'label': 'Play Integrity decode inside a TDX backend', 'path': '../play-integrity-tdx-relay/index.html',
+                     'text': 'Companion experiment: the same verdict sealed in an Intel TDX quote by the backend that decoded it, and what that does not yet show.'}],
         'routes': [
             {'authority': 'provider', 'label': 'Google Play · per-request verdict',
              'text': 'Token → decodeIntegrityToken (OAuth credentials of the linked Cloud project) → verdict JSON. Google decides every field; the response is not signed.'},
             {'authority': 'manufacturer', 'label': 'Google · StrongBox key endorsement',
              'text': 'Leaf ← StrongBox attestation key ← StrongBox intermediate ← Google root (published key). Checked offline.'},
             {'authority': 'application', 'label': 'App developer · request hash and signer',
-             'text': 'The app chooses requestHash = base64url(SHA-256(receipt)); the backend compares it, and compares the signer digest with its release record.'},
-            {'authority': 'neutral', 'label': 'Backend CVM · TDX seal',
-             'text': 'report_data = SHA-256(result). Quote signature checked here; Intel collateral and TCB status recorded once, not rerun.'}],
+             'text': 'The app chooses requestHash = base64url(SHA-256(receipt)); the backend compares it, and compares the signer digest with its release record.'}],
         'objects': objects,
         'notes': [
             {'title': '1. Is a manufacturer signature required?',
@@ -138,7 +134,7 @@ def main():
             {'title': '2. Is enrollment or access gated?',
              'text': 'Yes. Decoding needs a Google Cloud project linked to the app in Play Console and a service account with the playintegrity scope. This app was sideloaded, not installed from Play.'},
             {'title': '3. Can a verifier check it locally?',
-             'text': 'Not the verdict. check.py --crypto checks the request-hash binding, the signer digest against the key attestation, and the TDX seal, but it cannot decode the token or authenticate Google as the verdict’s author.'},
+             'text': 'Not the verdict. check.py --crypto checks the request-hash binding, and the signer digest against the key attestation, but it cannot decode the token or authenticate Google as the verdict’s author.'},
             {'title': '4. Is a manufacturer verdict needed per operation?',
              'text': 'Yes: one decodeIntegrityToken call per token. Google stops a token from being decoded many times, so even the project owner cannot count on reproducing this decode later.'},
             {'title': '5. What does the verdict add to the key attestation?',
@@ -147,7 +143,7 @@ def main():
              'text': 'The token is single-use and the verdict carries a timestamp the backend held to five minutes. The Cloud credentials were a one-hour OAuth token. The key attestation chain runs to 2030.'}],
         'commands': ('cd attestation-browsers/play-integrity\n'
                      'python3 check.py            # page consistency and re-decoding (stdlib)\n'
-                     'python3 check.py --crypto   # request hash, signer digest, chain, receipt signature, TDX seal, negative controls (cryptography)'),
+                     'python3 check.py --crypto   # request hash, signer digest, chain, receipt signature, negative controls (cryptography)'),
         'files': [{'label': 'README: sample, checks, exclusions, gaps', 'path': 'README.md'},
                   {'label': 'Checker (check.py)', 'path': 'check.py'}, {'label': 'Repository decoder (pi_decode.py)', 'path': 'pi_decode.py'},
                   {'label': 'Server response for capture e93114ac', 'path': F['capture']},

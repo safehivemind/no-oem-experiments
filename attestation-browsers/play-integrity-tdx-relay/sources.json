@@ -1,0 +1,8 @@
+{
+  "server-excerpt.ts": {
+    "origin": "research repository demos/pixel-trace/webhost/server.ts, lines 36-40 and 77-107 (local copy modified 2026-09-27 17:55 UTC, after the 17:39 capture)",
+    "sha256": "97efc6c2159b65f270dff88e10a6108781043cc3ff27a2190ffed60c71357e04",
+    "url": "",
+    "revision": "excerpt, unchanged lines; the deployed source tree is identified in the capture only by capture_verifier_source_tree_sha256, which this file is not compared with"
+  }
+}

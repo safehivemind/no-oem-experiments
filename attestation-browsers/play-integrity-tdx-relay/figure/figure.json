@@ -1,0 +1,16 @@
+{
+  "number": "2",
+  "label": "fig:intel-attestation-paths",
+  "title": "Intel attestation paths",
+  "caption": "Historical SGX\u2013EPID (left) required interaction with Intel IAS to verify each attestation. Contemporary TDX\u2013DCAP (right) can be verified non-interactively using published Intel collateral. The optional cloud-owner POE adds a separate endorsement for cloud security, which is necessary to prevent physical attacks (e.g., interposer attacks) which are outside the Intel trust model.",
+  "correspondence": "Right panel, \u201cTDX \u00b7 DCAP\u201d (outlined). The quote below comes from a different CVM than the Intel TDX page: the dstack VM that ran the Play Integrity backend. Its report_data carries the hash of the backend\u2019s result. The dashed Intel collateral path was run once at capture time and is not rerun here.",
+  "highlight": {
+    "x": 50.5,
+    "y": 1,
+    "w": 48.5,
+    "h": 76
+  },
+  "src": "../intel-tdx/figure/intel-comparison.svg",
+  "manuscript": "Full version: label fig:intel-attestation-paths is Fig. 2 in full.aux (paper camera-ready branch b5386e5, page 6, SHA-256 d5760e946e644656\u2026), source paper/figures/intel-attestation/comparison.tex; the figure PDF there is byte-identical to the one this image was drawn from. Image source: Manuscript source: paper/figures/intel-attestation/comparison.tex, label fig:intel-attestation-paths; numbered from paper/reference-scaffold-2026-09-22.aux (page 9, SHA-256 4395e61da8787fa3\u2026)",
+  "sha256": "63402816017baf39bbb0ae7a9bc5b57ec382cd1b3b0ac22bf5dfcfa083d0464d"
+}

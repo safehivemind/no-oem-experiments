@@ -6,9 +6,8 @@ python3 check.py           page consistency: embedded model, hashes, annotations
 python3 check.py --crypto  also: requestHash = base64url(SHA-256(receipt)) at the phone, in Google's
                            verdict and in the earlier pair; receipt signature under the attested leaf key;
                            signer digest three ways (key attestation, verdict, release certificate);
-                           Key Attestation chain to the published Google root; the sealed result bytes vs
-                           report_data in the TDX quote, the quote signature under its embedded key, and
-                           the measurements vs the recorded DCAP appraisal; negative controls.
+                           Key Attestation chain to the published Google root; negative controls.
+The TDX quote that sealed the backend's copy of the verdict is checked by ../play-integrity-tdx-relay/check.py.
 """
 import argparse
 import base64
@@ -74,8 +73,7 @@ def trees(root, model):
     names = [n['k'].split('] ', 1)[1] for n in objs['chain']['tree']['c']]
     out = {'chain': decode.chain_tree(parts[:-1], names, decode.leaf_extension(ders[0])),
            'verdict': pi_decode.tree(json.loads(ev['result'])['play_integrity']['payload']),
-           'phone': pi_decode.tree(ev['cap']['capture']),
-           'seal': pi_decode.quote_tree(ev['quote'])}
+           'phone': pi_decode.tree(ev['cap']['capture'])}
     for k, t in out.items():
         if t != objs[k]['tree']:
             raise ValueError('Displayed tree differs from re-decoded object: ' + k)
@@ -98,7 +96,7 @@ def crypto(root):
     from cryptography import x509
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives import hashes, serialization
-    from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa, utils
+    from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 
     def require(ok, msg):
         if not ok:
@@ -132,14 +130,6 @@ def crypto(root):
         for c in certs[:-1]:
             require(c.not_valid_before_utc <= VERDICT_TIME <= c.not_valid_after_utc, 'Certificate not valid at capture time')
         return certs
-
-    def quote_signature(q):
-        pub = ec.EllipticCurvePublicNumbers(int.from_bytes(q[700:732], 'big'), int.from_bytes(q[732:764], 'big'), ec.SECP256R1()).public_key()
-        pub.verify(utils.encode_dss_signature(int.from_bytes(q[636:668], 'big'), int.from_bytes(q[668:700], 'big')), q[:632], ec.ECDSA(hashes.SHA256()))
-
-    def sealed(data, q):
-        require(q[568:632] == hashlib.sha256(data).digest() + bytes(32), 'report_data is not SHA-256(sealed bytes) || 32 zero bytes')
-        quote_signature(q)
 
     ev = load(root)
     cap, sr, receipt, result = ev['cap'], ev['sr'], ev['receipt'], ev['result']
@@ -187,18 +177,6 @@ def crypto(root):
     manifest = statement['build_manifest']['files']['app/src/main/java/computer/teleport/tracedemo/ReceiptEncoding.java']
     require(hashlib.sha256((root / 'sources/ReceiptEncoding.java').read_bytes()).hexdigest() == manifest, 'ReceiptEncoding.java differs from the release manifest')
 
-    # 4. TDX seals: result (with the verdict) and release statement; the result names the release
-    sealed(result, ev['quote'])
-    sealed(ev['statement'], ev['release_quote'])
-    require(json.loads(result)['release_sha256'] == hashlib.sha256(ev['statement']).hexdigest(), 'result does not name the sealed release')
-    require(sr['seal']['report_data_sha256'] == hashlib.sha256(result).hexdigest(), 'recorded report_data_sha256 differs')
-    recorded = json.loads(read(root, 'recorded'))
-    m = recorded['capture_tdx_seal']['measurements']
-    q = ev['quote']
-    require(q[184:232].hex() == m['mrtd'] and [q[376 + 48 * i:424 + 48 * i].hex() for i in range(3)] == [m['rtmr0'], m['rtmr1'], m['rtmr2']],
-            'quote measurements differ from the recorded DCAP appraisal')
-    require(recorded['play_integrity'] == json.loads(result)['play_integrity'], 'recorded verdict differs from the sealed one')
-
     negative = {
         'receipt_byte_flipped_vs_request_hash': rejects(lambda: hash_binding(flip(receipt, 40), cap['capture']['play_integrity']['request_hash'],
                                                                              verdict['requestDetails']['requestHash'])),
@@ -210,9 +188,6 @@ def crypto(root):
         'verdict_digest_byte_flipped': rejects(lambda: require(flip(play_digest, 0) == att_digest, 'signer digests differ')),
         'hex_text_of_digest_compared_as_base64url': rejects(lambda: require(
             verdict['appIntegrity']['certificateSha256Digest'][0] == att_digest.hex(), 'encodings differ: compare bytes')),
-        'sealed_result_byte_flipped': rejects(lambda: sealed(flip(result, 100), q)),
-        'release_statement_sealed_by_result_quote': rejects(lambda: sealed(ev['statement'], q)),
-        'quote_report_data_byte_flipped_vs_signature': rejects(lambda: quote_signature(flip(q, 600))),
     }
     return {
         'request_hash': (f'pass: base64url(SHA-256(receipt, {len(receipt)} bytes)) = phone request_hash = verdict requestDetails.requestHash '
@@ -224,17 +199,11 @@ def crypto(root):
         'receipt_signature': 'pass: ECDSA P-256 over the receipt bytes under the leaf key; receipt signing_public_key_spki = leaf SPKI',
         'signer_digest': (f'pass: attestationApplicationId signature digest = base64url-decoded certificateSha256Digest '
                           f'({verdict["appIntegrity"]["certificateSha256Digest"][0]}) = SHA-256(release signing certificate) = {att_digest.hex()}'),
-        'receipt_encoding_source': 'pass: SHA-256(sources/ReceiptEncoding.java) = its entry in the sealed release statement build_manifest',
-        'tdx_seal': ('pass: quote report_data = SHA-256(result bytes) || 0^32 and quote bytes [0, 632) verify under the embedded attestation key; '
-                     'release quote likewise over the release statement; result.release_sha256 = SHA-256(statement); '
-                     'MRTD and RTMR0-2 equal the recorded DCAP appraisal'),
+        'receipt_encoding_source': 'pass: SHA-256(sources/ReceiptEncoding.java) = its entry in the release statement build_manifest',
         'negative_controls': negative,
         'not_checked': ['decoding the integrity token: it is encrypted for Google, and only the linked Cloud project can ask Google to decode it',
-                        'that Google produced the verdict JSON: the decode response carries no signature a third party can verify; '
-                        'the verdict is authenticated here only as bytes the TDX quote seals',
-                        'Intel endorsement of the quote key (QE report, PCK chain, Intel root, CRLs, TCB status): recorded as verified with '
-                        'UpToDate in independent-verification.json on 2026-09-27, not rerun; no collateral is packaged',
-                        'RTMR3 replay and which server code ran in the CVM (event log not packaged; the evidence scope says daemon-vouched, operator trusted)',
+                        'that Google produced the verdict JSON: the decode response carries no signature a third party can verify, '
+                        'so a third party must trust whoever relays it',
                         'Google revocation status list for the Key Attestation chain (not fetched)',
                         'the session challenge’s freshness (checked by the live server; archived challenge is not independently fresh)'],
     }

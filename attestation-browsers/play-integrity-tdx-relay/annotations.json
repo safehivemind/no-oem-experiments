@@ -1,0 +1,173 @@
+{
+  "result": {
+    "/play_integrity/payload": {
+      "name": "payload (Google’s verdict)",
+      "authority": "provider",
+      "authority_label": "Google claim, relayed",
+      "role": "compared",
+      "meaning": "The tokenPayloadExternal JSON the backend received from decodeIntegrityToken, copied into its result. Google did not sign it; the quote below shows only that this CVM emitted these bytes.",
+      "producer": "Google’s server, relayed by the backend code inside the CVM.",
+      "reference": "The recorded verdict in independent-verification.json.",
+      "consumer": "check.py --crypto checks the result bytes against report_data.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "device_integrity: value.deviceIntegrity?.deviceRecognitionVerdict ?? [], payload: value,"
+        }
+      ],
+      "links": [
+        {
+          "label": "report_data that seals these bytes",
+          "object": "seal",
+          "path": "/td_report/report_data"
+        }
+      ]
+    },
+    "/play_integrity/release_identity_matches": {
+      "name": "release_identity_matches",
+      "authority": "application",
+      "authority_label": "backend appraisal",
+      "role": "unchecked",
+      "meaning": "The backend’s own comparison of the verdict’s package, version and signer digest with its release record. Its value is only as good as the unmeasured backend code that computed it.",
+      "producer": "The backend (playVerdict).",
+      "reference": "The native Play Integrity page repeats the comparison from the raw fields.",
+      "consumer": "A reader of the sealed result.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "release_identity_matches: releaseIdentity,"
+        }
+      ]
+    },
+    "/release_sha256": {
+      "name": "release_sha256",
+      "authority": "neutral",
+      "authority_label": "binding",
+      "role": "compared",
+      "meaning": "SHA-256 of the release statement, which a second quote from the same backend seals.",
+      "producer": "The backend.",
+      "reference": "SHA-256 of release.statement_b64 in the capture.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "release_identity_matches: releaseIdentity,"
+        }
+      ]
+    },
+    "/claims/operator_exclusive_custody": {
+      "name": "operator_exclusive_custody: not-established",
+      "authority": "application",
+      "authority_label": "backend self-report",
+      "role": "unchecked",
+      "meaning": "The Cloud credential used to call Google (PLAY_ACCESS_TOKEN, an OAuth access token for the project’s service account) sits in the workload’s environment. Whoever deployed the workload could also call Google directly and relay a different reply.",
+      "producer": "The backend.",
+      "reference": "None.",
+      "consumer": "Not checked.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "authorization: \"Bearer \" + ctx.env.PLAY_ACCESS_TOKEN"
+        }
+      ]
+    }
+  },
+  "seal": {
+    "/td_report/report_data": {
+      "name": "report_data",
+      "authority": "neutral",
+      "authority_label": "binding",
+      "role": "compared",
+      "meaning": "SHA-256 of the backend’s result bytes (result_b64), then 32 zero bytes. The result contains the decoded verdict and release_sha256.",
+      "producer": "The backend, through the dstack guest agent GetQuote call.",
+      "reference": "SHA-256(result bytes) recomputed from the archived result.",
+      "consumer": "check.py --crypto recomputes it and verifies the quote signature over it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "quote: await broker(\"GetQuote\", { report_data: hex(await sha(data)) })"
+        }
+      ],
+      "links": [
+        {
+          "label": "the verdict inside the sealed result",
+          "object": "result",
+          "path": "/play_integrity/payload"
+        }
+      ]
+    },
+    "/td_report/mr_td": {
+      "name": "MRTD",
+      "authority": "reconstructed",
+      "authority_label": "measured launch",
+      "role": "unchecked",
+      "meaning": "Measurement of the initial TD memory (dstack 0.5.8 image, os_image_hash 6427f4f5…). Equal to the value in the recorded DCAP appraisal; not recomputed from an image here.",
+      "producer": "Intel TDX module at TD build.",
+      "reference": "A rebuilt dstack OS image (not done here).",
+      "consumer": "Recorded appraisal; check.py compares with it only.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "return { status: \"quote-obtained-not-independently-appraised\""
+        }
+      ]
+    },
+    "/td_report/mr_config_id": {
+      "name": "MRCONFIGID",
+      "authority": "application",
+      "authority_label": "compose hash",
+      "role": "unchecked",
+      "meaning": "dstack writes 01 followed by the app compose hash 1faebd57…7923 here. The backend code is part of what the dstack daemon deploys, so this field does not by itself measure the code that called Google.",
+      "producer": "The dstack host at TD launch.",
+      "reference": "None packaged (the event log and compose document were excluded).",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "return { status: \"quote-obtained-not-independently-appraised\""
+        }
+      ]
+    },
+    "/signature/ecdsa_p256_r_s": {
+      "name": "quote signature",
+      "authority": "manufacturer",
+      "authority_label": "Intel QE key",
+      "role": "authenticated",
+      "meaning": "ECDSA P-256 over quote bytes [0, 632) by the attestation key embedded after it. Intel’s endorsement of that key needs the PCK chain and collateral, which were checked once on 2026-09-27 (TCB UpToDate) and are not rerun here.",
+      "producer": "Intel TDX quoting enclave on the host.",
+      "reference": "Intel root via the PCK chain in certification_data.",
+      "consumer": "check.py --crypto verifies the signature under the embedded key only.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "quote: await broker(\"GetQuote\", { report_data: hex(await sha(data)) })"
+        }
+      ]
+    },
+    "/td_report/rtmr3": {
+      "name": "RTMR3",
+      "authority": "application",
+      "authority_label": "runtime measurement",
+      "role": "unchecked",
+      "meaning": "RTMR3 is the runtime measurement register that dstack extends with each launch event, including the app compose hash that names the containers. Pinning it to a published backend source would say which code relayed Google’s reply. That was not done: the event log was excluded and no published compose document is matched.",
+      "producer": "The dstack guest at boot.",
+      "reference": "None: no published backend source or compose document is pinned.",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "return { status: \"quote-obtained-not-independently-appraised\""
+        }
+      ]
+    }
+  }
+}

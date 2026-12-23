@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>server-excerpt.ts</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="server-excerpt.ts">raw file</a></p><h1>server-excerpt.ts</h1><p>excerpt, unchanged lines; the deployed source tree is identified in the capture only by capture_verifier_source_tree_sha256, which this file is not compared with</p><p>No public URL. Origin: research repository demos/pixel-trace/webhost/server.ts, lines 36-40 and 77-107 (local copy modified 2026-09-27 17:55 UTC, after the 17:39 capture)</p><pre><span id="L1"><a href="#L1">    1</a> // Excerpt of demos/pixel-trace/webhost/server.ts (research repository), lines 36-40 and 77-107, unchanged.</span>
+<span id="L2"><a href="#L2">    2</a> async function quote(data: Uint8Array, ctx: Context) {</span>
+<span id="L3"><a href="#L3">    3</a>   if (ctx.env.EVIDENCE_MODE === &quot;local-test&quot;) return { status: &quot;local-test-no-hardware&quot;, report_data_sha256: hex(await sha(data)), quote: null };</span>
+<span id="L4"><a href="#L4">    4</a>   need(ctx.env.EVIDENCE_MODE === &quot;tdx&quot;, &quot;EVIDENCE_MODE must be tdx or explicit local-test&quot;);</span>
+<span id="L5"><a href="#L5">    5</a>   return { status: &quot;quote-obtained-not-independently-appraised&quot;, report_data_sha256: hex(await sha(data)), quote: await broker(&quot;GetQuote&quot;, { report_data: hex(await sha(data)) }) };</span>
+<span id="L6"><a href="#L6">    6</a> }</span>
+<span id="L7"><a href="#L7">    7</a> // ...</span>
+<span id="L8"><a href="#L8">    8</a> async function playVerdict(payload: Record&lt;string, any&gt;, raw: Uint8Array, ctx: Context, release: Record&lt;string, any&gt;) {</span>
+<span id="L9"><a href="#L9">    9</a>   const supplied = payload.play_integrity;</span>
+<span id="L10"><a href="#L10">   10</a>   need(supplied &amp;&amp; [&quot;not_configured&quot;, &quot;token_obtained&quot;, &quot;error&quot;].includes(supplied.status), &quot;Play Integrity status required&quot;);</span>
+<span id="L11"><a href="#L11">   11</a>   if (supplied.status !== &quot;token_obtained&quot;) {</span>
+<span id="L12"><a href="#L12">   12</a>     need(!payload.integrity_token, &quot;unexpected token without token_obtained status&quot;);</span>
+<span id="L13"><a href="#L13">   13</a>     return { status: supplied.status, phone_report: supplied, verified: false };</span>
+<span id="L14"><a href="#L14">   14</a>   }</span>
+<span id="L15"><a href="#L15">   15</a>   need(typeof payload.integrity_token === &quot;string&quot; &amp;&amp; payload.integrity_token.length &lt;= 100000, &quot;invalid integrity token&quot;);</span>
+<span id="L16"><a href="#L16">   16</a>   const requestHash = Buffer.from(await sha(raw)).toString(&quot;base64url&quot;);</span>
+<span id="L17"><a href="#L17">   17</a>   need(supplied.request_hash === requestHash, &quot;Play requestHash does not match receipt&quot;);</span>
+<span id="L18"><a href="#L18">   18</a>   if (!ctx.env.PLAY_ACCESS_TOKEN) return { status: &quot;token-retained-not-decoded&quot;, verified: false, request_hash: requestHash };</span>
+<span id="L19"><a href="#L19">   19</a>   const r = await fetch(&quot;https://playintegrity.googleapis.com/v1/computer.teleport.tracedemo:decodeIntegrityToken&quot;, {</span>
+<span id="L20"><a href="#L20">   20</a>     method: &quot;POST&quot;, headers: { authorization: &quot;Bearer &quot; + ctx.env.PLAY_ACCESS_TOKEN, &quot;content-type&quot;: &quot;application/json&quot; },</span>
+<span id="L21"><a href="#L21">   21</a>     body: JSON.stringify({ integrity_token: payload.integrity_token }), signal: AbortSignal.timeout(20000),</span>
+<span id="L22"><a href="#L22">   22</a>   });</span>
+<span id="L23"><a href="#L23">   23</a>   if (!r.ok) return { status: &quot;google-decode-error&quot;, verified: false, http_status: r.status, detail: await r.text() };</span>
+<span id="L24"><a href="#L24">   24</a>   const response = await r.json();</span>
+<span id="L25"><a href="#L25">   25</a>   const value = response.tokenPayloadExternal;</span>
+<span id="L26"><a href="#L26">   26</a>   need(value?.requestDetails?.requestHash === requestHash, &quot;Google token requestHash mismatch&quot;);</span>
+<span id="L27"><a href="#L27">   27</a>   need(value.requestDetails.requestPackageName === &quot;computer.teleport.tracedemo&quot;, &quot;Google token package mismatch&quot;);</span>
+<span id="L28"><a href="#L28">   28</a>   const timestamp = Number(value.requestDetails.timestampMillis);</span>
+<span id="L29"><a href="#L29">   29</a>   need(Number.isFinite(timestamp) &amp;&amp; Math.abs(Date.now() - timestamp) &lt; 300000, &quot;Google token timestamp outside policy&quot;);</span>
+<span id="L30"><a href="#L30">   30</a>   const app = value.appIntegrity;</span>
+<span id="L31"><a href="#L31">   31</a>   const releaseIdentity = app?.packageName &amp;&amp; app?.versionCode &amp;&amp; Array.isArray(app?.certificateSha256Digest)</span>
+<span id="L32"><a href="#L32">   32</a>     ? app.packageName === release.package_name &amp;&amp; String(app.versionCode) === String(release.version_code) &amp;&amp;</span>
+<span id="L33"><a href="#L33">   33</a>       app.certificateSha256Digest.length === 1 &amp;&amp; Buffer.from(app.certificateSha256Digest[0], &quot;base64url&quot;).toString(&quot;hex&quot;) === release.signing_certificate_sha256</span>
+<span id="L34"><a href="#L34">   34</a>     : null;</span>
+<span id="L35"><a href="#L35">   35</a>   return { status: &quot;decoded-bound-token&quot;, verified: true, decoded_at_claimed: new Date().toISOString(),</span>
+<span id="L36"><a href="#L36">   36</a>     release_identity_matches: releaseIdentity,</span>
+<span id="L37"><a href="#L37">   37</a>     app_recognized: value.appIntegrity?.appRecognitionVerdict === &quot;PLAY_RECOGNIZED&quot;,</span>
+<span id="L38"><a href="#L38">   38</a>     device_integrity: value.deviceIntegrity?.deviceRecognitionVerdict ?? [], payload: value,</span></pre>
