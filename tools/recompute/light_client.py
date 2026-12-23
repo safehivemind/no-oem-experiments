@@ -1,4 +1,5 @@
-"""Silicon Labs light-client sizes, timings and duty cycle (Sec. 7.1, App. G) from the recorded hardware run."""
+"""Silicon Labs light-client sizes, timings and duty cycle (full Sec. 7.1, App. G; short Sec. 6) from the recorded hardware run.
+Timings come from data/silabs/finality/consensus-final-image.json; summary.json records sizes and clock only."""
 import json
 from pathlib import Path
 
@@ -16,5 +17,6 @@ boot, rot, fin = cases['bootstrap']['ms'], max(cases['update-0']['ms'], cases['u
 print(f"bootstrap (new committee) {boot:,} ms; committee-rotation updates {cases['update-0']['ms']:,} / "
       f"{cases['update-1']['ms']:,} ms; retained-committee finality {fin:,} ms")
 period, epoch = 256 * 32 * 12, 32 * 12
-duty = rot / 1000 / period + fin / 1000 / epoch
-print(f"duty cycle: {rot/1000:.3f} s per {period/3600:.1f} h + {fin/1000:.3f} s per {epoch/60:.1f} min = {duty:.2%}")
+for label, new in (('new committee (paper: about 27 s)', boot), ('committee-rotation update', rot)):
+    duty = new / 1000 / period + fin / 1000 / epoch
+    print(f"duty cycle, {label}: {new/1000:.3f} s per {period/3600:.1f} h + {fin/1000:.3f} s per {epoch/60:.1f} min = {duty:.2%} (paper: about 0.4%)")
