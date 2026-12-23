@@ -110,9 +110,9 @@ def main():
                             'under Play App Signing) can sign any other build that gets the same verdict and the same key-attestation signer. The same 32 bytes appear as attestationApplicationId '
                             'signature_digests[0] in the StrongBox key attestation and as the hash of our release certificate. '
                             'The Cloud project number identifies which Google Cloud project may decode the token, not who signed the app.')},
-                  {'label': 'Signer, not code',
-                   'text': ('certificateSha256Digest names the APK signing certificate. UNRECOGNIZED_VERSION says Google Play has no '
-                            'record of this package and certificate; nothing in the verdict names APK bytes.')},
+                  {'label': 'Not a Play build',
+                   'text': ('UNRECOGNIZED_VERSION says Google Play has no record of this package and certificate. '
+                            'Nothing in the verdict names the APK bytes.')},
                   {'label': 'Unsigned verdict',
                    'text': ('A relying party other than the project owner sees only what the owner’s backend passes on. The JSON '
                             'carries no Google signature, so the relying party must trust that backend.')}],
