@@ -9,7 +9,8 @@ evidence offline.
 
 Andrew Miller and Xyn Sun. *No-OEM: Decentralized Confidential Computing with
 Commodity Devices.* Financial Cryptography and Data Security (FC 2027), short
-paper. A full version is forthcoming.
+paper. A full version is forthcoming. Section numbers in this repository refer to
+the full version.
 
 The first commit of this repository is the artifact as submitted: its tree
 (`3e8fa09c91ce70b70a1696dd5b2a7321e6e8f852`) is identical to that of the
@@ -99,7 +100,8 @@ reads it depends on are recorded in `data/run/live-v4-chain-archive-*.json`.
 
 Between the three members, all six directed peer checks were signed and
 accepted (each pair, both directions). Each member then signed the same
-prefixed graffiti message under its category key and the overall key. The
+prefixed graffiti message under its category key and the overall key (the
+paper calls it the network key; category keys are its family keys). The
 Pixel's ERC-721 receipt was captured as rendered by Blockscout
 ([data/run/nft-display-pixel-v4.png](data/run/nft-display-pixel-v4.png)).
 
