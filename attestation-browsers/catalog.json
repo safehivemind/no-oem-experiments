@@ -228,6 +228,30 @@
       }
     },
     {
+      "id": "play-integrity",
+      "kind": "native",
+      "group": "Google Pixel 6a",
+      "title": "Play Integrity standard verdict · annotated decode",
+      "summary": "A sideloaded app on a stock, locked Pixel 6a got a standard token bound to a StrongBox-signed receipt. Only Google, called with the linked Cloud project's credentials, could decode it: UNRECOGNIZED_VERSION, MEETS_DEVICE_INTEGRITY. The verdict's signer digest equals the key attestation's, and a TDX quote seals the backend's copy of the unsigned verdict.",
+      "paper": "Section 4.1, Pixel paragraph on Play Integrity; Table 1 row “Play Integrity”; Fig. 3b",
+      "prerequisites": {
+        "python": ">=3.10",
+        "requirements": [
+          "cryptography==43.0.3"
+        ],
+        "baseline_stdlib_only": true,
+        "tools": {
+          "baseline": [],
+          "crypto": []
+        }
+      },
+      "check_scope": {
+        "executed": "requestHash = base64url(SHA-256(receipt)) at the phone and in two verdicts, receipt signature, Key Attestation chain to the published Google root, signer digest = certificateSha256Digest = release certificate hash, TDX report_data = SHA-256(sealed result) and quote signature under its embedded key, negative controls",
+        "build_time": "DCAP appraisal of the quote with Intel collateral (TCB UpToDate) recorded 2026-09-27 in independent-verification.json",
+        "source_level": "backend playVerdict policy; not checkable: token decryption (Google only, linked Cloud project only), Google authorship of the unsigned verdict, RTMR3 and the backend code"
+      }
+    },
+    {
       "id": "macos-app-attest",
       "kind": "native",
       "group": "Apple App Attest",
@@ -393,13 +417,6 @@
       "status": "documentary-only",
       "missing": "No retained object and no task.",
       "held": "Sources only (the cloud-owner lower path of the Intel attestation-paths figure)."
-    },
-    {
-      "group": "Google Pixel 6a",
-      "title": "Play Integrity, standard",
-      "missing": "An opaque token and the verdict decoded from the same request. This needs an app linked to a Cloud project in Play Console.",
-      "held": "Only Google's example payload schema is held. Standard tokens are decoded and appraised by Google's server.",
-      "status": "documentary-only"
     },
     {
       "group": "Google Pixel 6a",

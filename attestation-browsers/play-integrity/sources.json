@@ -1,0 +1,32 @@
+{
+  "play-integrity-verdicts-2026-12-10.txt": {
+    "origin": "paper/refs/mobile-attestation/play-integrity-verdicts-2026-12-10.txt",
+    "sha256": "605ee79a36fa6628296d32e64c584eee104e90a50225554ead04b80579aabb35",
+    "url": "https://developer.android.com/google/play/integrity/verdicts",
+    "revision": "developer.android.com \"Integrity verdicts\", fetched 2026-12-10 (curl), page footer last updated 2026-10-23; markup-stripped text"
+  },
+  "play-integrity-standard-2026-12-10.txt": {
+    "origin": "paper/refs/mobile-attestation/play-integrity-standard-2026-12-10.txt",
+    "sha256": "2842b7656b31fbafdec8aaeb1c9d09f2043fd31110c28cf14837dd735696797e",
+    "url": "https://developer.android.com/google/play/integrity/standard",
+    "revision": "developer.android.com \"Make a standard API request\", fetched 2026-12-10 (curl), page footer last updated 2026-11-28; markup-stripped text"
+  },
+  "android-attestation.txt": {
+    "origin": "paper/refs/android-docs/attestation.txt",
+    "sha256": "ef49acb0122e9c2b63fa0586d3fab5eb30db84b2d8f3135e50c23f323fbefc01",
+    "url": "https://source.android.com/docs/security/features/keystore/attestation",
+    "revision": "source.android.com \"Key and ID attestation\", page pulled 2026-05-28 (paper/refs/INDEX.md); markup-stripped text"
+  },
+  "server-excerpt.ts": {
+    "origin": "research repository demos/pixel-trace/webhost/server.ts, lines 36-40 and 77-107 (local copy modified 2026-09-27 17:55 UTC, after the 17:39 capture)",
+    "sha256": "97efc6c2159b65f270dff88e10a6108781043cc3ff27a2190ffed60c71357e04",
+    "url": "",
+    "revision": "excerpt, unchanged lines; the deployed source tree is identified in the capture only by capture_verifier_source_tree_sha256, which this file is not compared with"
+  },
+  "ReceiptEncoding.java": {
+    "origin": "research repository demos/pixel-trace/android/app/src/main/java/computer/teleport/tracedemo/ReceiptEncoding.java",
+    "sha256": "9b3525a4b1e4ce6ca0b8044e7409d24be6ce05610353abac4851ccd4fea181f6",
+    "url": "",
+    "revision": "whole file; SHA-256 9b3525a4\u2026 listed for this path in the sealed release statement build_manifest"
+  }
+}

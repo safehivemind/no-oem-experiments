@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ReceiptEncoding.java</title><style>body{margin:1.5em;font:15px Georgia,serif;background:#faf9f5}pre{overflow:auto;font:12px/1.55 ui-monospace,monospace}span:target{background:#fff0bd}a{color:#225d78}</style><p><a href="../index.html">Back to the page</a> · <a href="ReceiptEncoding.java">raw file</a></p><h1>ReceiptEncoding.java</h1><p>whole file; SHA-256 9b3525a4… listed for this path in the sealed release statement build_manifest</p><p>No public URL. Origin: research repository demos/pixel-trace/android/app/src/main/java/computer/teleport/tracedemo/ReceiptEncoding.java</p><pre><span id="L1"><a href="#L1">    1</a> package computer.teleport.tracedemo;</span>
+<span id="L2"><a href="#L2">    2</a> </span>
+<span id="L3"><a href="#L3">    3</a> import java.nio.charset.StandardCharsets;</span>
+<span id="L4"><a href="#L4">    4</a> import java.security.MessageDigest;</span>
+<span id="L5"><a href="#L5">    5</a> import java.security.PrivateKey;</span>
+<span id="L6"><a href="#L6">    6</a> import java.security.Signature;</span>
+<span id="L7"><a href="#L7">    7</a> import java.util.Base64;</span>
+<span id="L8"><a href="#L8">    8</a> </span>
+<span id="L9"><a href="#L9">    9</a> final class ReceiptEncoding {</span>
+<span id="L10"><a href="#L10">   10</a>     static byte[] digest(byte[] data) throws Exception {</span>
+<span id="L11"><a href="#L11">   11</a>         return MessageDigest.getInstance(&quot;SHA-256&quot;).digest(data);</span>
+<span id="L12"><a href="#L12">   12</a>     }</span>
+<span id="L13"><a href="#L13">   13</a> </span>
+<span id="L14"><a href="#L14">   14</a>     static String hex(byte[] bytes) {</span>
+<span id="L15"><a href="#L15">   15</a>         char[] alphabet = &quot;0123456789abcdef&quot;.toCharArray();</span>
+<span id="L16"><a href="#L16">   16</a>         char[] out = new char[bytes.length * 2];</span>
+<span id="L17"><a href="#L17">   17</a>         for (int i = 0; i &lt; bytes.length; i++) {</span>
+<span id="L18"><a href="#L18">   18</a>             out[i * 2] = alphabet[(bytes[i] &amp; 255) &gt;&gt;&gt; 4];</span>
+<span id="L19"><a href="#L19">   19</a>             out[i * 2 + 1] = alphabet[bytes[i] &amp; 15];</span>
+<span id="L20"><a href="#L20">   20</a>         }</span>
+<span id="L21"><a href="#L21">   21</a>         return new String(out);</span>
+<span id="L22"><a href="#L22">   22</a>     }</span>
+<span id="L23"><a href="#L23">   23</a> </span>
+<span id="L24"><a href="#L24">   24</a>     static String b64(byte[] bytes) { return Base64.getEncoder().encodeToString(bytes); }</span>
+<span id="L25"><a href="#L25">   25</a>     static String requestHash(byte[] receipt) throws Exception {</span>
+<span id="L26"><a href="#L26">   26</a>         return Base64.getUrlEncoder().withoutPadding().encodeToString(digest(receipt));</span>
+<span id="L27"><a href="#L27">   27</a>     }</span>
+<span id="L28"><a href="#L28">   28</a>     static byte[] utf8(String data) { return data.getBytes(StandardCharsets.UTF_8); }</span>
+<span id="L29"><a href="#L29">   29</a>     static byte[] sign(byte[] receipt, PrivateKey key) throws Exception {</span>
+<span id="L30"><a href="#L30">   30</a>         Signature signature = Signature.getInstance(&quot;SHA256withECDSA&quot;);</span>
+<span id="L31"><a href="#L31">   31</a>         signature.initSign(key);</span>
+<span id="L32"><a href="#L32">   32</a>         signature.update(receipt);</span>
+<span id="L33"><a href="#L33">   33</a>         return signature.sign();</span>
+<span id="L34"><a href="#L34">   34</a>     }</span>
+<span id="L35"><a href="#L35">   35</a>     private ReceiptEncoding() {}</span>
+<span id="L36"><a href="#L36">   36</a> }</span></pre>

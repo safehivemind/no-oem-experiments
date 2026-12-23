@@ -1,0 +1,25 @@
+{
+  "tokenPayloadExternal": {
+    "requestDetails": {
+      "requestPackageName": "computer.teleport.tracedemo",
+      "timestampMillis": "1790530068515",
+      "requestHash": "gJM3taUSa5ptpKVeeKqTqaIaZ-XbJYbJzPPErbqcEFM"
+    },
+    "appIntegrity": {
+      "appRecognitionVerdict": "UNRECOGNIZED_VERSION",
+      "packageName": "computer.teleport.tracedemo",
+      "certificateSha256Digest": [
+        "b-XOPaq3DJzXXGMqCtUBmIs2hr5779kVkE4Ljf9tLms"
+      ],
+      "versionCode": "1"
+    },
+    "deviceIntegrity": {
+      "deviceRecognitionVerdict": [
+        "MEETS_DEVICE_INTEGRITY"
+      ]
+    },
+    "accountDetails": {
+      "appLicensingVerdict": "UNEVALUATED"
+    }
+  }
+}

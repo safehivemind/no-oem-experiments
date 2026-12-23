@@ -112,6 +112,7 @@ page directories.
 | [`nxp-ele`](nxp-ele/) | `cryptography==43.0.3`, `ecdsa==0.19.0` | stdlib | baseline + crypto |
 | [`pixel6a`](pixel6a/) | `cryptography==43.0.3`, `pyasn1==0.6.3` | stdlib | crypto |
 | [`pixel-loader`](pixel-loader/) | `cryptography==43.0.3`, `pycryptodome==3.23.0` | stdlib | crypto |
+| [`play-integrity`](play-integrity/) | `cryptography==43.0.3` | stdlib | no |
 | [`macos-app-attest`](macos-app-attest/) | `cryptography==43.0.3`, `cbor2==5.6.5` | no | crypto |
 | [`ios-app-attest`](ios-app-attest/) | `cryptography==43.0.3`, `cbor2==5.6.5` | no | baseline + crypto |
 | [`macos-custody`](macos-custody/) | `cryptography==43.0.3`, `cbor2==5.6.5` | no | baseline + crypto |

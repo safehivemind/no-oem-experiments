@@ -1,0 +1,16 @@
+{
+  "number": "3b",
+  "label": "fig:pixel-attestation-paths",
+  "title": "Android Key Attestation and Play Integrity",
+  "caption": "Attestation and verification paths. Blue marks independently supplied software measurements; rust marks a self-report or unresolved link. The red dashed path in (b) marks an online service call. (a) Android Key Attestation. (b) Play Integrity.",
+  "correspondence": "Right panel, Play Integrity (outlined), is the path shown on this page: the token below is what the app receives, and the verdict is what Google\u2019s server returns after decoding it. The left panel, Android Key Attestation, is the chain shown below as a related object from the same capture. The full version prints the two panels as Fig. 3a and Fig. 3b; their unchanged SVGs are placed side by side here, as on the Pixel 6a page.",
+  "highlight": {
+    "x": 51,
+    "y": 1,
+    "w": 49,
+    "h": 98
+  },
+  "src": "figure/pixel-attestation-paths.svg",
+  "manuscript": "Full version: label fig:pixel-attestation-paths is Fig. 3a in full.aux; the Play Integrity panel outlined here is subfigure 3b (paper camera-ready branch b5386e5, page 25, SHA-256 d5760e946e644656\u2026), source paper/figures/attestation-schematics/diagrams.tex; the figure PDF there is byte-identical to the one this image was drawn from. Image source: Manuscript source: paper/reference-scaffold-2026-09-22/exposition-pixel.tex and paper/figures/attestation-schematics/{pixel-key-attestation,pixel-play-integrity}.svg, label fig:pixel-attestation-paths; numbered from paper/reference-scaffold-2026-09-22.aux (page 13, SHA-256 4395e61da8787fa3\u2026)",
+  "sha256": "e27642f21959f34abf58d352e0ac09533c60f8eaa86393304231faa0cc22170d"
+}

@@ -1,0 +1,488 @@
+{
+  "verdict": {
+    "/requestDetails/requestHash": {
+      "name": "requestHash",
+      "authority": "neutral",
+      "authority_label": "binding",
+      "role": "compared",
+      "meaning": "The value the app passed when it asked for the token, copied by Google into the verdict. It is base64url(SHA-256(receipt)), so it ties this verdict to one receipt.",
+      "producer": "The app (ReceiptEncoding.requestHash) chose it; Google echoes it.",
+      "reference": "Equal to base64url(SHA-256(receipt bytes)) recomputed from the phone’s receipt, and to the phone’s own request_hash.",
+      "consumer": "The backend (playVerdict) rejects a mismatch; check.py --crypto recomputes it from the retained receipt.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "play-integrity-standard-2026-12-10.txt",
+          "quote": "requestHash field is included in the integrity token verbatim"
+        },
+        {
+          "source": "server-excerpt.ts",
+          "quote": "need(value?.requestDetails?.requestHash === requestHash, \"Google token requestHash mismatch\");"
+        }
+      ],
+      "links": [
+        {
+          "label": "request_hash the phone sent",
+          "object": "phone",
+          "path": "/play_integrity/request_hash"
+        }
+      ]
+    },
+    "/requestDetails/requestPackageName": {
+      "name": "requestPackageName",
+      "authority": "provider",
+      "authority_label": "Google claim",
+      "role": "compared",
+      "meaning": "The package that requested the token. Google notes this field might be spoofed in the middle of the request.",
+      "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
+      "reference": "computer.teleport.tracedemo, fixed in the backend source.",
+      "consumer": "The backend rejects any other package.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "play-integrity-verdicts-2026-12-10.txt",
+          "quote": "Note that this field might be spoofed in the middle of the request."
+        },
+        {
+          "source": "server-excerpt.ts",
+          "quote": "need(value.requestDetails.requestPackageName === \"computer.teleport.tracedemo\", \"Google token package mismatch\");"
+        }
+      ]
+    },
+    "/requestDetails/timestampMillis": {
+      "name": "timestampMillis",
+      "authority": "provider",
+      "authority_label": "Google claim",
+      "role": "compared",
+      "meaning": "1790530752693 ms = 2026-09-27T17:39:12.693Z, when the token was requested.",
+      "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
+      "reference": "Within five minutes of the backend’s clock at decode time.",
+      "consumer": "The backend, once, at 17:39:12.835Z. An archived verdict cannot be re-held to this window.",
+      "evidence": "source-level",
+      "sources": [
+        {
+          "source": "play-integrity-verdicts-2026-12-10.txt",
+          "quote": "was requested."
+        },
+        {
+          "source": "server-excerpt.ts",
+          "quote": "Math.abs(Date.now() - timestamp) < 300000"
+        }
+      ]
+    },
+    "/appIntegrity/appRecognitionVerdict": {
+      "name": "appRecognitionVerdict: UNRECOGNIZED_VERSION",
+      "authority": "provider",
+      "authority_label": "Google claim",
+      "role": "unchecked",
+      "meaning": "Google Play has no record of this package with this signing certificate. The app was sideloaded, so this is the expected value. PLAY_RECOGNIZED would mean the app and certificate match what Play distributes; neither value names APK bytes.",
+      "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
+      "reference": "Google Play’s distribution records, which no one outside Google can inspect.",
+      "consumer": "The backend reports it as app_recognized: false and does not reject on it.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "play-integrity-verdicts-2026-12-10.txt",
+          "quote": "The certificate or package name does not match Google"
+        },
+        {
+          "source": "server-excerpt.ts",
+          "quote": "app_recognized: value.appIntegrity?.appRecognitionVerdict === \"PLAY_RECOGNIZED\","
+        }
+      ]
+    },
+    "/appIntegrity/packageName": {
+      "name": "packageName",
+      "authority": "provider",
+      "authority_label": "Google claim",
+      "role": "compared",
+      "meaning": "The package Google saw installed.",
+      "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
+      "reference": "package_name in the TDX-sealed release statement.",
+      "consumer": "The backend compares it with its release record.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "play-integrity-verdicts-2026-12-10.txt",
+          "quote": "// The package name of the app."
+        },
+        {
+          "source": "server-excerpt.ts",
+          "quote": "app.packageName === release.package_name"
+        }
+      ]
+    },
+    "/appIntegrity/certificateSha256Digest/0": {
+      "name": "certificateSha256Digest",
+      "authority": "provider",
+      "authority_label": "Google claim",
+      "role": "compared",
+      "meaning": "SHA-256 of the APK signing certificate, written as unpadded base64url text. Decoded, it is 32 bytes: 6fe5ce3d…2e6b, the same bytes the StrongBox certificate carries as a hex OCTET STRING. Compare bytes, not strings.",
+      "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
+      "reference": "SHA-256 of the signing certificate DER in the sealed release statement (6fe5ce3d…2e6b).",
+      "consumer": "The backend decodes base64url to hex and compares with the release; check.py --crypto checks the three encodings are one value.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "play-integrity-verdicts-2026-12-10.txt",
+          "quote": "// The sha256 digest of app certificates (base64-encoded URL-safe)."
+        },
+        {
+          "source": "server-excerpt.ts",
+          "quote": "Buffer.from(app.certificateSha256Digest[0], \"base64url\").toString(\"hex\") === release.signing_certificate_sha256"
+        }
+      ],
+      "links": [
+        {
+          "label": "signature digest in the key attestation",
+          "object": "chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/signature_digests/0"
+        }
+      ]
+    },
+    "/appIntegrity/versionCode": {
+      "name": "versionCode",
+      "authority": "provider",
+      "authority_label": "Google claim",
+      "role": "compared",
+      "meaning": "The installed version code.",
+      "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
+      "reference": "version_code 1 in the sealed release statement.",
+      "consumer": "The backend compares it with its release record.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "play-integrity-verdicts-2026-12-10.txt",
+          "quote": "// The version of the app."
+        },
+        {
+          "source": "server-excerpt.ts",
+          "quote": "String(app.versionCode) === String(release.version_code)"
+        }
+      ]
+    },
+    "/deviceIntegrity/deviceRecognitionVerdict/0": {
+      "name": "deviceRecognitionVerdict: MEETS_DEVICE_INTEGRITY",
+      "authority": "provider",
+      "authority_label": "Google claim",
+      "role": "unchecked",
+      "meaning": "Google’s judgement that the phone is a genuine, certified Android device; on Android 13 and later, backed by proof that the bootloader is locked and the OS is a certified manufacturer image. Google does not return the evidence behind it. The key attestation below gives the locked state and boot key directly.",
+      "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
+      "reference": "Google’s device and image records; no value a third party can recompute.",
+      "consumer": "The backend reports it and does not reject on it.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "play-integrity-verdicts-2026-12-10.txt",
+          "quote": "device bootloader is locked and the loaded Android OS is a certified device"
+        },
+        {
+          "source": "server-excerpt.ts",
+          "quote": "device_integrity: value.deviceIntegrity?.deviceRecognitionVerdict ?? [], payload: value,"
+        }
+      ],
+      "links": [
+        {
+          "label": "rootOfTrust in the key attestation",
+          "object": "chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootState"
+        }
+      ]
+    },
+    "/accountDetails/appLicensingVerdict": {
+      "name": "appLicensingVerdict: UNEVALUATED",
+      "authority": "provider",
+      "authority_label": "Google claim",
+      "role": "unchecked",
+      "meaning": "Licensing was not evaluated because a requirement was missed. Not used.",
+      "producer": "Google Play’s server, when decodeIntegrityToken was called with the linked Cloud project’s credentials.",
+      "reference": "None.",
+      "consumer": "Not used.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "play-integrity-verdicts-2026-12-10.txt",
+          "quote": "Licensing details were not evaluated because a necessary"
+        }
+      ]
+    }
+  },
+  "phone": {
+    "/integrity_token": {
+      "name": "integrity_token (opaque)",
+      "authority": "provider",
+      "authority_label": "encrypted for Google",
+      "role": "unchecked",
+      "meaning": "The standard Play Integrity token, 416 bytes once base64url-decoded. It is signed and encrypted for Google. No one outside Google can read it; the owner of the linked Cloud project can only ask Google to decode it.",
+      "producer": "Google Play services on the phone, on the app’s request with the Cloud project number and request hash.",
+      "reference": "None outside Google. Repeated decodes of one token return cleared verdicts, so even the project owner cannot count on a second decode.",
+      "consumer": "Google’s decodeIntegrityToken endpoint; the backend forwards the token there with its OAuth access token.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "play-integrity-standard-2026-12-10.txt",
+          "quote": "Your app receives the signed and encrypted integrity token from the Play"
+        },
+        {
+          "source": "play-integrity-standard-2026-12-10.txt",
+          "quote": "decrypt the integrity token on Google's servers. To do so, complete these steps:"
+        },
+        {
+          "source": "play-integrity-standard-2026-12-10.txt",
+          "quote": "same token will result in cleared verdicts as follows:"
+        }
+      ],
+      "links": [
+        {
+          "label": "what Google returned",
+          "object": "verdict",
+          "path": "/appIntegrity/appRecognitionVerdict"
+        }
+      ]
+    },
+    "/play_integrity/request_hash": {
+      "name": "request_hash",
+      "authority": "application",
+      "authority_label": "app-chosen",
+      "role": "compared",
+      "meaning": "base64url(SHA-256(receipt bytes)), unpadded, computed by the app before asking for the token.",
+      "producer": "The app (ReceiptEncoding.requestHash).",
+      "reference": "Recomputed from receipt_b64.",
+      "consumer": "The backend recomputes it before calling Google; check.py --crypto recomputes it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "ReceiptEncoding.java",
+          "quote": "return Base64.getUrlEncoder().withoutPadding().encodeToString(digest(receipt));"
+        },
+        {
+          "source": "server-excerpt.ts",
+          "quote": "need(supplied.request_hash === requestHash, \"Play requestHash does not match receipt\");"
+        }
+      ],
+      "links": [
+        {
+          "label": "requestHash in the verdict",
+          "object": "verdict",
+          "path": "/requestDetails/requestHash"
+        }
+      ]
+    },
+    "/play_integrity/cloud_project_number": {
+      "name": "cloud_project_number",
+      "authority": "application",
+      "authority_label": "app configuration",
+      "role": "unchecked",
+      "meaning": "The Google Cloud project the app is linked to. Its credentials are the only ones Google accepts for decoding this app’s tokens. The live server page published the same number.",
+      "producer": "The app, from its build configuration.",
+      "reference": "None.",
+      "consumer": "Google, when it decides who may decode.",
+      "evidence": "documented",
+      "sources": [
+        {
+          "source": "play-integrity-standard-2026-12-10.txt",
+          "quote": "Your app calls the integrity token provider with your Google Cloud project"
+        },
+        {
+          "source": "play-integrity-standard-2026-12-10.txt",
+          "quote": "within the Google Cloud project that's linked to your app."
+        }
+      ]
+    },
+    "/receipt_b64": {
+      "name": "receipt (1492 bytes)",
+      "authority": "application",
+      "authority_label": "signed by the app key",
+      "role": "authenticated",
+      "meaning": "The app’s JSON receipt of one HTTPS fetch: challenge, session, URL, response hash, app package and version, the receipt key’s SPKI. Its SHA-256 is the request hash.",
+      "producer": "The app, signing with its StrongBox key.",
+      "reference": "Signature under the attested leaf key; SPKI inside equals the leaf’s.",
+      "consumer": "check.py --crypto verifies the signature and SPKI.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "ReceiptEncoding.java",
+          "quote": "static byte[] sign(byte[] receipt, PrivateKey key) throws Exception {"
+        }
+      ]
+    },
+    "/signature_b64": {
+      "name": "receipt signature",
+      "authority": "neutral",
+      "authority_label": "signature",
+      "role": "authenticated",
+      "meaning": "ECDSA P-256 over the receipt bytes by the StrongBox key the chain attests.",
+      "producer": "StrongBox KeyMint in Titan M2.",
+      "reference": "The leaf certificate’s public key.",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "ReceiptEncoding.java",
+          "quote": "Signature signature = Signature.getInstance(\"SHA256withECDSA\");"
+        }
+      ]
+    },
+    "/certificate_chain": {
+      "name": "certificate_chain",
+      "authority": "manufacturer",
+      "authority_label": "Google endorsement",
+      "role": "anchor",
+      "meaning": "The receipt key’s Key Attestation chain, decoded as the third object on this page.",
+      "producer": "StrongBox KeyMint and Google’s provisioning.",
+      "reference": "Google’s published root key (roots.json).",
+      "consumer": "check.py --crypto.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "A full chain of trust extends from a hardware-protected root of trust to"
+        }
+      ],
+      "links": [
+        {
+          "label": "decoded chain",
+          "object": "chain",
+          "path": "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/signature_digests/0"
+        }
+      ]
+    }
+  },
+  "chain": {
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/softwareEnforced/attestationApplicationId/signature_digests/0": {
+      "name": "signature_digests[0]",
+      "authority": "neutral",
+      "authority_label": "signed by StrongBox",
+      "role": "compared",
+      "meaning": "SHA-256 of the app’s signing certificate, 6fe5ce3d…2e6b, as raw bytes. The same 32 bytes as the verdict’s certificateSha256Digest. Android fills this field in, so it is as good as the OS that verifiedBootHash names.",
+      "producer": "Android keystore on the phone, signed into the leaf by StrongBox.",
+      "reference": "SHA-256 of the signing certificate in the sealed release statement.",
+      "consumer": "check.py --crypto compares bytes with the verdict and the release.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "A set of SHA-256 digests of the app's signing certificates. An app can"
+        }
+      ],
+      "links": [
+        {
+          "label": "certificateSha256Digest in the verdict",
+          "object": "verdict",
+          "path": "/appIntegrity/certificateSha256Digest/0"
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/attestationChallenge": {
+      "name": "attestationChallenge",
+      "authority": "application",
+      "authority_label": "backend challenge",
+      "role": "compared",
+      "meaning": "The ASCII hex text of the backend’s session challenge ab22aac6…ba72, the same challenge the receipt carries.",
+      "producer": "The backend chose it; the app passed it at key generation.",
+      "reference": "The receipt’s challenge field.",
+      "consumer": "The live backend checked freshness; check.py --crypto checks equality only.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "The challenge provided at key generation time."
+        }
+      ]
+    },
+    "/0/Certificate/Data/X509v3 extensions/1.3.6.1.4.1.11129.2.1.17/hardwareEnforced/rootOfTrust/verifiedBootState": {
+      "name": "verifiedBootState: Verified",
+      "authority": "manufacturer",
+      "authority_label": "set by bootloader",
+      "role": "authenticated",
+      "meaning": "Green state: locked, booted an image signed by the manufacturer key. This is a stock image, unlike the owner-signed image on the Pixel 6a page.",
+      "producer": "Pixel bootloader, reported through Titan M2.",
+      "reference": "Verified, with deviceLocked TRUE.",
+      "consumer": "check.py --crypto requires it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "android-attestation.txt",
+          "quote": "A full chain of trust extends from a hardware-protected root of trust to"
+        }
+      ]
+    }
+  },
+  "seal": {
+    "/td_report/report_data": {
+      "name": "report_data",
+      "authority": "neutral",
+      "authority_label": "binding",
+      "role": "compared",
+      "meaning": "SHA-256 of the backend’s result bytes (result_b64), then 32 zero bytes. The result contains the decoded verdict and release_sha256.",
+      "producer": "The backend, through the dstack guest agent GetQuote call.",
+      "reference": "SHA-256(result bytes) recomputed from the archived result.",
+      "consumer": "check.py --crypto recomputes it and verifies the quote signature over it.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "quote: await broker(\"GetQuote\", { report_data: hex(await sha(data)) })"
+        }
+      ],
+      "links": [
+        {
+          "label": "the verdict inside the sealed result",
+          "object": "verdict",
+          "path": "/appIntegrity/appRecognitionVerdict"
+        }
+      ]
+    },
+    "/td_report/mr_td": {
+      "name": "MRTD",
+      "authority": "reconstructed",
+      "authority_label": "measured launch",
+      "role": "unchecked",
+      "meaning": "Measurement of the initial TD memory (dstack 0.5.8 image, os_image_hash 6427f4f5…). Equal to the value in the recorded DCAP appraisal; not recomputed from an image here.",
+      "producer": "Intel TDX module at TD build.",
+      "reference": "A rebuilt dstack OS image (not done here).",
+      "consumer": "Recorded appraisal; check.py compares with it only.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "return { status: \"quote-obtained-not-independently-appraised\""
+        }
+      ]
+    },
+    "/td_report/mr_config_id": {
+      "name": "MRCONFIGID",
+      "authority": "application",
+      "authority_label": "compose hash",
+      "role": "unchecked",
+      "meaning": "dstack writes 01 followed by the app compose hash 1faebd57…7923 here. The backend code is part of what the dstack daemon deploys, so this field does not by itself measure the code that called Google.",
+      "producer": "The dstack host at TD launch.",
+      "reference": "None packaged (the event log and compose document were excluded).",
+      "consumer": "Not checked.",
+      "evidence": "observed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "return { status: \"quote-obtained-not-independently-appraised\""
+        }
+      ]
+    },
+    "/signature/ecdsa_p256_r_s": {
+      "name": "quote signature",
+      "authority": "manufacturer",
+      "authority_label": "Intel QE key",
+      "role": "authenticated",
+      "meaning": "ECDSA P-256 over quote bytes [0, 632) by the attestation key embedded after it. Intel’s endorsement of that key needs the PCK chain and collateral, which were checked once on 2026-09-27 (TCB UpToDate) and are not rerun here.",
+      "producer": "Intel TDX quoting enclave on the host.",
+      "reference": "Intel root via the PCK chain in certification_data.",
+      "consumer": "check.py --crypto verifies the signature under the embedded key only.",
+      "evidence": "executed",
+      "sources": [
+        {
+          "source": "server-excerpt.ts",
+          "quote": "quote: await broker(\"GetQuote\", { report_data: hex(await sha(data)) })"
+        }
+      ]
+    }
+  }
+}

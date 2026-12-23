@@ -1,0 +1,106 @@
+{
+  "capture_id": "e93114ac4620778958b9e324d1a2a06bd2924900d20ba1fc7fb3f6b9d05c5685",
+  "independent_phone_verification": {
+    "hardware": {
+      "publicKeySpkiB64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEaxKaYeNpEkomVNge8w77wwrw/65dLbBOiP5+l4riy4na+UPdrRxDLsNrMjbY2JRQaYkGJthAzIBzrYa51vD1fA==",
+      "certificateSha256": "b662040c18ed28e6f7d630437f266a15be700fdc0edd34c64bc5ff20526ba11d",
+      "attestationVersion": 300,
+      "keyMintVersion": 300,
+      "attestationSecurityLevel": "StrongBox",
+      "keyMintSecurityLevel": "StrongBox",
+      "challenge": "YWIyMmFhYzY2MDgzODI2NGIxZThkZjUyZTc5MzIwYWVjNGM0ZDdiZGY4ZDA2YmU3Y2I2NDllYzZkNWI4YmE3Mg==",
+      "application": {
+        "packageName": "computer.teleport.tracedemo",
+        "version": 1,
+        "signerSha256": "6fe5ce3daab70c9cd75c632a0ad501988b3686be7befd915904e0b8dff6d2e6b"
+      },
+      "rootOfTrust": {
+        "deviceLocked": true,
+        "verifiedBootState": "Verified",
+        "verifiedBootKey": "msQXQVPUXkVFsPSeIv5jJzmZtqwctpScOp8D7IgH7uk=",
+        "verifiedBootHash": "Z4eyoALewkNOceO+Djy/5+PoM+9UT0WS8CZFBTXtR9U="
+      },
+      "verifiedAt": "2026-09-27T17:39:46.893Z",
+      "rootFingerprint256": "CE:DB:1C:B6:DC:89:6A:E5:EC:79:73:48:BC:E9:28:67:53:C2:B3:8E:E7:1C:E0:FB:E3:4A:9A:12:48:80:0D:FC",
+      "trust_anchor": {
+        "source": "Google published roots snapshot 2026-09-27: https://android.googleapis.com/attestation/root",
+        "subject_and_public_key_matched": true,
+        "presented_certificate_sha256": "C1:98:4A:3E:F4:5C:1E:2A:91:85:51:DE:10:60:3C:86:F7:05:1B:22:49:C4:89:1C:AE:32:30:EA:BD:0C:97:D5",
+        "certificate_not_before": "May 26 16:28:52 2016 GMT",
+        "certificate_not_after": "May 24 16:28:52 2026 GMT",
+        "certificate_expired": true,
+        "certificate_validity_policy": "trust-anchor wrapper validity excluded by out-of-band trust policy (RFC 5280 section 6.1); all leaf/intermediate validity periods enforced"
+      },
+      "revocation": {
+        "source": "https://android.googleapis.com/attestation/status",
+        "checkedAt": "2026-09-27T17:39:46.893Z"
+      },
+      "replay": false
+    },
+    "receipt_signature": "verified",
+    "verification_runtime": {
+      "node": "24.15.0",
+      "openssl": "3.5.5"
+    },
+    "freshness_scope": "challenge checked by live backend; archived challenge is not independently fresh",
+    "transport": "usb-http-connect-tls-on-phone"
+  },
+  "capture_tdx_seal": {
+    "chain": "verified with Intel DCAP collateral",
+    "tcb_status": "UpToDate",
+    "advisory_ids": [],
+    "measurements": {
+      "mrtd": "f06dfda6dce1cf904d4e2bab1dc370634cf95cefa2ceb2de2eee127c9382698090d7a4a13e14c536ec6c9c3c8fa87077",
+      "rtmr0": "027b610ab0555482f8a3868524093bdf3cdbe2539f81dfeeb886864654cb2fe3422f7fc36d4bab6fa46683aad11d1ba7",
+      "rtmr1": "b598fde9491427341bc4683b75d10d3e36770af3a36a6954d8b6b7b22aa66358f13e1f172e51b7d6e6710d99a8d8532f",
+      "rtmr2": "9284cde236231d5ddace01104a440fd504df5182a2ad1ac3d2138b80c6a7864bd2c30f69041d8264217f3d24541580cf"
+    }
+  },
+  "play_integrity": {
+    "status": "decoded-bound-token",
+    "verified": true,
+    "decoded_at_claimed": "2026-09-27T17:39:12.835Z",
+    "release_identity_matches": true,
+    "app_recognized": false,
+    "device_integrity": [
+      "MEETS_DEVICE_INTEGRITY"
+    ],
+    "payload": {
+      "requestDetails": {
+        "requestPackageName": "computer.teleport.tracedemo",
+        "timestampMillis": "1790530752693",
+        "requestHash": "6TEUrEYgd4lYueMk0aKga9KSSQDSC6H8f7P2udBcVoU"
+      },
+      "appIntegrity": {
+        "appRecognitionVerdict": "UNRECOGNIZED_VERSION",
+        "packageName": "computer.teleport.tracedemo",
+        "certificateSha256Digest": [
+          "b-XOPaq3DJzXXGMqCtUBmIs2hr5779kVkE4Ljf9tLms"
+        ],
+        "versionCode": "1"
+      },
+      "deviceIntegrity": {
+        "deviceRecognitionVerdict": [
+          "MEETS_DEVICE_INTEGRITY"
+        ]
+      },
+      "accountDetails": {
+        "appLicensingVerdict": "UNEVALUATED"
+      }
+    },
+    "archival_note": "This is the verifier's appraisal; decoded JSON is not a standalone Google-signed receipt."
+  },
+  "capture_verifier_source_binding": {
+    "chain": "verified with Intel DCAP collateral",
+    "tcb_status": "UpToDate",
+    "advisory_ids": [],
+    "measurements": {
+      "mrtd": "f06dfda6dce1cf904d4e2bab1dc370634cf95cefa2ceb2de2eee127c9382698090d7a4a13e14c536ec6c9c3c8fa87077",
+      "rtmr0": "027b610ab0555482f8a3868524093bdf3cdbe2539f81dfeeb886864654cb2fe3422f7fc36d4bab6fa46683aad11d1ba7",
+      "rtmr1": "b598fde9491427341bc4683b75d10d3e36770af3a36a6954d8b6b7b22aa66358f13e1f172e51b7d6e6710d99a8d8532f",
+      "rtmr2": "9284cde236231d5ddace01104a440fd504df5182a2ad1ac3d2138b80c6a7864bd2c30f69041d8264217f3d24541580cf"
+    }
+  },
+  "capture_verifier_source_tree_sha256": "c9a820e51cbc2a1b33b2df67fa35a28cb8c2a6300ad43ecb25c48ba65b5ddb3c",
+  "scope": "Phone native evidence reverified; current daemon-vouched verifier source archive bound to capture base CVM; Play result is a TDX-sealed verifier appraisal, not a portable Google signature. APK release origin is verified separately."
+}
