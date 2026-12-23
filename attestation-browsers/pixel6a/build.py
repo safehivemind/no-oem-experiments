@@ -46,7 +46,7 @@ def resolve_figure(paper, out):
     return {'number': number, 'label': LABEL, 'title': 'Two Pixel-accessible interfaces', 'caption': caption,
             'correspondence': ('Left panel, “Pixel 6a · Android Key Attestation” (outlined), is the path shown on this page: the '
                                'certificate chain below is its “Evidence”, Google’s root its endorsement, and verifiedBootHash the '
-                               'OS-image measurement. The right panel, Play Integrity, is documentary only; no verdict was captured. '
+                               'OS-image measurement. The right panel, Play Integrity, has its own page (../play-integrity/). '
                                'The two unchanged panel SVGs are placed side by side as the paper does.'),
             'highlight': {'x': 0.5, 'y': 1, 'w': 49, 'h': 98}, 'src': 'figure/pixel-attestation-paths.svg',
             'manuscript': (f'Manuscript source: paper/{TEX} and paper/{FIG}{{{",".join(PANELS)}}}.svg, label {LABEL}; numbered from '

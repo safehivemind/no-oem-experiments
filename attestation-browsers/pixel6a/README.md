@@ -5,7 +5,7 @@ supervisor app's StrongBox key on our Pixel 6a, exported on 2026-09-03 while
 the phone ran the v4 image: GrapheneOS 2026081300 with the supervisor built
 into `/system`, re-signed with our own AVB key and installed on a locked
 bootloader. Below the paper's Pixel figure (the left panel is this path; the
-Play Integrity panel is documentary only) come the chain with the attestation
+Play Integrity panel has its own page, ../play-integrity/) come the chain with the attestation
 extension decoded in its schema's names, the v4 vbmeta image that yields
 verifiedBootHash, the owner's AVB public key that yields verifiedBootKey, the
 on-chain allowlist record, and the signed capture head that supplies freshness.

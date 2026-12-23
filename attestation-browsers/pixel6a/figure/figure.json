@@ -3,7 +3,7 @@
   "label": "fig:pixel-attestation-paths",
   "title": "Android Key Attestation and Play Integrity",
   "caption": "Attestation and verification paths. Blue marks independently supplied software measurements; rust marks a self-report or unresolved link. The red dashed path in (b) marks an online service call. (a) Android Key Attestation. (b) Play Integrity.",
-  "correspondence": "Left panel, \u201cPixel 6a \u00b7 Android Key Attestation\u201d (outlined), is the path shown on this page: the certificate chain below is its \u201cEvidence\u201d, Google\u2019s root its endorsement, and verifiedBootHash the OS-image measurement. The right panel, Play Integrity, is documentary only; no verdict was captured. The full version prints the two panels as Fig. 3a and Fig. 3b; their unchanged SVGs are placed side by side here.",
+  "correspondence": "Left panel, \u201cPixel 6a \u00b7 Android Key Attestation\u201d (outlined), is the path shown on this page: the certificate chain below is its \u201cEvidence\u201d, Google\u2019s root its endorsement, and verifiedBootHash the OS-image measurement. The right panel, Play Integrity, has its own page (../play-integrity/). The full version prints the two panels as Fig. 3a and Fig. 3b; their unchanged SVGs are placed side by side here.",
   "highlight": {
     "x": 0.5,
     "y": 1,
